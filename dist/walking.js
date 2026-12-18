@@ -22,8 +22,16 @@ export function walkingSurface(paving,ground){
    const area=ax*bz-az*bx
    if(!area)continue
    const u=(dx*bz-dz*bx)/area,v=(ax*dz-az*dx)/area
-   if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)
-    return Math.max(terrain,p[i+1]*(1-u-v)+p[i+4]*u+p[i+7]*v)
+   const w=1-u-v
+   if(u>=0&&v>=0&&w>=0)return Math.max(terrain,p[i+1]*w+p[i+4]*u+p[i+7]*v)
+   // Intersections split the two halves of a street at different points.
+   // Allow one Float32 step in world metres at a shared edge, independent
+   // of how thin the clipped triangle is. Never extrapolate its height.
+   const eps=.00016/Math.abs(area)
+   if((u<0&&-u>eps*Math.hypot(bx,bz))||(v<0&&-v>eps*Math.hypot(ax,az))||
+     (w<0&&-w>eps*Math.hypot(bx-ax,bz-az)))continue
+   const a=Math.max(0,u),b=Math.max(0,v),c=Math.max(0,w)
+   return Math.max(terrain,(p[i+1]*c+p[i+4]*a+p[i+7]*b)/(a+b+c))
   }
   return terrain
  }

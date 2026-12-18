@@ -1,3 +1,5 @@
+import {tramway} from '../dist/tramway.js'
+import {walkingSurface} from '../dist/walking.js'
 import {bridge} from '../dist/bridge.js'
 import {pier} from '../dist/pier.js'
 import {town} from '../dist/town.js'
@@ -75,7 +77,11 @@ console.log('Paseantes y pasajeros de la barquilla verificados.')
 checkParts('Bilbao–Portugalete • tren',2)
 checkParts('La Benedicta • vagonetas',3)
 checkParts('La Benedicta • cargadores',4)
+const surface=scene.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
+  .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
+tramway(scene,()=>{},surface)
 checkParts('Azeta • tranvía',2)
+checkParts('Santurce • tranvía',2)
 assert.equal(train.length,6)
 const engines=[train[0],train.at(-1)],funnels=stacks.slice(-2)
 const directions=new Set()

@@ -1,3 +1,4 @@
+import {tramway} from './tramway.js'
 import {sardineras} from './sardineras.js'
 import {launches} from './lanchas.js'
 import {pedestrians} from './pedestrians.js'
@@ -43,6 +44,7 @@ const chimneys=town(scene,ground,obstacle)
 const {oreLoader}=landmarks(scene,ground,obstacle)
 const surfaceAt=scene.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
  .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
+const {trams}=tramway(scene,obstacle,surfaceAt)
 market(scene,surfaceAt,obstacle)
 neighbours(scene,surfaceAt,obstacle)
 const showPedestrians=pedestrians(scene,surfaceAt)
@@ -125,7 +127,9 @@ const points=[
  ['Mamariga y el chalet Mac Lennan',-827.5,-1729,17,'Busca el mirador de dos pisos frente a la ermita. En el costado del chalet, una escalera baja desde la terraza al jardín. El estanquillo está calle abajo, pasada la plazuela de la Risquera.',[-792,59,-1761,-2.304,-.31],
   'Plano y maqueta del chalet Mac Lennan de 1899','https://santurtzihistorianzehar.net/el-chalet-mac-lennan-en-mamariga-1899-1962/','mamariga'],
  ['Ermita de la Virgen del Mar',-820,-1776,15,'La antigua ermita de Mamariga tiene una sola campana en la espadaña. Desde el tejado, mira hacia el Abra. Al otro lado del muro empieza el camino de la Atalaya.',[-801,54,-1739,-.474,-.28],
-  'Historia e imágenes de la ermita de Mamariga','https://santurtzihistorianzehar.net/cuatro-siglos-de-historia-de-la-iglesia-de-la-virgen-del-mar/','virgen-del-mar']
+  'Historia e imágenes de la ermita de Mamariga','https://santurtzihistorianzehar.net/cuatro-siglos-de-historia-de-la-iglesia-de-la-virgen-del-mar/','virgen-del-mar'],
+ ['El cambio del tranvía',-575.7,-1023.7,17,'Las dos vías de Murrieta se reúnen a la salida del apartadero. Sigue el hilo de contacto hasta la plaza de Santurce o vuela en dirección contraria por Peñota y El Cristo hasta Azeta.',[-557.5,12.72,-1011,-.962,-.245],
+  'El tranvía eléctrico de Bilbao a Santurce','https://santurtzihistorianzehar.net/santurtzi-entra-en-la-modernidad-con-el-tranvia-electrico/','tranvia']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -442,7 +446,7 @@ addEventListener('lostpointercapture',release)
 addEventListener('resize',()=>{if(finger||look||flapId!==null||pinch)clear()})
 $('#sound').onclick=e=>{
  e.currentTarget.blur()
- sound??=soundscape(chimneys.filter(c=>c.train))
+ sound??=soundscape(chimneys.filter(c=>c.train),trams)
  sound.enabled=!sound.enabled;sound.level(mode==='fly'?speed:null)
  $('#mute').style.display=sound.enabled?'none':''
  $('#sound').setAttribute('aria-label',sound.enabled?'Desactivar el sonido':'Activar el sonido')

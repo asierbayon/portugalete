@@ -1,8 +1,8 @@
 import {loaders} from './loaders.js'
-import {tram,oreTrain} from './traffic.js'
+import {oreTrain} from './traffic.js'
 import * as T from './three.js'
 
-const spine=[[-284,388],[-269,406],[-227,447],[-229,462],[-252,512],
+export const spine=[[-284,388],[-269,406],[-227,447],[-229,462],[-252,512],
   [-258,529],[-251,554],[-225,593],[-216,631],[-218,680],[-228,728],
   [-239,796],[-241,838],[-248,915],[-268,953],[-292,990],[-310,1055],[-314,1090]]
 export function tramX(z){
@@ -102,11 +102,10 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
     }
   }
   // The electric Bilbao–Santurce tram followed the Bilbao road by 1896.
-  // Fit continuous triangulated strips across slope changes. The track is
-  // flush with the road except for the railheads.
+  // Share the actual street surface with pedestrians and rail placement.
   const samples=[]
   for(let i=1;i<spine.length;i++){
-    const [x,z]=spine[i-1],[X,Z]=spine[i],n=Math.ceil(Math.hypot(X-x,Z-z)/2.86)
+    const [x,z]=spine[i-1],[X,Z]=spine[i],n=Math.ceil(Math.hypot(X-x,Z-z)/1.32)
     for(let j=0;j<n;j++)samples.push([x+j*(X-x)/n,z+j*(Z-z)/n])
   }
   samples.push(spine.at(-1))
@@ -128,29 +127,14 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
     }
     geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));geo.setIndex(indices)
     geo.computeVertexNormals()
-    add(geo,0,0,0,1,1,1,c)
+    const mesh=new T.Mesh(geo.toNonIndexed(),new T.MeshLambertMaterial({color:c}))
+    mesh.name='Azeta • carretera de Bilbao'
+    mesh.userData.walkway=true
+    mesh.receiveShadow=true
+    scene.add(mesh)
   }
-  strip(-4.6,-3.8,.14,0xb6956f);strip(3.8,4.6,.14,0xb6956f)
-  for(let j=0;j<4;j++)strip(-3.8+j*1.9,-1.9+j*1.9,.14,0xd4ba95)
-  strip(-.61,-.49,.234,iron);strip(.49,.61,.234,iron)
-  let previous
-  for(let i=4;i<track.length;i+=10){
-    const [x,y,z]=track[i](3.68,0)
-    place(x,y,z)
-    cylinder(0,3.57,0,.145,7.22,iron)
-    cylinder(0,.61,0,.31,1.27,iron)
-    const [u,,v]=track[i](0,0)
-    const a=Math.atan2(u-x,v-z)
-    b((u-x)*.5,6.87,(v-z)*.5,.11,.14,4.12,iron,a)
-    obstacle(x,z,.22,.22,y+7.23)
-    if(previous){
-      const [X,Y,Z]=previous,dx=X-u,dz=Z-v,dy=Y-y
-      place(u,y+6.81,v,Math.atan2(dx,dz))
-      b(0,dy/2,Math.hypot(dx,dz)/2,.045,.045,Math.hypot(dx,dz,dy),iron,0,0,-Math.atan2(dy,Math.hypot(dx,dz)))
-    }
-    previous=[u,y,v]
-  }
-  tram(scene,obstacle,track.slice(4,-10).map(point=>point(0,.234)))
+  strip(-4.6,-3.8,.16,0xb6956f);strip(3.8,4.6,.16,0xb6956f)
+  for(let j=0;j<8;j++)strip(-3.8+j*.95,-2.85+j*.95,.16,0xd4ba95)
   // Earlier Atalaya building. Recessed wings flank the 1891 municipal
   // slaughterhouse's two-storey block and brick pediment.
   const mx=-229,mz=533,ma=-half

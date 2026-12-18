@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera,Matrix4,Vector3} from '../dist/three.js'
+import {tramway} from '../dist/tramway.js'
 import {tramX} from '../dist/azeta.js'
 import {ground,terrain} from '../dist/terrain.js'
 import {town} from '../dist/town.js'
@@ -26,6 +27,19 @@ landmarks(map,ground,obstacle)
 const surface=map.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
   .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
 sardineras(map,surface,obstacle)
+// Include the overhead line supports in the static collision check. Test
+// pedestrians against both full paths rather than the initial car positions.
+const {routes}=tramway(new Scene(),(x,z,w,...rest)=>{
+  if(w<1)obstacle(x,z,w,...rest)
+},surface)
+const rails=new Map()
+for(const path of routes)for(let j=1;j<path.length;j++){
+  const a=path[j-1],b=path[j]
+  for(let k=Math.floor(b.z-2);k<=Math.floor(a.z+2);k++){
+    if(!rails.has(k))rails.set(k,[])
+    rails.get(k).push([a.x,a.z,b.x-a.x,b.z-a.z])
+  }
+}
 // The platforms and Getxo carriageways are instanced boxes. Check each
 // fixed height against the actual top face, including the rotated crossings.
 const slabs=[],matrix=new Matrix4(),point=new Vector3()
@@ -48,7 +62,7 @@ const show=pedestrians(scene,surface)
 let total=0
 const errors=[],tracks=[]
 for(const [name,paths] of Object.entries(districts)){
-  for(const {from:[x,z],to:[u,v],roles,talking,level,lift} of paths){
+  for(const {from:[x,z],to:[u,v],roles,talking,level,lift,tramRoad} of paths){
     const length=Math.hypot(u-x,v-z),n=Math.ceil(length/.35)
     for(const i of roles.keys()){
       total++
@@ -59,10 +73,14 @@ for(const [name,paths] of Object.entries(districts)){
       let last
       for(let j=0;j<=n;j++){
         const X=a+(u-x)*j/n,Z=b+(v-z)*j/n
-        if(lift===.14){
+        if(tramRoad){
           const slope=(tramX(Z+1)-tramX(Z-1))/2
           const clearance=Math.abs(X-tramX(Z))/Math.hypot(1,slope)
           assert.ok(clearance>1.7&&clearance<4.2,'margen del tranvía en '+[X,Z])
+        }
+        for(const [x,z,u,v] of rails.get(Math.floor(Z))??[]){
+          const t=Math.min(1,Math.max(0,((X-x)*u+(Z-z)*v)/(u*u+v*v)))
+          assert.ok(Math.hypot(X-x-u*t,Z-z-v*t)>1.69,'peatón en la vía en '+[X,Z])
         }
         for(const p of tracks){
           const dx=X-p.a,dz=Z-p.b

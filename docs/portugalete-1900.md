@@ -72,13 +72,15 @@ Empieza en [Los Hoyos](https://portugalete-zeta.vercel.app/?view=hoyos) o sigue 
 
 ## De Peñota al puerto de Santurce
 
-El camino del acantilado y la carretera de Portugalete llegan a la [avenida de Cristóbal Murrieta](https://portugalete-zeta.vercel.app/?view=murrieta). Para dibujar la ensenada, las calles de La Chicharra y la plaza del Concejo seguimos [los planos de 1888 y 1901 y el paseo de Jesús Pinedo](https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/). Las casas tienen portales, miradores, galerías de madera y comercios inspirados en los [pares estereoscópicos de hacia 1900](https://elbolintxies.wordpress.com/2015/11/27/santurtzi-1900-los-pares-estereoscopicos-de-un-fotografo-anonimo/). El ancho de las parcelas, los alzados, los rótulos y los números de las casas son aproximados.
+El camino del acantilado y la carretera de Portugalete llegan a la [avenida de Cristóbal Murrieta](https://portugalete-zeta.vercel.app/?view=murrieta). Para dibujar la ensenada, las calles de La Chicharra y la plaza del Concejo seguimos [los planos de 1888 y 1901 y la descripción recogida por Luis Pinedo](https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/). Las casas tienen portales, miradores, galerías de madera y comercios inspirados en los [pares estereoscópicos de hacia 1900](https://elbolintxies.wordpress.com/2015/11/27/santurtzi-1900-los-pares-estereoscopicos-de-un-fotografo-anonimo/). El ancho de las parcelas, los alzados, los rótulos y los números de las casas son aproximados.
 
 En el [puerto antiguo](https://portugalete-zeta.vercel.app/?view=santurce), el agua llega al pie de la plaza. Se pueden reconocer el arrecife, el muelle curvo y la rampa de las lanchas en [las fotografías anteriores al relleno](https://santurtzihistorianzehar.net/los-arrecifes-de-los-palos-y-el-relleno/) y en [las postales del puerto y de las sardineras](https://elbolintxies.wordpress.com/2018/04/23/23-de-abril-regalo-de-las-bibliotecas-de-santurtzi-album-de-cartas-postales-santurtzi-1900-8-irudi-vistas/). Algunas postales son posteriores a 1900. La línea del agua, las pendientes, los accesorios del muelle y los afloramientos de roca son interpretaciones.
 
 Para [San Jorge](https://portugalete-zeta.vercel.app/?view=san-jorge) consultamos [los planos del pórtico de 1882](https://elbolintxies.wordpress.com/2017/10/20/la-reforma-del-portico-de-san-jorge-de-1882/), [la reforma de la torre](https://aureliogutierrez.blogspot.com/2025/06/reformas-en-la-torre-de-la-iglesia-san.html) y [la historia de su reloj](https://elbolintxies.wordpress.com/2017/10/20/el-de-la-torre-de-san-jorge-un-reloj-de-campanillas/). En la plaza se conserva el volumen bajo de [la casa consistorial de 1827](https://santurtzihistorianzehar.net/la-primera-casa-consistorial-del-concejo-de-santurce/), con cuatro huecos en la planta alta y un balcón central. El edificio de las dos cúpulas es posterior.
 
 En la [rampa de las sardineras](https://portugalete-zeta.vercel.app/?view=sardineras) hemos recreado la venta de pescado, las redes tendidas sobre el muro y las lanchas con remos. La [ficha de la cesta de sardinera de Museotik](https://museotik.euskadi.eus/titulo-cesta-de-sardinera/objeto-cesta/museotik-ca-177767/webmus00-contenedor/es/) describe cómo se llevaba en equilibrio sobre un rodete de tela. La cantidad de lanchas, su distribución y el recorrido de los bogadores son ilustrativos.
+
+La [historia del tranvía eléctrico](https://santurtzihistorianzehar.net/santurtzi-entra-en-la-modernidad-con-el-tranvia-electrico/) sitúa el cruce de los coches ante la casa Goyarzu, en Murrieta, y el final del trayecto en la plaza. En Portugalete seguimos [la carretera por Azeta y El Cristo](https://mareometro.blogspot.com/2013/06/el-tranvia-de-hace-un-siglo-su-paso-por.html). La [descripción de la línea](https://www.spanishrailway.com/tranvias-de-bilbao-tranvia-de-la-primera-etapa/) ayudó a estimar el ancho de vía. La simulación recorre el tramo visible entre Azeta y Santurce. La posición del segundo apartadero, el aspecto de los coches y el horario de los cruces son aproximaciones. Activa el sonido para escuchar el timbre cuando pase un coche.
 
 ## De Casa Torre a Mamariga
 
@@ -103,6 +105,8 @@ La hora avanza dos minutos por segundo de simulación. Los relojes, las campanas
 Para hacer visible la marea durante una partida, el nivel de la ría recorre 36 cm entre bajamar y pleamar en dos minutos y tarda otros dos en volver. La aguja del Mareómetro representa ese ciclo abreviado. El recorrido de la aguja y la escala del agua son ilustrativos. Las gabarras y el vapor de los cargaderos conservan una altura fija para mantener la alineación con las rampas.
 
 ## Pruebas de regresión
+
+Ejecuta `node tools/check-tramway.mjs` para comprobar el ancho de vía, el gálibo y el cruce de los coches a lo largo de una ida y vuelta completa.
 
 Ejecuta `node tools/check-santurce.mjs` para verificar las parcelas y el paso entre la rampa y el agua en ambas mareas. Usa `node tools/check-serantes.mjs` para comparar las alturas de aterrizaje con la malla de la montaña y comprobar los posaderos de los tres recintos.
 

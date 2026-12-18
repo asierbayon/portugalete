@@ -1,7 +1,7 @@
 import {minutes,wind} from './weather.js'
 
 // Spatial stereo mix. All cues follow simulation time, even after a pause.
-export function soundscape(trains){
+export function soundscape(trains,trams=[]){
  const ac=new AudioContext(),output=ac.createGain()
  output.gain.value=0;output.connect(ac.destination)
  const noise=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),samples=noise.getChannelData(0)
@@ -22,6 +22,7 @@ export function soundscape(trains){
    }}
  }
  const air=source(1,450),surf=source(26,940),train=source(64),bell=source(175)
+ const trolleys=trams.map(()=>source(23))
  const docks=source(24),market=source(20),voices=source(18,475)
  function note(dest,f,h,v,delay=0,end=f,type='sine'){
    const start=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain()
@@ -60,6 +61,17 @@ export function soundscape(trains){
        }
        if(tick(32))for(const f of [458,596,917])note(train.gain,f,2.1,.049,0,f*.96)
        previousZ=engine.z
+     }
+     for(const [i,car] of trams.entries()){
+       const motor=trolleys[i],dx=car.x-x,dz=car.z-z
+       motor.at(dx,dz,yaw,.63)
+       if(dx*dx+dz*dz>180**2)continue
+       if(car.pace>.21&&tick(.49+i*.015)){
+         note(motor.gain,136,.12,.071*car.pace,0,81,'triangle')
+         note(motor.gain,114,.13,.054*car.pace,.18,62,'triangle')
+       }
+       if(car.pace>.2&&tick(17+i*4))for(const delay of [0,.19])
+         for(const f of [892,1257,2034])note(motor.gain,f-i*48,.61,.038,delay)
      }
      if(last>=0&&Math.floor(minutes(t)/60)!==Math.floor(minutes(last)/60)){
        const count=Math.floor(minutes(t)/60)%12||12

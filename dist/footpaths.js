@@ -1,3 +1,4 @@
+import {tramRoad} from './santurce-streets.js'
 import {tramX} from './azeta.js'
 import {farmPoint} from './hoyos.js'
 import {fortPoint,magazinePoint,towerPoint} from './serantes.js'
@@ -10,10 +11,20 @@ function talk(from,to,...roles){return {from,to,roles,talking:true}}
 const lane=(v,u,end,...roles)=>walk(townPoint(u,v),townPoint(end,v),...roles)
 
 // Each stretch stays on one straight section of the tram road. Keep
-// clear of the trolley in the centre and the line poles at +3.68 m.
+// clear of the trolley in the centre and the poles outside the footway.
 function roadside(z,end,side,...roles){
   const at=v=>[tramX(v)+side,v]
-  return {...walk(at(z),at(end),...roles),lift:.14}
+  return {...walk(at(z),at(end),...roles),tramRoad:true}
+}
+
+// Offset by the perpendicular distance to the rails, including on the
+// diagonal stretches. Each group turns back before the next junction.
+function footway(z,end,side,...roles){
+  const i=tramRoad.findIndex(([,v])=>v<z)
+  const [x0,z0]=tramRoad[i-1],[x1,z1]=tramRoad[i]
+  const slope=(x1-x0)/(z1-z0)
+  const at=v=>[x0+slope*(v-z0)+side*Math.hypot(1,slope),v]
+  return walk(at(z),at(end),...roles)
 }
 
 export const districts={
@@ -40,12 +51,12 @@ export const districts={
     walk([-128,234],[-128.8,211],'basket')
   ],
   'El Cristo y Santa Clara':[
-    walk([-300,225],[-305,242],'woman'),
-    walk([-309,267],[-310,246],'man','woman'),
+    footway(225,242,2.68,'woman'),
+    footway(267,256,2.71,'man','woman'),
     talk([-314,254],[-314,255.5],'worker','man'),
     walk([-319,253],[-377,254],'basket'),
-    walk([-306,284],[-285,321],'worker','child'),
-    walk([-301,183],[-301,207],'man'),
+    footway(284,321,2.45,'worker','child'),
+    footway(183,207,1.84,'man'),
     walk([-298,231],[-273,232],'basket','woman'),
     walk([-269,109],[-233,111],'woman','child'),
     walk([-242,64],[-226,62],'worker'),
@@ -134,10 +145,10 @@ export const districts={
     walk([-214,-340],[-213,-370],'woman'),
     walk([-253,-302],[-247,-280],'worker'),
     walk([-258,-332],[-321,-332],'man','woman'),
-    walk([-332,-318],[-334,-207],'basket'),
+    footway(-318,-207,2.31,'basket'),
     walk([-321,-188],[-312,-188],'worker'),
     walk([-247,-173],[-222,-173],'woman','child'),
-    walk([-331,-339],[-343,-361],'man')
+    footway(-339,-361,2.34,'man')
   ],
   'Peñota':[
     walk([-217,-379],[-260,-449],'man','woman'),
@@ -145,17 +156,17 @@ export const districts={
     walk([-275,-527],[-297,-605],'parasol','man'),
     walk([-303,-625],[-316,-670],'woman','child'),
     walk([-320,-685],[-325,-702],'man'),
-    walk([-346,-373],[-350,-454],'worker','man'),
-    walk([-350,-470],[-334,-543],'basket'),
+    footway(-373,-454,2.4,'worker','man'),
+    footway(-470,-543,2.37,'basket'),
     walk([-339,-553],[-378,-556],'woman','man'),
-    walk([-335,-565],[-353,-647],'worker'),
-    walk([-358,-664],[-389,-744],'woman','child')
+    footway(-565,-647,2.21,'worker'),
+    footway(-664,-744,2.39,'woman','child')
   ],
   'Camino de Santurce':[
-    walk([-396,-758],[-422,-797],'worker','man'),
-    walk([-429,-808],[-457,-850],'basket'),
-    walk([-466,-863],[-504,-914],'woman','child'),
-    walk([-513,-927],[-546,-979],'man'),
+    footway(-758,-797,2.78,'worker','man'),
+    footway(-808,-850,2.88,'basket'),
+    footway(-863,-914,2.82,'woman','child'),
+    footway(-927,-979,2.77,'man'),
     walk([-330,-719],[-348,-789],'parasol'),
     walk([-354,-801],[-401,-872],'worker','worker'),
     walk([-409,-883],[-450,-935],'woman'),
@@ -163,11 +174,12 @@ export const districts={
     walk([-504,-1008],[-546,-1068],'worker')
   ],
   'Murrieta y La Chicharra':[
-    walk([-554,-991],[-584,-1036],'man','woman'),
-    walk([-592,-1049],[-617,-1093],'worker'),
-    walk([-625,-1104],[-645,-1128],'basket','child'),
-    walk([-653,-1140],[-662,-1156],'man','worker'),
-    walk([-668,-1165],[-671,-1203],'woman','woman'),
+    footway(-991,-1010,3.41,'man'),
+    footway(-1014,-1036,3.41,'woman'),
+    footway(-1049,-1093,3.02,'worker'),
+    footway(-1104,-1128,2.7,'basket','child'),
+    footway(-1140,-1156,2.82,'man','worker'),
+    footway(-1165,-1203,-2.35,'woman','woman'),
     walk([-625,-1096],[-656,-1083],'worker'),
     walk([-665,-1081.5],[-687,-1084],'basket'),
     walk([-695,-1086],[-725,-1101],'man','child'),
@@ -180,7 +192,7 @@ export const districts={
     walk([-710,-1233],[-744,-1216],'worker')
   ],
   'San Jorge y el puerto':[
-    walk([-670,-1213],[-671,-1236],'man','child'),
+    footway(-1221,-1236,2.84,'man','child'),
     talk([-662,-1217],[-663,-1218],'worker','basket'),
     walk([-675,-1248],[-682,-1259],'woman','man'),
     walk([-693,-1286],[-697,-1320],'basket'),
@@ -208,9 +220,10 @@ export const districts={
     roadside(761,791,-2.9,'worker'),
     roadside(740,776,2.4,'basket'),
     roadside(800,833,-2.9,'worker','worker'),
-    roadside(843,873,-2.9,'basket','woman'),
-    roadside(878,910,-2.9,'man','child'),
-    roadside(848,903,2.4,'worker'),
+    roadside(843,856,-3.44,'basket'),
+    roadside(860,873,-3.44,'woman'),
+    roadside(878,910,-3.57,'man','child'),
+    roadside(848,903,3.52,'worker'),
     roadside(922,948,-3.1,'woman','worker'),
     roadside(959,985,-3.3,'basket'),
     roadside(995,1050,-3,'worker','man')

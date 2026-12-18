@@ -20,6 +20,8 @@ Para cargar el [vapor de La Benedicta](https://portugalete-zeta.vercel.app/?view
 
 Desde Peñota, sigue la [avenida de Cristóbal Murrieta](https://portugalete-zeta.vercel.app/?view=murrieta) hasta el [puerto de Santurce](https://portugalete-zeta.vercel.app/?view=santurce). Busca a [las sardineras](https://portugalete-zeta.vercel.app/?view=sardineras) en la rampa de las lanchas. Puedes caminar hasta entrar en el agua. Frente al muelle verás la [iglesia de San Jorge](https://portugalete-zeta.vercel.app/?view=san-jorge) y el antiguo ayuntamiento.
 
+Los dos coches del [tranvía de Santurce](https://portugalete-zeta.vercel.app/?view=tranvia) se cruzan en el apartadero de Murrieta. Sigue uno de ellos junto a la línea aérea hasta la plaza o, en sentido contrario, hacia Peñota, El Cristo y Azeta.
+
 Desde la iglesia sube hacia [Casa Torre](https://portugalete-zeta.vercel.app/?view=casa-torre) y [los jardines de la calle Mayor](https://portugalete-zeta.vercel.app/?view=calle-mayor). Los dos caminos que se separan junto a la fuente vuelven a encontrarse en [Mamariga](https://portugalete-zeta.vercel.app/?view=mamariga). Busca el mirador del chalet Mac Lennan frente a [la ermita de la Virgen del Mar](https://portugalete-zeta.vercel.app/?view=virgen-del-mar).
 
 Para subir al Serantes, despega junto al [polvorín de El Mazo](https://portugalete-zeta.vercel.app/?view=polvorin). Reconocerás el [fuerte](https://portugalete-zeta.vercel.app/?view=fuerte) por el foso de cinco lados. Desde allí puedes seguir la cresta hasta el [torreón de la cima](https://portugalete-zeta.vercel.app/?view=serantes) y posarte en su parapeto.

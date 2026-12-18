@@ -1,4 +1,4 @@
-import {santurceStreets} from './santurce-streets.js'
+import {santurceStreets,abaro} from './santurce-streets.js'
 import {streets as shopfronts} from './streets.js'
 import {outfit,walker} from './people.js'
 import {movingParts,shuttle} from './motion.js'
@@ -752,7 +752,7 @@ export function town(scene,ground,obstacle){
    for(let i=1;i<points.length;i++)road(points[i-1],points[i],width)
  }
  route(4.4,[-215,-261],[-213,-373],[-263,-454],[-272,-517],[-300,-615],[-326,-705])
- route(6.47,[-301,178],[-322,117],[-325,0],[-335,-160],[-331,-332],[-345,-366],[-351,-465],[-332,-552],[-355,-655],[-391,-750])
+ route(6.47,...abaro)
  route(3.16,[-345,-366],[-366,-366])
  route(3.83,[-332,-552],[-351,-554],[-363,-556],[-381,-556])
  route(2.55,[-381,-556],[-388.7,-561.65])
