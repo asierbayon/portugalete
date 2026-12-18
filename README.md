@@ -18,6 +18,16 @@ Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https:
 
 Para cargar el [vapor de La Benedicta](https://portugalete-zeta.vercel.app/?view=vapor), elige «Alzar el vuelo» y pulsa **E** o toca «Cargar mineral». El porcentaje indica cuánto se ha llenado la bodega desde que cayó la primera piedra. Para volver a empezar con la bodega vacía, toca «Repetir carga».
 
+## Un paseo por la villa
+
+Empieza en el [mercado de las aldeanas](https://portugalete-zeta.vercel.app/?view=mercado). Busca los cestos de verdura y las balanzas junto al quiosco. Sigue el paseo hacia el puente para ver el carro y a los pescadores que remiendan las redes. Activa el sonido y gira para localizar las campanas de Santa María, el tren o el murmullo de la plaza.
+
+Baja sobre una cumbrera, una chimenea, la barandilla del Muelle de Hierro o el mástil de un bote de pesca para posarte. Despega para cambiar de sitio. En la playa puedes caminar, dejar huellas en la arena húmeda y entrar en el agua a nado. La gaviota picotea si descansa junto a las migas del mercado.
+
+Abre **Guía de campo → Hallazgos** para consultar las cinco pistas. Acércate a baja altura para registrar cada hallazgo. La guía guarda los hallazgos y las visitas por separado en el navegador.
+
+En **Guía de campo → Fotografías de época y postales**, elige una de las cuatro vistas para compararla con una fotografía de archivo o usa **Mi encuadre actual** para fotografiar lo que tienes delante. **Guardar postal en PNG** descarga la vista de la reconstrucción sin controles. Las fotos originales requieren conexión. Puedes guardar tu postal sin conexión una vez cargado el juego.
+
 ## Controles de vuelo
 
 En el móvil, toca **?** antes de empezar o durante la pausa para consultar los controles de vuelo. Toca la velocidad para abrir la barra de ajuste.

@@ -62,7 +62,19 @@ Empieza en [Los Hoyos](https://portugalete-zeta.vercel.app/?view=hoyos) o sigue 
 * El [plano y las fotografías de El Salto](https://mareometro.blogspot.com/2010/02/la-playa-del-salto-en-1900.html) ayudan a trazar el paseo del acantilado y muestran el [Chalet de Mazas](https://portugalete-zeta.vercel.app/?view=mazas) al otro lado del arroyo, en Santurtzi. Su [construcción en 1882](https://santurtzihistorianzehar.net/el-chalet-de-mazas-y-el-arrecife-los-palos/) es anterior a la de las casas de estilo inglés de la zona. En la [fotografía de Juan Antonio Cortés desde la playa en 1896](https://mareometro.blogspot.com/2015/01/el-chalet-de-mazas-y-la-bateria-de.html), conservada en el Archivo Municipal de Burgos, se distinguen el mirador acristalado de la esquina, el perfil curvo de la cubierta y la caseta de dos puertas a menor altura. La ilustración en color sirve de referencia para la torre roja de la esquina y el ala baja de color claro. La pendiente y el muro que delimita la finca son aproximados.
 * La [panorámica de 1921](https://mareometro.blogspot.com/2020/07/las-mansiones-de-la-burguesia-hace-un.html) ayuda a determinar el orden de las fincas. Dueñas, las villas de Butrón y el castillo de Chávarri son posteriores a 1900 y quedan fuera de la reconstrucción. Algunas casas y parcelas ajardinadas siguen modelos genéricos.
 
+## Vida en la villa y álbum de fotografías
+
+La [fotografía R.170 del Archivo de Bizkaia](https://mareometro.blogspot.com/2010/05/portugalete-hace-un-siglo.html), anterior a 1912, muestra a las aldeanas con sus cestos y tenderetes junto al antiguo quiosco. El número de puestos, los toldos de rayas, los productos, la fuente y las escenas de compraventa son interpretaciones. Las [cuentas municipales de 1886 y los comentarios sobre las partidas posteriores](https://mareometro.blogspot.com/2021/04/placas-de-calles-1886.html) dan cuenta de la rotulación con placas de zinc. Hemos recreado la tipografía, la numeración, los nombres de los comercios y las mercancías. Las pistas de la guía combinan elementos de la arquitectura con objetos imaginados.
+
+En el álbum se puede comparar la plaza con R.170, la estación con [la vista de Gillman de 1902](https://mareometro.blogspot.com/2013/11/ria-y-estacion-del-ferrocarril-1902-de.html) y la playa y el Muelle de Hierro con [las fotografías AL0014/0130 y AL0014/0131](https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html). Ajustamos el punto de vista a mano tomando como referencia las siluetas de los edificios, el muelle y la línea de costa. Desconocemos los objetivos y la posición exacta de las cámaras originales. Las fotografías se consultan en los servidores de las publicaciones al seleccionar cada vista y quedan fuera de las postales descargadas.
+
+La hora avanza dos minutos por segundo de simulación. Los relojes, las campanas, la bruma matinal y las farolas comparten ese horario. El [estudio de Joan Carles Alayo sobre la electricidad en 1900](https://www.ub.edu/geocrit/Electricidad-y-transformacion-de-la-vida-urbana/JoanAlayo.pdf#page=12) recoge el alumbrado del puerto y la ría. La iluminación del juego es aproximada. Los sonidos se sintetizan en el navegador.
+
+Para hacer visible la marea durante una partida, el nivel de la ría recorre 36 cm entre bajamar y pleamar en dos minutos y tarda otros dos en volver. La aguja del Mareómetro representa ese ciclo abreviado. El recorrido de la aguja y la escala del agua son ilustrativos. Las gabarras y el vapor de los cargaderos conservan una altura fija para mantener la alineación con las rampas.
+
 ## Pruebas de regresión
+
+Ejecuta `node tools/check-life.mjs` para comprobar el ciclo de la marea, las huellas, el reloj, los viajeros de la barquilla y el registro de hallazgos.
 
 Ejecuta `node tools/check-railway.mjs` para comprobar la altura de los carriles, los topes, el paso bajo el ferrocarril minero y la boca del túnel.
 
