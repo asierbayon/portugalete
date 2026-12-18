@@ -298,15 +298,15 @@ export function landmarks(scene,ground,obstacle){
   inParish=false;
   // Render each villa as a set of repeating joinery, roof and planting parts.
   function villa(x,z,kind,grande=false){
-    const sal=kind==='Salazar', getxo=x>0;
+    const sal=kind==='Salazar', saltillo=kind==='Saltillo', salto=kind==='Salto', getxo=x>0;
     const quay=grande||x<156;
     const y=ground(x-(getxo?0:7),z)+.22;
-    const w=sal?19:grande?20+rnd()*5:12+rnd()*6,d=sal?15:grande?14:10+rnd()*4;
+    const w=saltillo?19:salto?17:sal?19:grande?20+rnd()*5:12+rnd()*6,d=saltillo?17:sal?15:grande?14:10+rnd()*4;
     const floors=sal||grande?3:pick([2,2,2,3]), h=floors*3.51+.65;
-    const stucco=sal?0xe4c793:pick([0xead4b5,0xd8a377,0xebe4c9,0xd7ba87,0xd99474,0xe5dfa9,0xb7bfaf,0xffedc4]);
+    const stucco=saltillo?0xeee2c9:salto?0xd3c4a9:sal?0xe4c793:pick([0xead4b5,0xd8a377,0xebe4c9,0xd7ba87,0xd99474,0xe5dfa9,0xb7bfaf,0xffedc4]);
     const trim=pick([0x354d3a,0x4d5349,0x673d31,0x5b7869]);
-    const cover=sal?roof:pick([roof,0xb75235,0xbc6544,0x4d5862,0x545562,0xad553e]);
-    const hr=grande&&!sal?5.4:3.35;
+    const cover=saltillo||salto?slate:sal?roof:pick([roof,0xb75235,0xbc6544,0x4d5862,0x545562,0xad553e]);
+    const hr=saltillo?2.42:grande&&!sal?5.4:3.35;
     place(x,y,z,getxo?-pi/2:pi/2);
     const lawn=sal?31:grande?35:24;
     const span=sal?34:grande?40:27;
@@ -342,7 +342,7 @@ export function landmarks(scene,ground,obstacle){
     for(const sx of [-1,1])for(const sz of [-1,1]){
       b(sx*((w+1.5)*.21+dx*.5),h+.32+hr*.5,sz*dz*.5,.18,.16,Math.hypot(spanH,hr),cover,Math.atan2(sx*dx,sz*dz),0,Math.atan2(hr,spanH));
     }
-    if(!sal&&(grande||weather()<.25)){
+    if(!saltillo&&!sal&&(grande||weather()<.25)){
       for(let i of (grande?[-1,0,1]:[0])){
         const a=i*w*.235, zf=dz*.69;
         b(a,h+.32+hr*.42,zf-.6,1.77,1.65,1.36,cream);
@@ -373,11 +373,11 @@ export function landmarks(scene,ground,obstacle){
             inlay(a,sy+sh*.25,front+.075,sw,.11,cream);
             if(!door)inlay(a,sy,front+.075,.09,sh,cream);
             b(a,sy+sh*.5+.18,front+.1,sw+.56,.21,.42,cream);
-            if(!door&&!sal)for(let sign of [-1,1])inlay(a+sign*.95,sy,front+.06,.47,sh,trim);
+            if(!door&&!sal&&!saltillo&&!salto)for(let sign of [-1,1])inlay(a+sign*.95,sy,front+.06,.47,sh,trim);
           }
         }
       }
-      if(face===0&&quay){
+      if(face===0&&quay&&!saltillo){
         const bw=sal?w*.98:w*.59;
         const front=d*.5;
         b(0,3.95,front+.73,bw,.3,1.75,cream);
@@ -397,8 +397,34 @@ export function landmarks(scene,ground,obstacle){
         for(let k=0;k<3;k++)for(let i=-1;i<=1;i++)b(s*7.49+i,k*3.51+2.4,d*.5+1.3,.74,2.59,.18,glass);
         add(H,s*7.49,h+.32,d*.5+.65,4.25,1.3,2.53,roof);
       }
-    }else if(kind==='turret'){
-      const tx=w*.39,tz=d*.41;
+    }else if(saltillo){
+      // The 1894 elevation and AHFB AL0014/0130 show a light three-storey
+      // villa, a low roof with an iron crest and a full-height faceted bay.
+      for(let k=0;k<3;k++){
+        const a=(k-1)*.54
+        offset(0,0,3.76,a)
+        b(0,h/2,6.4,3.78,h+.25,1.45,stucco)
+        for(let j=0;j<3;j++){
+          const yf=2.15+j*3.51
+          inlay(0,yf,7.15,1.81,2.56,arch)
+          inlay(0,yf,7.17,1.58,2.31,glass)
+          inlay(0,yf,7.21,.084,2.38,cream)
+          inlay(0,yf+.58,7.22,1.68,.11,cream)
+          b(0,yf-1.69,7.08,3.96,.16,.35,stone)
+        }
+        b(0,h+.17,6.37,4.03,.41,2.06,cream)
+        for(let j=-2;j<=2;j++)b(j*.83,h+.62,7.14,.22,.57,.33,sun)
+      }
+      frame=basis
+      for(let j=0;j<7;j++)b(0,.17*j,12.75-j*.39,5.3,.31,.56,stone)
+      for(const k of [-1,1]){
+        for(let j=-4;j<=4;j++)b(j*.89,h+hr+.86,k*.68,.083,1.14,.08,arch)
+        b(0,h+hr+1.21,k*.68,7.45,.11,.12,arch)
+        b(0,h+hr+.44,k*.68,7.45,.11,.12,arch)
+      }
+      obstacle(x+10,z,4,10,y+h+1)
+    }else if(kind==='turret'||salto){
+      const tx=(salto?-.39:.39)*w,tz=d*.41;
       cylinder(tx,h*.54+.96,tz,4.65,h*1.08+1.8,stucco);
       cylinder(tx,h+3.21,tz,5.18,.41,cream);
       add(P,tx,h+6.62,tz,5.65,6.6,5.65,slate);
@@ -410,13 +436,45 @@ export function landmarks(scene,ground,obstacle){
       }
       frame=basis;
     }
-    obstacle(x,z,d+2,w+1,y+h+(kind==='turret'?10:sal?5.3:hr+.5));
+    if(salto){
+      for(const side of [-1,1]){
+        b(side*2.34,5.92,d/2+.22,.5,12.1,.81,cream)
+        add(P,side*2.34,12.76,d/2+.22,.83,1.94,.83,stone)
+        for(let i=0;i<5;i++)b(side*(2-i*.41),11.62+i*.34,d/2+.34,.51,.84,.69,stone)
+      }
+      b(0,4.11,9.45,5.76,.27,2.66,cream)
+      for(let j=-3;j<=3;j++)b(j*.79,5.22,10.61,.095,2.16,.095,cream)
+      for(let j=0;j<13;j++){
+        const a=(j+.5)*pi/13
+        b(2.54*Math.cos(a),6.23+1.59*Math.sin(a),9.43,.71,.17,2.68,cream,0,a-pi/2)
+      }
+    }
+    obstacle(x,z,d+2,w+1,y+h+(kind==='turret'||salto?10:sal?5.3:hr+.5));
     if(!getxo)obstacle(x,z,lawn,span,y+1);
   }
   villa(-186,241,'Salazar',true);
-  villa(-227,-300,'turret',true);
+  villa(-227,-300,'Salto',true);
   villa(-229,-355,'Saltillo',true);
-  villa(-248,-452,'turret',true);
+  // Timber beach pavilion on the town side of the bathing cabins.
+  const deck=ground(-152,-257)+1.85
+  place(-152,deck,-257,pi/2)
+  b(0,-.22,0,52,.47,10,wood)
+  for(let x=-25;x<=25;x+=2.5){
+    for(const z of [-4.5,4.5])b(x,-1.65,z,.29,3.5,.29,wood)
+    b(x,1.48,4.66,.19,3.12,.2,cream)
+    b(x,.49,4.65,2.48,.9,.16,stone)
+    b(x,1.14,4.66,2.48,.11,.28,cream)
+  }
+  b(0,1.56,-1.7,51,3.12,6.31,stone)
+  for(let i=-9;i<=9;i++){
+    b(i*2.61,1.58,1.52,1.8,2.69,.17,glass)
+    b(i*2.61,1.58,1.62,.086,2.69,.14,cream)
+  }
+  b(0,3.09,0,52.5,.25,10.65,cream)
+  add(H,0,3.21,0,11,1.95,53,slate,pi/2)
+  for(const s of [-1,1])add(P,20.9*s,4.42,0,11,3.2,11,slate)
+  obstacle(-152,-257,11,53,deck+6.2)
+  for(let i=0;i<9;i++)b(15,.04-.21*i,5.19+i*.4,3.87,.26,.48,wood)
   finish();
   // Sandy thoroughfares on the level Las Arenas bank, feeding villa gates.
   place(0,3,0);

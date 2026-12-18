@@ -249,7 +249,7 @@ export function terrain(scene){
         const v=spare
         const wiggle=30*noise(x/101,z/64)+16*noise(x/27,z/25)+6*noise(x/11,z/16)
         const farm = s(west?156:190,west?292:359,abs(x)+wiggle)
-        const green=max(farm,s(422,554,z+wiggle),s(-53,39,a+wiggle*.43)*s(9,45,d))
+        const green=max(farm, s(137,163,abs(x))*(1-s(110,126,z)),s(422,554,z+wiggle),s(-53,39,a+wiggle*.43)*s(9,45,d))
         const tone=clamp(.41+.47*noise(x/109,z/134)+.27*noise(x/48,z/51)+.19*noise(x/21,z/24)+.14*noise(x/13,z/11))
         const far=s(355,970,r)
         const sand=s(0,42,a)*(1-s(west?325:409,west?445:534,a))
@@ -389,7 +389,7 @@ function populate(scene,rand,field){
     for(let i=0;i<5;i++){
       const z=z0+between(-12,12)
       const x=mix(beachEnd(z)-9,-211,clamp(f+between(-.27,.27)))
-      if(ground(x,z)<6)continue
+      if(ground(x,z)<6||(-223<x&&x< -204&&z< -278&&z> -378))continue
       const scale=between(.42,1.03)
       if(i<3)tree(x,z,scale,rand()<.12)
       const r=between(1.6,4.4)

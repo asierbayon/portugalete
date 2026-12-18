@@ -249,7 +249,7 @@ export function harbour(scene,ground,obstacle) {
 
   // Bathing cabins on the receding sandy shore.
   for(let i=0;i<35;i++){
-    let z=-253-i*5.57
+    let z=-292-i*3.52
     let x=beachEnd(z)*.57+beachStart(z)*.43+2*Math.sin(i*1.7),y=ground(x,z)
     let paint=[tile,blue,sea,0xd18c34,blue][Math.floor(i/2)%5]
     origin(x,y,z,.22+.12*Math.sin(i))
