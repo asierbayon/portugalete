@@ -1,4 +1,4 @@
-import {loadingCrew} from './loaders.js'
+import {loaders} from './loaders.js'
 import {tram,oreTrain} from './traffic.js'
 import {trackX} from './railway.js'
 import * as T from './three.js'
@@ -543,14 +543,10 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
       if(i>=8&&j%5===1){
         const reach=i===8?16.7:17.5
         chutes.push({x:x+(X-x)*u,z:z+(Z-z)*u,a,deck,reach})
-        const mid=-1.76-reach*.466
-        b(mid,-4.16,v,reach,.48,2.63,wood,0,.37)
-        for(const s of [-1,1])b(mid,-3.57,v+s*1.31,reach,1.11,.21,iron,0,.37)
-        obstacle(x+(X-x)*u+mid*Math.cos(a),z+(Z-z)*u-mid*Math.sin(a),reach,3,y-1,a)
       }
     }
   }
-  loadingCrew(scene,obstacle,chutes,walkways)
+  loaders({scene,obstacle,place,b,add,S,cylinder},chutes,walkways)
   oreTrain(scene,obstacle,ore.map(([x,z])=>[x,18.785,z]))
   finish()
 }

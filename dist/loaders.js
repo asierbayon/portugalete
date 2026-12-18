@@ -29,16 +29,15 @@ function signal(t,lift){
   }
 }
 
-export function loadingCrew(scene,obstacle,chutes,walkways){
-  const posts=[chutes[0],chutes[3]].map((chute,i)=>({...chute,p:worker(i)}))
+function loadingCrew(scene,obstacle,posts,walkways){
   const patrols=walkways.map((way,i)=>({...way,p:worker(i+2),move:movingObstacle(obstacle,.8,.8)}))
   for(const {x,z,deck,a} of posts)
     obstacle(x-1.91*cos(a),z+1.91*sin(a),.85,1.1,deck+2.9,a)
 
   movingParts(scene,'La Benedicta • cargadores',(t,parts)=>{
     for(const [i,{x,z,a,deck,p}] of posts.entries()){
-      const phase=t+i*5
-      const lift=.5+.5*sin(phase*2.3)
+      const phase=shiftTime(t,i)
+      const lift=.12+.76*opening(phase)+.11*sin(phase*3.77)
       parts.place(x-1.91*cos(a),deck,z+1.91*sin(a),a-PI/2)
       walker(parts,p,.015*lift,.08,0,.67*sin(phase*.93),.12*sin(phase),signal(phase,lift))
     }
@@ -52,5 +51,123 @@ export function loadingCrew(scene,obstacle,chutes,walkways){
       walker(parts,p,.034*pace*cos(step)**2,.34*pace*sin(step),.11*pace*cos(step)*cos(turn),
         .49*sin(t*1.1+i),.06*cos(t+i))
     }
+  })
+}
+
+// Distances run out from the track towards the river (local -X).
+const angle=.37,c=cos(angle),s=sin(angle),gate=3.55
+const wood=0x5f4133,iron=0x3b3733,paint=0xe6cd98
+const ore=[0x8b4329,0x623024,0x994e32,0x59342b,0xb06039]
+const cycle=10
+// Start mid-discharge, with the other crew half a cycle behind.
+const shiftTime=(t,i)=>t+3.6+i*cycle/2
+function opening(t){
+  const u=t%cycle
+  const f=Math.max(0,Math.min(1,u/.6,(cycle/2-u)/.6))
+  return f*f*(3-2*f)
+}
+
+function chute({place,b,obstacle},{x,z,a,reach,mid},active){
+  place(x,0,z,a)
+  b(-mid,14.44,0,reach,.48,2.63,wood,0,angle)
+  b(-1.94,8.47,0,.61,.54,2.79,wood)
+  const rise=14.44+(mid-13.1)*s/c-.29-8.47,run=13.1-1.94
+  for(const side of [-1,1]){
+    b(-mid,15.03,side*1.31,reach,1.11,.21,iron,0,angle)
+    // Braced timber underneath the projecting trough.
+    b(-1.94-run/2,8.47+rise/2,side*1.09,Math.hypot(run,rise),.31,.28,wood,0,-Math.atan2(rise,run))
+    if(active)b(-gate,17.97,side*1.19,.28,2.54,.26,iron)
+  }
+  obstacle(x-mid*cos(a),z+mid*sin(a),reach,3,17.6,a)
+  if(active){
+    obstacle(x-gate*cos(a),z+gate*sin(a),.38,2.74,19.36,a)
+    b(-gate,19.22,0,.32,.25,2.74,wood)
+    b(-2.87,17.86,0,.64,1.29,2.41,0x281e1a)
+  }
+}
+
+// Moored lighters. The hold is open between two short planked decks.
+function lighter({place,b,add,S,cylinder,obstacle},{x,z,a,lip},index){
+  const center=lip+9, X=x-center*cos(a),Z=z+center*sin(a)
+  place(X,0,Z,a)
+  const hull=index?0x2c4541:0x273746
+  b(0,.32,0,8.05,1.26,15.86,hull)
+  b(0,.98,0,7.56,.16,14.43,0x422b21)
+  for(const k of [-1,1]){
+    b(k*3.93,1.34,0,.39,1.98,16,hull)
+    b(k*4.13,1.92,0,.065,.19,16,paint)
+    b(k*4.07,.28,0,.18,.62,16,0x9e4431)
+    b(k*3.93,2.36,0,.52,.15,16,wood)
+    for(let j=-3;j<=3;j++)b(k*3.67,1.64,j*2,.19,1.29,.22,wood)
+    b(0,1.53,k*7.21,7.76,1.54,.29,hull)
+    for(let j=0;j<10;j++){
+      const w=7.95-.38*j
+      b(0,1.04,k*(7.55+j*.38),w,2.18,.4,hull)
+      b(0,2.16,k*(7.55+j*.38),w,.13,.36,j%2?0x915e3e:0x805138)
+    }
+    for(const side of [-1,1]){
+      const yaw=-k*side*Math.atan(.5)
+      b(side*3.12,1.34,k*9.74,.41,1.98,4.16,hull,yaw)
+      b(side*3.33,1.92,k*9.84,.073,.19,4.22,paint,yaw)
+      b(side*3.12,2.36,k*9.74,.52,.15,4.24,wood,yaw)
+      cylinder(side*1.43,2.49,k*9.11,.33,.57,iron)
+      cylinder(side*1.43,2.78,k*9.11,.49,.12,iron)
+    }
+    b(0,2.29,k*11.48,4.76,.31,.33,wood)
+    b(0,1.17,k*11.47,4.78,2.05,.27,hull)
+    b(0,1.92,k*11.62,4.84,.19,.075,paint)
+  }
+  for(let j=-2;j<=2;j++){
+    add(S,0,1.07,2.62*j,7.92,j===0?3.62:2.54,5.75,ore[1],0)
+    for(let k=-2;k<=2;k++){
+      const h=2.5-.42*Math.abs(k)-.29*Math.abs(j)
+      add(S,k*1.29,h,j*2.6+.31*sin(7*k),1.82,1.18,2.65,ore[(j+2*k+10)%5],k*.29)
+    }
+  }
+  obstacle(X,Z,8.35,23.5,3.15,a)
+}
+
+// Release each batch through a rising gate. Integrate downhill acceleration
+// along the boards, then carry the exit velocity into the free fall.
+function unload({place,add,b},stone,{x,z,a,mid,lip},t){
+  place(x,0,z,a)
+  const lift=opening(t)
+  b(-gate,17.72+lift*.99,0,.18,1.28,2.24,0x954229)
+  for(const k of [-1,1])b(-gate-.11,17.72+lift*.99,k*.77,.09,1.29,.16,iron)
+  const travel=(lip-gate)/c
+  for(let i=0;i<108;i++){
+    const age=(t%cycle)-.4-i/27
+    const lane=sin(i*17.03),size=.29+.18*cos(7*i)**2
+    const speed=1.9+.48*sin(i*9),accel=2.52
+    const exit=Math.sqrt(speed*speed+2*accel*travel)
+    const slide=Math.min(Math.max(0,age),(exit-speed)/accel)
+    const fall=Math.max(0,age-slide)
+    const run=slide*(speed+.5*accel*slide)+fall*exit
+    const r=gate+c*run
+    const y=14.44+(mid-r)*s/c+.26+size*.42-4.905*fall*fall
+    // Stow inactive instances inside the hopper to keep the batch size fixed.
+    if(age<0||y<2){
+      add(stone,-2.83,17.68,0,.1,.1,.1,ore[i%5])
+    }else{
+      add(stone,-r,y,lane*(.83+fall*.78),size,size*.86,size*1.24,ore[i%5],i+age*3,run/size)
+    }
+  }
+}
+
+export function loaders(kit,chutes,walkways){
+  const {scene,obstacle,S}=kit,posts=[]
+  for(const station of chutes){
+    const mid=1.76+station.reach*c*.5
+    const site={...station,mid,lip:mid+station.reach*c*.5}
+    const active=station===chutes[0]||station===chutes[3]
+    chute(kit,site,active)
+    if(active){
+      lighter(kit,site,posts.length)
+      posts.push({...site,p:worker(posts.length)})
+    }
+  }
+  loadingCrew(scene,obstacle,posts,walkways)
+  movingParts(scene,'La Benedicta • descarga',(t,parts)=>{
+    posts.forEach((post,i)=>unload(parts,S,post,shiftTime(t,i)))
   })
 }
