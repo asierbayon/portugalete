@@ -72,13 +72,23 @@ export function bathers(scene,ground){
       cap:pick([linen,0xab4232,navy,0x563c2d,sand]),scale:.89+.18*rand(),phase:rand()*PI*2}
   }
   function head(p,y,z,hat){
-    form(ball,p.skin,0,y,z,.255,.311,.27)
-    form(ball,p.skin,0,y-.013,z+.131,.051,.075,.055)
-    form(ball,p.cap,0,y+.086,z-.023,.284,.21,.294)
+    const hair=p.phase<2?0x673e28:0x35251f
+    form(ball,p.skin,0,y,z,.264,.333,.293)
+    form(ball,p.skin,0,y-.013,z+.124,.058,.075,.064)
+    for(const side of [-1,1]){
+      form(ball,navy,side*.047,y+.014,z+.111,.029,.039,.028)
+      form(ball,p.skin,side*.109,y-.014,z,.05,.084,.06)
+    }
+    form(ball,hat&&p.phase<2?hair:0x904837,0,y-.057,z+.113,.091,.026,.029)
+    form(ball,hat?hair:p.cap,0,y+.088,z-.023,.303,.221,.309)
     if(hat){
-      form(rod,sand,0,y+.12,z,.61,.046,.61)
+      form(ball,hair,0,y+.013,z-.093,.238,.225,.176)
+      form(rod,sand,0,y+.12,z,.61,.034,.61)
       form(rod,sand,0,y+.198,z,.36,.157,.36)
-      form(rod,p.suit,0,y+.168,z,.36,.052,.36)
+      form(rod,p.suit,0,y+.168,z,.365,.045,.365)
+      for(const side of [-1,1])form(ball,p.suit,side*.051,y+.164,z-.167,.155,.097,.094)
+    }else{
+      form(rod,p.cap===linen?navy:linen,0,y+.069,z-.017,.309,.033,.315)
     }
   }
   function person(p,seated,dressed,gesture,t=0){
@@ -91,17 +101,31 @@ export function bathers(scene,ground){
       limb(dressed?suit:skin,knee,ankle,.124)
       form(ball,dressed?navy:skin,ankle[0],.069,ankle[2]+.065,.148,.113,.28)
       const arm=[s*.205,shoulder,0]
-      const lift=gesture==='catch'?.74+.24*cos(t):gesture==='wave'&&s===1?.81+.17*sin(3*t):
+      const lift=gesture==='catch'?.74+.24*cos(t):
         gesture==='chat'?.22+.22*sin(1.84*t+s)*(.6+.4*cos(t*.65)):0
-      const elbow=[s*(.264+.09*lift),shoulder-.294+.46*lift,.08+.12*lift]
-      const hand=[s*(.237-.112*lift)+(gesture==='wave'&&s===1?.16*sin(t*5):0),shoulder-.446+.89*lift,.22+.07*lift]
-      limb(shirt,arm,elbow,.142);limb(skin,elbow,hand,.1)
+      const wave=gesture==='wave'&&s===1
+      const elbow=wave?[.463,shoulder+.133,.11]:
+        [s*(.264+.09*lift),shoulder-.294+.46*lift,.08+.12*lift]
+      const angle=.112+.51*sin(5*t)
+      const hand=wave?[elbow[0]+.249*sin(angle),elbow[1]+.249*cos(angle),.145]:
+        [s*(.237-.112*lift),shoulder-.446+.89*lift,.22+.07*lift]
+      limb(shirt,arm,elbow,.142)
+      limb(dressed?shirt:skin,elbow,hand,.1)
+      const cuff=dressed?hand:elbow,from=dressed?elbow:arm
+      limb(dressed?suit:linen,from.map((v,i)=>v+.82*(cuff[i]-v)),cuff,dressed?.107:.146)
       form(ball,skin,...hand,.116,.148,.119)
     }
     if(dressed&&p.phase>3&&!seated)form(skirt,suit,0,.595,0,.79,.975,.69)
     form(rod,shirt,0,pelvis+.25,0,.43,.6,.29)
     form(ball,shirt,0,shoulder-.045,0,.569,.25,.32)
-    for(const dy of [.129,.33,.432])form(rod,dressed?suit:linen,0,pelvis+dy,0,.433,.052,.297)
+    if(dressed){
+      form(rod,suit,0,pelvis+.116,0,.45,.079,.316)
+      for(const s of [-1,1])limb(suit,[s*.138,shoulder,.112],[0,shoulder-.128,.157],.044)
+      form(ball,p.cap,0,shoulder-.145,.158,.082,.099,.063)
+    }else{
+      const stripes=p.phase<3?[.107,.22,.333,.446]:[.107,.373]
+      for(const dy of stripes)form(rod,linen,0,pelvis+dy,0,.443,.053,.307)
+    }
     form(rod,skin,0,shoulder+.093,0,.14,.144,.138)
     head(p,shoulder+.216,.026+.038*cos(t*1.3),dressed)
   }
