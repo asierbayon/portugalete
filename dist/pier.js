@@ -1,5 +1,6 @@
 // Interpretive dock furniture for the 1900 iron training pier. Keeps the existing
 // five-metre bays, deck levels and tide gauge in harbour.js intact.
+import {hinge,movable,movingObstacle,onFrame,shuttle} from './motion.js'
 import * as T from './three.js'
 
 export function pier(scene,ground,register){
@@ -205,17 +206,36 @@ export function pier(scene,ground,register){
     bar(hemp,.027,[x,y+.41,z],[-77.42,4.16,z+.04])
   }
   for(const z of [-86,-135,-189])ring(-77.189,3.57,z)
+  // The deck stays baked. Each walker carries a small local mesh with
+  // joints cut at the hip, shoulder and neck as the triangles are emitted.
+  const fabric=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
+  function actor(name){
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(bin.p,3).setUsage(T.DynamicDrawUsage))
+    g.setAttribute('color',new T.Float32BufferAttribute(bin.c,3))
+    g.computeVertexNormals();g.computeBoundingSphere()
+    g.boundingSphere.radius+=.65
+    const mesh=movable(new T.Mesh(g,fabric))
+    mesh.name='Muelle de Hierro • '+name
+    scene.add(mesh)
+    return mesh
+  }
+  const cartRoute=t=>shuttle(t+4,10,.85,4,.88)
   // A small ship chandlery handcart and two oak casks.
   function supplies(x,z){
+    bin={p:[],u:[],c:[]}
+    const wheels=[]
     box(oak,x,3.497,z,1.07,.144,1.78)
     for(const a of [-1,1]){
       const X=x+.61*a
       for(let j=0;j<3;j++)box(0xa17c55,x+.512*a,3.65+j*.143,z,.069,.127,1.71)
+      const start=bin.p.length
       for(let j=0;j<14;j++){
         const p=i=>[X,3.43+.376*sin(tau*i/14),z+.376*cos(tau*i/14)]
         bar(iron,.047,p(j),p(j+1),-4)
         if(j%2)bar(oak,.034,[X,3.43,z],p(j),-4)
       }
+      wheels.push(hinge(bin.p,start,[X,3.43,z],[1,0,0]))
       bar(0x73573b,.054,[x+.435*a,3.58,z+.77],[x+.435*a,3.87,z+2.34])
     }
     for(const j of [-1,1]){
@@ -223,19 +243,32 @@ export function pier(scene,ground,register){
       pill(0xb78955,x,3.977,Z,.373,.789,10)
       for(const h of [3.677,4.197,4.331])pill(iron,x,h,Z,.387,.042,-10)
     }
-    obstacle(x,z,1.4,2.2,4.38)
+    const cart=actor('carretilla'),move=movingObstacle(register,1.4,3.34)
+    onFrame(scene,t=>{
+      const {turn,distance,travelled}=cartRoute(t)
+      cart.rotation.y=turn
+      cart.position.set(-80.38,0,-244+distance)
+      move(cart.position.x,cart.position.z,4.38,turn)
+      for(const rotate of wheels)rotate(cart.geometry.attributes.position,travelled/.376)
+    })
   }
-  supplies(-80.89,-103)
+  supplies(0,-1.04)
   // Visitors and anglers. Coordinates below are relative to the top of the walkway.
-  function visitor(x,z,dir,kind,coat,stride,scale=1){
+  function visitor(x,z,dir,kind,coat,walk,scale=1){
+    bin={p:[],u:[],c:[]}
+    const porter=kind==='porter',joints=[]
+    const pivot=(start,point,axis,angle)=>{
+      const rotate=hinge(bin.p,start,origin(...point),axis)
+      joints.push((position,q,swing)=>rotate(position,angle(q,swing)))
+    }
     const skin=pick([0xbb7a55,0xcf916d,0xd9a180]),hair=pick([0x43312a,0x251f20,0x65412c])
     const lady=kind==='parasol'||kind==='lady', fisher=kind==='angler', shoes=0x292323
     const trouser=lady?coat:pick([0x35424b,0x3a2a23,0x2a2b2d,0x594632])
     const brim=kind==='boater'||lady?0xd4ad70:fisher?0x3c3b33:0x322e2c
-    const origin=(side,y,f)=>[x+scale*(side*cos(dir)+f*sin(dir)),3.055+y*scale,z+scale*(f*cos(dir)-side*sin(dir))]
+    const origin=(side,y,f)=>[side*scale,3.055+y*scale,f*scale]
     const joint=(c,r,p,q)=>bar(c,r*scale,origin(...p),origin(...q),-6)
     const disc=(c,r,h,p)=>pill(c,...origin(...p),scale*r,h*scale,8)
-    const ball=(c,w,h,d,p)=>shape(-1,c,...origin(...p),w*scale,h*scale,d*scale,rotation.setFromAxisAngle(upright,dir))
+    const ball=(c,w,h,d,p)=>shape(-1,c,...origin(...p),w*scale,h*scale,d*scale)
     const section=(c,rows)=>{
       for(let n=0;n<rows.length-1;n++){
         const q=(j,[h,w,d,f=0])=>origin(w*cos(j*PI/4),h,f+d*sin(j*PI/4))
@@ -243,14 +276,16 @@ export function pier(scene,ground,register){
       }
     }
     for(const a of [-1,1]){
-      const toe=a*stride
-      const foot=[a*.109,.086,toe],knee=[a*.09,.488,.028+toe*.55]
-      ball(shoes,.074,.067,.147,[a*.109,.066,toe+.046])
+      const start=bin.p.length
+      const foot=[a*.109,.086,0],knee=[a*.09,.488,.028]
+      ball(shoes,.074,.067,.147,[a*.109,.066,.046])
       if(!lady){joint(trouser,.086,foot,knee);joint(trouser,.108,knee,[a*.08,.923,0])}
+      if(walk)pivot(start,[a*.08,.923,0],[1,0,0],(q,swing)=>-a*swing)
     }
     if(lady)section(coat,[[.109,.337,.361,-.037],[.52,.238,.243,-.039],[1.03,.149,.134]])
     section(coat,[[lady?.93:.709,.197,.14],[1.073,lady?.14:.184,.125],[1.345,.219,.154,.016],[1.423,.091,.097,.012]])
     disc(0xf3e7ca,.105,.086,[0,1.44,.016])
+    const head=bin.p.length
     ball(skin,.104,.153,.121,[0,1.573,.029])
     ball(hair,.116,.131,.099,[0,1.613,-.012])
     ball(skin,.035,.033,.036,[0,1.568,.14])
@@ -258,13 +293,18 @@ export function pier(scene,ground,register){
     disc(brim,lady?.157:.127,.108,[0,1.735,.02])
     disc(lady?0x85402f:0x212629,lady?.168:.13,.032,[0,1.716,.02])
     if(lady)ball(0xc6a170,.10,.066,.057,[.129,1.786,.08])
+    pivot(head,[0,1.44,.016],[0,1,0],q=>.45*sin(q))
+    const arms=bin.p.length
     for(const a of [-1,1]){
+      const start=bin.p.length
       const parasol=kind==='parasol'&&a===1
-      const elbow=[a*.253,1.103,parasol?.075:fisher?.111:-stride*a*.39]
-      const hand=parasol?[.237,1.373,.166]:fisher?[a*.073,1.134,.37+a*.079]:[a*.252,.857,.084-stride*a*.86]
+      const elbow=[a*.253,1.103,parasol?.075:fisher?.111:porter?-.09:.026]
+      const hand=parasol?[.237,1.373,.166]:fisher?[a*.073,1.134,.37+a*.079]:porter?[a*.435,.815,-.12]:[a*.252,.857,.084]
       joint(coat,.079,[a*.174,1.34,0],elbow)
       joint(coat,.061,elbow,hand)
       ball(skin,.052,.072,.056,hand)
+      if(!parasol&&!fisher&&!porter)pivot(start,[a*.174,1.34,0],[1,0,0],
+        (q,swing)=>walk?a*1.21*swing:.22*sin(q*1.5+a)-.27)
     }
     if(kind==='parasol'){
       joint(bronze,.019,[.237,1.25,.166],[.285,2.312,.064])
@@ -279,24 +319,39 @@ export function pier(scene,ground,register){
       const tip=origin(0,2.43,3.61)
       joint(oak,.016,[0,1.068,.22],[0,2.093,2.43])
       joint(0x755233,.011,[0,2.093,2.43],[0,2.43,3.61])
-      bar(0xb9b19f,.005,tip,[tip[0]+.23,.01,tip[2]+.12],-3)
+      bar(0xb9b19f,.005,tip,[tip[0]+.23,-.69,tip[2]+.12],-3)
+      pivot(arms,[0,1.34,0],[1,0,0],q=>.096*sin(q)+.042*sin(q*3))
       disc(0x6f706a,.149,.311,[-.534,.153,-.09])
       disc(0x303b3c,.123,.014,[-.534,.318,-.09])
     }
-    obstacle(x,z,.46,.46,kind==='parasol'?5.44:4.89)
+    const mesh=actor(kind),move=movingObstacle(register,.46,.46)
+    onFrame(scene,t=>{
+      const q=t*(1.27+.21*cos(x))+z
+      const route=walk&&walk(t)
+      const angle=route?route.turn:dir
+      const swing=route ? .311*sin(route.travelled*5.71+x)*route.pace : 0
+      const reach=porter?1.42:0
+      const u=x+reach*sin(angle),v=z+(route?route.distance:0)+reach*cos(angle)-135
+      mesh.position.set(u,0,v)
+      mesh.rotation.y=angle
+      move(u,v,kind==='parasol'?5.44:4.94,angle)
+      for(const bend of joints)bend(mesh.geometry.attributes.position,q,swing)
+    })
   }
   const black=0x242635, cream=0xd6c5a1
-  visitor(-77.96,-141.32,1.69,'angler',0x4c493e,0)
-  visitor(-79.28,-133.33,2.78,'parasol',0x964a38,.14,.977)
-  visitor(-80.18,-132.99,3.1,'boater',black,.169,1.02)
-  visitor(-78.11,-115.1,1.16,'boater',cream,0)
-  visitor(-78.41,-114.16,1.973,'lady',0x454552,0,.96)
-  visitor(-78.21,-94.4,1.26,'angler',0x293642,0,.987)
-  visitor(-79.95,-84,-.236,'boater',0x423325,.213)
-  visitor(-79.11,-70,2.65,'parasol',cream,.065,.99)
-  visitor(-78.26,-163,1.52,'boater',0x383e46,0,1.04)
-  visitor(-80.34,-182,3.44,'lady',0x6c5150,.15)
-  visitor(-78.44,-194,1.62,'angler',0x5e5146,0)
+  const pair=t=>shuttle(t+21,16,1,2,.68)
+  visitor(-77.96,-141.32,1.69,'angler',0x4c493e)
+  visitor(-79.48,-142,0,'parasol',0x964a38,pair,.977)
+  visitor(-80.73,-141.66,0,'boater',black,pair,1.02)
+  visitor(-78.11,-115.1,1.16,'boater',cream)
+  visitor(-78.41,-114.16,1.973,'lady',0x454552,null,.96)
+  visitor(-78.21,-94.4,1.26,'angler',0x293642,null,.987)
+  visitor(-79.95,-91,0,'boater',0x423325,t=>shuttle(t+6,10,1.21,1.3,.6))
+  visitor(-79.35,-78,0,'parasol',cream,t=>shuttle(t+16,12,.82,2.7,.63),.99)
+  visitor(-78.26,-163,1.52,'boater',0x383e46,null,1.04)
+  visitor(-80.34,-191,0,'lady',0x6c5150,t=>shuttle(t+32,22,.97,2.1,.72))
+  visitor(-78.44,-194,1.62,'angler',0x5e5146)
+  visitor(-80.38,-109,0,'porter',0x445467,cartRoute)
   for(const [name,batch] of Object.entries(groups)){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(batch.p,3))

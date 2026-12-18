@@ -69,6 +69,7 @@ export function shuttle(time,length,speed,stop,ramp){
     length-speed*remaining*remaining/(2*ramp):speed*(t-ramp/2)
   const u=Math.max(0,(t-travel)/stop)
   return {distance:back?length-distance:distance,
+    travelled:Math.floor(time/half)*length+distance,
     pace:Math.min(1,t/ramp,remaining/ramp),
     turn:Math.PI*((back?1:0)+u*u*(3-2*u))}
 }

@@ -1,4 +1,5 @@
 import {bridge} from '../dist/bridge.js'
+import {pier} from '../dist/pier.js'
 import {town} from '../dist/town.js'
 import assert from 'node:assert/strict'
 import {Scene} from '../dist/three.js'
@@ -83,3 +84,30 @@ for(let t=0;t<260;t+=.5){
 }
 assert.ok(nearest>171&&nearest<180&&farthest>1200&&farthest<1260)
 console.log('Recorrido, gálibo, acoplamiento y chimenea del tren verificados.')
+
+const deck=new Scene()
+pier(deck,ground,()=>{})
+const visitors=deck.children.filter(m=>m.userData.moving)
+assert.equal(visitors.length,13)
+const cart=deck.getObjectByName('Muelle de Hierro • carretilla')
+const porter=deck.getObjectByName('Muelle de Hierro • porter')
+const poses=()=>visitors.map(m=>m.geometry.attributes.position.array.slice())
+const rest=poses()
+for(let t=.5;t<=70;t+=.5){
+  animate(deck,t)
+  assert.ok(Math.abs(cart.position.distanceTo(porter.position)-1.42)<1e-5)
+  assert.equal(cart.rotation.y,porter.rotation.y)
+  for(const [i,m] of visitors.entries()){
+    assert.ok(m.position.x>-82.55&&m.position.x< -77.45)
+    const p=m.geometry.attributes.position
+    if(t===.5)assert.notDeepEqual(p.array,rest[i])
+    if(m.name.endsWith('angler')){
+      let y=Infinity
+      for(let j=0;j<p.count;j++)y=Math.min(y,p.getY(j))
+      assert.ok(y<0)
+    }
+  }
+}
+animate(deck,0)
+assert.deepEqual(poses(),rest)
+console.log('Paseantes, aparejos y carretilla del muelle verificados.')
