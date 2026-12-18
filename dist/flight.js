@@ -623,7 +623,7 @@ function discover(){
   sound?.chime();try{localStorage.pt1900=JSON.stringify([...found])}catch{}
  }
 }
-const gpu=location.hash!=='#software'&&!!canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:false})
+const gpu=location.hash!=='#software'&&!!canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance',alpha:false})
 await skyPhoto.decode()
 ships(0);ferryX=ferry(0);view(0)
 let render

@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {flightScale} from './resolution.js'
+import {flightScale,sceneRatio} from './resolution.js'
 const vtx=`
 varying vec3 wp;
 void main(){
@@ -12,7 +12,9 @@ float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);ret
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 `
 export function sky(scene,camera,canvas,skyPhoto,fallback){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false})
+ // Geometry already gets up to 4× MSAA in frame. The canvas only displays
+ // a full-screen quad, so a second multisampled buffer would waste memory.
+ const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false})
  renderer.debug.onShaderError=fallback
  renderer.setClearColor(0xbddaf2)
  renderer.shadowMap.enabled=true
@@ -226,7 +228,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  const adapt=flightScale()
  let scale=1, prev=0, tick=0
  function resize(){
-  renderer.setPixelRatio(Math.min(1.8,devicePixelRatio,Math.sqrt(2500000/(innerHeight*innerWidth)))*scale)
+  renderer.setPixelRatio(sceneRatio(innerWidth,innerHeight,devicePixelRatio)*scale)
   renderer.setSize(innerWidth,innerHeight,false)
   renderer.getDrawingBufferSize(size)
   frame.setSize(size.x,size.y)
