@@ -11,10 +11,11 @@ import {sardineras} from '../dist/sardineras.js'
 import {animate} from '../dist/motion.js'
 import {tide} from '../dist/weather.js'
 import {bathers} from '../dist/bathers.js'
-import {shoreline,quayLevel,villas,torre,torrePoint,isabelon} from '../dist/santurce-plan.js'
+import {shoreline,quayLevel,villas,torre,torrePoint,isabelon,portPoint,portYaw} from '../dist/santurce-plan.js'
 import {santurceStreets} from '../dist/santurce-streets.js'
 import {marqueses,mac,ermita} from '../dist/mamariga.js'
 import {parish} from '../dist/san-jorge.js'
+import {dockBridge} from '../dist/docke.js'
 import {slipHeight} from '../dist/santurce-quay.js'
 import {huts,lisoHeight,pierEnd} from '../dist/lo-liso.js'
 const {sin,cos,abs,hypot,atan2}=Math
@@ -52,12 +53,12 @@ for(const [i,a] of houses.entries()){
 }
 const scene=new Scene(),bodies=[]
 terrain(scene)
-function obstacle(x,z,w,d,y,a=0){
+function obstacle(x,z,w,d,y,a=0,under=0){
   // Bound the three walking tests by the shore and the estate, while
   // retaining every rotated box that reaches across the boundary.
   const r=hypot(w/2+1.1,d/2+1.1)
   if(x+r>=-730&&x-r<=-499&&z+r>=-1390&&z-r<=-1200)
-    bodies.push([x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)])
+    bodies.push([x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a),under])
   return skip
 }
 landmarks(scene,ground,obstacle)
@@ -101,10 +102,10 @@ for(const {x,z} of houses){
 }
 const surfaceAt=scene.children.filter(m=>m.userData.walkway)
   .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
-assert.ok(abs(surfaceAt(-568,-1236)-quayLevel-.178)<.001)
-assert.equal(surfaceAt(-592,-1241),0,'dársena libre')
-for(let z=-1273;z<=-1216;z++)
-  assert.ok(abs(surfaceAt(-611-.45*(z+1274),z)-slipHeight(z))<.001,'cota de la rampa en '+z)
+assert.ok(abs(surfaceAt(...portPoint(41.4,15))-quayLevel-.178)<.001)
+assert.equal(surfaceAt(...portPoint(11,18)),0,'dársena libre')
+for(let v=.25;v<=29;v+=.25)
+  assert.ok(abs(surfaceAt(...portPoint(30.7,v))-Math.max(0,slipHeight(v)))<.001,'cota de la rampa en '+v)
 
 // Include the grounded launches and the fish sellers in the walking test.
 launches(scene,obstacle)
@@ -139,13 +140,33 @@ for(const route of [approach,[...approach].reverse()]){
 }
 console.log('Posición, orientación sureste, estatua central y acceso a pie de Casa Torre verificados.')
 for(const t of [0,120]){
-  pos.set(-609.5,slipHeight(-1274)+.32,-1274)
-  assert.equal(advance(t,1),true,'entrada al agua')
-  assert.ok(pos.z> -1212)
-  assert.equal(advance(t,-1),false,'salida del agua')
-  assert.ok(abs(pos.z+1274)<.01)
+  const [x,z]=portPoint(30.7,0)
+  pos.set(x,slipHeight(0)+.32,z)
+  assert.equal(advance(t,1,Math.PI-portYaw,1400),true,'entrada al agua')
+  assert.ok(hypot(pos.x-x,pos.z-z)>31)
+  assert.equal(advance(t,-1,Math.PI-portYaw,1400),false,'salida del agua')
+  assert.ok(hypot(pos.x-x,pos.z-z)<.01)
 }
 console.log('Calles, solares, desniveles y acceso a la rampa de Santurce en ambas mareas verificados.')
+
+// Walk down from the square, across the opening and up the other steps.
+// The very same crossing must also be open to a swimming bird underneath.
+const {start,end,y:deckY}=dockBridge,mid=(start+end)*.5
+for(const t of [0,120]){
+  const [x,z]=portPoint(0,-1.45)
+  pos.set(x,surfaceAt(x,z)+.32,z)
+  advance(t,1,Math.PI-portYaw,1490)
+  assert.ok(hypot(pos.x-x,pos.z-z)>34,'paso del Docke interrumpido en '+[pos.x,pos.z])
+  advance(t,-1,Math.PI-portYaw,1490)
+  assert.ok(hypot(pos.x-x,pos.z-z)<.01)
+  const [a,b]=portPoint(-7,mid),[u,v]=portPoint(0,mid)
+  assert.ok(abs(surfaceAt(u,v)-deckY)<.001)
+  assert.equal(surfaceAt(u,v,tide(t)+.05),0)
+  pos.set(a,tide(t)+.041,b)
+  assert.ok(advance(t,1,portYaw,610))
+  assert.ok(hypot(pos.x-a,pos.z-b)>14,'bocana del Docke cerrada')
+}
+console.log('El Docke a pie sobre la pasarela y a nado bajo el tablero, con ambas mareas.')
 
 // From the cabin square out over the bathing rocks, then ashore again.
 assert.equal(huts.length,6)
@@ -185,7 +206,8 @@ console.log('Casetas, acceso por el brazo de muelle y baños de Lo Liso en ambas
 const boats=scene.children.filter(m=>m.name==='Santurce • Lanchas amarradas')
 const crew=scene.getObjectByName('Santurce • Bogadores')
 const oars=scene.children.find(m=>m.name==='Santurce • Tripulación y remos'&&m.geometry.type==='BoxGeometry')
-assert.equal(boats.length,10)
+assert.equal(boats.length,20)
+assert.equal(scene.children.filter(m=>m.name==='Santurce • Lanchas varadas').length,7)
 const matrix=new Matrix4(),tip=new Vector3()
 let wet=false,dry=false
 for(let k=0;k<=480;k++){
@@ -193,7 +215,7 @@ for(let k=0;k<=480;k++){
   animate(scene,t)
   for(const boat of [crew,...boats])for(const end of [-1,0,1]){
     tip.set(0,0,end*4.35).applyMatrix4(boat.matrix)
-    assert.equal(surfaceAt(tip.x,tip.z),0,'lancha sobre tierra')
+    assert.equal(surfaceAt(tip.x,tip.z),0,'lancha sobre tierra en '+[t,boat.name,boats.indexOf(boat),tip.x,tip.z])
   }
   let count=0
   for(let i=0;i<oars.count;i++){
@@ -202,13 +224,13 @@ for(let k=0;k<=480;k++){
     if(abs(hypot(e[0],e[1],e[2])-.196*1.04)>.001)continue
     count++
     tip.set(0,0,.5).applyMatrix4(matrix)
-    assert.equal(surfaceAt(tip.x,tip.z),0,'remo sobre el muelle')
+    assert.equal(surfaceAt(tip.x,tip.z),0,'remo sobre el muelle en '+[t,tip.x,tip.z])
     if(tip.y<tide(t)-.06)wet=true
     if(tip.y>tide(t)+.16)dry=true
     for(const boat of boats){
       const dx=tip.x-boat.position.x,dz=tip.z-boat.position.z,a=boat.rotation.y
       assert.ok(abs(dx*cos(a)-dz*sin(a))>1.18||abs(dx*sin(a)+dz*cos(a))>4.5,
-        'remo en una lancha amarrada')
+        'remo en una lancha amarrada en '+[t,boats.indexOf(boat),tip.x,tip.z])
     }
   }
   assert.equal(count,6)

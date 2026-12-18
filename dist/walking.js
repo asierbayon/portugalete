@@ -13,8 +13,11 @@ export function walkingSurface(paving,ground){
    cells.get(key).push(i)
   }
  }
- return (x,z)=>{
-  const terrain=ground(x,z)
+ // An elevated footbridge can be crossed on foot or swum underneath.
+ const soffit=paving.userData?.underside
+ return (x,z,y=Infinity)=>{
+  const terrain=ground(x,z,y)
+  if(soffit&&y+.35<=soffit)return terrain
   const nearby=cells.get(cell(x)*4096+cell(z))
   if(nearby)for(const i of nearby){
    const dx=x-p[i],dz=z-p[i+2]

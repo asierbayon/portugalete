@@ -1,18 +1,19 @@
 import * as T from './three.js'
 import {bathingDeck,loLiso} from './lo-liso.js'
-import {quayLevel,shoreline} from './santurce-plan.js'
+import {docke} from './docke.js'
+import {quayLevel,shoreline,portPoint as at,portYaw} from './santurce-plan.js'
 import {waterfront} from './santurce-streets.js'
 const {hypot,atan2,cos,sin,PI}=Math
 const lip=quayLevel+.178
 // From the head of the slipway to its submerged foot. Boats can be drawn
 // up at the top, while the bottom steps in and out of the tide.
-export const slipHeight=z=>lip-(z+1274)*(lip+.19)/62
+export const slipHeight=v=>lip-v*(lip+.19)/29.5
 export const mole=[
-  [-618,-1274,-618,-1283],[-602,-1274,-602,-1283],
-  [-588,-1273,-587,-1282],[-581,-1271,-577,-1279],
-  [-575,-1267,-569,-1273],[-572,-1261,-564,-1264],
-  [-571,-1252,-563,-1252],[-572,-1230,-564,-1230],[-573,-1213,-565,-1213]
-]
+  [39,0,45.6,0],[39,12,45.6,12],[39,23,45.6,23],
+  [38.5,29,44.9,30.6],[36.7,33,42.1,36.6],
+  [33,36.5,36.8,41.7],[27.5,39,29.2,45.06],[20,40.22,20.4,46.5],[12,40.6,12,46.86]
+].map(([u,v,U,V])=>[...at(u,v),...at(U,V)])
+export const lamp=at(14.1,45.41)
 export function santurceQuay(kit){
   const {scene,ground,obstacle,place,add,b,rock,cylinder,finish,cutStone,coat,tree}=kit
   const buff=0xdac5a2,stone=0xab9271,wet=0x605c42,wood=0x69412b,iron=0x343537
@@ -85,16 +86,9 @@ export function santurceQuay(kit){
   }
   strip(mole.map(row=>[...row,lip]))
   bathingDeck(strip)
-  strip(waterfront.filter(([,z])=>z>=-1274&&z<=-1212).reverse()
-    .map(([x,z])=>[x,z,-603-(1274+z)*.45,z,slipHeight(z)]))
-  // Individual treads let the gull walk down to the water at low tide.
-  for(let j=0;j<22;j++){
-    const at=(u,v)=>[-569.8+u,lip-j*.174,-1213+v]
-    const z=j*.38
-    face(at(-2.74,z),at(-2.74,z+.38),at(2.74,z+.38),at(2.74,z))
-    face(at(-2.74,z+.38),at(2.74,z+.38),down(at(2.74,z+.38)),down(at(-2.74,z+.38)),true)
-    for(const u of [-2.74,2.74])face(at(u,z),at(u,z+.38),down(at(u,z+.38)),down(at(u,z)),true)
-  }
+  finish('Santurce • Muro de la ribera')
+  docke(kit,strip)
+  strip([0,10,20,29.5].map(v=>[...at(22.5,v),...at(39,v),slipHeight(v)]))
   const surface=new T.MeshLambertMaterial({map:cutStone.map,color:0xd4be9e,side:T.DoubleSide})
   for(const [positions,uv,name,walkway] of [[top,texture,'Rampa y muelle',true],[sides,sideTexture,'Escollera',false]]){
     const g=new T.BufferGeometry()
@@ -131,35 +125,50 @@ export function santurceQuay(kit){
     }
   }
   // Ladder and oak rubbing posts on the sheltered face.
-  for(const z of [-1250,-1242,-1225,-1216]){
-    place(-571-(z+1252)/39-.29,0,z)
+  for(const u of [13.53,17.1,21.5,25.8]){
+    const v=40.26+(20-u)*(u<20?.048:.163)
+    place(...xyz(u,0,v-.22),portYaw)
     b(0,1.38,0,.362,4.36,.34,wood)
     for(const y of [.75,2.9])b(0,y,0,.407,.169,.385,iron)
   }
-  place(-572,0,-1237,-PI/2)
+  function xyz(u,y,v){
+    const [x,z]=at(u,v)
+    return [x,y,z]
+  }
+  place(...xyz(22.8,0,39.82),portYaw+PI-.16)
   for(const s of [-1,1]){
     b(s*.39,1.95,.27,.076,4.42,.08,iron)
     b(s*.39,4.1,-.15,.08,.077,.9,iron)
   }
   for(let k=0;k<14;k++)b(0,.21+.29*k,.27,.83,.069,.068,iron)
   // Wood-framed shelter for the harbour watch and an oil lantern.
-  place(-566.8,lip,-1258,-1.53)
+  place(...xyz(41.37,lip,29.7),portYaw-PI/2+.17)
   b(0,.56,0,2.27,1.14,1.97,0xe4d6b8)
   b(0,1.63,0,2.11,1.24,1.84,0x56717b)
   for(let j=-2;j<=2;j++)for(const k of [-1,1])b(j*.54,1.71,k*.968,.089,1.24,.102,buff)
   for(const s of [-1,1])b(0,2.54,s*.61,2.81,.159,1.42,0x774636,0,0,s*.46)
   b(0,2.83,0,2.83,.16,.23,0x94523d)
-  obstacle(-566.8,-1258,2.69,2.8,lip+2.93)
-  place(-567.1,lip,-1215)
+  obstacle(...at(41.37,29.7),2.69,2.8,lip+2.93,portYaw+.17)
+  place(lamp[0],lip,lamp[1])
   cylinder(0,2.81,0,.132,5.7,iron)
   cylinder(0,5.75,0,.59,.19,iron)
   cylinder(0,6.11,0,.42,.69,0xffdea3)
   cylinder(0,6.51,0,.63,.16,iron)
-  perches.push({x:-567.1,z:-1215,y:lip+6.59})
-  obstacle(-567.1,-1215,.35,.35,lip+6.6)
+  perches.push({x:lamp[0],z:lamp[1],y:lip+6.59})
+  obstacle(...lamp,.35,.35,lip+6.6)
+  // An old gun barrel served as a bollard in Ángel Velasco's 1891 view.
+  const cannon=at(12.91,41.74)
+  place(cannon[0],lip,cannon[1])
+  b(0,.104,0,.93,.218,.83,stone)
+  for(const [y,w,h] of [[.26,.57,.165],[.68,.422,.885],[.52,.48,.081],[.94,.482,.09],[1.12,.56,.18]])
+    cylinder(0,y,0,w,h,iron)
+  cylinder(0,1.215,0,.28,.018,0x191d19)
+  for(let i=0;i<4;i++)cylinder(0,.35+i*.065,0,.509,.062,0xb18c5d)
+  obstacle(...cannon,.54,.54,lip+1.23)
+  perches.push({x:cannon[0],z:cannon[1],y:lip+1.23})
   // Pollarded plane trees line the walk above the reefs.
   for(const [x,z] of [[-622,-1159],[-611,-1154],[-601,-1149],[-590,-1144],
-    [-653,-1227],[-679,-1236],[-674,-1255],[-641,-1270],[-616,-1318],[-606,-1315]]){
+    [-658.6,-1212.1],[-679,-1236],[-675,-1256],[-650,-1273.8],[-616,-1318],[-606,-1315]]){
     place(x,ground(x,z),z)
     tree(0,0,0,5.25+.62*sin(z))
     obstacle(x,z,1.7,1.7,ground(x,z)+5.48)

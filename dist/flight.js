@@ -6,7 +6,7 @@ import {murrieta,mayor,virgen,climb} from './santurce-streets.js'
 import {mole} from './santurce-quay.js'
 import {ridgeTrails} from './serantes-plan.js'
 import {album,keepsakes,photoFor} from './album.js'
-import {townAt} from './santurce-plan.js'
+import {townAt,portPoint} from './santurce-plan.js'
 import {neighbours} from './neighbours.js'
 import {lamps} from './lamps.js'
 import {soundscape} from './sound.js'
@@ -114,13 +114,13 @@ const points=[
   'Plano y descripción del fuerte · Gobierno Vasco (PDF)','https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=4','fuerte'],
  ['Torreón del Serantes',-2335,-3121,14,'Desde la azotea se divisa el Abra y la entrada de la ría. Rodea la torre para encontrar la puerta elevada. Los vigías podían retirar la escala de madera que daba acceso al primer piso.',[-2327,464,-3100,-.367,-.458],
   'Planos originales del torreón y fotografía de 1934 (PDF)','https://www.contratacion.euskadi.eus/webkpe00-kpeperfi/es/contenidos/anuncio_contratacion/expjaso11298/es_doc/adjuntos/otros1.pdf#page=7','serantes'],
- ['Puerto de Santurce',-615,-1240,49,'El agua llegaba hasta la plaza. Busca la rampa de las lanchas en el rincón del muelle, bajo la iglesia de San Jorge. Más allá de los arrecifes de Los Palos se distingue el Muelle de Hierro de Portugalete.',[-513,44,-1141,-.801,-.38],
+ ['Puerto de Santurce',-635,-1262,42,'El agua llegaba hasta la plaza. Busca la rampa de las lanchas en el rincón del muelle, bajo la iglesia de San Jorge. Más allá de los arrecifes de Los Palos se distingue el Muelle de Hierro de Portugalete.',[-571,44,-1203,-.824,-.407],
   'El puerto, las lanchas y el arrecife hacia 1900','https://elbolintxies.wordpress.com/2015/11/27/santurtzi-1900-los-pares-estereoscopicos-de-un-fotografo-anonimo/','santurce'],
  ['San Jorge y la plaza del Concejo',-663,-1293,27,'Sigue las columnas del pórtico hasta la torre. Sus cuatro relojes marcan la misma hora que el de Santa María. La casa blanca de dos pisos con balcón corrido es el antiguo ayuntamiento de 1827.',[-635,23,-1223,-.38,-.22],
   'El pórtico de San Jorge en los planos de 1882','https://elbolintxies.wordpress.com/2017/10/20/la-reforma-del-portico-de-san-jorge-de-1882/','san-jorge'],
  ['Avenida de Cristóbal Murrieta',-668,-1185,25,'La calle del Barrio Nuevo tomó el nombre de Cristóbal Murrieta en 1899. Desde la fonda de León puedes seguir el camino de la costa hacia Peñota o adentrarte en las callejas de La Chicharra.',[-622,18,-1228,-2.324,-.36],
   'Un paseo por el Santurce de fines del siglo XIX','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','murrieta'],
- ['Las sardineras',-639,-1226,12,'Las lanchas desembarcaban la pesca junto a la rampa del puerto. Fíjate en el rodete de tela sobre el que las sardineras apoyan la cesta. Tras la venta, sigue los paños de red tendidos en el muro del muelle.',[-627,5.1,-1210,-.645,-.245],
+ ['Las sardineras',-619.7,-1267.5,10,'Las lanchas desembarcaban la pesca junto a la rampa del puerto. Fíjate en el rodete de tela sobre el que las sardineras apoyan la cesta. Tras la venta, sigue los paños de red tendidos en el muro del muelle.',[-631.6,6.78,-1254.5,.74,-.257],
   'Cesta de sardinera · Museotik, Gobierno Vasco','https://museotik.euskadi.eus/titulo-cesta-de-sardinera/objeto-cesta/museotik-ca-177767/webmus00-contenedor/es/','sardineras'],
  ['Palacio de Casa Torre',-711.65,-1380,22,'La fachada mira al sureste. Sube entre los dos leones y sigue el paseo que rodea la estatua hasta la puerta central. Sobre la esquina que da a la calle Mayor asoma el escudo de los Hormaza.',[-693.55,10.8,-1336,-.398,-.158],
   'Planta y fachada sureste del palacio · Gobierno Vasco (PDF)','https://www.euskadi.eus/bopv2/datos/2011/11/1105332a.pdf#page=4','casa-torre'],
@@ -147,7 +147,11 @@ const points=[
  ['Casa de Isabelón',-602.6,-1347.1,15,'El mirador de madera ocupa tres plantas en la esquina de la casa de Juan de la Quintana. Desde sus cristales se ven el puerto y el paseo de Lo Liso. Por detrás se entra en la plaza de la Constitución.',[-562,13.61,-1313,-.872,-.082],
   'La casa de la Portalada de la Ribera en las primeras fotografías','https://santurtzihistorianzehar.net/la-casa-isabelon/','isabelon'],
  ['Los baños de Lo Liso',-575,-1339,20,'Las seis casetas tienen ruedas de madera para retirarlas con la marea. Al pie del paseo, varios pasos de piedra atraviesan las peñas. Sigue la rampa hasta entrar en el agua junto a los bañistas.',[-540,9.45,-1322,-1.124,-.234],
-  'El plano de 1877 y las casetas de baño de Lo Liso','https://elbolintxies.wordpress.com/2022/11/02/las-casetas-de-banos-de-lo-liso/','lo-liso']
+  'El plano de 1877 y las casetas de baño de Lo Liso','https://elbolintxies.wordpress.com/2022/11/02/las-casetas-de-banos-de-lo-liso/','lo-liso'],
+ ['El Docke',-654,-1243,13,'Desde la plaza, baja al muro que separa las dos dársenas. Las lanchas entraban en el Docke por la abertura bajo la pasarela. En 1905 se rellenó esta pequeña dársena para ampliar la plaza.',[-676.7,14.5,-1237.2,1.293,-.386],
+  'Las lanchas y la pasarela en las fotografías y el plano de 1888','https://elbolintxies.wordpress.com/2025/12/22/el-doque-y-el-ayuntamiento-en-construccion-una-fotografia/','docke'],
+ ['El cañón del muelle',-617.35,-1241.61,5,'Fíjate en la boca redonda del hierro junto al farol. Los mareantes aprovecharon un antiguo cañón para amarrar las lanchas. Enfrente se ve la rampa donde se sacaban las embarcaciones para repararlas.',[-625.1,6.25,-1238.3,1.17,-.223],
+  'El puerto y el cañón en el fotograbado de Ángel Velasco de 1891','https://elbolintxies.wordpress.com/2018/02/06/nuestra-imagen-el-antiguo-puerto-pesquero-en-1891/','canon']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -481,7 +485,7 @@ $('#sound').onclick=e=>{
  $('#sound').setAttribute('aria-label',sound.enabled?'Desactivar el sonido':'Activar el sonido')
 }
 function floorAt(x,z,y,space){
- let h=max(surfaceAt(x,z),tide(time))
+ let h=max(surfaceAt(x,z,y),tide(time))
  if(abs(z)<6){
   if(y>42&&abs(x)<82)h=max(h,48.5+14.85*(x/80)**2)
   if(abs(x-ferryX)<6)h=max(h,7)
@@ -511,7 +515,7 @@ function steer(current,target,response,dt){
 // Regular walking needs solid terrain. Masts, ridge lines and rails have
 // their own contact points, separate from the padded flight obstacles.
 function landingHeight(x,z,y){
- const surface=surfaceAt(x,z)
+ const surface=surfaceAt(x,z,y)
  return surface>tide(time)+.04&&floorAt(x,z,y)<=surface+.01?surface+standingHeight:null
 }
 function walk(dt,forward,side){
@@ -524,7 +528,7 @@ function walk(dt,forward,side){
  const dry=landingHeight(pos.x,pos.z,pos.y)
  if(swimming&&dry!==null){
   swimming=false;pos.y=dry
- }else if(surfaceAt(pos.x,pos.z)<=sea+.04)swimming=true
+ }else if(surfaceAt(pos.x,pos.z,pos.y)<=sea+.04)swimming=true
  if(swimming)pos.y=sea+.041+.013*sin(time*3)
  const {x,y,z}=pos
  const amount=hypot(forward,side)
@@ -535,7 +539,7 @@ function walk(dt,forward,side){
  const limit=max(1,boundaryDistance(x,z))
  function stepTo(u,v){
   if(boundaryDistance(u,v)>limit)return false
-  if(surfaceAt(u,v)<=sea+.04&&floorAt(u,v,y)<=sea+.05){
+  if(surfaceAt(u,v,y)<=sea+.04&&floorAt(u,v,y)<=sea+.05){
    if(y>sea+.56)return false
    swimming=true;pos.set(u,sea+.041,v)
    return true
@@ -599,7 +603,7 @@ function fly(dt){
   speed=bank=pitch=wing=0
   return
  }
- const wet=floor<=tide(time)+.04&&surfaceAt(pos.x,pos.z)<=tide(time)+.04
+ const wet=floor<=tide(time)+.04&&surfaceAt(pos.x,pos.z,pos.y)<=tide(time)+.04
  const land=y<floor+1.3?(wet?tide(time)+.041:landingHeight(pos.x,pos.z,y)):null
  pos.y=clamp(y+rise*step,land??(floor+gap),space.top)
  if(land!==null&&pos.y===land&&rise<0){
@@ -659,7 +663,7 @@ function view(t){
  // Looking up from water level or backing against a wall can put the
  // chase camera underground. Use the bird's viewpoint until it clears.
  const behind=camera.position
- if(grounded)behind.y=max(behind.y,surfaceAt(behind.x,behind.z)+.4,tide(t)+.33)
+ if(grounded)behind.y=max(behind.y,surfaceAt(behind.x,behind.z,pos.y)+.4,tide(t)+.33)
  if(!grounded&&behind.y<tide(t)+.15)behind.y=tide(t)+.15
  const close=behind.y<floorAt(behind.x,behind.z,pos.y)+(swimming?.15:.35)
  if(close)camera.position.copy(pos)
@@ -687,6 +691,7 @@ function chart(){
  if(pos.z< -121){
   ctx.beginPath()
   for(const [x,z,u,v] of mole)ctx.lineTo((x+u)/2,(z+v)/2)
+  ctx.moveTo(...portPoint(0,0));ctx.lineTo(...portPoint(0,33));ctx.lineTo(...portPoint(-34,33))
   ctx.strokeStyle='#f5e3c1';ctx.lineWidth=8;ctx.stroke()
   ctx.beginPath()
   for(const [x,z] of [...murrieta,...mayor,...climb])ctx.lineTo(x,z)

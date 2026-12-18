@@ -1,6 +1,6 @@
 // Street alignments follow the 1888 and 1901 plans. Keep a way through
 // from both Peñota lanes, and leave a gap between the sea and the church.
-import {coast,villaPoint,arana,bellamar,sangines,torrePoint} from './santurce-plan.js'
+import {coast,dockBank,villaPoint,arana,bellamar,sangines,torrePoint} from './santurce-plan.js'
 
 export const abaro=[[-301,178],[-322,117],[-325,0],[-335,-160],[-331,-332],
   [-345,-366],[-351,-465],[-332,-552],[-355,-655],[-391,-750]]
@@ -49,7 +49,7 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
       0xd8c7ad,0,length*j/n/4,2.17,length*(j+1)/n/4)
   }
   path(-681,-1258,-652,-1212,0xe6d3b1,squares)
-  path(-662,-1267,-643,-1238,0xe6d3b1,squares)
+  path(-679,-1267,-639,-1238,0xe6d3b1,squares)
   path(-677,-1241,-650.7,-1228,0xe6d3b1,squares)
   path(-679,-1254,-655,-1229,0xdcc4a1,squares)
   path(-679,-1333,-623,-1273,0xdac6a5,squares)
@@ -61,7 +61,7 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   path(-664,-1188,-645,-1179,0xdac6a5,squares)
   // Plaza de la Constitución, cut off from the harbour by a row of
   // houses. Leave the old public lane between their doors and the portico.
-  route(4.8,[-672,-1242],[-658,-1262],[-638,-1273],[-638,-1291],[-644,-1301],
+  route(4.8,[-684,-1261],[-672,-1264],[-658,-1266.2],[-648,-1275],[-636,-1288],[-644,-1301],
     [-630,-1317],[-603,-1329],[-580,-1330])
   route(3.8,[-691.33,-1324],[-659,-1326],[-630,-1317])
   path(-654,-1326,-618,-1306,0xe8d6b8,squares)
@@ -73,9 +73,16 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   path(-586,-1339,-578,-1328,0xd7c6a8,squares)
   track([[-580,-1353],[-582,-1364],[-594,-1381],[-601,-1392],
     [-621,-1398],[-637,-1404],[-657,-1415],[-657,-1426]],4.37)
-  track([[-638,-1273],[-624.2,-1284]],3.92)
+  track([[-634,-1287.8],[-613,-1308.8]],3.25)
   route(3.1,[-664,-1160],[-642,-1154],[-618,-1123])
   route(4.2,[-669,-1205],[-657,-1204])
+  // The earlier plaza extended out across the location of the Docke.
+  // Clip the square, footways and kerbs at the coping, leaving the water
+  // and the two lower flights of steps clear all the way to the slip.
+  for(let i=1;i<dockBank.length;i++){
+    const [z,x]=dockBank[i-1],[Z,X]=dockBank[i]
+    patch([[x-.035,z],[-555,z],[-555,Z],[X-.035,Z]],squares)
+  }
   // A street wall made up of unequal plots. The two ends describe the
   // façade line, so a deeper house takes up more of its own rear court.
   function row([x,z],[X,Z],widths,levels,depth,side=1,lane,shop){
@@ -159,7 +166,7 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   boundary([[-741,-1481],[-744,-1498],[-762,-1502],[-787,-1503],[-793,-1476]],1.04)
   // Front and rear of the terrace, the older house behind Isabelón,
   // and the small buildings along the north side of the square.
-  row([-611,-1310],[-629,-1291],[9,8,9],[4,4,3],9.55,1,'LA RIBERA')
+  row([-615,-1310.77],[-632,-1293.77],[9,8,9],[4,4,3],8.53,1,'LA RIBERA')
   house(-616.9,-1349.8,10.38,13,2,'old',1,undefined,-.14)
   house(-618.3,-1366.5,13.6,12,2,'rural',4,undefined,.1)
   house(-646.2,-1339.4,10.41,14.1,3,'old',2,undefined,-.67)

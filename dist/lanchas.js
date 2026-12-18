@@ -2,9 +2,10 @@
 // shared by all boats of a colour. Each vessel has its own pose and load.
 import * as T from './three.js'
 import {onFrame,movingParts,fixedParts} from './motion.js'
-import {vessel,circuit} from './vessels.js'
+import {vessel} from './vessels.js'
 import {passenger} from './people.js'
 import {villager} from './market.js'
+import {portPoint as at,portYaw} from './santurce-plan.js'
 import {slipHeight} from './santurce-quay.js'
 import {tide} from './weather.js'
 const {PI,sin,cos,abs,max,hypot,atan2}=Math
@@ -93,18 +94,21 @@ export function launches(scene,obstacle){
   const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const hulls=coats.map(planking)
   const afloat=[],dry=[]
-  // The slip runs diagonally across the quay. Roll its boats with the
-  // crossfall and leave the centre clear for bringing up the catch.
-  for(const [x,z,a,s,i] of [[-626,-1257,-.41,.9,1],[-632,-1245,2.75,.83,2],
-    [-637,-1232,-.48,.93,3],[-611.6,-1263,-.38,.84,4],[-615,-1252,2.71,.88,0],
-    [-620,-1241,-.32,.83,2],[-624.6,-1231,-.32,.94,1]]){
+  // Turn about the local normal on the inclined plane, keeping the keels
+  // parallel to the slip and a clear centre lane for the catch.
+  const pitch=atan2(slipHeight(0)-slipHeight(1),1)
+  for(const [u,v,a,s,i] of [[24.33,4.98,.06,.91,1],[24.45,14.26,3.1,.83,2],
+    [27.44,5.1,-.1,.94,3],[27.51,14.22,.06,.84,4],[33.72,6.41,-.08,.88,0],
+    [36.89,8.1,3.15,.93,2],[35.52,16.71,-.079,.84,1]]){
+    const [x,z]=at(u,v)
     const boat=new T.Mesh(hulls[i],material)
-    boat.position.set(x,slipHeight(z)+.45*s,z)
-    boat.rotation.set(Math.atan(.06),a,.027*sin(z),'XYZ');boat.scale.setScalar(s)
+    boat.position.set(x,slipHeight(v)+.45*s,z)
+    boat.rotation.set(pitch,portYaw,0,'YXZ')
+    boat.rotateY(a);boat.rotateZ(.027*sin(z));boat.scale.setScalar(s)
     boat.name='Santurce • Lanchas varadas'
     boat.receiveShadow=boat.castShadow=true;boat.updateMatrix()
     scene.add(boat);dry.push(boat)
-    obstacle(x,z,2.21*s,8.95*s,boat.position.y+1.48*s,a)
+    obstacle(x,z,2.21*s,8.95*s,boat.position.y+1.48*s,a+portYaw)
   }
   fixedParts(scene,'Santurce • Bancos y remos en la rampa',parts=>{
     for(const boat of dry){
@@ -112,16 +116,31 @@ export function launches(scene,obstacle){
       for(const k of [-1,1])parts.b(0,-.405,k*2.47,2.45,.189,.23,oak)
     }
   })
+  // Follow the narrow opening around the tip of the curved wall, then
+  // make the long turn out in the Abra. Sample by distance, not knot time.
+  const route=new T.CatmullRomCurve3([
+    [14.8,11],[15.1,19],[13.7,29],[10,35],[4,40],[-19,62],[-39,88],
+    [-33,103],[-19,96],[-16,80],[-7,59],[2,43],[6.3,35],[8,21],[8,13],[10,9.1],[13,8.84]
+  ].map(([u,v])=>{
+    const [x,z]=at(u,v)
+    return new T.Vector3(x,0,z)
+  }),true)
+  route.arcLengthDivisions=700
+  const length=route.getLength(),tangent=new T.Vector3()
   function launch(x,z,a,s,i,row=false){
     const boat=new T.Mesh(hulls[i],material)
     boat.name=row?'Santurce • Bogadores':'Santurce • Lanchas amarradas'
     boat.receiveShadow=true;boat.scale.setScalar(s)
     scene.add(boat)
     const ship=vessel(boat,obstacle,2.22*s,8.87*s,(row?1.83:1.31)*s)
-    const lane=row&&circuit([-591,-1246,-1166,7.75,2.38,17])
     onFrame(scene,t=>{
-      if(row)lane(boat,t)
-      else{
+      if(row){
+        const travel=((t+9)*2.38%length)/length
+        route.getPointAt(travel,boat.position)
+        route.getTangentAt(travel,tangent)
+        boat.position.y=tide(t)+.045*sin(t*1.73)
+        boat.rotation.set(.004*sin(1.25*t),atan2(-tangent.x,-tangent.z),.014*sin(t*1.54),'YXZ')
+      }else{
         const phase=x+z+t*1.68
         boat.position.set(x+.066*cos(phase*.8),tide(t)+.054*sin(phase),z+.102*sin(phase*.63))
         boat.rotation.set(.021*sin(phase*.9),a+.024*sin(phase*.52),.046*cos(phase),'YXZ')
@@ -131,18 +150,33 @@ export function launches(scene,obstacle){
     if(!row)afloat.push(boat)
     return boat
   }
-  for(const row of [[-574.6,-1248,-.04,1,1],[-575.5,-1234,3.09,.89,0],
-    [-576.2,-1222,-.056,.94,2],[-586,-1270,1.52,.92,3],[-598.8,-1267,1.56,.81,4],
-    [-625,-1207,1.41,.98,0],[-638,-1208,-1.65,1.02,1],[-615,-1213,-.45,.9,2],
-    [-609.6,-1232,-.35,.92,3],[-611.4,-1224,-.26,.79,0]])launch(...row)
+  const ties=[]
+  function moor(u,v,a,s,i,U,V,h){
+    launch(...at(u,v),portYaw+a,s,i)
+    ties.push([...at(U,V),h])
+  }
+  // Narrow sardine boats rafted side by side in the enclosed Docke.
+  // Leave the middle clear for traffic through the bridge.
+  for(let i=0;i<6;i++){
+    const u=-4.9-2.59*i
+    moor(u,5.92+.53*sin(i),i%2?3.12:.023,.85+.073*sin(i),i%5,u-.21,.34)
+  }
+  for(let i=0;i<7;i++){
+    const u=-5.6-2.87*i
+    moor(u,25.87+.34*cos(i),i%2?-.066:3.13,.89+.063*cos(i),(i+3)%5,u+.33,31.09,3.4)
+  }
+  moor(-27.8,26.24,3.1,.77,3,-28.4,31.09,3.4)
+  moor(6.9,2.43,1.6,.92,0,2.2,2.04,2.12)
+  moor(16.88,2.34,-1.52,.93,1,21.34,.04,3.39)
+  moor(21.14,13.5,.02,.8,2,22.47,9.25,slipHeight(9.25))
+  moor(45.35,40.64,.63,.86,4,49.1,44.8)
+  moor(25.87,36.32,-1.43,.88,1,21.86,40.12,3.43)
+  moor(29.73,55.4,.43,1,0,32,60.6)
   const outbound=launch(0,0,0,1.04,3,true)
   const crew=[1,2,4,5].map(i=>({...villager(i,false),workshirt:true,style:1,hat:coats[i%5],
     coat:i%2?0xf1e1bb:0x7691a3}))
   // Short lines tied to the quay. The lower ends move with the stems,
   // while the upper ends stay fixed to the stonework as the tide rises.
-  const ties=[[-571.1,-1243,3.43],[-571.8,-1238,3.43],[-572.4,-1218,3.43],
-    [-582,-1271.5,3.42],[-595,-1273.5,3.42],[-632,-1214,.11],[-642,-1214,.11],
-    [-613,-1206],[-607,-1239],[-615,-1229]]
   const end=new T.Vector3(),buoy=new T.SphereGeometry(.5,8,5)
   movingParts(scene,'Santurce • Amarras',(t,{place,b,add})=>{
     place(0,0,0)

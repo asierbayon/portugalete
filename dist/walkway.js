@@ -20,6 +20,7 @@ export function walkway(scene,name,material){
     mesh.receiveShadow=true
     mesh.userData.walkway=true
     scene.add(mesh)
+    return mesh
   }
   return {quad,finish}
 }

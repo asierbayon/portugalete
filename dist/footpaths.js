@@ -1,3 +1,4 @@
+import {portPoint} from './santurce-plan.js'
 import {tramRoad} from './santurce-streets.js'
 import {tramX} from './azeta.js'
 import {farmPoint} from './hoyos.js'
@@ -199,8 +200,8 @@ export const districts={
     walk([-689,-1332],[-685,-1351],'worker','man'),
     walk([-679,-1265],[-656,-1269],'woman','child'),
     talk([-651,-1270],[-650,-1271],'man','woman'),
-    walk([-638,-1275],[-638,-1291],'parasol','man'),
-    walk([-624.2,-1284],[-607.25,-1304],'woman'),
+    walk([-638,-1285],[-644,-1298],'parasol','man'),
+    walk([-631,-1291.5],[-615,-1307.5],'woman'),
     walk([-655,-1325],[-633,-1318],'basket'),
     walk([-630,-1317],[-605,-1328],'man','parasol'),
     walk([-617,-1337],[-605,-1330],'woman'),
@@ -208,9 +209,9 @@ export const districts={
     talk([-607,-1319],[-605.9,-1319.4],'woman','woman'),
     walk([-582.2,-1364.2],[-593.7,-1380.4],'parasol','man'),
     walk([-602,-1392.3],[-620,-1397.7],'woman','child'),
-    walk([-616,-1278],[-590,-1277],'worker','worker'),
-    walk([-566,-1251],[-567,-1220],'man'),
-    talk([-605,-1281],[-606.5,-1281],'worker','man')
+    walk(portPoint(41.4,2.8),portPoint(41.4,21.3),'worker','worker'),
+    walk(portPoint(28,41.9),portPoint(16.4,43.8),'man'),
+    talk(portPoint(-8.4,33.1),portPoint(-9.57,33.2),'worker','man')
   ],
   'Carretera de Bilbao':[
     roadside(412,442,-3.7,'worker','man'),
