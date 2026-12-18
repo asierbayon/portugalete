@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {flightScale} from './resolution.js'
 const vtx=`
 varying vec3 wp;
 void main(){
@@ -222,7 +223,8 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    }`})
  gradeScene.add(new T.Mesh(new T.PlaneGeometry(2,2),finish))
  const sunlight=new T.Vector3(.62,.29,1).normalize(),relative=new T.Vector3(),size=new T.Vector2()
- let scale=1, prev=0, lag=0, tick=0
+ const adapt=flightScale()
+ let scale=1, prev=0, tick=0
  function resize(){
   renderer.setPixelRatio(Math.min(1.8,devicePixelRatio,Math.sqrt(2500000/(innerHeight*innerWidth)))*scale)
   renderer.setSize(innerWidth,innerHeight,false)
@@ -232,7 +234,8 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  }
  resize();window.addEventListener('resize',resize)
  return (t,flying)=>{
-  if(flying && t-prev>.044 && ++lag>24 && scale>.62){scale*=.84;resize();lag=0}
+  const next=adapt(t-prev,flying)
+  if(next!==scale){scale=next;resize()}
   prev=t;u.time.value=t
   recenterShadow()
   dome.position.copy(camera.position)

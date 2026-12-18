@@ -9,6 +9,7 @@ import {terrain,ground,bank as riverBank} from './terrain.js'
 import {trackX,buffers} from './railway.js'
 import {pier} from './pier.js'
 import {fishing} from './fishing.js'
+import {trackMotion} from './resolution.js'
 import {sky} from './sky.js'
 const $=s=>document.querySelector(s), canvas=$('#world'), go=$('#go'), journal=$('#journal')
 const {sin,cos,min,max,abs,atan2,hypot,exp}=Math, clamp=(n,a,b)=>min(b,max(a,n))
@@ -540,6 +541,7 @@ if(gpu){
  canvas.addEventListener('webglcontextlost',fallback,{once:true})
  try{const draw=sky(scene,camera,canvas,skyPhoto,fallback);render=(t,b)=>{try{draw(t,b)}catch(e){console.warn(e);fallback()}}}catch(e){console.warn(e);fallback()}
 }else render=(await import('./software.js')).software(canvas,scene,camera,gull.model,skyPhoto)
+const moving=trackMotion(camera)
 let frame=0,oldH=0,oldW=0
 function loop(now){
  requestAnimationFrame(loop)
@@ -556,6 +558,8 @@ function loop(now){
   if(frame%5===0)sound?.level(speed)
   chart()
  }
- view(time);render(time,mode==='fly');frame++
+ view(time)
+ render(time,moving(time)&&mode==='fly')
+ frame++
 }
 loop(performance.now());$('#loading').remove();go.disabled=false;setMode('start')
