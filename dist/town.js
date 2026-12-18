@@ -290,9 +290,38 @@ export function town(scene,ground,obstacle){
    let front=x+d/2,back=x-d/2,left=z-w/2,right=z+w/2;
    let grand=named||style==='villa'||style==='civic'||style==='calvo',civic=style==='civic',calvo=style==='calvo';
    const floorH=grand?3.98:3.1+rand()*.34;
-   const base=ground(x+cr*d*.5,z-S*d*.5),h=base+floors*floorH,peak=grand?3.4:Math.min(w,d)*(.19+rand()*.12);
-   const shade=0.8+rand()*.2;
    const cols=(W)=>Math.max(2,Math.round(W/(grand?3.7:3.2)));
+   function surface([px,,pz],height){
+     return height(x+cr*(px-x)+S*(pz-z),z-S*(px-x)+cr*(pz-z));
+   }
+   // Work in the plot's axes. Even bay counts put the door half a bay
+   // away from the centre, and either jamb can be on the uphill side.
+   function wall(side){
+     const length=side<2?w:d;
+     const n=civic&&side===0?9:named&&side<2&&w<13?3:cols(length),bay=length/n;
+     function at(q,y,extra=0){
+       if(side===0)return [front+extra,y,right-q];
+       if(side===1)return [back-extra,y,left+q];
+       if(side===2)return [front-q,y,left-extra];
+       return [back+q,y,right+extra];
+     }
+     function threshold(i,halfWidth){
+       let level=-Infinity;
+       for(const k of [-1,0,1])for(const out of [0,.32]){
+         level=Math.max(level,surface(at((i+.5+k*halfWidth)*bay,0,out),streetLevel));
+       }
+       return level+.04;
+     }
+     const entry=Math.floor(n/2);
+     return {side,length,n,bay,at,threshold,entry,sill:threshold(entry,.34)};
+   }
+   const walls=[0,1,2,3].map(wall);
+   // Keep the upper floors level. Allow for a full-height door even
+   // where the back of the house is nearly a storey above the street.
+   let base=ground(x+cr*d*.5,z-S*d*.5);
+   if(!civic)for(const {sill} of walls)base=Math.max(base,sill+2.55-floorH);
+   const h=base+floors*floorH,peak=grand?3.4:Math.min(w,d)*(.19+rand()*.12);
+   const shade=0.8+rand()*.2;
    const t=grand?.61:.32;
    let W=w/2+t,D=d/2+t;
    let ridge=grand||rand()<.32?Math.max(0,W-D*.72):W-.01;
@@ -347,21 +376,15 @@ export function town(scene,ground,obstacle){
      }
    }
    const bayStyle=pick([2,3,4,4]),gallery=!named&&style!=='rural'&&!civic&&!calvo&&rand()<.34,shops=style==='old'||style==='urban'&&rand()<.28;
-   function elevation(side,length){
-     const n=civic&&side===0?9:named&&side<2&&w<13?3:cols(length),bay=length/n;
-     function at(q,y,extra=0){
-       if(side===0)return [front+extra,y,right-q];
-       if(side===1)return [back-extra,y,left+q];
-       if(side===2)return [front-q,y,left-extra];
-       return [back+q,y,right+extra];
-     }
+   function elevation({side,length,n,bay,at,threshold,entry,sill}){
      function trim(q,y,extra,l,ht,dep,col){
        const p=at(q,y,extra);
        box(...p,side<2?dep:l,ht,side<2?l:dep,col);
      }
-     // Stone courses remain visible below the downhill side of a sloping plot.
-     quad(masonry,at(0,base-5),at(length,base-5),at(length,base),at(0,base),
-       0xc8b39b,0,0,length/5,1,.51);
+     function stone(q,width,lo,hi){
+       quad(masonry,at(q,lo),at(q+width,lo),at(q+width,hi),at(q,hi),
+         0xc8b39b,q/5,(lo-base)/5,(q+width)/5,(hi-base)/5,.51);
+     }
      const primary=side===0||calvo&&side===3;
      if(primary||grand){
        trim(length/2,h-.27,.1,length+.35,.18,.34,grand?0xd7c1a1:0x66422c);
@@ -405,10 +428,16 @@ export function town(scene,ground,obstacle){
      }
      for(let i=0;i<n;i++){
        const q=i*bay;
+       const shop=shops&&primary&&i!==entry;
+       const bottom=civic?base:i===entry?sill:shop?threshold(i,.46):base;
+       stone(q,bay,base-5,bottom);
+       // Fill above downhill openings instead of stretching the joinery.
+       const lintel=Math.min(base+floorH,bottom+floorH+.28);
+       if(lintel<base+floorH)stone(q,bay,lintel,base+floorH);
        for(let j=0;j<floors;j++){
          if(civic&&primary&&j===0)continue;
-         const y=base+j*floorH;
-         const styleId=j===0?(civic?1:i===Math.floor(n/2)?0:shops&&primary?6:2)
+         const y=j?base+j*floorH:bottom, height=j?floorH:lintel-bottom;
+         const styleId=j===0?(civic?1:i===entry?0:shop?6:2)
             :grand?(calvo&&j===floors-1?5:3):bayStyle;
          const covered=primary&&gallery&&(i===0||i===n-1)&&j>0;
          const inset=!covered&&styleId>=2&&styleId<=5;
@@ -417,14 +446,13 @@ export function town(scene,ground,obstacle){
          const shutters=inset&&styleId===4&&side<2;
          const column=styleId===6?(tone+3*i)%8:tone;
          const u=column/8+.001,v=(7-(shutters?2:styleId))/8+.001;
-         if(styleId===0&&!grand){
+         if(styleId===0){
            const mid=q+bay/2;
            // Sample each rotated doorstep, stopping where the lane meets
            // the tread. Limit the run to keep the narrow streets passable.
            for(let k=0;k<6;k++){
-             const out=.16+.28*k,level=base-.17*k;
-             const [px,,pz]=at(mid,level,out);
-             const below=ground(x+cr*(px-x)+S*(pz-z),z-S*(px-x)+cr*(pz-z));
+             const out=.15+.28*k,level=bottom-.17*k;
+             const below=surface(at(mid,level,out),ground);
              if(below+.065>=level)break;
              trim(mid,(level+below)/2-.22,out,bay*.68,level-below+.32,.28,0x907e6b);
              trim(mid,level-.032,out+.016,bay*.68+.05,.066,.306,k%2?0xbbaa94:0xc6b298);
@@ -436,7 +464,7 @@ export function town(scene,ground,obstacle){
          const light=.91+.09*wet(),tint=new THREE.Color().setRGB(light,light,light);
          function panel(a,b,lo,hi,left=0,right=1,depth=0){
            const k=faces.c.length;
-           const l=q+bay*left,r=q+bay*right,bottom=y+a*floorH,top=y+b*floorH;
+           const l=q+bay*left,r=q+bay*right,bottom=y+a*height,top=y+b*height;
            quad(faces,at(l,bottom,depth),at(r,bottom,depth),at(r,top,depth),at(l,top,depth),
              tint,u+left*.123,v+a*.123,u+right*.123,v+b*.123,lo);
            for(const n of [6,12,15])for(let l=0;l<3;l++)faces.c[k+n+l]*=hi;
@@ -543,7 +571,7 @@ export function town(scene,ground,obstacle){
        trim(mid,h+.86,0,length,.16,.24,limestone);
      }
    }
-   for(let s=0;s<4;s++)elevation(s,s<2?w:d);
+   walls.forEach(elevation);
    if(civic)box(x,base-.1,z,d-.03,.2,w-.03,ashlar);
    // Rotate all façade batches, joinery and roof together around the plot.
    if(rotation){
