@@ -199,7 +199,7 @@ export function landmarks(scene,ground,obstacle){
       for(let s of [-1,1])b(x+s*r*.48,top+r*.38,z+.09,.11,r*1.19,.14,sun,0,s*.82);
     }
   }
-  const cx=-167, cz=414, cy=ground(-189,cz)+.6;
+  const cx=-184, cz=306, cy=ground(-200,cz)+.6;
   place(cx,cy,cz,pi/4);
   // Terraced stone forecourt cut into the hillside.
   b(0,-6,0,41,12,57,shade); b(0,-.28,0,41.6,.56,57.6,0xd5bc98);
@@ -413,10 +413,10 @@ export function landmarks(scene,ground,obstacle){
     obstacle(x,z,d+2,w+1,y+h+(kind==='turret'?10:sal?5.3:hr+.5));
     if(!getxo)obstacle(x,z,lawn,span,y+1);
   }
-  villa(-147,374,'Salazar',true);
-  villa(-233,-113,'turret',true);
-  villa(-260,-195,'house',true);
-  villa(-239,-278,'turret',true);
+  villa(-186,241,'Salazar',true);
+  villa(-227,-300,'turret',true);
+  villa(-229,-355,'Saltillo',true);
+  villa(-248,-452,'turret',true);
   finish();
   // Sandy thoroughfares on the level Las Arenas bank, feeding villa gates.
   place(0,3,0);

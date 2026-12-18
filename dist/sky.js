@@ -85,7 +85,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    float c=noise(p*vec2(3.27,7.21)+vec2(t,-t));
    float fine=noise(p*vec2(5.,13.)+vec2(-t,t*1.4));
    float crest=noise(p.yx*vec2(1.6,.17)+.7*a-.56*t);
-   float shore=exp(-abs(abs(p.x)-80.)*.18)*step(-55.,p.y)*step(p.y,500.);
+   float shore=exp(-abs(abs(p.x)-80.)*.18)*step(-195.,p.y)*step(p.y,500.);
    float h=(a*.6+b*.3+c*.1)-.5;
    float broad=noise(p*.032+t*.013);
    vec3 blue=mix(vec3(.025,.102,.16),vec3(.135,.25,.35),broad*.56+a*.21+.17*crest);
@@ -108,7 +108,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    color+=vec3(.034,.045,.055)*(a+b+c-1.5);
    color+=vec3(.29,.31,.31)*smoothstep(.81,.92,a*.47+b*.28+c*.16+fine*.09)*clamp(220./d,0.,1.);
    float foam=abs(abs(wp.x)-80.);
-   if(wp.z>-55. && wp.z<500.)color+=.38*(1.-smoothstep(0.,1.2,foam))*(a+b)*.5;
+   if(wp.z>-195. && wp.z<500.)color+=.38*(1.-smoothstep(0.,1.2,foam))*(a+b)*.5;
    color=mix(color,vec3(.823,.884,.889),1.-exp(-d*d*.00000048));
    gl_FragColor=vec4(pow(max(color,vec3(0.)),vec3(2.2)),1.);
   }`}))

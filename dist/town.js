@@ -1,8 +1,6 @@
 import * as THREE from './three.js';
 
-// Built as five elongated waterfront blocks after the 1878 survey and
-// Muelle Nuevo elevations collected by Gorka Pérez de la Peña. Volumes,
-// subdivisions and masonry colours are interpretive, not surveyed parcels.
+// See docs/portugalete-1900.md for references, dimensions and estimates.
 export function town(scene,ground,obstacle){
  let seed=1878;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -203,11 +201,14 @@ export function town(scene,ground,obstacle){
      quad(paving,p(x,Z),p(X,Z),p(X,z),p(x,z),c,x/4,-Z/4,X/4,-z/4);
    }
  }
- function house(x,z,d,w,floors,style='urban',tone=Math.floor(rand()*8),roofColor=pick(roofs)){
+ function house(x,z,d,w,floors,style='urban',tone=Math.floor(rand()*8),roofColor=pick(roofs),rotation=0){
+   const startBox=boxes.length, parts=[faces,roof,ornament].map(b=>[b,b.p.length]);
+   const cr=Math.cos(rotation), S=Math.sin(rotation);
+   const named=['uriguen','dome','mansard','pediment','epalza','chapel','urizar'].includes(style);
    let front=x+d/2,back=x-d/2,left=z-w/2,right=z+w/2;
-   let grand=style==='villa'||style==='civic'||style==='calvo',civic=style==='civic',calvo=style==='calvo';
+   let grand=named||style==='villa'||style==='civic'||style==='calvo',civic=style==='civic',calvo=style==='calvo';
    const floorH=grand?3.98:3.1+rand()*.34;
-   const base=ground(front,z),h=base+floors*floorH,peak=grand?3.4:Math.min(w,d)*(.19+rand()*.12);
+   const base=ground(x+cr*d*.5,z-S*d*.5),h=base+floors*floorH,peak=grand?3.4:Math.min(w,d)*(.19+rand()*.12);
    const shade=0.8+rand()*.2;
    const cols=(W)=>Math.max(2,Math.round(W/(grand?3.7:3.2)));
    const t=grand?.61:.32;
@@ -242,9 +243,9 @@ export function town(scene,ground,obstacle){
        box(cx,top+.64,cz,.54,.07,.69,0x4c3630)
      }
    }
-   const bayStyle=pick([2,3,4,4]),gallery=style!=='rural'&&!civic&&!calvo&&rand()<.34,shops=style==='old'||style==='urban'&&rand()<.28;
+   const bayStyle=pick([2,3,4,4]),gallery=!named&&style!=='rural'&&!civic&&!calvo&&rand()<.34,shops=style==='old'||style==='urban'&&rand()<.28;
    function elevation(side,length){
-     const n=civic&&side===0?9:cols(length),bay=length/n;
+     const n=civic&&side===0?9:named&&side<2&&w<13?3:cols(length),bay=length/n;
      function at(q,y,extra=0){
        if(side===0)return [front+extra,y,right-q];
        if(side===1)return [back-extra,y,left+q];
@@ -261,7 +262,7 @@ export function town(scene,ground,obstacle){
        trim(length/2,h-.13,t-.04,length+.48,.16,.18,0x5c5046);
        if(!civic)trim(.19,(h+base)/2,.13,.104,h-base,.12,0x5f544c)
      }
-     const corners=grand&&primary;
+     const corners=grand&&primary&&!named;
      // Casa Consistorial has eight ground arches but nine upper bays.
      // The arcade is recessed, with a continuous balcony and nine small ones.
      if(civic&&primary){
@@ -367,97 +368,125 @@ export function town(scene,ground,obstacle){
      }
    }
    for(let s=0;s<4;s++)elevation(s,s<2?w:d);
-   box(x,base-1.18,z,d-.03,2.4,w-.03,ashlar);
-   obstacle(x,z,d+1.1,w+.8,h+peak+.3)
+   box(x,base-2.45,z,d-.03,4.94,w-.03,ashlar);
+   // Rotate all façade batches, joinery and roof together around the plot.
+   if(rotation){
+     function rotate(a,i){
+       const X=a[i]-x,Z=a[i+2]-z;
+       a[i]=x+cr*X+S*Z;a[i+2]=z-S*X+cr*Z;
+     }
+     for(const [b,k] of parts)for(let i=k;i<b.p.length;i+=3)rotate(b.p,i);
+     for(let i=startBox;i<boxes.length;i++){rotate(boxes[i],0);boxes[i][7]=(boxes[i][7]||0)+rotation}
+   }
+   obstacle(x,z,d+1.1,w+.8,h+peak+.4,rotation)
  }
 
- // The quay and the public square, with the stepped terraces of the old town.
- path(-127,-52,-80.25,457,.07,0xe3d4c5);
- path(-96,-52,-88,457,.11,0xcdbda8);
- path(-129,250,-87,305,.16,0xffefd1);
- path(-122,255,-94,300,.2,0xdbc8ad);
- path(-121,256,-95,299,.23,0xffefdb);
- for(let z of [253,302])box(-108,3.24,z,37,.09,.26,ashlar);
- for(let x of [-125,-91])box(x,3.24,277.5,.28,.09,49,ashlar);
- path(-148,-14,-127,250,.12,0xdbccb6);
- path(-204,250,-129,305,.14,0xcbb69d);
- path(-298,305,-127,454,.15,0xe8d6bf);
- for(let z of [51,104,153,204,249])path(-236,z-2,-127,z+3,.18,0xd5c1a8);
- for(let z of [351,380,406,434])path(-324,z-2,-128,z+2,.26,0xc4ae96);
- path(-178,12,-170,300,.21,0xc6b69e);
- path(-223,38,-216,305,.22,0xd4c1ad);
- // Detached palaces and terraced houses along the first extension.
- house(-115,31,21,29,3,'villa',4,0x81564b);
- house(-118,65,21,18,3,'villa',6);
- house(-118,91,22,17,3,'villa',0);
- house(-114,116,19,17,4,'villa',4);
- house(-114,138,19,22,4,'villa',7);
- for(let i=0;i<3;i++)house(-115,163+i*15,21,14.91,4,'villa',[0,3,0][i],0xaa5030);
- house(-115,230,23,36,3,'calvo',0,0x8d5645);
- for(let i=0;i<5;i++){
-   box(-103.5+i*.39,3.43-i*.07,230,.43,.82-i*.14,12,limestone)
-   box(-115,3.43-i*.07,248+i*.39,10,.82-i*.14,.43,limestone)
- }
- house(-134.5,278,17,35,3,'civic',2,0xa75538);
- // Historic compact rows. Plot widths vary within each block.
- function row(x1,x2,start,end,count,style='urban',levels=[3,4]){
-   const slices=Array.from({length:count},()=>.76+.46*rand());
-   const sum=slices.reduce((a,b)=>a+b,0);
-   let last=start;
-   for(let p of slices){
-     const width=(end-start)*p/sum;
-     const d=x2-x1-rand()*2;
-     const x=x2-d/2-rand()*.6;
-     house(x,last+width/2,d,width-.13,pick(levels),style);
-     last+=width;
+ // Place the older core in its own axes. u climbs inland, v runs across the lanes.
+ // See docs/portugalete-1900.md for the harbour chart and survey references.
+ const angle=.502, co=Math.cos(angle), si=Math.sin(angle);
+ function townPoint(u,v){return [-158-u*co+v*si,175+u*si+v*co]}
+ function road(a,b,width,shade=0xd7c5ac){
+   const [x,z]=a,dx=b[0]-x,dz=b[1]-z,length=Math.hypot(dx,dz);
+   const ux=dx/length,uz=dz/length,steps=Math.ceil(length/2.1);
+   function edge(d,t){
+     const X=x+ux*d-uz*t,Z=z+uz*d+ux*t;
+     return [X,ground(X,Z)+.18,Z];
    }
- }
- for(let [a,b] of [[19,48],[56,100],[109,149],[158,201],[209,246]]){
-   row(-151,-136,a,b,Math.round((b-a)/11));
- }
- row(-170,-156,56,100,4);row(-170,-156,112,148,3);
- row(-170,-156,159,200,4);row(-170,-156,209,248,4);
- row(-170,-153,257,298,4);
- row(-198,-183,111,149,3);row(-197,-184,160,200,3);
- row(-200,-182,208,245,3);row(-200,-183,255,302,5);
- row(-218,-205,160,200,3);row(-218,-205,211,243,3);
- // Muelle Viejo and three main streets climbing the slope.
- row(-117,-104,308,348,5,'old');
- row(-117,-104,354,378,3,'old',[2,3]);
- row(-117,-104,383,403,3,'old',[2,3]);
- row(-117,-104,410,431,3,'old',[2,3]);
- row(-117,-104,438,453,2,'old',[2,3]);
- for(const x of [-137,-159,-181,-203,-225,-247,-269,-291]){
-   row(x,x+14,308,347,5,'old',[3,3,4,5]);
-   if(x>-225)continue;
-   for(const [a,b] of [[355,377],[384,402],[410,430],[438,452]]){
-     if(x===-291&&a>400)continue;
-     row(x,x+14,a,b,Math.round((b-a)/7.5),'old',[2,3,3,4]);
-   }
- }
- // Scattered villas and farmsteads in fields behind the waterfront.
- let groves=[];
- for(let x=-194;x>-350;x-=34){
-   for(let z=41;z<250;z+=34){
-     if((x>-221&&z>90)||rand()<.29)continue;
-     const cx=x+rand()*7-3,cz=z+rand()*7-3;
-     house(cx,cz,11+rand()*5,12+rand()*5,pick([2,2,3]),x>-235?'villa':'rural',pick([0,4,7]),pick(roofs));
-     // Garden walls climb in short runs of stone retaining work.
-     for(const dz of [-12,12]){
-       for(let dx=-10;dx<=10;dx+=4){
-         const gx=cx+dx,gz=cz+dz;
-         box(gx,ground(gx,gz)+.32,gz,4,1.44,.42,0xa99a80);
-         box(gx,ground(gx,gz)+1.05,gz,4,.14,.53,0xc7b293);
-       }
+   for(let j=0;j<steps;j++){
+     const p=length*j/steps,q=length*(j+1)/steps,k=width/2;
+     for(const [l,r,c] of [[-k,-k+.42,0x9a8268],[-k+.42,k-.42,shade],[k-.42,k,0x9a8268]]){
+       quad(paving,edge(p,r),edge(q,r),edge(q,l),edge(p,l),c,p/4,-r/4,q/4,-l/4)
      }
-     for(let dz of [-7,7])box(cx+12,ground(cx+12,cz+dz)+.53,cz+dz,.42,1.23,10,0x9e9077);
-     groves.push([cx+10,cz-9],[cx+11,cz-3],[cx-9,cz+9]);
-     path(cx+8,cz-12,cx+12,cz+12,.14,0xd3b996)
    }
  }
- for(let z of [16,50,77,102,153,205,251,305,350,382,409,435])groves.push([-121,z],[-127,z]);
- for(let z of [258,267,276,285,294])groves.push([-118,z],[-97,z]);
- for(let z=23;z<245;z+=13)groves.push([-132,z],[-173,z]);
+ path(-126,-195,-80.25,457,.07,0xe3d4c5);
+ path(-91,-195,-85,457,.11,0xcdbda8);
+ // Four cantones, the central one aligned with the transporter landing.
+ road([-132,-195],[-132,102],10.5);
+ for(const z of [-113.27,-54.27,0,44.87])road([-82,z],[-136,z],6.54);
+ road([-132,97],[-227,111],6.8);
+ road([-228,111],[-286,151],6.8);
+ road([-135,-166],[-215,-261],6.2);
+ road([-215,-261],[-263,-454],5);
+ road([-141,19],[-196,52],5.4);
+ road([-196,52],[-284,144],5.4);
+ // Plaza del Solar before its early twentieth-century enlargement.
+ path(-144,92,-86,164,.14,0xe6d6bd);
+ path(-125,97,-91,154,.18,0xd7bf9c);
+ path(-124,98,-92,153,.22,0xf3e3c9);
+ for(const z of [98,153])box(-108,3.24,z,32,.09,.29,ashlar);
+ for(const x of [-124,-92])box(x,3.24,125.5,.28,.09,55,ashlar);
+ house(-137,130,16.8,38,3,'civic',2,0xa75538,.237);
+ // From the square towards the sea. The turn-of-the-century rear lane
+ // remained lined with private gardens and orchards.
+ house(-111,70,22.25,43.72,3,'calvo',0,0x8d5645);
+ for(let i=0;i<5;i++){
+   box(-99.8+i*.39,3.43-i*.07,70,.43,.82-i*.14,12,limestone)
+   box(-111,3.43-i*.07,91.86+i*.39,10,.82-i*.14,.43,limestone)
+ }
+ function terrace(start,end,styles,tones){
+   const w=(end-start)/styles.length;
+   styles.forEach((style,j)=>house(-111,start+(j+.5)*w,22.25,w-.035,3,style,tones[j],j%2?0x9f543d:0xa6563c));
+ }
+ terrace(3.27,41.6,Array(5).fill('uriguen'),[4,0,6,0,4]);
+ terrace(-51,-3.27,['dome','dome','pediment','mansard'],[4,4,0,6]);
+ // Epalza's two wings and recessed chapel, rather than a through street.
+ for(const z of [-101.5,-66.04])house(-111,z,22.25,16.9,3,'epalza',0,0x864c36);
+ house(-118,-83.77,8.25,18.42,2,'chapel',4,0x545662);
+ terrace(-166.54,-116.54,Array(5).fill('urizar'),[6,4,0,4,6]);
+ // The three uphill streets and the short passages between blocks.
+ for(const v of [-29,-2,25])road(townPoint(-17,v),townPoint(120,v),5.15);
+ for(const u of [0,67,115])road(townPoint(u,-53),townPoint(u,34),4.7);
+ road(townPoint(115,28),[-218,282],5.3);
+ road([-121,156],[-143,185],6.1);
+ road([-143,185],[-165,237],5.7);
+ road([-165,237],[-153,280],4.7);
+ road([-161,249],[-170,282],4.8);
+ road([-253,188],[-301,220],5.2);
+ road([-301,220],[-323,306],5.5);
+ road([-140,98],[-150,153],5.1);
+ road([-150,153],townPoint(1,-29),5.2);
+ // Parcel frontages face the street. Entries are widths along the slope,
+ // not a random count or a claim that every internal party wall is known.
+ function plots(v,u,side,widths,levels){
+   for(const [j,w] of widths.entries()){
+     const depth=10.08+rand()*.6;
+     const [x,z]=townPoint(u+w*.5,v+side*(2.84+depth*.5));
+     house(x,z,depth,w-.15,levels[j%levels.length],'old',pick([0,1,3,4,5,6,7]),pick(roofs),angle+side*Math.PI/2);
+     u+=w
+   }
+ }
+ for(const [v,side] of [[-29,-1],[-29,1],[-2,-1],[-2,1],[25,-1],[25,1]]){
+   const top=v===25&&side>0;
+   plots(v,3,side,top?[7,6.3,8,6.7]:side>0?[7,6.3,8,6.7,7,5.6,6.7,8,5.7]:[6,9.5,6.2,7.3,6,8,6.5,5.5,6],[3,4,3,3,4,3,2]);
+   plots(v,70,side,side>0?[8.5,6.2,7.3,5.5,7,7.5]:[7.4,5.6,7,7.6,6.4,8],[3,3,2,3,4])
+ }
+ // Narrow riverfront plots on Muelle Viejo, broken up at the landings.
+ for(const [from,to,n] of [[166,203,5],[210,238,4],[245,273,4],[282,312,4],[320,343,3]]){
+   const width=(to-from)/n;
+   for(let j=0;j<n;j++)house(-114-rand(),from+width*(j+.5),14+rand(),width-.12,pick([2,3,3,4]),'old');
+ }
+ road([-127,167],[-131,347],5.8);
+ for(const z of [206,241.5,277,316])road([-91,z],[-135,z],4.85);
+ // Walled plots behind María Díaz de Haro. Keep the gardens unbuilt.
+ const groves=[];
+ for(const [z0,z1] of [[-157,-114],[-110,-56],[-52,-9],[10,49],[55,91]]){
+   for(const x of [-140,-216])for(let z=z0;z<z1-1;z+=2){
+     box(x,ground(x,z)+.44,z,.46,1.48,2.06,0x9f8967)
+   }
+   for(let x=-144;x>-216;x-=4){
+     for(const z of [z0,z1])box(x,ground(x,z)+.3,z,4.25,1.79,.41,0xb3a17f);
+   }
+   for(let x=-148;x>-212;x-=10)for(let z=z0+5;z<z1-3;z+=9){
+     if(Math.abs(z+84)<4||Math.abs(z-32)<18||rand()<.31)continue;
+     groves.push([x+rand()*2,z+rand()*2])
+   }
+ }
+ for(const [x,z] of [[-222,-155],[-260,-92],[-255,-51],[-288,35],[-243,78],[-294,92],[-285,181],[-324,196],[-276,291],[-272,357],[-224,362],[-187,392],[-307,389]]){
+   house(x,z,13,14,2,'rural',pick([0,4,7]),pick(roofs),.12);
+   groves.push([x+11,z-8],[x-10,z+7])
+ }
+ for(const z of [101,110,119,128,137,146,152])groves.push([-121,z],[-94,z]);
  const leaves=[];
  for(let [x,z] of groves){
    const y=ground(x,z),s=1.7+rand()*1.42;
@@ -469,7 +498,7 @@ export function town(scene,ground,obstacle){
  // The promenade is kept open in front of the bridge and the central square.
  const castings=[],skirts=[],bell=[];
  function streetLevel(x,z){
-   return z>256&&z<299&&x<-95?3.23:z>250&&z<305&&x<-87?3.16:x>-96&&x<-88?3.11:3.07;
+   return z>98&&z<153&&x<-92?3.22:z>92&&z<164&&x<-86?3.14:x>-91&&x<-85?3.11:3.07;
  }
  function cylinder(x,y,z,w,h,c){castings.push([x,y,z,w,h,w,c])}
  function person(x,z,dir=1){
@@ -503,7 +532,7 @@ export function town(scene,ground,obstacle){
      bell.push([x+.4,base+2.26*s,z,1.26,.34,1.26,pick([0xf2d7b3,0xa95143,0x6d6457])]);
    }
  }
- for(let z of [18,35,73,90,125,142,168,185,215,245,311,328,364,396,413,439]){
+ for(let z of [175,196,218,232,253,267,289,306,329,340]){
    const x=-98.8,y=streetLevel(x,z),s=1.78+rand()*.54;
    box(x,y+.1,z,2,.22,2,ashlar);
    box(x,y+.295,z,2.12,.18,2.12,limestone);
@@ -518,7 +547,7 @@ export function town(scene,ground,obstacle){
       box(bx-.29,y+.73,z+.9*j,.08,.65,.08,metal);
    }
  }
- for(let j=0;j<20;j++){
+ for(let j=-9;j<20;j++){
    const x=-82.23,z=14+j*22.93,y=3.07;
    cylinder(x,y+.51,z,.32,1.07,metal);
    cylinder(x,y+2.51,z,.133,3.21,metal);
@@ -529,11 +558,11 @@ export function town(scene,ground,obstacle){
    cylinder(x,y+5.19,z,.11,.25,metal);
  }
  for(let i=0;i<28;i++){
-   const x=pick([-84,-89,-95])+rand()*1.1,z=18+rand()*418,dir=rand()>.5?1:-1;
+   const x=pick([-84,-89,-95])+rand()*1.1,z=-186+rand()*600,dir=rand()>.5?1:-1;
    person(x,z,dir);
    if(rand()<.54)person(x-1.02,z+.25,dir)
  }
- for(let i=0;i<14;i++)person(-114+rand()*13,254+rand()*46);
+ for(let i=0;i<14;i++)person(-106+rand()*10,99+rand()*52);
  for(const b of [faces,roof,paving,ornament]){
    if(!b.p.length)continue;
    const geo=new THREE.BufferGeometry();
@@ -548,8 +577,8 @@ export function town(scene,ground,obstacle){
  const temp=new THREE.Object3D();
  function instances(geo,list,tree){
    const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial(),list.length);
-   list.forEach(([x,y,z,w,h,d,c],i)=>{
-     temp.position.set(x,y,z);
+   list.forEach(([x,y,z,w,h,d,c,r=0],i)=>{
+     temp.position.set(x,y,z);temp.rotation.y=r;
      if(tree){
        temp.scale.set(w,w*1.2,w);temp.rotation.y=rand()*5;
      }else temp.scale.set(w,h,d);

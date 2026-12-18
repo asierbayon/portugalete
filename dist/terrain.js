@@ -18,7 +18,7 @@ const bend=z=>z<550?0:(z-550)*.102+100*(1-cos((z-550)*.004))+680*s(940,2700,z)
 function bank(z,side){
   if(z>500)return bend(z)+side*(80+9*s(530,960,z)*sin(.011*z))
   if(side<0) {
-    const a=max(0,-60-z),b=max(0,a-300)
+    const a=max(0,-195-z),b=max(0,a-300)
     return -80-91*s(-15,330,a)*s(0,40,a)-b*(.25+.09*sin(b*.003))-
       s(260,610,a)*(55*noise(z/390,1.4)+22*noise(z/119,2.1))
   }
@@ -26,13 +26,15 @@ function bank(z,side){
   return 80+a*(.41+.095*sin(a*.003))+s(260,700,a)*(90*noise(z/510,4.4)+39*noise(z/155,7.2))
 }
 export const beachStart=z=>bank(z,-1)
-export const beachEnd=z=> -mix(127,189,s(60,232,-z))
+export const beachEnd=z=> -mix(127,189,s(195,367,-z))
 function height(x,z,side,d){
   if(d<0)return 0
-  const w=side<0, q=w?-60:-300, a=q-z
+  const w=side<0, q=w?-195:-300, a=q-z
   const r=hypot(x,z*.82)
   const outer=s(515,1100,r), shoulder=w?max(0,-127-x)*.18: max(0,x-303)*.067
-  const town=3+shoulder
+  // Retain the level seafront, the lower rear lane, and a steeper old town.
+  const rear=w?s(-144,-109,z)*(1-s(90,119,z))*s(120,129,-x)*(1-s(139,165,-x)):0
+  const town=3+shoulder-1.48*rear+(w?s(100,210,z)*s(127,208,-x)*6.5:0)
   const soft=s(0,27,max(a,z-500)), terrace=w?25+max(0,-x-215)*.103:town
   const hBack=w?max(0,-x-215):max(0,x-320)
   const dune=w?-beachEnd(z)-abs(x):260-abs(x)
@@ -212,8 +214,8 @@ export function terrain(scene){
     mesh.name=name;mesh.receiveShadow=true;scene.add(mesh);return mesh
   }
   const material=opts=>new THREE.MeshLambertMaterial(opts)
-  const zs=axis(-1360,[[-1200,40],[-650,34],[-350,16],[-300,10],[-273,9],[-105,10],[-60,9],[0,10],[500,14],[700,12],[1200,36],[1360,40]])
-  const ds=axis(0,[[8,2],[47,4],[69,4],[160,6],[223,10],[346,10],[630,22],[1200,36],[1640,43]])
+  const zs=axis(-1360,[[-1200,40],[-650,34],[-350,16],[-300,10],[-273,9],[-195,9],[-105,10],[-60,9],[0,10],[500,14],[700,12],[1200,36],[1360,40]])
+  const ds=axis(0,[[8,2],[47,4],[69,2],[160,6],[223,10],[346,10],[630,22],[1200,36],[1640,43]])
   grid={ds,zs}
   const palette = {}
   const color=hex=>palette[hex]||(palette[hex]=new THREE.Color(hex))
@@ -234,7 +236,7 @@ export function terrain(scene){
     const row=grid[side]={x:[],h:[]}
     const geo=new THREE.BufferGeometry()
     const pos=[],uv=[],col=[],idx=[]
-    const quay=west?-60:-300
+    const quay=west?-195:-300
     for(let i=0;i<zs.length;i++){
       const z=zs[i],bankX=bank(z,side)
       row.x.push(bankX)
@@ -378,12 +380,12 @@ function populate(scene,rand,field){
     }
   }
   for(let i=0;i<19;i++){
-    const z=between(258,288),x=between(-342,-210)
+    const z=between(312,354),x=between(-360,-273)
     tree(x,z,between(.66,1.01),i%4===0)
   }
   // Wooded bluff above the old beach. Clumps thin towards the spring tide line.
   for(let j=0;j<47;j++){
-    const z0=between(-396,-12),f=rand(),tone=pick(leaf)
+    const z0=between(-526,-216),f=rand(),tone=pick(leaf)
     for(let i=0;i<5;i++){
       const z=z0+between(-12,12)
       const x=mix(beachEnd(z)-9,-211,clamp(f+between(-.27,.27)))
@@ -398,17 +400,17 @@ function populate(scene,rand,field){
   }
   // Natural edge of the gardens. Leave both bridge stays and the villas clear.
   for(let i=0;i<73;i++){
-    const z=between(-98,-11),x=between(-242,-146)
+    const z=between(-146,-16),x=between(-242,-161)
     if(z< -86&&x< -206)continue
     tree(x,z,between(.52,1.23),rand()<.16)
   }
   for(let i=0;i<42;i++){
-    const x=between(-340,-181),z=between(12,26)
+    const x=between(-331,-234),z=between(12,26)
     tree(x,z,between(.53,1.08),rand()<.15)
   }
   for(const side of [-1,1])for(let i=0;i<52;i++){
     const x=side*between(314,376),z=between(-413,477)
-    if(side<0&&z<257&&z>0)continue
+    if(side<0&&z<310&&z>0)continue
     tree(x,z,between(.67,1.39),rand()<.12)
   }
   for(let i=0;i<58;i++){
@@ -478,7 +480,7 @@ function populate(scene,rand,field){
 function surf(scene,zs){
   const position=[],rgb=[],indices=[]
   for(const side of [-1,1]){
-    const z0=side===-1?-99:-330
+    const z0=side===-1?-234:-330
     for(let z=z0;z>=z0-455;z--){
       const i=lower(zs,z),u=(z-zs[i])/(zs[i+1]-zs[i])
       const bankX=mix(bank(zs[i],side),bank(zs[i+1],side),u)

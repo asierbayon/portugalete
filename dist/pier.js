@@ -2,7 +2,8 @@
 // five-metre bays, deck levels and tide gauge in harbour.js intact.
 import * as T from './three.js'
 
-export function pier(scene,ground,obstacle){
+export function pier(scene,ground,register){
+  const obstacle=(x,z,...rest)=>register(x,z-135,...rest)
   const {cos,sin,PI,floor}=Math, tau=PI*2
   let seed=171191
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
@@ -304,6 +305,7 @@ export function pier(scene,ground,obstacle){
     g.computeVertexNormals();g.computeBoundingSphere()
     const obj=new T.Mesh(g,materials[name]);obj.name='Muelle de Hierro • '+(name||'1900')
     obj.castShadow=obj.receiveShadow=true
+    obj.position.z=-135
     scene.add(obj)
   }
 }

@@ -179,7 +179,7 @@ export function harbour(scene,ground,obstacle) {
     commit()
   }
   // The Borrell-Wagner tide gauge, installed in 1883, with its 800 mm dial.
-  origin(-82.5,3,-56.6)
+  origin(-82.5,3,-191.6)
   const bronze=0x1f574b
   cyl(0xad9984,0,.14,0,.78,.32,16)
   cyl(0xd8c6ac,0,.35,0,.62,.15,16)
@@ -198,12 +198,12 @@ export function harbour(scene,ground,obstacle) {
   }
   beam(coal,.024,.207,dialY-.07,.08,.207,dialY+.2,-.21);disk(coal,.039,.213,.03)
   cyl(bronze,0,4.15,0,.085,.14)
-  obstacle(-82.5,-56.6,1.3,1.3,7.2)
+  obstacle(-82.5,-191.6,1.3,1.3,7.2)
   commit()
   // Two levels of Evaristo Churruca's breakwater. The full length is condensed
   // here, preserving an iron approach followed by a masonry head.
   const rock=0x958476, coping=0xcbb396, dark=0x674e44
-  origin(-80,0,0)
+  origin(-80,0,-135)
   for(let group=0;group<5;group++){
     let start=-60-group*100
     box(rock,0,.09,start-50,6.2,1.65,100)
@@ -243,13 +243,13 @@ export function harbour(scene,ground,obstacle) {
   for(let j=0;j<10;j++)cyl(iron,1.38*Math.cos(j*.628),10.52,-703+1.38*Math.sin(j*.628),.08,1.81,5)
   shape(-10,red,0,11.99,-703,1.95,1.58,1.95)
   cyl(iron,0,12.9,-703,.069,1.38)
-  obstacle(-80,-385,7.5,650,4.2)
-  obstacle(-80,-703,7.2,7.2,13.4)
+  obstacle(-80,-520,7.5,650,4.2)
+  obstacle(-80,-838,7.2,7.2,13.4)
   commit()
 
   // Bathing cabins on the receding sandy shore.
   for(let i=0;i<35;i++){
-    let z=-118-i*5.57
+    let z=-253-i*5.57
     let x=beachEnd(z)*.57+beachStart(z)*.43+2*Math.sin(i*1.7),y=ground(x,z)
     let paint=[tile,blue,sea,0xd18c34,blue][Math.floor(i/2)%5]
     origin(x,y,z,.22+.12*Math.sin(i))

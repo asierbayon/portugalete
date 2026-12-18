@@ -352,8 +352,8 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
    const gloss=gold**180*1.35;
 
    let glint=(max(0,wave-.826+.06*solar)*min(1,250/d)*610+solar*22+gloss*239);
-   if(Z>-58&&Z<500)glint+=max(0,1-abs(abs(X)-80))*wave*133;
-   if(Z<-91&&Z>-788){
+   if(Z>-195&&Z<500)glint+=max(0,1-abs(abs(X)-80))*wave*133;
+   if(Z<-195&&Z>-788){
      const q=(X<0?0:928)-Z,i=floor(q),dist=abs(X-shore[i]-(shore[i+1]-shore[i])*(q-i));
      if(shore[i]&&shore[i+1]&&dist<13){
        const shallow=1-dist/13,foam=max(0,1.6-abs(dist-.1-1.36*wave));

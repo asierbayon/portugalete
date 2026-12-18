@@ -14,7 +14,7 @@ const skyPhoto=new Image()
 skyPhoto.src=new URL('./evening.jpg',import.meta.url)
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.12,24000)
 const gull=createGull(), bodies=[]
-function obstacle(x,z,w,d,y){bodies.push([x,z,w/2+1.1,d/2+1.1,y])}
+function obstacle(x,z,w,d,y,a=0){bodies.push([x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)])}
 terrain(scene)
 town(scene,ground,obstacle);landmarks(scene,ground,obstacle)
 const ships=harbour(scene,ground,obstacle), ferry=bridge(scene)
@@ -28,11 +28,11 @@ obstacle(84,0,8,8,35)
 const preview=[-64,2.4,-177,Math.PI-.255]
 const points=[
  ['Puente Bizkaia',-23,0,66,'A steam engine pulled the gondola across the river. The high span left room for ships’ masts when the bridge opened in 1893.',[55,38,193,-.433]],
- ['Muelle Nuevo',-105,145,63,'The first five blocks of the waterfront extension rose in the 1870s. Look for enclosed balconies overlooking the river.',[12,28,221,-1.00]],
- ['Plaza del Solar',-108,277,62,'The town hall faces the water. Boats arriving at the old harbour once had a clear view of the square from the opposite bank.',[3,32,217,-2.07]],
- ['Santa María',-167,409,75,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-49,53,337,-2.12]],
- ['Playa del Salto',-132,-235,78,'Bathing cabins lined the sand beneath the villas of Abaro. The beach later disappeared as the waterfront expanded.',[-13,31,-141,-.86]],
- ['Muelle de Hierro',-80,-558,105,'Evaristo de Churruca’s long pier helped ships cross the shifting sandbar at the mouth of the Nervión. Follow it out to the beacon.',[-16,38,-402,-.38]]
+ ['Muelle Nuevo',-105,32,52,'The first five blocks of the waterfront extension rose in the 1870s. Look for enclosed balconies overlooking the river.',[8,28,106,-1.06]],
+ ['Plaza del Solar',-108,126,46,'The town hall faces the water. Boats arriving at the old harbour once had a clear view of the square from the opposite bank.',[-39,31,105,-1.89]],
+ ['Santa María',-184,306,66,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-73,54,225,-2.15]],
+ ['Playa del Salto',-142,-321,81,'Bathing cabins lined the sand beneath the villas of Abaro. The beach later disappeared as the waterfront expanded.',[-44,34,-241,-1.12]],
+ ['Muelle de Hierro',-80,-655,105,'Evaristo de Churruca’s long pier helped ships cross the shifting sandbar at the mouth of the Nervión. Follow it out to the beacon.',[-16,38,-500,-.38]]
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -139,7 +139,8 @@ function floorAt(x,z,y){
  }
  for(let i=0;i<bodies.length;i++){
   const b=bodies[i]
-  if(abs(b[0]-x)<b[2]&&abs(b[1]-z)<b[3])h=max(h,b[4])
+  const X=x-b[0],Z=z-b[1]
+  if(abs(X*b[5]-Z*b[6])<b[2]&&abs(X*b[6]+Z*b[5])<b[3])h=max(h,b[4])
  }
  return h
 }
@@ -207,9 +208,11 @@ function chart(){
   for(let z=-1650;z<1420;z+=10)ctx.lineTo(side<0?beachStart(z):80+max(0,-300-z)*.48,z)
   ctx.lineTo(side*1350,1420);ctx.fill()
  }
- ctx.fillStyle='#f5e3c1';ctx.fillRect(-82,-711,6,655);ctx.fillRect(-98,-4,196,8)
+ ctx.fillStyle='#f5e3c1';ctx.fillRect(-82,-846,6,655);ctx.fillRect(-98,-4,196,8)
  ctx.fillStyle='#637f67'
- for(const [x,z,w,d] of bodies)if(w>4&&d>4&&abs(x)>99)ctx.fillRect(x-w,z-d,w*2,d*2)
+ for(const [x,z,w,d,,c,s] of bodies)if(w>4&&d>4&&abs(x)>99){
+   ctx.save();ctx.transform(c,-s,s,c,x,z);ctx.fillRect(-w,-d,w*2,d*2);ctx.restore()
+ }
  ctx.setTransform(1,0,0,1,0,0)
  points.forEach(([,x,z],i)=>{
   const a=x0+x*.245,b=z0+z*.245
