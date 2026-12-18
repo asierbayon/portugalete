@@ -1,0 +1,33 @@
+// Exercise the shipped field guide with a saved game from before the five
+// new stops. No WebGL, server or browser dependencies are required.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
+const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
+const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let eye='))
+const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
+const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
+for(const view of ['salazar','cristo','santa-clara','piloto','punta','unknown','']){
+  let start
+  const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
+  const state={localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
+    $:key=>dom[key]??={},spawn:p=>start=p,sound:null,hypot:Math.hypot,pos:{},message:()=>{}}
+  const points=runInNewContext(data+entry+discover+'\npoints',state)
+  const total=points.length
+  assert.ok(html.includes('id="count">0/'+total+'<'))
+  assert.equal(dom['#count'].textContent,'10/'+total)
+  assert.equal(dom['#entries'].innerHTML.match(/href="https:/g).length,total)
+  if(!view||view==='unknown'){assert.equal(start,state.preview);continue}
+  const matches=points.slice(10).filter(item=>item[8]===view)
+  assert.equal(matches.length,1)
+  const [name,x,z,r]=matches[0]
+  assert.equal(dom['#placeName'].textContent,name)
+  const [sx,sy,sz,yaw]=start,d=Math.hypot(sx-x,sz-z)
+  assert.ok(sy>0&&d>r)
+  state.pos.x=sx+Math.sin(yaw)*d
+  state.pos.z=sz-Math.cos(yaw)*d
+  state.discover()
+  assert.ok(JSON.parse(localStorage.pt1900).includes(points.indexOf(matches[0])),name)
+}
+console.log('Saved progress, discovery, direct views and default start passed.')
