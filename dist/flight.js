@@ -38,7 +38,7 @@ const points=[
   'Photographs of the old bandstand','https://mareometro.blogspot.com/2013/03/el-segundo-kiosko-de-la-plaza-antecesor.html'],
  ['Santa María',-184,306,66,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-73,54,225,-2.15],
   'Church precinct on the harbour chart',harbourChart],
- ['Playa del Salto',-142,-321,81,'Above the bathing cabins, look for the spire of El Salto on the left and the many-sided bay of El Saltillo on the right. The beach later disappeared as the waterfront expanded.',[-89,8,-357,-2.04],
+ ['Playa del Salto',-142,-321,81,'Skim over the swimmers towards the striped cabins. Above them, El Salto has an octagonal lantern and an arched porch. Look to the right for the three-sided bay of El Saltillo.',[-89,8,-357,-2.04],
   'Beach photograph, 1900 · AL0014/0130',shorePhotos],
  ['Muelle de Hierro',-80,-655,105,'Evaristo de Churruca’s long pier helped ships cross the shifting sandbar at the mouth of the Nervión. Follow it out to the beacon.',[-16,38,-500,-.38],
   'Pier photograph, 1900 · AL0014/0131',shorePhotos],
@@ -47,7 +47,9 @@ const points=[
  ['Palacio de Epalza',-108,-84,49,'The chapel sits between two wings of the palace in the fourth waterfront block. Fly over the roof to see the footbridge to the garden across the lane.',[-19,24,-69,-1.41],
   'Photographs of the five blocks','https://mareometro.blogspot.com/2014/01/el-primer-ensanche-del-muelle-nuevo.html'],
  ['Casco Viejo',-197,195,55,'Three narrow streets climb inland at an angle to the quays. Look down between the tiled roofs to spot the short passages linking them.',[-135,36,160,-2.073],
-  'Harbour chart, late 19th century',harbourChart]
+  'Harbour chart, late 19th century',harbourChart],
+ ['Las Arenas',133,-94,55,'Amado de Lázaro’s 1863 plan divided most blocks into two or four lots. Follow the tree-lined avenues past the villas and orchards, then turn towards the beach for Villa ABCD and the former baths.',[48,51,-150,2.12],
+  'Getxo’s historic villas · illustrated guide (PDF)','https://turismo.euskadi.eus/contenidos/d_destinos_turisticos/0000208826_d6_rec_turismo/es_208826/adjuntos/GrandesvillasdesdeMonumentoaChurruca3.pdf#page=6']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
