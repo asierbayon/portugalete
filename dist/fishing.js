@@ -102,12 +102,18 @@ export function fishing(scene,ground,obstacle){
      line(dark,[a*1.23,1.1,.08],peak,.018,.011)
      line(rope,[a*.97,1.1,2.7],[0,5.7,mz],.013,.013)
      line(dark,[0,sheer(a)+.17,a*4.87],peak,.017,.013)
-     const oar=p.length
-     line(wood,[a*.75,1.22,-1.43],[a*1.63,1.05,.17],.041)
-     line(wood,[a*1.63,1.05,.17],[a*2.77,.19,2.52],.048,.033)
-     line(bronze,[a*2.77,.19,2.52],[a*3.23,-.14,3.32],.079,.11,5,true)
-     const dip=hinge(p,oar,[a*1.63,1.05,.17],[1,-.68,-.52*a])
-     crew.push((position,t)=>dip(position,.113*sin(1.87*t+z-.91)))
+     if(hero){
+       // Lay the oars across the thwarts while both hands are busy with the net.
+       line(wood,[a*.6,1.11,-2.67],[a*.7,1.11,1.49],.039,.054,7,true)
+       line(bronze,[a*.7,1.11,1.49],[a*.73,1.11,2.47],.064,.093,6,true)
+     }else{
+       const oar=p.length
+       line(wood,[a*.75,1.22,-1.43],[a*1.63,1.05,.17],.041)
+       line(wood,[a*1.63,1.05,.17],[a*2.77,.19,2.52],.048,.033)
+       line(bronze,[a*2.77,.19,2.52],[a*3.23,-.14,3.32],.079,.11,5,true)
+       const dip=hinge(p,oar,[a*1.63,1.05,.17],[1,-.68,-.52*a])
+       crew.push((position,t)=>dip(position,.113*sin(1.87*t+z-.91)))
+     }
      for(let u of [-.047,.047])line(oak,[a*1.28,.99,u],[a*1.28,1.24,u],.028)
    }
    const A=[-.18,1.53,-2.26],B=[-.18,2.48,3.69]
@@ -171,7 +177,8 @@ export function fishing(scene,ground,obstacle){
      })
    }
    fisher(.44,.38,-2.49,2.39,load?0xf3d09e:0xd59a39,blue,false)
-   if(hero||load)fisher(.34,.51,2.17,.24,blue,0x852e1c,true)
+   if(hero)fisher(.49,.61,2.17,1.94,blue,0x852e1c,true)
+   else if(load)fisher(.34,.51,2.17,.24,blue,0x852e1c,true)
    // Wicker creels, a rolled hawser, cork floats and a net drying over the rail.
    function basket(a,b,y,r){
      line(wood,[a,y,b],[a,y+.45,b],r*.74,r,10)
@@ -216,14 +223,15 @@ export function fishing(scene,ground,obstacle){
    position.setUsage(T.DynamicDrawUsage)
    onFrame(scene,t=>{
      const q=t*1.66+x+z
-     const drift=2.24*sin(.23*t+z)+.17*sin(q)
+     const drift=(hero?.67:2.24)*sin(.23*t+z)+.17*sin(q)
      mesh.position.set(x+drift*sin(yaw),.105*sin(q),z+drift*cos(yaw))
-     mesh.rotation.set(.027*sin(q*.81),yaw+.129*sin(.37*t+z),.058*cos(q),'YXZ')
+     mesh.rotation.set(.027*sin(q*.81),yaw+(hero?.068:.129)*sin(.37*t+z),.058*cos(q),'YXZ')
      for(const work of crew)work(position,t)
      ship.sync()
    })
  }
- boat(-49.8,-165,.88,1.09,teal,true,false)
+ // Keep the two fishermen on opposite sides of the mast in the opening view.
+ boat(-50.2,-162.4,1.42,1.09,teal,true,false)
  boat(-71,-136,.18,.99,0x883b24,false,true)
  boat(-66,65,2.73,.95,0x385b73,false,false)
  boat(61,122,.21,.98,teal,false,true)
