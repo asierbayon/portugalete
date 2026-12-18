@@ -1,3 +1,4 @@
+import {canopy,leafClusters,trunk} from './foliage.js'
 import {terminus} from './terminus.js'
 import * as THREE from './three.js';
 import {heritage} from './heritage.js'
@@ -701,12 +702,16 @@ export function town(scene,ground,obstacle){
      groves.push([u,v,1.44+rand()*1.99])
    }
  }
- const leaves=blooms;
+ const leaves=blooms,trunks=[],twigs=[];
  for(let [x,z,radius] of groves){
    const y=ground(x,z),s=radius??(1.7+rand()*1.42);
-   box(x,y+s,z,.34,s*2,.33,wood);
+   trunks.push([x,y+s,z,.34,s*2,.34,0x594433,x+z]);
    for(let k=0;k<3;k++){
-     leaves.push([x+(k-1)*s*.45,y+s*(k===1?2.34:1.89),z+rand()*1.5-.75,s*(.69+rand()*.31),pick([0x72823a,0x566f3b,0x677f39,0x899646,0x8e9a4f])]);
+     leaves.push([x+(k-1)*s*.53,y+s*(k===1?2.42:2.04+.12*Math.sin(z+k)),z+rand()*1.5-.75,s*(.49+rand()*.28),pick([0x72823a,0x566f3b,0x677f39,0x899646,0x8e9a4f])]);
+   }
+   for(const side of [-1,1]){
+     const a=x+z+side;
+     twigs.push([x+.32*s*Math.sin(a),y+s*(2.16+.27*Math.cos(a)),z+side*.59*s,s*.49,side===1?0x6b863e:0x577041]);
    }
  }
  // The promenade is kept open in front of the bridge and the central square.
@@ -749,7 +754,7 @@ export function town(scene,ground,obstacle){
    box(x,y+.1,z,2,.22,2,ashlar);
    box(x,y+.295,z,2.12,.18,2.12,limestone);
    box(x,y+.38,z,1.8,.09,1.8,wood);
-   cylinder(x,y+2.2,z,.32,4.32,wood);
+   trunks.push([x,y+2.2,z,.32,4.32,.32,0x594433,z]);
    for(let j=-1;j<=1;j++)leaves.push([x+(rand()-.5)*1.5,y+(j?3.82:4.98),z+j*1.02,s*(.83+rand()*.22),pick([0x57763b,0x89993f,0x6f8d42,0x5f7834])]);
  }
  for(let j=-9;j<7;j++){
@@ -784,7 +789,7 @@ export function town(scene,ground,obstacle){
  }
  const temp=new THREE.Object3D();
  function instances(geo,list,tree){
-   const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial(),list.length);
+   const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({vertexColors:!!geo.attributes.color}),list.length);
    list.forEach(([x,y,z,w,h,d,c,r=0],i)=>{
      temp.position.set(x,y,z);temp.rotation.y=r;
      if(tree){
@@ -794,9 +799,11 @@ export function town(scene,ground,obstacle){
      m.setColorAt(i,color.set(tree?h:c));
    });
    m.castShadow=m.receiveShadow=true;scene.add(m)
+   if(tree)leafClusters(scene,m)
  }
  instances(new THREE.BoxGeometry(),boxes,false);
- instances(new THREE.IcosahedronGeometry(1,0),leaves,true);
+ instances(trunk(),trunks,false);
+ instances(canopy(1,1),leaves.concat(twigs),true);
  instances(new THREE.CylinderGeometry(.5,.5,1,6),castings,false);
  instances(new THREE.CylinderGeometry(.21,.5,1,7),skirts,false);
  instances(new THREE.ConeGeometry(.5,1,8),bell,false)

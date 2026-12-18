@@ -1,3 +1,4 @@
+import {canopy,leafClusters,trunk as fork} from './foliage.js'
 import {estates} from './estates.js'
 import {azeta} from './azeta.js'
 import {hoyos} from './hoyos.js'
@@ -166,21 +167,23 @@ export function landmarks(scene,ground,obstacle){
   const inlay=(x,y,z,w,h,c)=>add(c===glass?glazing:pane,x,y,z,w,h,1,c===glass?(weather()<.16?0x897568:weather()<.4?0x516775:0x73929d):c);
   const cylinder=(x,y,z,w,h,c)=>add(C,x,y,z,w,h,w,c);
   const stone=0xc5a57c, sun=0xe2cb9e, shade=0x947457, arch=0x483d39,glass=0x3f555c, wood=0x674232, roof=0x934938, cream=0xffedc7,slate=0x4c5963;
+  const crown=canopy(.5),branches=coat(fork(),new THREE.MeshLambertMaterial({vertexColors:true}))
   const tree=(x,y,z,h,slim=false)=>{
-    add(trunk,x,y+h*.25,z,.28,h*.55,.28,wood);
+    add(slim?trunk:branches,x,y+h*.25,z,.28,h*.55,.28,0x594433,x+z);
     const size=(slim?.25:.67)*h;
-    add(S,x,y+h*.65,z,size,h*.78,size,pick([0x637b49,0x536e46,0x859345,0x436849,0x56764a]),rnd()*2);
+    add(crown,x,y+h*.65,z,size,h*.78,size,pick([0x637b49,0x536e46,0x859345,0x436849,0x56764a]),rnd()*2);
     if(!slim)for(let i=0;i<3;i++){
       const a=i*2.09+weather()*.56;
-      add(S,x+Math.sin(a)*size*.35,y+(weather()*.19+.51)*h,z+Math.cos(a)*size*.35,
+      add(crown,x+Math.sin(a)*size*.35,y+(weather()*.19+.51)*h,z+Math.cos(a)*size*.35,
         size*.66,h*(.36+weather()*.19),size*.63,weather()<.5?0x78944f:0x658153,a);
     }
-    if(!slim)add(S,x+size*.17,y+h*.8,z-.15,size*.68,h*.43,size*.7,pick([0x8a9c50,0x738a4d,0x809651]),rnd()*2);
+    if(!slim)add(crown,x+size*.17,y+h*.8,z-.15,size*.68,h*.43,size*.7,pick([0x8a9c50,0x738a4d,0x809651]),rnd()*2);
   };
   function finish(){
     for(const [g,items] of batches){
       const m=new THREE.InstancedMesh(g,materials.get(g)||mat,items.length);
       items.forEach(([mx,c],i)=>{m.setMatrixAt(i,mx);m.setColorAt(i,new THREE.Color(c));});
+      if(g===crown)leafClusters(scene,m,.5)
       m.castShadow=g!==pane&&g!==glazing;m.receiveShadow=true;
       m.name='Santa María • Las Arenas';scene.add(m);
     }batches.clear();

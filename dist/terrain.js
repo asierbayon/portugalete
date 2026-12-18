@@ -1,3 +1,4 @@
+import {leafClusters} from './foliage.js'
 // Local waterfront reconstruction. Coordinates in metres, scene +z points up river.
 // The local quay and beach blend into modern relief sampled in the same axes.
 import {axis as coord, heights} from './relief.js'
@@ -581,6 +582,7 @@ function populate(scene,rand,field){
     const mesh=new THREE.InstancedMesh(geo,geo.attributes.color?foliage:matte,items.length)
     items.forEach(([m,tint],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,shade.setHex(tint))})
     mesh.name=name;mesh.castShadow=shadows;mesh.receiveShadow=shadows
+    if(geo.attributes.color)leafClusters(scene,mesh)
     scene.add(mesh)
   }
 }
