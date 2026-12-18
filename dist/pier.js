@@ -1,6 +1,6 @@
 // Interpretive dock furniture for the 1900 iron training pier. Keeps the existing
 // five-metre bays, deck levels and tide gauge in harbour.js intact.
-import {hinge,movable,movingObstacle,onFrame,shuttle} from './motion.js'
+import {fixedParts,hinge,movable,movingObstacle,onFrame,shuttle} from './motion.js'
 import * as T from './three.js'
 
 export function pier(scene,ground,register){
@@ -9,7 +9,7 @@ export function pier(scene,ground,register){
   let seed=171191
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
   const pick=arr=>arr[floor(arr.length*rand())]
-  const iron=0x403c37, cap=0x3b3a38, patina=0x627067, rust=0x814c32, paint=0xbdb197
+  const iron=0x403c37, patina=0x627067, rust=0x814c32
   const bronze=0x786344, hemp=0xbc9560, oak=0x8b6849, kelp=0x3f4736, shadow=0x282924
   const linear=new T.Color(), v=new T.Vector3(), transform=new T.Matrix4(), rotation=new T.Quaternion(), size=new T.Vector3()
   const upright=new T.Vector3(0,1,0), identity=new T.Quaternion()
@@ -120,11 +120,15 @@ export function pier(scene,ground,register){
       bar(c,r,p,q,-4);p=q
     }
   }
+  handrails(scene)
   const widthX=-76.065
+  // Long boards run parallel to the handrails for all 100 bays.
+  layer('deck')
+  for(let z=-60;z>-560;z-=5){
+    face(0xffffff,[-77.30,3.049,z],[-77.30,3.049,z-5],[-82.70,3.049,z-5],[-82.70,3.049,z])
+  }
   for(let i=0;i<31;i++){
     const z=-60-i*5,t=z-5
-    layer('deck')
-    face(0xffffff,[-82.70,3.049,z],[-77.30,3.049,z],[-77.30,3.049,t],[-82.70,3.049,t])
     layer('beam')
     face(0xd4ba9c,[-77.247,2.74,z],[-77.247,2.74,t],[-77.247,3.052,t],[-77.247,3.052,z])
     layer('stone')
@@ -138,17 +142,6 @@ export function pier(scene,ground,register){
     layer()
     box(0x9e8a73,-76.798,1.01,z-2.5,.118,.16,4.96)
     box(0x41352b,-77.30,2.69,z-2.5,.15,.12,4.98)
-    // Cast iron capitals, worn handrails and stanchions.
-    const x=-77.42
-    for(const Z of [z,z-2.5]){
-      pill(iron,x,3.15,Z,.113,.18,6)
-      if(Z!==z)pill(patina,x,3.62,Z,.043,.92,6)
-      pill(iron,x,4.083,Z,.083,.13,6)
-      pill(bronze,x,4.16,Z,.061,.055,6)
-    }
-    box(0x958067,x,4.169,z-2.50,.105,.043,4.98)
-    box(0x726558,x,3.302,z-2.50,.05,.048,4.98)
-    for(let k=0;k<4;k++)box(iron,x-0.01,3.62,z-.625-k*1.25,.032,.91,.032)
     // Gussets and their rivets against the old diagonal cross-members.
     for(const Y of [1.3,2.64]){
       const sign=Y<2?1:-1
@@ -168,7 +161,7 @@ export function pier(scene,ground,register){
       box(iron,-76.69,1.17,z,1.18,.19,.166)
       bar(iron,.079,[X,.80,z],[-77.39,2.75,z])
       if(i<30&&i%8!==7&&i<29)rope(0x917952,.039,[X,H-.42,z],[X,2.05,z-10],.76+rand()*.46)
-      if(i%4===1)rope(hemp,.035,[X,H-.34,z],[-77.44,3.64,z+1.7],.28,6)
+      if(i%4===1)rope(hemp,.035,[X,H-.34,z],[-77.42,3.61,z+1.7],.28,6)
     }
     if(i%8===4){
       for(const a of [-1,1])bar(0x775640,.063,[-75.92,-.22,z+.297*a],[-76.51,1.46,z+.297*a])
@@ -399,4 +392,62 @@ export function pier(scene,ground,register){
     obj.position.z=-135
     scene.add(obj)
   }
+}
+
+// Churruca's open railing has one round handrail, a single flat lower rail
+// and a sleeve at each upright. Coordinates here are already in world space.
+function handrails(scene){
+  const perches=scene.userData.perches??=[]
+  const iron=0x303836,edge=0x525956,hand=4.13,mid=3.61
+  const tube=new T.CylinderGeometry(.5,.5,1,8,1,true)
+  fixedParts(scene,'Muelle de Hierro • barandilla',({place,add,b,disk})=>{
+    // Pair of stepped castings at the transition from paving to timber.
+    for(const x of [-82.58,-77.42]){
+      place(x,3.05,-195)
+      add(disk,0,.095,0,.52,.19,.52,iron)
+      add(disk,0,.204,0,.45,.046,.45,edge)
+      add(disk,0,.614,0,.398,.8,.398,iron)
+      for(const h of [.254,.683,.713,.956])add(disk,0,h,0,.419,.021,.419,edge)
+      add(disk,0,1.021,0,.464,.135,.464,iron)
+      add(disk,0,1.103,0,.477,.032,.477,edge)
+      add(disk,0,1.14,0,.385,.052,.385,iron)
+      add(disk,0,1.177,0,.24,.032,.24,edge)
+      add(disk,0,1.208,0,.128,.044,.128,iron)
+      b(0,.554,.197,.211,.184,.021,edge)
+      b(0,.554,.21,.19,.16,.012,iron)
+      for(const h of [.51,.55,.59])b(0,h,.218,.138,.012,.007,edge)
+    }
+    function run(x,z,X,Z,n,paint=iron,trim=edge){
+      const dx=X-x,dz=Z-z,length=Math.hypot(dx,dz),spacing=length/n
+      place(x,0,z,Math.atan2(dx,dz))
+      // Split the long runs to keep the software renderer's spatial bins small.
+      for(let i=0;i<n;i+=6){
+        const d=Math.min(n-i,6)*spacing,center=i*spacing+d/2
+        add(tube,0,hand,center,.082,d,.082,trim,0,0,Math.PI/2)
+        b(0,mid,center,.036,.061,d,paint)
+      }
+      // The first post belongs to the previous run or the entrance casting.
+      for(let i=1;i<=n;i++){
+        const u=i*spacing
+        b(0,3.58,u,.079,1.10,.071,paint)
+        add(disk,0,hand,u,.14,.095,.14,paint,0,0,Math.PI/2)
+        b(0,3.107,u,.124,.132,.124,paint)
+      }
+      for(let i=0;i<n;i++){
+        const t=(i+.5)/n
+        perches.push({x:x+t*dx,y:hand+.041,z:z+t*dz})
+      }
+    }
+    for(const x of [-82.58,-77.42])run(x,-195,x,-695,300)
+    // Follow the wider stone head on the river side. The seaward edge has
+    // a solid parapet. The 1900 view of La Punta shows pale painted rails.
+    const light=0xd7d0b9,shade=0xb5ad99
+    run(-82.58,-695,-83.78,-695,1)
+    run(-77.42,-695,-76.1,-695,1,light,shade)
+    run(-76.1,-695,-76.1,-832,82,light,shade)
+    run(-76.1,-832,-73.4,-835,3,light,shade)
+    run(-73.4,-835,-73.4,-841,4,light,shade)
+    run(-73.4,-841,-76.1,-844.5,3,light,shade)
+    run(-76.1,-844.5,-83.78,-844.5,5,light,shade)
+  })
 }

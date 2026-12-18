@@ -380,13 +380,10 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
         let z=start-j*5
         box(iron,x,1.96,z,.23,1.94,.23)
         box(dark,x,1.15,z,.38,.21,.38)
-        box(iron,x,3.56,z,.09,1.13,.09)
         beam(iron,.092,x,2.79,z,x,1.09,z-5)
         beam(iron,.092,x,1.09,z,x,2.79,z-5)
         box(0x665756,side*3.26,-.34,z,1.3,1.42+.33*Math.sin(j*16),4.89)
       }
-      box(iron,x,4.1,start-50,.12,.115,100)
-      box(iron,x,3.55,start-50,.067,.067,100)
       box(iron,x,2.95,start-50,.25,.28,100)
     }
     commit()
@@ -395,8 +392,6 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
   box(coping,0,2.94,-635,8.57,.25,150)
   box(dark,-3.78,3.52,-635,.77,1.24,150)
   box(coping,-3.78,4.19,-635,.94,.2,150)
-  box(iron,3.9,4.09,-635,.14,.14,150)
-  for(let j=0;j<30;j++)box(iron,3.9,3.53,-560-j*5,.105,1.13,.105)
   cyl(rock,0,1,-703,7.5,4.1,16)
   cyl(coping,0,3.03,-703,7.6,.36,16)
   // La Punta, as photographed in 1900. A low shelter below the circular

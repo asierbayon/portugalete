@@ -87,10 +87,14 @@ export function parapet(scene,obstacle,moorings){
     // towards the river to keep the full width of the timber deck clear.
     b(-78.415,1.2,-193.24,2.33,3.2,3.52,0x998876)
     b(-78.415,2.95,-193.24,2.33,.32,3.52,0xdac7a4)
-    b(-78.54,3.375,-191.73,2.34,.55,.422,0xb4a591)
+    b(-78.458,3.375,-191.73,2.502,.55,.422,0xb4a591)
     for(let j=0;j<2;j++)add(slab,edge+.268+j*1.21,top-.11,-191.73,1,1,1.196,stones[j],Math.PI/2)
-    b(-77.42,3.375,-193.47,.422,.55,3.06,0xb4a591)
-    for(let j=0;j<2;j++)add(slab,-77.42,top-.11,-195+j*1.501,1,1,1.49,stones[j+2])
+    b(-77.42,3.375,-193.37,.422,.55,2.858,0xb4a591)
+    for(let j=0;j<2;j++)add(slab,-77.42,top-.11,-194.82+j*1.41,1,1,1.4,stones[j+2])
+    // A short return beside the matching casting on the beach side.
+    b(-83.71,3.34,-194.72,1.9,.62,.422,0xb4a591)
+    add(slab,-84.67,top-.11,-194.72,1,1,1.92,stones[1],Math.PI/2)
+    obstacle(-83.71,-194.72,1.9,.536,top)
     obstacle(-78.53,-191.73,2.5,.536,top)
     obstacle(-77.42,-193.47,.536,3.06,top)
   })

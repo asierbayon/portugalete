@@ -112,7 +112,6 @@ let swimming=false,perch=null
 const standingHeight=.32
 let grounded=false,walkBlend=0,walkYaw=0,stride=0
 const perches=scene.userData.perches
-for(let z=-197;z>=-684;z--)perches.push({x:-77.42,y:4.19,z})
 const pos=new T.Vector3(), stick=$('#stick')
 flock(scene,()=>({pos,walking:grounded&&!swimming&&!perch,stride,yaw:walkYaw,swimming}),surfaceAt)
 function spawn([x,y,z,a,tilt]){
