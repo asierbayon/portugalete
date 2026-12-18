@@ -88,13 +88,29 @@ export function createGull(){
     }
     return {patch,loft,oval,build};
   }
-  const body=builder();
-  body.loft([
-    [-.335,.046,.006,.012],[-.306,.043,.058,.052],[-.256,.022,.07,.072],
-    [-.193,.001,.087,.089],[-.128,-.01,.102,.103],[-.046,-.013,.114,.113],
+  // The first rings of the breast curve up into the neck on landing.
+  // Each row gives z, y, width and depth in flight, then z, y and
+  // inclination on foot. The last ring stays fixed between the wings.
+  const rings=[
+    [-.342,.067,.045,.045,-.255,.19,1.38],
+    [-.315,.061,.062,.062,-.247,.156,1.35],
+    [-.282,.043,.067,.069,-.241,.115,1.27],
+    [-.246,.022,.074,.076,-.233,.076,1.11],
+    [-.208,.007,.084,.087,-.215,.04,.81],
+    [-.17,-.004,.095,.097,-.179,.007,.41],
+    [-.128,-.01,.102,.103,-.128,-.01,0]
+  ];
+  const breast=builder(),sides=32;
+  breast.loft([...rings.map(row=>row.slice(0,4)),
+    [-.046,-.013,.114,.113],
     [.036,-.009,.111,.107],[.115,-.003,.101,.093],[.194,.005,.084,.072],
     [.259,.008,.068,.051],[.325,.01,.052,.033],[.37,.009,.004,.006]
-  ],(i,up)=>i>=4 && i<=8 && up>(i===4?.72:.35)?(i===4?cloud:slate):paper,32);
+  ],(i,up)=>i>=6 && i<=10 && up>(i===6?.72:.35)?(i===6?cloud:slate):paper,sides);
+  const skin=breast.build(torso,'Breast and neck').geometry;
+  skin.boundingSphere=new THREE.Sphere(new THREE.Vector3(),.52);
+  skin.attributes.position.setUsage(THREE.DynamicDrawUsage);
+  skin.attributes.normal.setUsage(THREE.DynamicDrawUsage);
+  const body=builder();
   // A tapered mantle between the wing roots and the white rump.
   body.patch(12,12,(u,v)=>{
     const k=2*v-1;
@@ -133,8 +149,8 @@ export function createGull(){
   const head=builder();
   head.loft([
     [-.413,.061,.003,.012],[-.4,.062,.044,.043],[-.377,.065,.066,.065],
-    [-.342,.067,.075,.076],[-.308,.066,.073,.074],[-.275,.058,.062,.062],
-    [-.245,.042,.052,.051],[-.202,.029,.021,.026]
+    [-.342,.067,.075,.076],[-.312,.066,.071,.071],[-.287,.064,.057,.057],
+    [-.269,.063,.035,.034],[-.261,.062,0,0]
   ],white,28,true);
   head.loft([
     [-.511,.033,.001,.002],[-.506,.047,.008,.012],[-.499,.056,.013,.017],
@@ -149,6 +165,44 @@ export function createGull(){
     head.oval(.019*s,.064,-.437,.0015,.003,.009,0x7d4930);
   }
   const face=head.build(torso,'Head and bill');
+  // Turn around the skull centre. Even at full yaw the top ring of
+  // the neck stays inside the head, independent of the bill direction.
+  face.geometry.translate(0,-.067,.342);
+  let lastUpright,lastDX,lastDY,lastDZ;
+  function headPose(t,fold,stride,motion,bank,pitch,flap){
+    const rest=fold*(1-motion),cycle=t%15;
+    const peck=rest*ease(1-Math.abs(cycle-3)*2.4);
+    const preen=rest*ease(1-Math.abs(cycle-8)*.61);
+    const shake=rest*ease(1-Math.abs(cycle-12)*1.6)*sin(t*34);
+    torso.rotation.x-=.69*peck;
+    torso.rotation.z+=.2*shake;
+    face.rotation.set(-pitch*.081+flap-.12*fold-.47*peck-.41*preen,
+      .105*sin(t*1.17)+bank*.17+preen*2.48,-bank*.67,'YXZ');
+
+    const upright=fold-peck;
+    const dy=fold*.009*motion*sin(4*pi*stride)-.006*peck-.011*preen;
+    const dz=fold*.017*motion*cos(4*pi*stride)-.034*peck+.121*preen;
+    const dx=-.062*sin(preen*1.9);
+    // During normal flight only the head rotates.
+    if(upright===lastUpright && dx===lastDX && dy===lastDY && dz===lastDZ)return;
+    lastUpright=upright;lastDX=dx;lastDY=dy;lastDZ=dz;
+    const pos=skin.attributes.position;
+    for(let i=0;i<rings.length;i++){
+      const [z,y,w,h,standZ,standY,tilt]=rings[i];
+      const weight=1-ease(i/(rings.length-1));
+      const x0=dx*weight,y0=mix(y,standY,upright)+dy*weight;
+      const z0=mix(z,standZ,upright)+dz*weight;
+      if(i===0)face.position.set(x0,y0,z0);
+      const angle=tilt*upright+.44*preen*weight;
+      const ry=h*cos(angle),rz=h*sin(angle);
+      for(let j=0;j<=sides;j++){
+        const a=2*pi*j/sides;
+        pos.setXYZ(i*(sides+1)+j,x0+w*sin(a),y0+ry*cos(a),z0+rz*cos(a));
+      }
+    }
+    pos.needsUpdate=true;
+    skin.computeVertexNormals();
+  }
   const tail=builder();
   for(let i=0;i<12;i++){
     const k=(i-5.5)/5.5;
@@ -403,21 +457,7 @@ export function createGull(){
     if(fold<1){
       pose(right,t,f,bank,phase); pose(left,t,f,bank,phase);
     }
-    face.rotation.z=-bank*.67;face.rotation.y=.105*sin(t*1.17)+bank*.17;
-    face.rotation.x=-pitch*.081+.009*sin(phase)*f-.12*fold;
-    face.position.y=fold*(.119+.009*motion*sin(4*pi*stride));
-    face.position.z=fold*(.053+.017*motion*cos(4*pi*stride));
-    // Rotate about the base of the neck, keeping the head on the body.
-    const rest=fold*(1-motion),cycle=t%15
-    const peck=rest*Math.max(0,1-Math.abs(cycle-3)*2.4)**2
-    const preen=rest*Math.max(0,1-Math.abs(cycle-8)*.61)
-    const shake=rest*Math.max(0,1-Math.abs(cycle-12)*1.6)*sin(t*34)
-    face.rotation.x-=peck*1.07+.36*preen
-    face.rotation.y+=preen*2.48
-    face.position.x=.205*sin(face.rotation.y)*preen
-    face.position.z-=.205*(1-cos(face.rotation.y))*preen
-    torso.rotation.x-=.185*peck
-    torso.rotation.z+=.2*shake
+    headPose(t,fold,stride,motion,bank,pitch,.009*sin(phase)*f);
     fan.rotation.x=-pitch*.21+.027*sin(t*2.6)+f*.048*cos(phase)-.036*fold;
     fan.rotation.y=.18*bank;
     fan.scale.x=(1+.19*Math.abs(bank)+.18*pitch)*(1-.48*fold);

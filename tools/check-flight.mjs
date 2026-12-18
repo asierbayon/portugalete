@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {walkingSurface} from '../dist/walking.js'
 import {createGull} from '../dist/gull.js'
-import {PerspectiveCamera,Object3D} from '../dist/three.js'
+import {PerspectiveCamera,Object3D,Vector3} from '../dist/three.js'
 
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
@@ -310,3 +310,26 @@ assert.equal(feet[0].position.y,feet[1].position.y)
 bird.update(4)
 assert.ok(bird.model.getObjectByName('Left wing').visible&&!feet[0].parent.visible)
 console.log('Aterrizaje, pasos alternos, pendientes, bordes y despegue verificados.')
+
+// El anillo superior del cuello debe quedar dentro del cráneo incluso al
+// acicalarse, picotear o interrumpir el paso a mitad de la animación.
+const neck=bird.model.getObjectByName('Breast and neck')
+const head=bird.model.getObjectByName('Head and bill')
+const point=new Vector3()
+function checkNeck(t,fold,stride,speed,swimming=false){
+ bird.update(t,0,.45,-.3,fold,stride,speed,swimming)
+ bird.model.updateMatrixWorld()
+ const {position,uv}=neck.geometry.attributes
+ for(let i=0;uv.getX(i)===0;i++){
+  point.fromBufferAttribute(position,i).applyMatrix4(neck.matrixWorld)
+  head.worldToLocal(point)
+  assert.ok(point.length()<.06,`Cuello separado en t=${t}, paso=${stride}`)
+ }
+}
+for(let i=0;i<=120;i++){
+ checkNeck(i/8,1,0,0)
+ checkNeck(i/8,1,i/120,1.45)
+ checkNeck(i/8,1,i/120,.36,true)
+}
+for(let i=0;i<=12;i++)checkNeck(8,i/12,.25,0)
+console.log('Unión del cuello y la cabeza verificada en vuelo, al andar y en reposo.')
