@@ -29,6 +29,15 @@ function smooth(a,b,x){
 }
 const mix=(a,b,x)=>a+(b-a)*x
 export const quayLevel=3.35
+// The two seaside estates sit between the cliff path and the tram.
+// Bellamar is on the uphill side of the road.
+export const arana={x:-452,z:-894,w:22,d:17,a:2.183,y:14.65}
+export const sangines={x:-508,z:-966,w:17,d:16,a:2.166,y:10.12}
+export const bellamar={x:-486,z:-843,w:20,d:15,a:2.137,y:18.8}
+export const villas=[arana,sangines,bellamar]
+export function villaPoint({x,z,a},u,v){
+  return [x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)]
+}
 // Keep the lane from Peñota on a shelf above the reef. The road drops
 // towards the square, then climbs inland again past the palace gardens.
 export function shoreHeight(x,z,d,dem){
@@ -39,7 +48,8 @@ export function shoreHeight(x,z,d,dem){
   const rise=max(0,mix(d-124,-x-727,smooth(1000,1120,t)))
   const inland=smooth(0,108,rise)*min(rise*.19,22)
   const port=smooth(1110,1132,t)*(1-smooth(1360,1395,t))
-  const cliff=smooth(0,34+49*smooth(1400,1740,t),d)
+  const headland=smooth(1409,1610,t)
+  const cliff=smooth(0,25+24*headland+3.6*Math.sin(t/17)+2.1*Math.cos(t/7),d)
   const local=(street+inland)*mix(cliff,1,port)
   // Inland grades stay independent of the sharp dogleg at the dock.
   const hills=mix(smooth(174,349,d),smooth(804,1030,-x),smooth(965,1110,t))
@@ -52,5 +62,11 @@ export function shoreHeight(x,z,d,dem){
   const hill=quayLevel+1.2*smooth(1355,1371,t)+7*smooth(1403,1449,t)
     +12.5*smooth(1483,1556,t)+17*smooth(1559,1678,t)
   const back=smooth(772,863,-x)*(1-smooth(1530,1660,t))
-  return mix(mix(local,dem,fade),hill+9*back,apron)
+  let ground=mix(mix(local,dem,fade),hill+9*back,apron)
+  if(t>800&&t<1010)for(const site of villas){
+    const dx=x-site.x,dz=z-site.z,c=Math.cos(site.a),s=Math.sin(site.a)
+    const outside=max(Math.abs(dx*c-dz*s)-site.w/2,Math.abs(dx*s+dz*c)-site.d/2)
+    ground=mix(site.y,ground,smooth(6,16,outside))
+  }
+  return ground
 }

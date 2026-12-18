@@ -1,3 +1,4 @@
+import {campoGrande} from './campo-grande.js'
 import {mamariga} from './mamariga.js'
 import {santurceQuay} from './santurce-quay.js'
 import {sanJorge} from './san-jorge.js'
@@ -897,5 +898,6 @@ export function landmarks(scene,ground,obstacle){
   sanJorge(kit)
   santurceQuay(kit)
   mamariga(kit)
+  campoGrande(kit)
   return {oreLoader}
 }

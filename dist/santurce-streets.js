@@ -1,6 +1,6 @@
 // Street alignments follow the 1888 and 1901 plans. Keep a way through
 // from both Peñota lanes, and leave a gap between the sea and the church.
-import {coast} from './santurce-plan.js'
+import {coast,villaPoint,arana,bellamar,sangines} from './santurce-plan.js'
 
 export const abaro=[[-301,178],[-322,117],[-325,0],[-335,-160],[-331,-332],
   [-345,-366],[-351,-465],[-332,-552],[-355,-655],[-391,-750]]
@@ -23,6 +23,11 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   for(const [a,b] of [[[-350,-795],[-405,-772]],[[-404,-877],[-462,-857]],
     [[-454,-940],[-509,-921]],[[-498,-1000],[-549,-984]],[[-551,-1075],[-603,-1068]]])
     route(3.3,a,b)
+  for(const [site,high,low] of [[arana,-29.96,27.05],[sangines,-24.97,28.17],[bellamar,null,27.67]]){
+    if(high)track([villaPoint(site,0,high),villaPoint(site,0,-site.d/2-.24)],3.67)
+    const door=site===sangines?1.94:0
+    track([villaPoint(site,0,low),villaPoint(site,0,17.62),villaPoint(site,door,site.d/2+(door?5.57:.25))],2.84)
+  }
   // The old hamlet of La Chicharra behind the shops and the slip.
   route(5.3,[-620,-1098],[-660,-1081],[-691,-1084],[-728,-1103],[-755,-1091])
   route(4.3,[-650,-1134],[-677,-1142],[-709,-1148],[-744,-1140],[-771,-1112])
@@ -76,9 +81,18 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   // Cristóbal Murrieta, Fonda de León and the old council square.
   row([-675,-1204],[-671,-1170],[11,8,10,9],[4,3,4,3],12,1,'MURRIETA','FONDA DE LEÓN')
   row([-673,-1153],[-669,-1144],[12],[3],6.4,-1)
-  row([-648,-1122],[-631,-1103],[13,9,11],[4,3,3],13.4)
-  row([-614,-1077],[-594,-1044],[9,12,9],[3,4,3],11.8)
-  row([-592,-1035],[-565,-993],[11,10,11],[3,2,3],11.8,1)
+  // The three frontages beside the passing loop have a stone footway.
+  // Meet the carriageway across the kerb, clear of the passing loop.
+  function frontage(start,end,widths,levels,depth,width){
+    row(start,end,widths,levels,depth)
+    const [x,z]=start,[X,Z]=end,L=Math.hypot(X-x,Z-z)
+    const at=(t,d)=>[x+(X-x)*t+(Z-z)*d/L,z+(Z-z)*t-(X-x)*d/L]
+    const cells=patch([at(0,0),at(1,0),at(1,width),at(0,width)],squares)
+    tile(cells,at(0,0),at(1,0),at(1,width),at(0,width),0xe2d4bd,0,0,L/4,width/4)
+  }
+  frontage([-648,-1122],[-631,-1103],[13,9,11],[4,3,3],13.4,2.62)
+  frontage([-614,-1077],[-594,-1044],[9,12,9],[3,4,3],11.8,1.74)
+  frontage([-592,-1035],[-565,-993],[11,10,11],[3,2,3],11.8,4.73)
   row([-657,-1166],[-644,-1163],[12],[3],10.1,-1)
   row([-638,-1159],[-619,-1143],[12,14],[3,4],11.3,-1)
   row([-681,-1234],[-680,-1212],[11,11],[3,4],12)
@@ -165,4 +179,34 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   boundary([[-838,-1677],[-841,-1701],[-858,-1703],[-874,-1692],[-866,-1650],[-852,-1656]],1.16)
   boundary([[-800,-1785],[-788,-1788],[-757,-1795],[-743,-1804]],.84)
   boundary([[-745,-1790],[-746,-1762],[-751,-1740],[-744,-1726]],.83)
+
+  // The long walk along the rocks and the scattered houses of Campo
+  // Grande. Private drives have gaps in the orchard walls.
+  track([[-427,-805],[-449,-794],[-476,-793],[-508,-801],[-531,-794]],3.11)
+  track([[-494,-900],[-522,-896],[-558,-900],[-583,-884]],2.69)
+  track([[-588,-1042],[-598,-1035],[-619,-1014],[-642,-998]],2.65)
+  house(-448,-780,13.7,17,3,'villa',4,undefined,.41)
+  house(-498,-781,11,15,2,'rural',1,undefined,1.64)
+  house(-525,-909,11.93,14.8,2,'rural',6,undefined,.22)
+  house(-560,-879,11.4,16.9,2,'rural',4,undefined,1.14)
+  house(-623,-1033,14,18,3,'villa',7,undefined,.42)
+  house(-632,-985,13.18,17.8,2,'rural',3,undefined,1.41)
+  house(-539,-1028,9.9,13,2,'old',5,undefined,-2.55)
+  house(-526,-1061,8.6,12,2,'rural',4,undefined,2.66)
+  house(-388,-811,11.5,15.5,3,'villa',1,undefined,.54)
+  house(-371,-759,11,14,2,'rural',5,undefined,-2.71)
+  house(-359,-730,12.1,14.4,2,'rural',4,undefined,-2.94)
+  track([[-419,-793],[-397,-807]],2.34)
+  track([[-573,-1021],[-546,-1025]],2.81)
+  boundary([[-475,-795],[-472,-831],[-452,-837],[-435,-811]],1.04)
+  boundary([[-481,-787],[-520,-793],[-530,-761],[-502,-754],[-461,-767]],1.17)
+  boundary([[-538,-906],[-548,-918],[-570,-919],[-584,-900]],1.14)
+  boundary([[-608,-1018],[-603,-1036],[-639,-1050],[-672,-1032],[-658,-1012]],1.21)
+  boundary([[-575,-975],[-582,-999],[-613,-1007],[-625,-992],[-599,-972]],.98)
+  boundary([[-383,-796],[-368,-800],[-396,-843],[-416,-834]],1.11)
+  boundary([[-532,-1013],[-550,-1012],[-556,-1020]],.99)
+  boundary([[-542,-1043],[-529,-1030],[-513,-1011],[-522,-1005]],1.09)
+  boundary([[-560,-1090],[-545,-1084],[-518,-1046],[-502,-1019],[-475,-982]],.91)
+  boundary([[-472,-978],[-442,-937],[-407,-896],[-393,-872]],.96)
+  boundary([[-388,-864],[-339,-795],[-324,-750]],.95)
 }

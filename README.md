@@ -18,6 +18,8 @@ Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https:
 
 Para cargar el [vapor de La Benedicta](https://portugalete-zeta.vercel.app/?view=vapor), elige «Alzar el vuelo» y pulsa **E** o toca «Cargar mineral». El porcentaje indica cuánto se ha llenado la bodega desde que cayó la primera piedra. Para volver a empezar con la bodega vacía, toca «Repetir carga».
 
+En la carretera de Campo Grande quedan a un lado [Bellamar](https://portugalete-zeta.vercel.app/?view=bellamar) y al otro [el palacete Arana](https://portugalete-zeta.vercel.app/?view=arana) y [el chalet Sanginés](https://portugalete-zeta.vercel.app/?view=sangines). Desde el mar puedes seguir la línea de los arrecifes hasta Mamariga.
+
 Desde Peñota, sigue la [avenida de Cristóbal Murrieta](https://portugalete-zeta.vercel.app/?view=murrieta) hasta el [puerto de Santurce](https://portugalete-zeta.vercel.app/?view=santurce). Busca a [las sardineras](https://portugalete-zeta.vercel.app/?view=sardineras) en la rampa de las lanchas. Puedes caminar hasta entrar en el agua. Frente al muelle verás la [iglesia de San Jorge](https://portugalete-zeta.vercel.app/?view=san-jorge) y el antiguo ayuntamiento.
 
 Los dos coches del [tranvía de Santurce](https://portugalete-zeta.vercel.app/?view=tranvia) se cruzan en el apartadero de Murrieta. Sigue uno de ellos junto a la línea aérea hasta la plaza o, en sentido contrario, hacia Peñota, El Cristo y Azeta.

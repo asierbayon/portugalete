@@ -129,7 +129,13 @@ const points=[
  ['Ermita de la Virgen del Mar',-820,-1776,15,'La antigua ermita de Mamariga tiene una sola campana en la espadaña. Desde el tejado, mira hacia el Abra. Al otro lado del muro empieza el camino de la Atalaya.',[-801,54,-1739,-.474,-.28],
   'Historia e imágenes de la ermita de Mamariga','https://santurtzihistorianzehar.net/cuatro-siglos-de-historia-de-la-iglesia-de-la-virgen-del-mar/','virgen-del-mar'],
  ['El cambio del tranvía',-575.7,-1023.7,17,'Las dos vías de Murrieta se reúnen a la salida del apartadero. Sigue el hilo de contacto hasta la plaza de Santurce o vuela en dirección contraria por Peñota y El Cristo hasta Azeta.',[-557.5,12.72,-1011,-.962,-.245],
-  'El tranvía eléctrico de Bilbao a Santurce','https://santurtzihistorianzehar.net/santurtzi-entra-en-la-modernidad-con-el-tranvia-electrico/','tranvia']
+  'El tranvía eléctrico de Bilbao a Santurce','https://santurtzihistorianzehar.net/santurtzi-entra-en-la-modernidad-con-el-tranvia-electrico/','tranvia'],
+ ['Palacete Arana',-452,-894,19,'Busca la aguja de la torre que asoma por encima del tejado de pizarra. Al otro lado de la carretera del tranvía está Bellamar. Por la puerta del jardín se sale al paseo del acantilado.',[-394,36,-900,-1.674,-.256],
+  'Bellamar y Arana desde la carretera en 1896','https://elbolintxies.wordpress.com/2021/10/01/viajeros-por-santurtzi-xvi-don-luis-larranaga-1896/','arana'],
+ ['Chalet Sanginés',-508,-966,17,'Desde el Abra se distingue la torre de ocho lados en la esquina del chalet de ladrillo. Sigue las bandas claras de la fachada hasta el balcón cubierto por un arco.',[-471,30,-990,-2.146,-.29],
+  'El chalet Sanginés visto desde el Abra','https://santurtzihistorianzehar.net/el-chalet-sangines-una-pequena-joya-perdida/','sangines'],
+ ['Bellamar',-486,-843,18,'La galería de madera de Bellamar dobla la esquina sobre el jardín. Desde el mirador se ve pasar el tranvía entre las fincas de Campo Grande, camino de La Chicharra.',[-444,40,-867,-2.09,-.32],
+  'Campo Grande en las fotografías de principios de siglo','https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html','bellamar']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}

@@ -399,6 +399,7 @@ export function terrain(scene,obstacle=()=>{}){
     build(curb,material({color:0xdac7a4}),'Quay coping')
   }
   rockFace(scene,obstacle)
+  santurceCliffs(scene)
   surf(scene,oldRows)
   populate(scene,rand,field)
 }
@@ -453,6 +454,55 @@ function rockFace(scene,obstacle){
   const mesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))
   mesh.name='Abaro • exposed rock';mesh.castShadow=mesh.receiveShadow=true
   scene.add(mesh)
+}
+
+// Alternating ledges and darker seams run down the tilted beds of rock.
+// The last strip sinks into the turf. Use the faces themselves under the
+// gull's feet so it can land on individual platforms close to the water.
+function santurceCliffs(scene){
+  const positions=[],colors=[],random=rng(1896)
+  function triangle(a,b,c,value){
+    for(const [x,y,z] of [a,b,c]){
+      const k=value*mix(.31,1,s(.16,3.51,y))
+      colors.push(k*1.15,k,k*.84)
+      positions.push(x,y,z)
+    }
+  }
+  for(const [start,end,step,depth] of [[-721,-1116,1.21,29],[-1401,-1934,1.86,58]]){
+    let prev
+    for(let z=start;z>end;z-=step){
+      const t=s(0,16,start-z)*s(0,14,z-end)
+      const rib=noise(z/7,33),ledge=noise(z/16,22)
+      const width=depth*(.81+.17*ledge+.11*rib)
+      const tone=.173+.066*noise(z/5,71)+.024*random()
+      const row=[]
+      for(let k=0;k<=11;k++){
+        const f=k/11,Z=z-f*3.9
+        const toe=-3.51+rib*1.7+.42*random()
+        const d=mix(toe,width,f)
+        const x=shoreline(Z)-d
+        const lift=.8+.32*random()+1.04*noise(z/6+f*2,k*.66)+.65*sin(k*2.16+z*.06)
+        const y=ground(x,Z)+(k===0||k===11?-.47:t*max(.161,lift)-.43*(1-t))
+        row.push([x,y,Z])
+        if(prev&&k){
+          const a=prev[k-1],b=prev[k],c=row[k],e=row[k-1]
+          const value=tone*(k===4||k===9?.61:1)
+          triangle(a,b,c,value)
+          triangle(a,c,e,value*(.81+.32*random()))
+        }
+      }
+      prev=row
+    }
+  }
+  const geo=new THREE.BufferGeometry()
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
+  geo.computeVertexNormals()
+  const rock=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))
+  rock.name='Santurce • Rocas de la costa'
+  rock.userData.walkway=true
+  rock.receiveShadow=true
+  scene.add(rock)
 }
 
 // Shape and shade each crown as a soft volume. The colour gradient is
@@ -675,15 +725,14 @@ function populate(scene,rand,field){
 
 // A narrow broken foam fringe and a turquoise shallows transition, following each bank.
 function surf(scene,zs){
-  const position=[],rgb=[],indices=[]
-  for(const side of [-1,1]){
-    const z0=side===-1?-234:-330
-    for(let z=z0;z>=z0-455;z--){
+  function fringe(name,segments,offshore){
+    const position=[],rgb=[],indices=[]
+    for(const [side,z0,span] of segments)for(let z=z0;z>=z0-span;z--){
       const i=lower(zs,z),u=(z-zs[i])/(zs[i+1]-zs[i])
-      const bankX=mix(bank(zs[i],side),bank(zs[i+1],side),u)
+      const bankX=offshore?shoreline(z)+2.36+noise(z/7,33):mix(bank(zs[i],side),bank(zs[i+1],side),u)
       const shape=noise(z*.126,22)+noise(z*.63,101)*.38
-      const foam=max(.32,1.16+.58*shape+.5*sin(.159*z))
-      const w=s(0,32,z0-z)*(1-s(316,455,z0-z))
+      const foam=max(.32,1.16+.58*shape+.5*sin(.159*z))*(offshore?2.12:1)
+      const w=s(0,32,z0-z)*(1-s(span-(offshore?48:139),span,z0-z))
       const n=position.length/3
       for(const [x,c,a] of [[0,0xfff9d4,.6],[foam*.45,0xfffdee,.83],[foam,0xf7ffee,.1],[foam+.34,0x74c6b7,.4],[foam+4.2+.41*sin(.28*z),0x80d2b7,0]]){
         const color=new THREE.Color(c)
@@ -692,16 +741,18 @@ function surf(scene,zs){
       }
       if(z!==z0)for(let k=n;k<n+4;k++)indices.push(k,k+1,k-4,k-4,k-5,k)
     }
+    const g=new THREE.BufferGeometry()
+    g.setAttribute('position',new THREE.Float32BufferAttribute(position,3))
+    g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,4));g.setIndex(indices)
+    // Keep the fringe on the water with a constant depth offset, even when
+    // both surfaces round to the same depth value. Retain rock/boat occlusion.
+    const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({
+      vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+      polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-2
+    }))
+    mesh.material.forceSinglePass=true
+    mesh.name=name;mesh.userData.gpu=true;scene.add(mesh)
   }
-  const g=new THREE.BufferGeometry()
-  g.setAttribute('position',new THREE.Float32BufferAttribute(position,3))
-  g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,4));g.setIndex(indices)
-  // Keep the fringe on the water with a constant depth offset, even when
-  // both surfaces round to the same depth value. Retain rock/boat occlusion.
-  const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({
-    vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,
-    polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-2
-  }))
-  mesh.material.forceSinglePass=true
-  mesh.name='Low tide';mesh.userData.gpu=true;scene.add(mesh)
+  fringe('Low tide',[[-1,-234,455],[1,-330,455]],false)
+  fringe('Espuma de Santurce',[[-1,-714,406],[-1,-1394,551]],true)
 }

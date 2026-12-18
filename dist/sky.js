@@ -81,7 +81,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  const clipWater=[new T.Plane(new T.Vector3(0,1,0),.025)]
  const mtx=new T.Matrix4(), dir=new T.Vector3()
  const shadowTex={value:null}
- const foam=scene.getObjectByName('Low tide')
+ const foam=scene.getObjectByName('Low tide'),spray=scene.getObjectByName('Espuma de Santurce')
  const reflectedAt=new T.Vector3(), reflectedRotation=new T.Quaternion()
  const water=new T.Mesh(new T.PlaneGeometry(43000,43000,32,32).rotateX(-Math.PI/2),new T.ShaderMaterial({
   uniforms:{...u,ref:{value:rt.texture},vp:{value:mtx},shade:shadowTex,shadowVP:{value:sun.shadow.matrix}},vertexShader:vtx,fragmentShader:`
@@ -249,6 +249,8 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
   water.position.y=tide(t)
   clipWater[0].constant=.025-water.position.y
   if(foam){foam.position.y=water.position.y;foam.scale.x=1+wash(t)/6.5}
+  // Scale would move the foam tens of metres at this distance from the bridge.
+  if(spray){spray.position.y=water.position.y;spray.position.x=-2.18*wash(t)}
   recenterShadow()
   dome.position.copy(camera.position)
   // Reuse reflections between nearby frames only. A field-guide jump,
@@ -269,10 +271,12 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    renderer.clippingPlanes=clipWater
    // Foam belongs to the surface itself. Its reflection would appear as
    // a second, moving fringe behind the transparent strip.
-   const showFoam=foam?.visible
+   const showFoam=foam?.visible,showSpray=spray?.visible
+   if(spray)spray.visible=false
    if(foam)foam.visible=false
    renderer.render(scene,mirror)
    if(foam)foam.visible=showFoam
+   if(spray)spray.visible=showSpray
    renderer.clippingPlanes=[]
    shadowTex.value=sun.shadow.map?.texture || null
    renderer.setRenderTarget(null);water.visible=true
