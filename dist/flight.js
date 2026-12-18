@@ -15,7 +15,7 @@ skyPhoto.src=new URL('./evening.jpg',import.meta.url)
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.12,24000)
 const gull=createGull(), bodies=[]
 function obstacle(x,z,w,d,y,a=0){bodies.push([x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)])}
-terrain(scene)
+terrain(scene,obstacle)
 town(scene,ground,obstacle);landmarks(scene,ground,obstacle)
 const ships=harbour(scene,ground,obstacle), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)

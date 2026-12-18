@@ -453,11 +453,11 @@ export function landmarks(scene,ground,obstacle){
     if(!getxo)obstacle(x,z,lawn,span,y+1);
   }
   villa(-186,241,'Salazar',true);
-  villa(-227,-300,'Salto',true);
-  villa(-229,-355,'Saltillo',true);
+  villa(-183,-315,'Salto',true);
+  villa(-185,-348,'Saltillo',true);
   // Timber beach pavilion on the town side of the bathing cabins.
-  const deck=ground(-152,-257)+1.85
-  place(-152,deck,-257,pi/2)
+  const deck=4.12
+  place(-132,deck,-254,pi/2)
   b(0,-.22,0,52,.47,10,wood)
   for(let x=-25;x<=25;x+=2.5){
     for(const z of [-4.5,4.5])b(x,-1.65,z,.29,3.5,.29,wood)
@@ -473,7 +473,7 @@ export function landmarks(scene,ground,obstacle){
   b(0,3.09,0,52.5,.25,10.65,cream)
   add(H,0,3.21,0,11,1.95,53,slate,pi/2)
   for(const s of [-1,1])add(P,20.9*s,4.42,0,11,3.2,11,slate)
-  obstacle(-152,-257,11,53,deck+6.2)
+  obstacle(-132,-254,11,53,deck+6.2)
   for(let i=0;i<9;i++)b(15,.04-.21*i,5.19+i*.4,3.87,.26,.48,wood)
   finish();
   // Sandy thoroughfares on the level Las Arenas bank, feeding villa gates.

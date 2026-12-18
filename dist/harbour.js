@@ -1,5 +1,4 @@
 import * as T from './three.js'
-import { beachStart, beachEnd } from './terrain.js'
 
 // The ferry channel, the iron training wall and summer bathing on El Salto.
 // Coordinates are in metres. Static details are baked by neighbourhood.
@@ -247,14 +246,19 @@ export function harbour(scene,ground,obstacle) {
   obstacle(-80,-838,7.2,7.2,13.4)
   commit()
 
-  // Bathing cabins on the receding sandy shore.
-  for(let i=0;i<35;i++){
-    let z=-292-i*3.52
-    let x=beachEnd(z)*.57+beachStart(z)*.43+2*Math.sin(i*1.7),y=ground(x,z)
-    let paint=[tile,blue,sea,0xd18c34,blue][Math.floor(i/2)%5]
-    origin(x,y,z,.22+.12*Math.sin(i))
+  // The bathing cabins cluster along the balneario, leaving the rocks bare.
+  let state=3025
+  const roll=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+  for(const [row,start,count] of [[0,-244,13],[0,-291,16],[1,-284,7],[1,-312,10],[2,-302,6]]){
+   for(let i=0;i<count;i++){
+    const z=start-i*3.15+roll()*.24
+    const x=(z> -281?-123:-138)+row*4.6+roll()*.9+1.2*Math.sin(z/8)
+    const y=ground(x,z),scale=.79+roll()*.18
+    const paint=[tile,blue,sea,0xc2975a,0x745246,navy,0x807461,0x526776][Math.floor(roll()*8)]
+    const canvas=roll()>.41
+    origin(x,y,z,roll()*.26-.08,scale)
     box(wood,0,-.12,0,2.7,.6,2.75)
-    box(white,0,1.29,0,2.51,2.25,2.5)
+    box(canvas?white:paint,0,1.29,0,2.51,2.25,2.5)
     for(let j=-3;j<=3;j+=2){
       box(paint,0,1.3,j*.35,2.55,2.26,.16)
       box(paint,j*.35,1.3,0,.16,2.26,2.54)
@@ -264,10 +268,10 @@ export function harbour(scene,ground,obstacle) {
     box(wood,1.65,-.15,0,.8,.4,1.31)
     for(let a of [-1,1]){
       quad(ivory,[-1.25,2.4,a*1.25],[1.25,2.4,a*1.25],[0,3.32,a*1.25])
-      quad(paint,[0,3.38,-1.4],[0,3.38,1.4],[a*1.48,2.35,1.4],[a*1.48,2.35,-1.4])
+      quad(i%3?ivory:paint,[0,3.38,-1.4],[0,3.38,1.4],[a*1.48,2.35,1.4],[a*1.48,2.35,-1.4])
     }
-    if(i%3===0){
-      let u=x+7+Math.sin(i)*2,h=ground(u,z)
+    if(row===1&&i%4===1&&z< -322){
+      let u=x+7+Math.sin(i)*1.4,h=ground(u,z)
       origin(u,h,z)
       cyl(wood,0,1,0,.047,2.1,6)
       for(let j=0;j<12;j++){
@@ -275,7 +279,8 @@ export function harbour(scene,ground,obstacle) {
         quad(j%2?ivory:paint,[0,2.32,0],[1.57*Math.sin(a),1.72,1.57*Math.cos(a)],[1.57*Math.sin(b),1.72,1.57*Math.cos(b)])
       }
     }
-    obstacle(x,z,2.55,2.55,y+3.4)
+    obstacle(x,z,2.55,2.55,y+3.4*scale)
+   }
   }
   commit()
   // Soft steam puffs share one radial alpha map, made without external assets.

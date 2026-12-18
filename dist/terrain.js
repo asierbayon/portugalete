@@ -19,14 +19,20 @@ function bank(z,side){
   if(z>500)return bend(z)+side*(80+9*s(530,960,z)*sin(.011*z))
   if(side<0) {
     const a=max(0,-195-z),b=max(0,a-300)
-    return -80-91*s(-15,330,a)*s(0,40,a)-b*(.25+.09*sin(b*.003))-
+    // Sand curves inland, then pinches out against the rock spur below Saltillo.
+    const cove=34*s(0,103,a)-7*s(100,142,a)+51*s(141,202,a)+13*s(200,306,a)
+    return -80-cove-b*(.25+.09*sin(b*.003))-
       s(260,610,a)*(55*noise(z/390,1.4)+22*noise(z/119,2.1))
   }
   const a=max(0,-300-z)
   return 80+a*(.41+.095*sin(a*.003))+s(260,700,a)*(90*noise(z/510,4.4)+39*noise(z/155,7.2))
 }
 export const beachStart=z=>bank(z,-1)
-export const beachEnd=z=> -mix(127,189,s(195,367,-z))
+export function beachEnd(z){
+  const a=-z
+  const ledge=149+5*s(256,317,a)-7*s(332,372,a)+42*s(371,434,a)
+  return -mix(127,ledge,s(195,254,a))
+}
 function height(x,z,side,d){
   if(d<0)return 0
   const w=side<0, q=w?-195:-300, a=q-z
@@ -35,11 +41,13 @@ function height(x,z,side,d){
   // Retain the level seafront, the lower rear lane, and a steeper old town.
   const rear=w?s(-144,-109,z)*(1-s(90,119,z))*s(120,129,-x)*(1-s(139,165,-x)):0
   const town=3+shoulder*(1-s(390,475,z)*(1-s(147,177,-x)))-1.48*rear+(w?s(100,210,z)*s(127,208,-x)*6.5:0)
-  const soft=s(0,27,max(a,z-500)), terrace=w?25+max(0,-x-215)*.103:town
+  const bluff=w?s(0,44,a)*(1-s(201,279,a)):0
+  const shelf=16.2+max(0,-x-207)*.186
+  const soft=s(0,27,max(a,z-500)), terrace=w?mix(25+max(0,-x-215)*.103,shelf,bluff):town
   const hBack=w?max(0,-x-215):max(0,x-320)
   const dune=w?-beachEnd(z)-abs(x):260-abs(x)
-  const sandh=d*.058+.17*sin(.115*d)+.31*noise(x/16,z/29)*s(0,20,d)
-  const cliff=s(0,w?24:80,-dune+noise(x/47,z/27)*3)
+  const sandh=d*mix(.058,.049,bluff)+.13*sin(.115*d)+.25*noise(x/16,z/29)*s(0,20,d)
+  const cliff=s(0,w?mix(24,8,bluff):80,-dune+noise(x/47,z/27)*3)
   const local=mix(town,mix(sandh,terrace+(w?5:1)*noise(x/64,z/88)*s(15,170,hBack)
     +2.65*noise(x/13,z/22)*4*cliff*(1-cliff),cliff),s(0,55,a))
   const edge = max(abs(x),abs(z))
@@ -206,7 +214,7 @@ function axis(start,knots){
   return a
 }
 
-export function terrain(scene){
+export function terrain(scene,obstacle=()=>{}){
   const rand=rng(911)
   const field=tex2D('field'),wall=tex2D('wall')
   const build=(geo,mat,name)=>{
@@ -214,7 +222,7 @@ export function terrain(scene){
     mesh.name=name;mesh.receiveShadow=true;scene.add(mesh);return mesh
   }
   const material=opts=>new THREE.MeshLambertMaterial(opts)
-  const zs=axis(-1360,[[-1200,40],[-650,34],[-350,16],[-300,10],[-273,9],[-195,9],[-105,10],[-60,9],[0,10],[500,14],[700,12],[1200,36],[1360,40]])
+  const zs=axis(-1360,[[-1200,40],[-650,34],[-441,16],[-366,3],[-300,3],[-245,4],[-195,7],[-105,10],[-60,9],[0,10],[500,14],[700,12],[1200,36],[1360,40]])
   const ds=axis(0,[[8,2],[47,4],[69,2],[160,6],[223,10],[346,10],[630,22],[1200,36],[1640,43]])
   grid={ds,zs}
   const palette = {}
@@ -264,7 +272,7 @@ export function terrain(scene){
           const e=west?(-beachEnd(z)):260
           const onSand=1-s(e-6,e+2,abs(x))
           v.lerp(color(0xf3d196),sand*onSand)
-          v.lerp(color(0xc4a66a),sand*onSand*(1-s(0,10,d)))
+          v.lerp(color(0xa48e72),sand*onSand*(1-s(1,8+2*noise(z/16,7),d)))
           v.lerp(color(0xa8a08c),sand*shale*(.72+.27*rand()))
           v.lerp(color(0x765d42),sand*shale*(1-s(2,15,y))*.45)
         }
@@ -307,8 +315,61 @@ export function terrain(scene){
     curb.translate(side*80,2.91,(500+quay)/2)
     build(curb,material({color:0xdac7a4}),'Quay coping')
   }
+  rockFace(scene,obstacle)
   surf(scene,zs)
   populate(scene,rand,field)
+}
+
+// Exposed rock under the Abaro gardens, based on the dark, jointed face
+// in AL0014/0130 and /0136. A continuous skirt follows the collision terrain.
+function rockFace(scene,obstacle){
+  const positions=[],colors=[],rand=rng(66351)
+  function tri(a,b,c,t){
+    for(const v of [a,b,c]){
+      positions.push(...v)
+      const wet=s(.2,4,v[1]),v1=t*(.44+.56*wet)
+      colors.push(v1*1.09,v1*.95,v1*.79)
+    }
+  }
+  const cuts=[-.15,.08,.16,.26,.34,.46,.59,.64,.73,.81,.88,.96,1],rows=[]
+  for(let z=-242;z>=-403;z-=.86){
+    const head=s(344,373,-z)*(1-s(376,403,-z))
+    const cliff=beachEnd(z)+2.68+noise(z/7,2)*2.4
+    const ledge=noise(z/5,61)*1.36+noise(z/1.3,56)*.52
+    if(rows.length%3===0)obstacle(cliff-3.7+head*4,z,10,3,16.3)
+    const row=cuts.map((r,j)=>{
+      const x=cliff-10*r+ledge*(1-r)+head*(8-r*6)+rand()*.88+noise(z/6+r*3,31)*.8
+      return [x, r===1?ground(x,z)-.34:1.65+r*14.4+noise(z/6,j)*1.5+rand()*.4,z-.94*r]
+    })
+    const prev=rows.at(-1)
+    const seam=.12+rand()*.085+noise(z/7,38)*.046
+    if(prev)for(let j=1;j<row.length;j++){
+      const a=prev[j-1],b=prev[j],c=row[j],d=row[j-1]
+      const t=seam*(j===7?.47:j===2?.78:1)+.024*rand()
+      tri(a,c,b,t);tri(a,d,c,t*(.75+.45*rand()))
+    }
+    rows.push(row)
+  }
+  // Detached blocks run out into the shallows at the seaward end.
+  const stone=new THREE.DodecahedronGeometry(1).attributes.position
+  for(let i=0;i<235;i++){
+    const z=-260-rand()*131, toe=s(335,371,-z)
+    const x=beachEnd(z)+rand()*(3.4+toe*19), r=.36+rand()**2*(1.3+toe*3.2)
+    const y=min(ground(x,z),2.35)-.21, t=.115+.15*rand()
+    if(r>.75)obstacle(x,z,2*r,2*r,y+r)
+    const pts=[]
+    for(let k=0;k<stone.count;k++){
+      const v=stone.getX(k),h=stone.getY(k),w=stone.getZ(k)
+      pts.push([x+r*(v+.39*h),y+r*(.86*h-.18*v),z+r*(w+.27*h)])
+      if(k%3===2)tri(...pts.splice(0),t*(.76+.43*rand()))
+    }
+  }
+  const g=new THREE.BufferGeometry()
+  for(const [name,list] of [['position',positions],['color',colors]])g.setAttribute(name,new THREE.Float32BufferAttribute(list,3))
+  g.computeVertexNormals()
+  const mesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))
+  mesh.name='Abaro • exposed rock';mesh.castShadow=mesh.receiveShadow=true
+  scene.add(mesh)
 }
 
 // Shape and shade each crown as a soft volume. The colour gradient is
@@ -389,7 +450,7 @@ function populate(scene,rand,field){
     for(let i=0;i<5;i++){
       const z=z0+between(-12,12)
       const x=mix(beachEnd(z)-9,-211,clamp(f+between(-.27,.27)))
-      if(ground(x,z)<6||(-223<x&&x< -204&&z< -278&&z> -378))continue
+      if(ground(x,z)<6||(z< -273&&z> -391)||z> -274&&x>beachEnd(z)-15)continue
       const scale=between(.42,1.03)
       if(i<3)tree(x,z,scale,rand()<.12)
       const r=between(1.6,4.4)
