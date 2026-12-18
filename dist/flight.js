@@ -105,7 +105,7 @@ function entries(){
 }
 entries()
 let mode='start', keys={}, finger=null, dx=0,dy=0
-let zoom=1,pinch=null,panX=0,panY=0
+let zoom=1,pinch=null
 let look=null,pace=36,lastPace=pace,lastMode,wheelDelta=0
 let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, viewPitch=0, sound=null,toastTimer
 let swimming=false,perch=null
@@ -149,15 +149,15 @@ const flightKeys=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA',
 function flightKey(code){
  return flightKeys.has(code)||code==='ShiftLeft'||code==='ShiftRight'
 }
-const keyChanges=[],heldButtons=new Map()
+const keyChanges=[]
+let flapId=null
 function resetPad(point){
  if(point?.pad)point.pad.lastElementChild.style.transform=''
 }
 function clear(){
- resetPad(finger);resetPad(look)
- panX=panY=0
+ resetPad(finger)
  pinch=null
- keyChanges.length=0;keys={};dx=dy=wheelDelta=0;finger=look=null;heldButtons.clear();stick.style.display='none';stick.firstElementChild.style.transform=''
+ keyChanges.length=0;keys={};dx=dy=wheelDelta=0;finger=look=flapId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
 }
 function setMode(m){
  showThrottle(false)
@@ -303,33 +303,24 @@ function moveStick(e){
  const radius=31/max(1,hypot(dx,dy))
  stick.firstElementChild.style.transform='translate('+dx*radius+'px,'+(-dy*radius)+'px)'
 }
-// The fixed pads accept a press anywhere on their rim. Pointer capture
-// keeps each thumb in its original role even if it drifts over another control.
+// Press the rim directly or drag from the centre. Keep control until release.
 function movePad(e){
- const point=e.pointerId===finger?.id?finger:e.pointerId===look?.id?look:null
- if(!point?.pad)return
- const x=e.clientX-point.x,y=e.clientY-point.y
- const scale=point.range/max(point.range,hypot(x,y))
- const a=stickAxis(x*scale,point.range),b=stickAxis(-y*scale,point.range)
- if(point===finger){dx=a;dy=b}
- else{panX=a;panY=b}
- const travel=point.range*.72
- point.pad.lastElementChild.style.transform='translate('+a*travel+'px,'+(-b*travel)+'px)'
+ if(e.pointerId!==finger?.id||!finger.pad)return
+ const {pad,range}=finger
+ const x=e.clientX-finger.x,y=e.clientY-finger.y
+ const scale=range/max(range,hypot(x,y))
+ dx=stickAxis(x*scale,range);dy=stickAxis(-y*scale,range)
+ const travel=range*.72
+ pad.lastElementChild.style.transform='translate('+dx*travel+'px,'+(-dy*travel)+'px)'
 }
-function startPad(e){
- const pad=e.currentTarget,move=pad.id==='movePad'
- if(mode!=='fly'||pinch||(move?finger:look))return
- const rect=pad.getBoundingClientRect()
- const point={id:e.pointerId,pad,x:rect.left+rect.width/2,y:rect.top+rect.height/2,range:rect.width*.38}
- if(move)finger=point
- else look=point
+$('#movePad').onpointerdown=e=>{
+ if(mode!=='fly'||pinch||finger)return
+ const pad=e.currentTarget,rect=pad.getBoundingClientRect()
+ finger={id:e.pointerId,pad,x:rect.left+rect.width/2,y:rect.top+rect.height/2,range:rect.width*.38}
  pad.setPointerCapture(e.pointerId)
  movePad(e)
 }
-for(const pad of [$('#movePad'),$('#lookPad')]){
- pad.onpointerdown=startPad
- pad.onpointermove=movePad
-}
+$('#movePad').onpointermove=movePad
 canvas.onpointerdown=e=>{
  if(mode!=='fly')return
  if(pinch)return
@@ -344,7 +335,7 @@ canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId)
   return
  }
- if(!pace||e.pointerType==='mouse'||e.clientX>=innerWidth/2){
+ if(!pace||zoom>1||e.pointerType==='mouse'){
   if(look)return
   look={id:e.pointerId,x:e.clientX,y:e.clientY}
   canvas.setPointerCapture(e.pointerId)
@@ -383,27 +374,24 @@ canvas.onwheel=e=>{
  if(steps){wheelDelta-=steps;setPace(pace+steps)}
 }
 // Share the keyboard timeline so a short tap between frames still counts.
-for(const code of ['rise','sink']){
- $('#'+code).onpointerdown=e=>{
-  if(heldButtons.has(code))return
-  heldButtons.set(code,e.pointerId)
-  e.currentTarget.setPointerCapture(e.pointerId)
-  keyChanges.push({at:e.timeStamp,code,down:true})
- }
+$('#flap').onpointerdown=e=>{
+ if(flapId!==null)return
+ flapId=e.pointerId
+ e.currentTarget.setPointerCapture(flapId)
+ keyChanges.push({at:e.timeStamp,code:'flap',down:true})
 }
 function release(e){
  if(e.pointerId===pinch?.first.id||e.pointerId===pinch?.second.id)pinch=null
  if(e.pointerId===finger?.id){resetPad(finger);finger=null;dx=dy=0;stick.style.display='none';stick.firstElementChild.style.transform=''}
- if(e.pointerId===look?.id){resetPad(look);look=null;panX=panY=0}
- for(const [code,id] of heldButtons){
-  if(e.pointerId!==id)continue
-  heldButtons.delete(code)
-  keyChanges.push({at:e.timeStamp,code,down:false})
+ if(e.pointerId===look?.id)look=null
+ if(e.pointerId===flapId){
+  flapId=null
+  keyChanges.push({at:e.timeStamp,code:'flap',down:false})
  }
 }
 addEventListener('pointerup',release);addEventListener('pointercancel',release)
 addEventListener('lostpointercapture',release)
-addEventListener('resize',()=>{if(finger?.pad||look?.pad)clear()})
+addEventListener('resize',()=>{if(finger||look||flapId!==null||pinch)clear()})
 $('#sound').onclick=e=>{
  e.currentTarget.blur()
  sound??=soundscape(chimneys.filter(c=>c.train))
@@ -482,16 +470,20 @@ function walk(dt,forward,side){
 // Test each axis separately to slide along walls without climbing over them.
 function fly(dt){
  walkBlend=clamp(walkBlend+(grounded?4:-6)*dt,0,1)
- yaw+=(panX+Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85/zoom
- viewPitch=clamp(viewPitch+(panY+Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5/zoom,-1.5,1.5)
+ yaw+=(Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85/zoom
+ viewPitch=clamp(viewPitch+(Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5/zoom,-1.5,1.5)
  if(!pace){
   if(grounded)walk(dt,0,0)
   if(!grounded)wing=steer(wing,.54,6,dt)
   return
  }
- const forward=dy+Number(!!keys.KeyW)-Number(!!keys.KeyS)
- const side=dx+Number(!!keys.KeyD)-Number(!!keys.KeyA)
- const rise=Number(!!(keys.Space||keys.rise))-Number(!!(keys.ShiftLeft||keys.ShiftRight||keys.sink))
+ // The stick steers and climbs along the heading. Only active input
+ // contributes to travel: the visual bank never feeds back into yaw.
+ yaw+=dx*dt*1.45
+ const push=grounded&&dy<=0?abs(dx):min(1,hypot(dx,dy))
+ const forward=(keys.flap?1:push*.7)+Number(!!keys.KeyW)-Number(!!keys.KeyS)
+ const side=Number(!!keys.KeyD)-Number(!!keys.KeyA)
+ const rise=dy*.7+Number(!!keys.Space)-Number(!!(keys.ShiftLeft||keys.ShiftRight))
  if(grounded){
   if(rise<=0)return walk(dt,forward,side)
   grounded=false;swimming=false;perch=null
@@ -528,9 +520,9 @@ function fly(dt){
  const vx=(pos.x-x)/dt,vy=(pos.y-y)/dt,vz=(pos.z-z)/dt
  speed=hypot(vx,vy,vz)
  const ahead=vx*sin(yaw)-vz*cos(yaw),across=vx*cos(yaw)+vz*sin(yaw)
- bank=steer(bank,clamp(across*.039,-.48,.48),9,dt)
+ bank=steer(bank,clamp(across*.039+dx*.8,-.8,.8),9,dt)
  pitch=steer(pitch,clamp(.13+vy*.047-ahead*.014,-.48,.6),8,dt)
- const effort=clamp(.54+.015*speed+.04*vy,.04,.92)
+ const effort=keys.flap?.95:clamp(.54+.015*speed+.04*vy,.04,.92)
  wing=steer(wing,effort,6,dt)
 }
 function flyFor(dt){

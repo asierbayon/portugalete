@@ -26,13 +26,16 @@ En el móvil, toca **?** antes de empezar o durante la pausa para consultar los 
 
 Al soltar los controles, la gaviota se detiene. Puedes mirar en cualquier dirección sin cambiar de altura. Para pasar por encima de un tejado, sube antes de avanzar.
 
-Para aterrizar, mantén pulsada Mayús o la flecha de bajada sobre una calle, la playa o el paseo. La gaviota pliega las alas y camina con los mismos controles de movimiento. Pulsa Espacio o la flecha de subida para despegar. Si aterrizas sobre el agua, la gaviota nada.
+En el móvil, la palanca dirige el vuelo. También puedes arrastrar el dedo sobre la escena. La gaviota avanza mientras mueves la palanca. Mantén pulsado el botón del ala para avanzar en línea recta o ganar velocidad al girar. Suelta ambos controles para detenerte.
 
 | Acción | Teclado y ratón | Pantalla táctil |
 | --- | --- | --- |
-| Avanzar, retroceder o desplazarse de lado | W / S y A / D | Usa la palanca izquierda o arrastra en la mitad izquierda |
-| Mirar alrededor | Arrastra el ratón o usa las flechas | Usa la palanca del ojo para girar sin soltar o arrastra en la mitad derecha |
-| Subir o bajar | Espacio / Mayús | Mantén pulsada la flecha correspondiente |
+| Avanzar, caminar o nadar | W | Mantén pulsado el botón del ala |
+| Girar | Flechas izquierda y derecha | Mueve la palanca hacia los lados |
+| Subir o despegar | Espacio | Mueve la palanca hacia arriba |
+| Bajar o aterrizar | Mayús | Mueve la palanca hacia abajo |
+| Retroceder o desplazarse de lado | S o A / D | — |
+| Mirar alrededor sin avanzar | Arrastra el ratón o usa las flechas | Pon la velocidad a cero y arrastra el dedo |
 
 ### Velocidad y zoom
 

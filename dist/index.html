@@ -12,11 +12,9 @@
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="wing" viewBox="0 0 32 28"><path stroke="none" fill="currentColor" d="M1 7Q8 5 15 12Q18 8 24 6L32 5Q27 8 25 11L19 15L16 20L13 17L12 14Q5 8 1 7Z"/></symbol>
 <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5.5 5.5M6.5 10h7"/></symbol>
-<symbol id="up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 5v15"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22C10 19 4 14 4 10a8 8 0 1 1 16 0c0 4-6 9-8 12Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
 <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
 <symbol id="chevrons" viewBox="0 0 100 100"><path stroke-width="2.8" d="m43 16 7-6 7 6M43 84l7 6 7-6M16 43l-6 7 6 7M84 43l6 7-6 7"/></symbol>
-<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.4" d="M8 5V19M16 5V19"/></symbol>
 <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></symbol>
 </defs></svg>
@@ -75,18 +73,14 @@
 <label for="pace"><small>Máxima</small><span><b id="target">36</b> km/h</span></label>
 </div></div>
 <canvas id="chart" width="300" height="300" aria-label="Mapa de vuelo con puntos de interés"></canvas>
-<div id="height"><button id="rise" class="glass circle" aria-label="Subir"><svg><use href="#up"/></svg></button>
-<button id="sink" class="glass circle" aria-label="Bajar"><svg><use href="#up"/></svg></button></div>
+<button id="flap" class="glass circle" aria-label="Aletear para avanzar"><svg><use href="#wing"/></svg></button>
 <div class="pad" id="movePad" aria-hidden="true"><svg><use href="#chevrons"/></svg><div></div></div>
-<div class="pad" id="lookPad" aria-hidden="true"><svg><use href="#chevrons"/></svg><div><svg><use href="#eye"/></svg></div></div>
 <div id="stick"><div></div></div></div>
 <dialog id="tips" aria-labelledby="tipsTitle">
 <form method="dialog"><h2 id="tipsTitle">Cómo jugar</h2><button class="circle" aria-label="Cerrar ayuda"><svg><use href="#cross"/></svg></button></form>
-<div>
-<p>Mueve la palanca izquierda para avanzar o caminar. Usa la derecha para mirar. Suelta para detenerte.</p>
-<p>Mantén pulsada ↓ para aterrizar y caminar. Pulsa ↑ para despegar o subir.</p>
-</div>
-<p>Toca la velocidad para ajustarla o detenerte. En reposo, separa dos dedos para acercar la vista.</p>
+<p>Gira con la palanca. Empújala hacia arriba para subir o hacia abajo para aterrizar.</p>
+<p>Mantén pulsado el botón del ala para avanzar. Suelta los dos controles para detenerte.</p>
+<p>Toca la velocidad para ajustarla. En reposo, separa dos dedos para acercar la vista.</p>
 </dialog>
 <dialog id="journal"><div class="sheethead"><div><div class="kicker">PORTUGALETE &nbsp; / &nbsp; 1900</div><h2>Guía de campo</h2></div>
 <button class="circle" id="close" aria-label="Cerrar la guía de campo"><svg><use href="#cross"/></svg></button></div>
