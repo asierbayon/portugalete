@@ -1,3 +1,4 @@
+import {market} from './market.js'
 import * as T from './three.js'
 import {animate} from './motion.js'
 import {createGull} from './gull.js'
@@ -30,6 +31,7 @@ terrain(scene,obstacle)
 const chimneys=town(scene,ground,obstacle)
 const surfaceAt=walkingSurface(scene.getObjectByName('Town paving'),ground)
 const {oreLoader}=landmarks(scene,ground,obstacle)
+market(scene,surfaceAt,obstacle)
 const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
 scene.add(gull.model)
@@ -48,7 +50,7 @@ const points=[
  ['Muelle Nuevo',-105,32,52,'Sigue las cinco manzanas del paseo desde la plaza hacia la playa. Justo antes del puente, fíjate en los miradores y la terraza de las casas de Urigüen, reformadas en 1899.',[8,28,106,-1.06],
   'Fotografías del paseo, 1893 y 1902','https://mareometro.blogspot.com/2015/07/portugalete-en-los-ultimos-anos-del.html'],
  ['Plaza del Solar',-108,126,46,'Frente al ayuntamiento, la plaza se abre a la ría. El quiosco de hierro que ves aquí precedió al actual quiosco de música. Es posible que se le añadiera la cubierta hacia 1890.',[-39,31,105,-1.89],
-  'Fotografías del antiguo quiosco de música','https://mareometro.blogspot.com/2013/03/el-segundo-kiosko-de-la-plaza-antecesor.html'],
+  'El mercado de las aldeanas · Archivo de Bizkaia, R.170','https://mareometro.blogspot.com/2010/05/portugalete-hace-un-siglo.html','solar'],
  ['Santa María',-184,306,45,'La iglesia se alza sobre las calles medievales. A su lado está la torre de Salazar, que en 1900 ya se había transformado en vivienda.',[-73,54,225,-2.15],
   'El entorno de la iglesia en el plano del puerto',harbourChart],
  ['Playa del Salto',-142,-321,81,'Vuela a ras del agua entre los bañistas hacia las casetas de rayas. Por encima de ellas verás la linterna octogonal y el pórtico de arcos de El Salto. A la derecha se distingue el mirador de tres caras de El Saltillo.',[-89,8,-357,-2.04],
@@ -111,7 +113,10 @@ function spawn([x,y,z,a,tilt]){
 // Start at the requested landmark while preserving the normal restart point.
 const requested=new URLSearchParams(location.search).get('view')
 const destination=requested&&points.find(p=>p[8]===requested)
-if(requested==='cargaderos'){
+if(requested==='mercado'){
+ spawn([-111,5.1,118,-1.57])
+ $('#placeName').textContent='Mercado de las aldeanas'
+}else if(requested==='cargaderos'){
  // A second angle on La Benedicta, sharing its existing guide entry.
  spawn([10,15,795,-1.02])
  $('#placeName').textContent='Cargaderos de La Benedicta'

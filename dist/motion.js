@@ -23,6 +23,12 @@ export function movable(mesh){
 // Build one instance buffer per shape. A pose emits the same parts in the
 // same order every frame, so only their transforms need to change.
 export function movingParts(scene,name,draw){
+  batch(scene,name,draw,true)
+}
+export function fixedParts(scene,name,draw){
+  batch(scene,name,(_,parts)=>draw(parts),false)
+}
+function batch(scene,name,draw,moving){
   const groups=new Map(),pose=new T.Object3D(),base=new T.Matrix4()
   const cube=new T.BoxGeometry(),disk=new T.CylinderGeometry(.5,.5,1,10)
   const color=new T.Color(),material=new T.MeshLambertMaterial({flatShading:true})
@@ -40,13 +46,14 @@ export function movingParts(scene,name,draw){
     else group.items.push([m.clone(),c])
   }
   const parts={place,add,b:(...p)=>add(cube,...p),disk}
-  onFrame(scene,t=>{
+  function update(t){
     draw(t,parts)
     for(const [g,group] of groups){
       if(!group.mesh){
-        const mesh=group.mesh=movable(new T.InstancedMesh(g,material,group.items.length))
+        const mesh=group.mesh=new T.InstancedMesh(g,material,group.items.length)
         mesh.name=name
-        mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+        if(moving)movable(mesh).instanceMatrix.setUsage(T.DynamicDrawUsage)
+        else mesh.castShadow=mesh.receiveShadow=true
         group.items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,color.setHex(c))})
         group.items=null
         scene.add(mesh)
@@ -56,7 +63,9 @@ export function movingParts(scene,name,draw){
       }
       group.mesh.computeBoundingSphere()
     }
-  })
+  }
+  if(moving)onFrame(scene,update)
+  else update(0)
 }
 
 // A return journey with a short stop at each end. Integrate a trapezoidal
