@@ -1,3 +1,4 @@
+import {wind} from './weather.js'
 import * as T from './three.js'
 
 // A shared, ragged density profile. Rotate it as each parcel expands so
@@ -66,7 +67,7 @@ export function smoke(scene,sources){
       for(let j=0;j<n;j++,i++){
         const u=(t/(ship?13:7)+j/n+Math.abs(phase))%1
         const a=phase+j*2.4+t*.61
-        const drift=(ship?30:12)*u*u
+        const drift=(ship?30:12)*u*u+wind(t)*u*.73
         const height=(ship?18:9)*u*(1.3-.38*u)
         const spread=u*scale
         const size=scale*((ship?3.4:1.18)+(ship?22:10)*u)*(.96+.13*Math.sin(a))

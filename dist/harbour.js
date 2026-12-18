@@ -1,3 +1,4 @@
+import {wind} from './weather.js'
 import {tide} from './weather.js'
 import {waterside} from './tides.js'
 import {makeSails,sailPoint,hanks,robands,jibSheet} from './sails.js'
@@ -16,7 +17,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
   let positions=[],colors=[],world=new T.Matrix4()
   const cache=new Map(), color=new T.Color(),point=new T.Vector3(),matrix=new T.Matrix4()
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
-  const fleet=[]
+  const fleet=[],flags=[]
   function commit(){
     if(!positions.length)return
     const g=new T.BufferGeometry()
@@ -24,6 +25,17 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
     g.computeVertexNormals(); g.computeBoundingSphere()
     const obj=new T.Mesh(g,mat);obj.castShadow=true;obj.receiveShadow=true;obj.name='El Abra • harbour'
+    if(flags.length){
+      const points=g.attributes.position,rest=points.array.slice(),list=flags.splice(0)
+      fleet.push(t=>{
+        for(const {start,x,z} of list)for(let k=start;k<start+18;k+=3){
+          const r=(rest[k+2]-z)/1.75
+          points.array[k]=x+r*(.43+.71*wind(t)+.19*Math.sin(6*t-r*4))
+          points.array[k+1]=rest[k+1]+.14*r*Math.cos(t*5-r*3)
+        }
+        points.needsUpdate=true
+      })
+    }
     scene.add(obj);positions=[];colors=[]
     return obj
   }
@@ -57,6 +69,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
   }
   const beam=(...a)=>rod(...a,true)
   function pennant(x,y,z,c=red){
+    flags.push({start:positions.length,x,z})
     quad(c,[x,y,z],[x,y-.54,z],[x+.38,y-.46,z+1.75],[x+.28,y-.13,z+1.05])
   }
   function hull(l,w,h,c,deck,detail=false){

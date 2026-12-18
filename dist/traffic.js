@@ -45,7 +45,7 @@ export function passengerTrain(scene,register,chimneys){
   for(let z=166;z<=1260;z+=2)points.push([trackX(z),grade(z)+.555,z])
   // Outward-facing engines keep the coaches coupled through both stops.
   const engine=(at,facing)=>{
-    const stack={scale:1.2,phase:3}
+    const stack={train:true,scale:1.2,phase:3}
     chimneys.push(stack)
     return {at,facing,stack,axle:3,width:3,length:9.6,height:4.3}
   }

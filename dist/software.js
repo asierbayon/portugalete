@@ -1,4 +1,4 @@
-import {tide,wash} from './weather.js'
+import {tide,wash,light as daylight} from './weather.js'
 import * as THREE from './three.js';
 
 // Canvas fallback for clients without WebGL. Bake the shared Three.js scene
@@ -455,6 +455,7 @@ export function software(canvas,scene,camera,gull,skyPhoto){
  }
  // Integrate scattered sunlight through a downsampled, depth-occluded view.
  function scatter(t){
+   const {mist:morning,dusk}=daylight(t)
    const z=-(V[2]*sunX+V[6]+V[10]*sunZ)*invSun;
    const sunlit=z>=.32
    const X=cx+fx*(V[0]*sunX+V[4]+V[8]*sunZ)*invSun/z
@@ -489,15 +490,15 @@ export function software(canvas,scene,camera,gull,skyPhoto){
          const z=sz+mid*((i-cx)/fx*M[2]+(cy-j)/fy*M[6]-M[10])-.48*t
          const bank=n(x/72,z/72)
          const amount=max(0,1-level/(12+19*bank))*span*(.0006+.0016*bank)
-         mist=amount/(1+amount)
+         mist=amount*(1+morning)/(1+amount*(1+morning))
        }
        const air=sunlit?min(.84,scatter*(d>.14?.09:d>.002?.8:.83)+q*.23*z):0
-       if(!air&&!mist)continue
+       if(!air&&!mist&&!dusk)continue
        const col=pixels[k]
        let edge=0
        if(sunlit&&d>.15&&j>1&&depth[k-W]<.135)edge=85*z
        const keep=(1-air)*(1-mist),fog=mist*(1-air)
-       pixels[k]=pack((col&255)*keep+202*fog+292*air+edge,(col>>8&255)*keep+214*fog+246*air+edge*.72,(col>>16&255)*keep+218*fog+208*air+edge*.36)
+       pixels[k]=pack(((col&255)*keep+202*fog+292*air+edge)*(1-.46*dusk),((col>>8&255)*keep+214*fog+246*air+edge*.72)*(1-.44*dusk),((col>>16&255)*keep+218*fog+208*air+edge*.36)*(1-.29*dusk))
      }
    }
  }
@@ -558,6 +559,18 @@ export function software(canvas,scene,camera,gull,skyPhoto){
    wiresAA();
    steam();scatter(time);
    ctx.putImageData(image,0,0);
+   const {dusk}=daylight(time)
+   if(dusk>.01)for(const lamp of scene.userData.lamps??[]){
+     point.copy(lamp).applyMatrix4(camera.matrixWorldInverse)
+     if(point.z>-.4)continue
+     const r=-2*fx/point.z,u=Math.round(cx-point.x*fx/point.z),v=Math.round(cy+point.y*fy/point.z)
+     if(u<0||u>=W||v<0||v>=H||depth[u+v*W]>1/(-point.z-.35))continue
+     const glow=ctx.createRadialGradient(u,v,0,u,v,r)
+     glow.addColorStop(0,'rgba(255,218,127,'+dusk+')')
+     glow.addColorStop(.32,'rgba(255,168,64,'+.25*dusk+')')
+     glow.addColorStop(1,'transparent')
+     ctx.fillStyle=glow;ctx.fillRect(u-r,v-r,r*2,r*2)
+   }
    if(flying){
      cost+=min(165,performance.now()-started);
      if(++samples===18){

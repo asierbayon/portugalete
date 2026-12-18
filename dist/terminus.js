@@ -1,3 +1,5 @@
+import {movingParts} from './motion.js'
+import {minutes} from './weather.js'
 // Portugalete passenger terminus. Nine bays, two-window end elevations,
 // roof clock and platform arrangement after Gillman and the Zubiaurre view.
 // See docs/portugalete-1900.md. Train stock and track lengths are illustrative.
@@ -62,9 +64,17 @@ export function terminus(scene,obstacle,chimneys=[]){
      const t=j*PI/6
      b(dark,X+cos(a)*1.649+sin(a)*.8*sin(t),18.88+.8*cos(t),Z-sin(a)*1.649+cos(a)*.8*sin(t),.052,.125,.06,a,t)
    }
-   b(dark,X+cos(a)*1.65,19.18,Z-sin(a)*1.65,.08,.69,.083,a)
-   b(dark,X+cos(a)*1.65+sin(a)*.23,18.88,Z-sin(a)*1.65+cos(a)*.23,.08,.09,.58,a)
  }
+ movingParts(scene,'Estación • reloj',(t,{place,b})=>{
+   for(let k=0;k<4;k++){
+     const a=k*PI/2
+     place(X+cos(a)*1.65,18.88,Z-sin(a)*1.65,a+PI/2)
+     for(const [period,length] of [[60,.7],[720,.47]]){
+       const theta=minutes(t)*2*PI/period
+       b(sin(theta)*length/2,cos(theta)*length/2,period===60?.02:0,.07,length,.04,dark,0,-theta)
+     }
+   }
+ })
  b(cream,X,20.18,Z,3.54,.22,3.54)
  add(dome,slate,X,20.31,Z,3.27,2.97,3.27)
  b(iron,X,22.41,Z,.093,1.84,.093)

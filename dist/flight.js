@@ -1,3 +1,5 @@
+import {lamps} from './lamps.js'
+import {soundscape} from './sound.js'
 import {flock,perchAt} from './flock.js'
 import {tide} from './weather.js'
 import {market} from './market.js'
@@ -36,6 +38,7 @@ const {oreLoader}=landmarks(scene,ground,obstacle)
 market(scene,surfaceAt,obstacle)
 const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
+lamps(scene,camera)
 scene.add(gull.model)
 for(const s of [-1,1]){
  obstacle(s*80,0,13,21,3.1)
@@ -159,7 +162,7 @@ function setMode(m){
  showThrottle(false)
  mode=m;document.body.dataset.mode=m;clear();document.activeElement?.blur()
  $('#go span').textContent=m==='pause'?'Reanudar el vuelo':'Alzar el vuelo'
- $('#toast').classList.remove('show');if(sound)sound.level(m==='fly'?speed:0)
+ $('#toast').classList.remove('show');if(sound)sound.level(m==='fly'?speed:null)
  last=performance.now()
 }
 go.onclick=()=>{go.blur();setMode('fly')}
@@ -261,7 +264,7 @@ const tips=$('#tips')
 $('#help').onclick=()=>tips.showModal()
 tips.onclick=e=>{if(e.target===tips)tips.close()}
 $('#pauseBtn').onclick=()=>setMode('pause')
-$('#guide').onclick=()=>{clear();journal.showModal();if(sound)sound.level(0)}
+$('#guide').onclick=()=>{clear();journal.showModal();sound?.level(null)}
 $('#close').onclick=()=>journal.close()
 journal.onclose=()=>{document.activeElement?.blur();last=performance.now();clear()}
 journal.addEventListener('click',e=>{
@@ -421,23 +424,7 @@ addEventListener('lostpointercapture',release)
 addEventListener('resize',()=>{if(finger?.pad||look?.pad)clear()})
 $('#sound').onclick=e=>{
  e.currentTarget.blur()
- if(!sound){
-  const ac=new AudioContext(),gain=ac.createGain(),filter=ac.createBiquadFilter(),wind=ac.createBufferSource(),buf=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),a=buf.getChannelData(0)
-  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
-  wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=520
-  gain.gain.value=0;wind.connect(filter).connect(gain).connect(ac.destination);wind.start()
-  sound={enabled:false,level(v){
-   gain.gain.setTargetAtTime(this.enabled?(v?.039+v*.003:.022):0,ac.currentTime,.175)
-   filter.frequency.setTargetAtTime(310+v*26,ac.currentTime,.25)
-  },chime(){
-   if(!this.enabled)return
-   for(let i=0;i<3;i++){
-    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.14
-    o.frequency.value=[523,659,784][i];g.gain.value=.0001;g.gain.setTargetAtTime(.05,t,.015);g.gain.setTargetAtTime(.0001,t+.09,.19)
-    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5)
-   }
-  }}
- }
+ sound??=soundscape(chimneys.filter(c=>c.train))
  sound.enabled=!sound.enabled;sound.level(mode==='fly'?speed:0)
  $('#mute').style.display=sound.enabled?'none':''
  $('#sound').setAttribute('aria-label',sound.enabled?'Desactivar el sonido':'Activar el sonido')
@@ -734,7 +721,10 @@ function loop(now){
   document.body.classList.toggle('walking',grounded)
   $('#zoom').hidden=!stationary()
   $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)
-  if(frame%5===0)sound?.level(speed)
+  if(sound&&frame%3===0){
+   sound.level(speed)
+   sound.update(time,pos,yaw,speed,riverBank(pos.z,pos.x<0?-1:1))
+  }
   chart()
  }
  view(time)

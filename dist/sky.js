@@ -1,4 +1,4 @@
-import {tide,wash} from './weather.js'
+import {tide,wash,light} from './weather.js'
 import * as T from './three.js'
 import {flightScale,sceneRatio} from './resolution.js'
 const vtx=`
@@ -162,7 +162,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  // Match the aerial perspective and ray occlusion ranges to the lens.
  const {near,far}=camera
  const finish=new T.ShaderMaterial({
-  uniforms:{time:u.time,eye:{value:camera.position},raysToWorld:{value:raysToWorld},field:{value:field},
+  uniforms:{dusk:{value:0},mist:{value:0},time:u.time,eye:{value:camera.position},raysToWorld:{value:raysToWorld},field:{value:field},
     colorImage:{value:frame.texture},depthImage:{value:frame.depthTexture},source:{value:projected},asp:{value:innerWidth/innerHeight}},
   vertexShader:vtx,
   fragmentShader:`
@@ -170,7 +170,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    uniform sampler2D colorImage;
    uniform sampler2D depthImage;
    uniform vec3 source;
-   uniform float asp,time;
+   uniform float asp,time,dusk,mist;
    uniform vec3 eye;
    uniform mat4 raysToWorld;
    uniform sampler2D field;
@@ -189,7 +189,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
      float level=3.+15.*bank+5.*wisp;
      density+=(.25+bank*wisp*2.)*(1.-smoothstep(0.,level+10.,abs(p.y)));
     }
-    return 1.-exp(-density*span*.00033);
+    return 1.-exp(-density*span*(.00033+.00065*mist));
    }
    void main(){
     vec2 uv=wp.xy*.5+.5;
@@ -222,6 +222,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
     float factor=clamp(rays*(.11+.83*smoothstep(3.,26.,distanceToEye))+haze*max(.2,source.z),0.,.88);
     col=mix(col,vec3(1.13,.968,.79),factor);
     col*=.997-.075*pow(dot(wp.xy,wp.xy)*.55,1.3);
+    col*=mix(vec3(1.),vec3(.52,.54,.69),dusk);
     gl_FragColor=vec4(col,1.);
    }`})
  gradeScene.add(new T.Mesh(new T.PlaneGeometry(2,2),finish))
@@ -240,6 +241,9 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
   const next=adapt(t-prev,flying)
   if(next!==scale){scale=next;resize()}
   prev=t;u.time.value=t
+  const {mist,dusk}=light(t)
+  finish.uniforms.dusk.value=dusk
+  finish.uniforms.mist.value=mist
   water.position.y=tide(t)
   clipWater[0].constant=.025-water.position.y
   if(foam){foam.position.y=water.position.y;foam.scale.x=1+wash(t)/6.5}
