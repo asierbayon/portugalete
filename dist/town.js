@@ -1,3 +1,4 @@
+import {streets as shopfronts} from './streets.js'
 import {outfit,walker} from './people.js'
 import {movingParts,shuttle} from './motion.js'
 import {canopy,leafClusters,trunk} from './foliage.js'
@@ -7,6 +8,8 @@ import {heritage} from './heritage.js'
 
 // See docs/portugalete-1900.md for references, dimensions and estimates.
 export function town(scene,ground,obstacle){
+ const fronts=[]
+ let plot
  let seed=1878;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const pick=a=>a[Math.floor(rand()*a.length)];
@@ -508,6 +511,11 @@ export function town(scene,ground,obstacle){
      for(let i=0;i<n;i++){
        const q=i*bay;
        const shop=shops&&primary&&i!==entry;
+       if(plot&&shop&&i===0){
+         const [px,,pz]=at(bay/2,0)
+         fronts.push({...plot,index:fronts.length,bay,door:entry*bay,a:rotation+Math.PI/2,
+           x:x+cr*(px-x)+S*(pz-z),z:z-S*(px-x)+cr*(pz-z),y:threshold(i,.46)})
+       }
        const bottom=civic?base:i===entry?sill:shop?threshold(i,.46):base;
        if(!civic||side<2)stone(q,bay,base-5,civic&&side===1?top:bottom);
        // Fill above downhill openings instead of stretching the joinery.
@@ -629,6 +637,7 @@ export function town(scene,ground,obstacle){
        const l=grand?length*(civic?.955:.42):length*.83;
        for(let j=1;j<(calvo||civic?2:floors);j++){
          const y=base+j*floorH;
+         if(j===1&&plot&&side===0)fronts.at(-1).balcony=y
          trim(length/2,y,.46,l,.21,1.12,grand?limestone:ashlar);
          trim(length/2,y+.9,.94,l,.095,.1,metal);
          trim(length/2,y+.3,.94,l,.09,.1,metal);
@@ -821,7 +830,9 @@ export function town(scene,ground,obstacle){
    for(const [j,w] of widths.entries()){
      const depth=7.1+rand()*3.13, setback=.15+rand()*.54
      const [x,z]=townPoint(u+w*.5,v+side*(2.59+setback+depth*.5))
+     if(j<2)plot={lane:[-29,-2,25].indexOf(v),number:(u>=70?10:0)+j*2+(side===1?2:1)}
      house(x,z,depth,w-.1,levels[j%levels.length],'old',pick([0,1,3,4,5,6,7]),pick(roofs),angle+side*Math.PI/2)
+     plot=null
      u+=w
    }
  }
@@ -1030,6 +1041,7 @@ export function town(scene,ground,obstacle){
  movingParts(scene,'Portugalete • paseo',(time,parts)=>{
    for(const walker of walkers)stroll(walker,time,parts)
  })
+ shopfronts(scene,fronts)
  pave()
  heritage(scene,ground,obstacle);
  terminus(scene,obstacle,chimneys);
