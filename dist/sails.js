@@ -1,5 +1,19 @@
 import * as T from './three.js'
 
+// The canvas and the rigging use the same coordinates, measured from the
+// tack towards the head (u) and the clew (v).
+export const hanks=Array.from({length:10},(_,i)=>[.033+.102*i,.014])
+export const robands=Array.from({length:7},(_,i)=>[.011,.032+.15*i])
+export const jibSheet=[.014,.932]
+export function sailPoint(main,u,v){
+  const w=1-u-v
+  // Fullest below mid-height, with a taut luff and a twisting free edge.
+  const belly=v*(w*(main?2.4:1.9)*(.35+4*u)+u*(.7+.12*Math.sin(21*u)))
+  return main
+    ? [.08+.87*v+belly,2.5+9.88*u,-1.5+6.2*v+.64*u*v]
+    : [.48*v+belly,2.68+9*u+.35*v-.6*v*w,-6.92+4.86*u+4.92*v-.39*u*v]
+}
+
 // Pack the main and the jib into opposite corners of one canvas. Leave
 // space around the bolt ropes so the mipmaps keep their colour at a distance.
 const size=1024, margin=16, span=960
@@ -18,6 +32,11 @@ function sailcloth(){
     g.setLineDash([4,3]);g.strokeStyle='#fff8df';g.lineWidth=1;g.stroke()
     g.setLineDash([])
   }
+  function eyelet(x,y,r){
+    g.beginPath();g.ellipse(x,y,r*1.4,r,0,0,2*Math.PI)
+    g.fillStyle='#513224';g.fill()
+    g.strokeStyle='#c4914e';g.lineWidth=2.5;g.stroke()
+  }
   for(const main of [true,false]){
     g.save()
     if(!main){g.translate(size,size);g.rotate(Math.PI)}
@@ -34,7 +53,18 @@ function sailcloth(){
       shade.addColorStop(1,'rgba(124,73,31,0)')
       g.fillStyle=shade
       g.beginPath();g.moveTo(0,y);g.lineTo(x,y+.09*x);g.lineTo(0,span);g.fill()
-      seam([0,y],[x,y+.09*x],7)
+      const reef=main&&(j===1||j===3)
+      seam([0,y],[x,y+.09*x],reef?16:7)
+      if(reef){
+        // Short reef ties lie against the canvas on both faces.
+        for(let k=64;k<x-30;k+=119){
+          const h=y+.09*k,drift=12+9*Math.sin(k+j)
+          g.beginPath();g.moveTo(k,h)
+          g.quadraticCurveTo(k-6,h-20,k+drift,h-42)
+          g.strokeStyle='#76502f';g.lineWidth=4;g.stroke()
+          eyelet(k,h,5)
+        }
+      }
     }
     // Successively smaller patches spread the load out from each corner.
     for(const [x,y] of [[0,0],[span,0],[0,span]]){
@@ -49,6 +79,10 @@ function sailcloth(){
     g.strokeStyle=thread;g.lineWidth=9;g.stroke(cut)
     g.setLineDash([5,3]);g.lineWidth=1.5
     g.stroke(new Path2D('M13 13 H928 L13 928 Z'))
+    g.setLineDash([])
+    for(const [u,v] of hanks)eyelet(v*span,u*span,5)
+    if(main)for(const [u,v] of robands)eyelet(v*span,u*span,5)
+    else eyelet(jibSheet[1]*span,jibSheet[0]*span,9)
     g.restore()
   }
   // Fine warp and weft. Use a fixed sequence so all boats share the weave.
@@ -67,17 +101,12 @@ export function makeSails(){
   const material=new T.MeshLambertMaterial({map:sailcloth(),vertexColors:true,side:T.DoubleSide})
   return (cloth,ivory)=>{
     const positions=[],colors=[],uv=[],indices=[]
-    function sheet(main,tint,tack,head,clew){
+    function sheet(main,tint){
       const color=new T.Color(tint),n=14
       for(let j=0;j<=n;j++)for(let k=0;k<=n-j;k++){
-        const u=j/n,v=k/n,w=1-u-v,i=positions.length/3
-        const p=tack.map((a,d)=>a*w+head[d]*u+clew[d]*v)
-        // Keep the luff taut, with a fuller belly below mid-height and a
-        // gently twisting free edge. All three corners stay fixed.
-        p[0]+=v*(w*(main?2.4:1.9)*(.35+4*u)+u*(.7+.12*Math.sin(21*u)))
-        p[1]-=main?0:.6*v*w
-        p[2]+=(main?.64:-.39)*u*v
-        positions.push(...p);colors.push(color.r,color.g,color.b)
+        const u=j/n,v=k/n,i=positions.length/3
+        positions.push(...sailPoint(main,u,v))
+        colors.push(color.r,color.g,color.b)
         const x=(margin+span*v)/size,y=(margin+span*u)/size
         uv.push(main?x:1-x,main?y:1-y)
         if(j+k===n)continue
@@ -86,8 +115,8 @@ export function makeSails(){
         if(j+k<n-1)indices.push(i+1,next,next+1)
       }
     }
-    sheet(true,cloth,[.08,2.5,-1.5],[.08,12.38,-1.5],[.95,2.5,4.7])
-    sheet(false,ivory,[0,2.68,-6.92],[0,11.68,-2.06],[.48,3.03,-2])
+    sheet(true,cloth)
+    sheet(false,ivory)
     const geometry=new T.BufferGeometry()
     geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
     geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))

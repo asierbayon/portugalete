@@ -1,4 +1,4 @@
-import {makeSails} from './sails.js'
+import {makeSails,sailPoint,hanks,robands,jibSheet} from './sails.js'
 import {circuit,vessel} from './vessels.js'
 import {movable} from './motion.js'
 import {smoke} from './smoke.js'
@@ -152,7 +152,32 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     cyl(teak,0,7,-1.65,.102,12)
     rod(wood,.08,0,1.62,-4,0,2.35,-7.25)
     rod(wood,.065,0,2.33,-1.65,.97,2.39,4.9)
-    rod(teak,.055,0,12.85,-1.65,0,2.35,-7.25)
+    rod(iron,.032,0,12.85,-1.65,0,2.35,-7.25)
+    // Mast hoops, jib hanks and short lashings around the boom.
+    const rope=0x946539
+    for(const eye of hanks){
+      const main=sailPoint(true,...eye),jib=sailPoint(false,...eye)
+      cyl(wood,0,main[1],-1.65,.129,.059,6)
+      beam(rope,.046,...main,0,main[1],-1.65)
+      beam(brass,.047,...jib,0,jib[1],-7.25+5.6*(jib[1]-2.35)/10.5)
+    }
+    for(const eye of robands){
+      const p=sailPoint(true,...eye),t=(p[2]+1.65)/6.55
+      beam(rope,.046,...p,.97*t,2.33+.06*t,p[2])
+    }
+    // Halyards, tack pennant and sheets led back to the gunwale and stern.
+    cyl(brass,0,12.78,-1.65,.135,.12,7)
+    rod(rope,.024,...sailPoint(true,1,0),0,12.78,-1.65)
+    rod(rope,.024,...sailPoint(false,1,0),0,12.78,-1.65)
+    rod(rope,.026,...sailPoint(false,0,0),0,2.35,-7.25)
+    rod(rope,.028,...sailPoint(false,...jibSheet),1.61,1.39,-.15)
+    rod(rope,.027,1.61,1.39,-.15,1.52,1.39,2.54)
+    rod(rope,.026,.94,2.39,4.7,0,1.43,5.31)
+    rod(rope,.023,.81,2.39,3.82,0,1.43,5.31)
+    for(const [u,y,v] of [[1.61,1.39,-.15],[1.52,1.39,2.54],[0,1.43,5.31],[.94,2.39,4.7]]){
+      cyl(teak,u,y,v,.092,.16,6)
+      cyl(brass,u,y,v,.096,.043,6)
+    }
     for(let a of [-1,1])rod(iron,.028,0,12.15,-1.65,a*1.6,1.32,.64)
     box(teak,0,1.48,2.18,1.63,.49,1.83)
     box(ivory,0,1.77,2.18,1.78,.13,1.98)
