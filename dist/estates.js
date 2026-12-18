@@ -84,46 +84,109 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
 
   // Palacio de los Perros. Three axes, a deep eave with exposed woodwork,
   // three low arches on the landward façade and six river-facing columns.
-  const y=terrace(-239,-332,23.8,26,-east)
-  add(rock(20,13,18),0,6.41,0,20,12.82,18,plaster)
+  // Use a continuous curved soffit on each side of the entrance porch.
+  // The side opening and the return veranda can both be seen from the chapel.
+  const archShape=new T.Shape()
+  archShape.moveTo(-.5,0)
+  archShape.bezierCurveTo(-.42,1.28,.42,1.28,.5,0)
+  archShape.lineTo(.5,1.23);archShape.lineTo(-.5,1.23);archShape.closePath()
+  const head=new T.ExtrudeGeometry(archShape,{depth:1,curveSegments:15,bevelEnabled:false})
+  const ivory=0xffedcd,shutter=0x453730
+  const y=terrace(-239,-332,23.76,26,-east,.41)
+  add(wall,0,6.88,0,20,13.76,18,0xf9e5c3)
   for(const s of [-1,1])for(const t of [-1,1]){
-    for(let k=0;k<14;k++)b(9.78*s,.47+k*.9,8.76*t,k%2?.66:.91,.86,.69,stone)
+    for(let k=0;k<17;k++)b(9.78*s,.47+k*.8,8.76*t,k%2?.63:.94,.76,.71,0xd8bc95)
   }
   for(let f=0;f<4;f++){
     offset(0,0,0,f*east)
     const v=f%2?10.04:9.04
     for(let i=-1;i<=1;i++){
-      const u=i*(f%2?5.5:6.71)
-      for(const h of [2.33,6.74,10.74]){
-        if(!i&&h<3&&f%2===0)opening(0,.12,v,2.55,3.72,wood)
-        else sash(u,h,v,h>10?1.65:2.02,h>10?2.16:2.8,true)
+      const u=i*(f%2?5.58:6.31)
+      for(const h of [2.39,7.22,11.51]){
+        if(!i&&h<3&&f%2===0){
+          opening(0,.12,v,2.56,3.95,wood)
+          continue
+        }
+        const high=h>10,wide=h>3&&f===0
+        const span=wide?2.26:1.46,height=high?2.55:3.12
+        b(u,h,v,span+.46,height+.43,.189,ivory)
+        b(u,h,v+.095,span+.14,height+.1,.117,wood)
+        inlay(u,h,v+.17,span,height,glass)
+        b(u,h,v+.23,.091,height,.114,shutter)
+        b(u,h+.44,v+.23,span,.09,.114,shutter)
+        const closed=(i===1&&f===0)||f%2&&i!==0
+        for(const s of [-1,1]){
+          const size=closed?span*.49:.57
+          const x=u+s*(closed?span*.25:span/2+.35)
+          b(x,h,v+.31,size,height+.08,.122,shutter)
+          for(let k=-1;k<=1;k++)b(x,h+k*height*.326,v+.38,size-.13,height*.27,.043,0x534334)
+        }
+        b(u,h-height/2-.12,v+.21,span+.6,.19,.46,cream)
+        if(!high){
+          rail(u,h-height/2,v+.59,span+.39)
+          b(u,h-height/2-.09,v+.37,span+.54,.15,.69,stone)
+        }
       }
     }
-    for(let i=-10;i<=10;i++)b(i*.92,12.73,v+.48,.21,.31,1.63,wood)
+    for(let i=-11;i<=11;i++){
+      const u=i*(f%2?.886:.975)
+      b(u,13.57,v+.67,.23,.33,1.93,wood)
+      b(u,13.36,v+.31,.19,.22,1.35,wood,0,0,-.43)
+    }
   }
   offset(0,0,0)
-  b(0,12.97,0,23.25,.32,21.33,wood)
-  add(pyramid,0,15.26,0,23.61,4.31,21.68,0x7a4936)
-  for(const side of [-1,1]){
-    offset(0,0,0,side<0?PI:0)
-    const bays=side<0?5:3, span=side<0?18:10.3, width=span/bays
-    b(0,4.48,11,span+1.43,.38,4.4,cream)
-    rail(0,4.69,13,span+.99)
-    for(let j=0;j<=bays;j++){
-      const u=(j-bays/2)*width
-      if(side<0)cylinder(u,1.82,12.36,.48,3.46,cream)
-      else b(u,1.71,12.36,.69,3.38,.8,cream)
-      for(const h of [.29,3.15])b(u,h,12.36,.82,.43,.95,stone)
-      if(j===bays)continue
-      for(let k=0;k<15;k++){
-        const t=(k+.5)*PI/15
-        const h=3.15+sin(t)*.91
-        b(u+width*.5*(1+cos(t)),(4.36+h)/2,12.36,width*.113,4.36-h,.77,cream)
-      }
-    }
+  // Carved shield below the upper centre window, visible in the old print.
+  b(0,9.06,9.17,1.21,1.55,.28,stone)
+  add(ball,0,8.9,9.34,1.05,1.22,.24,base)
+  for(const s of [-1,1]){
+    b(s*.38,8.91,9.5,.13,1.06,.16,cream,0,-s*.21)
+    add(ball,s*.58,9.57,9.42,.37,.28,.25,cream)
   }
-  obstacle(-239,-332,26,24,y+4.7)
-  obstacle(-239,-332,20,22,y+17.5)
+  b(0,9.49,9.45,1.1,.17,.22,cream)
+  b(0,13.86,0,23.61,.28,21.64,wood)
+  add(pyramid,0,15.86,0,23.94,3.82,21.96,0x844735)
+  // Entrance arcade, with open arches in the returns as well as the front.
+  const spacing=3.75
+  b(0,4.74,11.18,12.96,.38,5.28,ivory)
+  b(0,4.98,11.18,13.24,.18,5.53,wood)
+  rail(0,5.08,13.71,12.75)
+  for(let j=0;j<=3;j++){
+    const u=(j-1.5)*spacing
+    b(u,1.71,13.04,.81,3.53,.83,ivory)
+    b(u,.36,13.04,.94,.62,.97,stone)
+    b(u,3.32,13.04,.99,.19,1,stone)
+    if(j!==3)add(head,u+spacing/2,3.46,12.63,spacing,1,.82,ivory)
+  }
+  for(const s of [-1,1]){
+    add(head,s*5.625-.41,3.46,11.02,4.03,1,.82,ivory,east)
+    offset(s*6.19,0,11.23,s*east)
+    rail(0,5.08,0,4.92)
+  }
+  // Shaded timber veranda with cross-braced panels on the chapel side.
+  offset(0,0,0,east)
+  add(rock(16,6,4),0,-2.92,11.08,15.88,5.92,3.49,base)
+  b(0,.01,11.08,16,.29,3.62,stone)
+  b(0,4.64,11.32,16.34,.28,3.79,wood)
+  b(0,4.86,11.32,16.53,.18,3.89,ivory)
+  for(let i=-3;i<=3;i++){
+    const x=i*2.49
+    b(x,2.22,12.47,.18,4.5,.18,shutter)
+    for(const s of [-1,1])b(x+s*.34,4.01,12.47,.13,1,.14,wood,0,-s*.82)
+    if(i===3||i===0)continue
+    b(x+1.245,1.06,12.47,2.49,.11,.13,wood)
+    for(const s of [-1,1])b(x+1.245,.6,12.47,2.58,.092,.11,wood,0,s*.35)
+  }
+  // Six columns support the river-facing balcony.
+  offset(0,0,0,PI)
+  b(0,4.66,11,19.49,.41,4.43,cream)
+  rail(0,4.87,13,19.12)
+  for(let j=0;j<6;j++){
+    const u=(j-2.5)*3.61
+    cylinder(u,2.21,12.36,.51,4.49,cream)
+    for(const h of [.35,4.22])b(u,h,12.36,.81,.55,.91,stone)
+  }
+  obstacle(-239,-331,28,26,y+5.9)
+  obstacle(-239,-332,21.64,23.61,y+17.83)
   steps(-225.84,y,-332,10.4)
   for(const s of [-1,1]){
     for(let i=0;i<=5;i++){
@@ -219,7 +282,7 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
   grove(-240,-363,13,6,5,12)
   grove(-240,-288,11,7,6,8)
   grove(-304,-300,6,12,4,11)
-  for(const s of [-1,1])for(let i=0;i<7;i++)grove(-308+i*8,-332+s*5,1,1,1,8+i*.71,true)
+  for(const s of [-1,1])for(let i=0;i<6;i++)grove(-308+i*8,-332+s*5,1,1,1,8+i*.71,true)
   // Enclosed orchards and kitchen plots behind the shoreline gardens.
   // Keep the later castle and the villas on the west side out of this view.
   // Leave openings at the carriage lane, ridge path and Epalza lane.
