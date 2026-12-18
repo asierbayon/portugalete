@@ -23,10 +23,10 @@ for(let i=1;i<=100;i++){
       assert.ok(opacity>=0&&opacity<=1&&parcel.getW(k)>0)
       if(opacity>.04)nearest=Math.min(nearest,Math.hypot(parcel.getX(k)-mouth.x,parcel.getY(k)-mouth.y,parcel.getZ(k)-mouth.z))
     }
-    assert.ok(nearest<1.4,'Detached smoke at '+JSON.stringify(mouth))
+    assert.ok(nearest<1.4,'Humo separado de la chimenea en '+JSON.stringify(mouth))
   }
 }
 assert.notDeepEqual(parcel.array,initial)
 tick(0)
 assert.deepEqual(parcel.array,initial)
-console.log('Smoke sources, bounds and deterministic replay passed.')
+console.log('Origen, límites y repetibilidad del humo verificados.')

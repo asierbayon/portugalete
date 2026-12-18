@@ -23,11 +23,11 @@ for(let i=1;i<=240;i++){
   const a=spray.instanceMatrix.array
   for(let j=12;j<a.length;j+=16){
     const x=a[j],z=a[j+2]
-    assert.ok(x>beachStart(z)&&x< -83,`Splash out of water at ${x}, ${z}`)
+    assert.ok(x>beachStart(z)&&x< -83,`Salpicadura fuera del agua en ${x}, ${z}`)
   }
 }
 assert.notDeepEqual(snapshot(animated),initial)
 assert.deepEqual(snapshot(parties),still)
 update(0)
 assert.deepEqual(snapshot(animated),initial)
-console.log('Beach animation, coastline clearance and deterministic replay passed.')
+console.log('Animación de la playa, distancia a la orilla y repetibilidad verificadas.')

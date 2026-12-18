@@ -60,11 +60,12 @@ for(let i=0;i<triangles.length;i++){
     }
   }
 }
-console.log({triangles:triangles.length,overlaps,total,maxOverlap,location,below,bad,area})
+console.log({triángulos:triangles.length,solapamientos:overlaps,total,máximo:maxOverlap,
+  posición:location??null,bajoTerreno:below,carasInválidas:bad,área:area})
 assert.ok(triangles.length>0 && Number.isFinite(area))
-assert.equal(bad,0,'reversed or degenerate faces')
-assert.equal(below,0,'paving centres under the terrain')
-assert.equal(overlaps,0,'paving overlaps larger than one square centimetre')
+assert.equal(bad,0,'caras invertidas o degeneradas')
+assert.equal(below,0,'centros de los triángulos del pavimento bajo el terreno')
+assert.equal(overlaps,0,'solapamientos de pavimento de más de un centímetro cuadrado')
 
 // Probe the actual mesh across junctions, including the outside of turns.
 // A continuous kerb across the mouth of a side street is also a break.
@@ -89,7 +90,7 @@ function connected(...points){
     const [x,z]=points[i-1],[u,v]=points[i],n=Math.ceil(Math.hypot(u-x,v-z)*5)
     for(let j=0;j<=n;j++){
       const X=x+(u-x)*j/n,Z=z+(v-z)*j/n
-      assert.ok(openStreet(X,Z),`gap or kerb at (${X}, ${Z})`)
+      assert.ok(openStreet(X,Z),`hueco o bordillo en (${X}, ${Z})`)
     }
   }
 }

@@ -1,5 +1,5 @@
-// Exercise the shipped field guide with a saved game from before the latest
-// new stops. No WebGL, server or browser dependencies are required.
+// Prueba la guía con una partida anterior a la ampliación del recorrido.
+// Se ejecuta sin WebGL, servidor ni navegador.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
@@ -8,6 +8,7 @@ const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
 const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let eye='))
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
+assert.match(html,/<html lang="es">/)
 for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
@@ -18,7 +19,25 @@ for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','az
   assert.ok(html.includes('id="count">0/'+total+'<'))
   assert.equal(dom['#count'].textContent,'10/'+total)
   assert.equal(dom['#entries'].innerHTML.match(/href="https:/g).length,total)
-  if(!view||view==='unknown'){assert.equal(start,state.preview);continue}
+  if(!view){
+    assert.equal(start,state.preview)
+    assert.match(dom['#progress'].textContent,/^Has visitado 10 de /)
+    const entries=dom['#entries'].innerHTML
+    assert.equal(entries.match(/aria-label="Visitado"/g).length,10)
+    assert.equal(entries.match(/aria-label="Sin visitar"/g).length,total-10)
+    assert.equal(entries.match(/>Volar desde aquí<\/button>/g).length,total)
+    let notice
+    state.message=text=>notice=text
+    for(const [,x,z] of points.slice(10)){
+      state.pos={x,z}
+      state.discover()
+    }
+    assert.equal(dom['#count'].textContent,total+'/'+total)
+    assert.match(dom['#progress'].textContent,/^Ya has visitado todos los lugares/)
+    assert.match(notice,/¡Has visitado todos los lugares!/)
+    continue
+  }
+  if(view==='unknown'){assert.equal(start,state.preview);continue}
   const matches=points.slice(10).filter(item=>item[8]===view)
   assert.equal(matches.length,1)
   const [name,x,z,r]=matches[0]
@@ -30,4 +49,4 @@ for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','az
   state.discover()
   assert.ok(JSON.parse(localStorage.pt1900).includes(points.indexOf(matches[0])),name)
 }
-console.log('Saved progress, discovery, direct views and default start passed.')
+console.log('Guía en español, visitas guardadas, enlaces directos e inicio predeterminado verificados.')
