@@ -5,17 +5,26 @@ import {runInNewContext} from 'node:vm'
 
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
-const {spawn,advance}=runInNewContext(
+const events={}
+const {spawn,advance,frame,clear}=runInNewContext(
  section('const {sin,cos','const skyPhoto')+
  section('let eye=','const pos=')+
  section('function spawn','const requested=')+
+ section('const flightKeys','function setMode')+
+ section("addEventListener('keydown'","addEventListener('blur'")+
  section('function floorAt','function view(')+`
- ;({spawn,advance(seconds,input={},dt=.01){
+ mode='fly'
+ ;({spawn,clear,frame(start,end){
+   flyFrame(start,end,Math.min(.125,(end-start)/1000))
+   return {yaw,bank}
+ },advance(seconds,input={},dt=.01){
    keys=input
    for(let i=0;i<Math.round(seconds/dt);i++)fly(dt)
    return {...pos,yaw,bank,pitch,speed,turnHome}
  }})`,{
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
+   addEventListener:(name,fn)=>events[name]=fn,go:{},journal:{},document:{},
+   stick:{style:{},firstElementChild:{style:{}}},
    bodies:[],ground:()=>0,message(){},setCamera(){}
  })
 
@@ -80,3 +89,22 @@ assert.ok(drag(222,530).dx===0,'centrar tras un deslizamiento largo')
 assert.equal(drag(190,465).dx,-.5)
 assert.equal(drag(190,465).dy,1)
 console.log('Zona muerta del control táctil, centrado e independencia de los ejes verificados.')
+
+function tap(frames){
+ clear()
+ spawn(cruise)
+ const key={code:'ArrowRight',preventDefault(){}}
+ events.keydown({...key,timeStamp:20})
+ if(frames)frame(0,50)
+ events.keyup({...key,timeStamp:80})
+ frame(frames?50:0,100)
+ return frame(100,200)
+}
+const single=tap(false),split=tap(true)
+assert.ok(single.yaw>.02 && single.yaw<.05,'pulsación breve registrada')
+assert.ok(Math.abs(split.yaw-single.yaw)<.002,'respuesta uniforme entre fotogramas')
+events.keydown({code:'KeyA',timeStamp:210,preventDefault(){}})
+clear()
+spawn(cruise)
+assert.equal(frame(200,300).bank,0,'descartar las pulsaciones pendientes al pausar')
+console.log('Pulsaciones breves entre fotogramas y reinicio de los controles verificados.')

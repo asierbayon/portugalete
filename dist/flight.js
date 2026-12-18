@@ -102,8 +102,10 @@ function message(str){
  $('#toast').textContent=str;$('#toast').classList.add('show');clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3100)
 }
+const flightKeys=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space','Enter'])
+const keyChanges=[]
 function clear(){
- keys={};dx=dy=0;finger=flapId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
+ keyChanges.length=0;keys={};dx=dy=0;finger=flapId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
 }
 function setMode(m){
  mode=m;document.body.dataset.mode=m;clear();document.activeElement?.blur()
@@ -127,13 +129,17 @@ addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&document.activeElement?.tagName==='BUTTON')return
  if(e.code==='KeyC'&&mode==='fly'&&!e.repeat){setCamera(!eye);return}
  if(e.code==='Escape'||e.code==='KeyP'){if(mode!=='start'&&!e.repeat)setMode(mode==='fly'?'pause':'fly');return}
- if(e.code==='KeyR'){restart();return}
- if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space','Enter'].includes(e.code)){
-  e.preventDefault();if(mode!=='fly'&&!go.disabled)setMode('fly')
-  keys[e.code]=true
- }
+ if(e.code==='KeyR'&&!e.repeat){restart();return}
+ if(!flightKeys.has(e.code))return
+ e.preventDefault()
+ if(e.repeat||go.disabled)return
+ if(mode!=='fly')setMode('fly')
+ keyChanges.push({at:e.timeStamp,code:e.code,down:true})
 })
-addEventListener('keyup',e=>delete keys[e.code])
+addEventListener('keyup',e=>{
+ if(mode==='fly'&&!journal.open&&flightKeys.has(e.code))
+  keyChanges.push({at:e.timeStamp,code:e.code,down:false})
+})
 addEventListener('blur',()=>{clear();if(mode==='fly'&&!journal.open)setMode('pause')})
 // Keep a little slack on each axis so a sideways swipe doesn't change height.
 function stickAxis(distance){
@@ -243,6 +249,23 @@ function fly(dt){
  wing+=((boost?.95:climb>.1?.74:0)-wing)*(1-exp(-5*dt))
  viewPitch+=(.015-.18*clamp((pos.y-3)/28,0,1)+pitch*.57-viewPitch)*(1-exp(-3.8*dt))
 }
+function flyFor(dt){
+ while(dt>.016){fly(.016);dt-=.016}
+ if(dt>0)fly(dt)
+}
+// A complete tap can fall between frames. Split the simulation at each event,
+// keeping the relative timing even when a slow frame hits the 125 ms cap.
+function flyFrame(start,end,dt){
+ let elapsed=0
+ for(const {at,code,down} of keyChanges){
+  const next=clamp((at-start)/max(1,end-start)*dt,elapsed,dt)
+  flyFor(next-elapsed)
+  keys[code]=down
+  elapsed=next
+ }
+ keyChanges.length=0
+ flyFor(dt-elapsed)
+}
 function view(t){
  const a=yaw+(mode==='start'?sin(t*.115)*.008:0)
  const p=viewPitch, ratio=innerWidth/innerHeight
@@ -315,12 +338,11 @@ function loop(now){
  if((journal.open||mode==='pause')&&mode===lastMode&&innerWidth===oldW&&innerHeight===oldH)return
  lastMode=mode
  oldH=innerHeight;oldW=innerWidth
- let dt=clamp((now-last)*.001,0,.125);last=now
+ const start=last,dt=clamp((now-start)*.001,0,.125);last=now
  time+=dt
  ferryX=ferry(time);ships(time)
  if(mode==='fly'){
-  while(dt>.016){fly(.016);dt-=.016}
-  fly(dt);discover()
+  flyFrame(start,now,dt);discover()
   $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)
   if(frame%5===0)sound?.level(speed)
   chart()
