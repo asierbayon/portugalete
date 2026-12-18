@@ -1,3 +1,4 @@
+import {outfit,passenger} from './people.js'
 import {movingParts} from './motion.js'
 import * as THREE from './three.js';
 
@@ -196,20 +197,17 @@ export function bridge(scene) {
   }
   const ferry=flush('La barquilla · 1893');
   // Keep the passengers separate from the cached beams and cables.
-  movingParts(scene,'Puente Bizkaia • viajeros',(t,{place,b})=>{
-    for(const s of sides)for(const i of [-3,-2,1,3]){
-      const phase=t*(1.2+.08*i)+i+2*s
-      const lean=.073*Math.sin(phase),turn=.51*Math.sin(.83*phase)
-      place(ferry.position.x+i*.91,3.8,s*1.8,s>0?0:Math.PI)
-      const coat=i===1?cream:0x343a43
-      b(0,.3,.3*lean,.38,.65,.35,coat,0,0,lean)
-      b(0,.76,.04+.7*lean,.24,.28,.24,0xc3875d,turn)
-      b(0,.91,.04+.7*lean,.42,.057,.41,cream,turn)
-      b(0,.99,.04+.7*lean,.26,.14,.26,stone,turn)
-      for(const side of sides){
-        const reach=.63+.53*Math.sin(phase*1.6+side)
-        b(.23*side,.52-.21*Math.cos(reach),.21*Math.sin(reach),.12,.46,.14,coat,0,0,-reach)
-      }
+  const passengers=[]
+  for(const side of sides)for(const seat of [-3,-2,1,3]){
+    const i=passengers.length
+    passengers.push({...outfit(i),side,seat,dress:i%2===0,blouse:i===2||i===4,
+      skin:[0xc3875d,0xe6ac79,0xbc7855][i%3],hat:i%3===0?cream:i%2?shadow:stone,
+      coat:[0x343a43,0x673e32,0x344947,0x574d47][i>>1],frock:[jade,oxide,0x45455a,0x774452][i>>1]})
+  }
+  movingParts(scene,'Puente Bizkaia • viajeros',(t,parts)=>{
+    for(const p of passengers){
+      const phase=t*(1.2+.08*p.seat)+p.seat+2*p.side
+      passenger(parts,p,ferry.position.x+p.seat*.91,p.side*1.68,p.side>0?0:Math.PI,phase)
     }
   })
   return t=>{

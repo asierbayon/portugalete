@@ -89,7 +89,29 @@ export function walker(parts,p,bounce,swing,lift,glance,sway){
   }
 }
 
-function upperBody(parts,p,hip,glance,swing,sway){
+export function passenger(parts,p,x,z,yaw,phase){
+  const {place,add,b}=parts
+  // Bench top 3.835 m, deck 3.29 m. Tilt only from the waist up.
+  place(x,3.93,z,yaw)
+  if(p.dress){
+    add(round,0,-.041,.177,.532,.302,.741,p.frock)
+    add(taper,0,-.31,.369,.597,.551,.428,p.frock)
+    add(hem,0,-.567,.369,.608,.043,.444,linen)
+  }
+  for(const a of sides){
+    const side=a*.115
+    if(!p.dress){
+      segment(parts,side,-.048,.397,0,0,.214,p.trousers)
+      segment(parts,side,-.565,.435,-.048,.397,.173,p.trousers)
+    }
+    add(round,side,-.561,.491,.203,.158,.373,leather)
+    b(side,-.61,.49,.144,.048,.274,ink)
+  }
+  place(x,3.93,z,yaw,.073*Math.sin(phase))
+  upperBody(parts,p,0,.51*Math.sin(.83*phase),0,0,phase)
+}
+
+function upperBody(parts,p,hip,glance,swing,sway,seatedPhase){
   const {add,b,disk}=parts
   const {dress,blouse,frock,coat,skin,trim,parasol}=p
   const top=dress?(blouse?linen:frock):coat
@@ -112,9 +134,10 @@ function upperBody(parts,p,hip,glance,swing,sway){
   for(const a of sides){
     const grip=parasol&&a===1
     const x=a*(grip?.285:.245)
-    const reach=grip?.025:-a*swing+sway
+    const seated=seatedPhase!==undefined
+    const reach=seated?.3:grip?.025:-a*swing+sway
     const elbow=shoulder-.268*Math.cos(reach),z=.268*Math.sin(reach)
-    const bend=grip?1.61:reach+.32
+    const bend=seated?1.29+.38*Math.sin(seatedPhase*1.6+a):grip?1.61:reach+.32
     const wrist=elbow-.252*Math.cos(bend),forward=z+.252*Math.sin(bend)
     add(round,x,shoulder-.055,0,.2,.228,.222,top)
     segment(parts,x,elbow,z,shoulder,0,.162,top)

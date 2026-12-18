@@ -11,21 +11,21 @@ import {landmarks} from '../dist/landmarks.js'
 const scene=new Scene()
 terrain(scene)
 landmarks(scene,ground,()=>{})
-function checkParts(name,count){
+function checkParts(name,count,update=t=>animate(scene,t)){
   const meshes=scene.children.filter(m=>m.name===name)
   assert.equal(meshes.length,count,name)
   const snapshot=()=>meshes.map(m=>m.instanceMatrix.array.slice())
-  animate(scene,0)
+  update(0)
   const first=snapshot()
   for(const t of [.71,3.5,26,113.17]){
-    animate(scene,t)
+    update(t)
     meshes.forEach((m,i)=>{
       assert.ok(m.userData.moving&&!m.castShadow)
       assert.ok(m.instanceMatrix.array.every(Number.isFinite))
       assert.notDeepEqual(m.instanceMatrix.array,first[i],name)
     })
   }
-  animate(scene,0)
+  update(0)
   assert.deepEqual(snapshot(),first)
 }
 checkParts('Los Hoyos • ganado',3)
@@ -39,13 +39,21 @@ for(let i=0;i<=8;i++)assert.notEqual(start[i*11],end[i*11])
 console.log('Movimiento de las ocho vacas y del burro verificado.')
 
 const ferry=bridge(scene)
-checkParts('Puente Bizkaia • viajeros',1)
+checkParts('Puente Bizkaia • viajeros',5,t=>{ferry(t);animate(scene,t)})
 for(const t of [0,19,33,61,82]){
   const x=ferry(t)
   animate(scene,t)
-  const passengers=scene.getObjectByName('Puente Bizkaia • viajeros')
-  for(let i=12;i<passengers.instanceMatrix.array.length;i+=16)
-    assert.ok(Math.abs(passengers.instanceMatrix.array[i]-x)<3.2)
+  let feet=0
+  for(const mesh of scene.children.filter(m=>m.name==='Puente Bizkaia • viajeros')){
+    const a=mesh.instanceMatrix.array
+    for(let i=12;i<a.length;i+=16){
+      assert.ok(Math.abs(a[i]-x)<3.2)
+      assert.ok(Math.abs(a[i+2])<2.85)
+      assert.ok(a[i+1]>3.29&&a[i+1]<5.5)
+      if(a[i+1]<3.34)feet++
+    }
+  }
+  assert.equal(feet,16)
 }
 const gradient=()=>({addColorStop(){}})
 const brush=new Proxy({
