@@ -245,15 +245,15 @@ export const districts={
     walk(farmPoint(17,-31),farmPoint(-32,-41),'worker')
   ].map(path=>({...path,lift:.12})),
   'El Mazo':[
-    walk(magazinePoint(0,21),magazinePoint(0,12),'guard'),
-    walk(magazinePoint(5,8),magazinePoint(5,-16),'guard'),
-    talk(magazinePoint(-7,20),magazinePoint(-8.5,20),'guard','guard')
+    walk(magazinePoint(0,19),magazinePoint(0,6.38),'guard'),
+    walk(magazinePoint(14,11),magazinePoint(14,-10),'guard'),
+    talk(magazinePoint(20,13),magazinePoint(21.5,13),'guard','guard')
   ].map(path=>({...path,lift:0})),
   'Fuerte':[
-    walk(fortPoint(-24,5),fortPoint(19,5),'guard','guard'),
-    walk(fortPoint(-44,5),fortPoint(-36,5),'guard'),
+    walk(fortPoint(-24,12.6),fortPoint(19,12.6),'guard','guard'),
+    walk(fortPoint(-48,8),fortPoint(-48,-6),'guard'),
     walk(fortPoint(27,-16),fortPoint(27,17),'guard'),
-    talk(fortPoint(-12,21),fortPoint(-13.5,21),'guard','guard')
+    talk(fortPoint(-12,27),fortPoint(-13.5,27),'guard','guard')
   ].map(path=>({...path,lift:0})),
   'Calle Mayor y La Portalada':[
     walk([-695.2,-1384],[-708.5,-1421],'parasol','man'),

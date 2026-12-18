@@ -32,8 +32,8 @@ skyPhoto.src=new URL('./evening.jpg',import.meta.url)
 // A 36 cm near plane gives three times the previous depth precision over the quays.
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.36,24000)
 const gull=createGull(), bodies=[]
-function obstacle(x,z,w,d,y,a=0){
- const body=[x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)]
+function obstacle(x,z,w,d,y,a=0,underside=0){
+ const body=[x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a),underside]
  bodies.push(body)
  return (x,z,y,a)=>{
   body[0]=x;body[1]=z;body[4]=y;body[5]=cos(a);body[6]=sin(a)
@@ -106,11 +106,11 @@ const points=[
   'British Church Portugalete · Félix Velasco','https://mareometro.blogspot.com/2023/05/british-church-portugalete.html','capilla'],
  ['Vapor de La Benedicta',-14,746,23,'El ferrocarril de Galdames traía el mineral de hierro hasta la ría. Acércate al vapor y pulsa «Cargar mineral» o la tecla E. Sigue la bandera del operario y mira cómo se llena la bodega.',[12,19,756,-1.2,-.46],
   'Rialia · La Benedicta','https://rialia.eus/museo/exposicion-permanente/hierro/la-benedicta/','vapor'],
- ['Polvorín de El Mazo',-1509,-2071,38,'El primer recinto de piedra en la subida al Serantes guardaba la pólvora. Entra sobre el portón de madera para ver el almacén con respiraderos altos y los alojamientos separados por un muro.',[-1559,277,-2017,.747,-.54],
+ ['Polvorín de El Mazo',-1509,-2071,38,'El recinto cuadrado protegía el almacén de pólvora. Busca los respiraderos altos y los dos tejados paralelos. Fuera del muro, una casa más pequeña alojaba a los soldados.',[-1465,272,-2045,-1.068,-.445],
   'El Mazo y las baterías de El Llano','https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/','polvorin'],
- ['Fuerte del Serantes',-2143,-2850,59,'Sigue el perímetro del foso hasta la pasarela. Tras el arco del cuerpo de guardia, la calle separa los pabellones de la tropa de la casa de dos pisos de los oficiales. El fuerte se terminó en 1882.',[-2250,417,-2897,1.985,-.55],
+ ['Fuerte del Serantes',-2143,-2850,59,'Sigue el perímetro del foso hasta la pasarela. Tras el arco del cuerpo de guardia, la calle separa los pabellones de la tropa de la casa de dos pisos de los oficiales. El fuerte se terminó en 1882.',[-2206,411,-2904,2.282,-.574],
   'Plano y descripción del fuerte · Gobierno Vasco (PDF)','https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=4','fuerte'],
- ['Torreón del Serantes',-2334,-3137,14,'Desde la azotea se divisa el Abra y la entrada de la ría. Rodea la torre para encontrar la puerta elevada. Los vigías podían retirar la escala de madera que daba acceso al primer piso.',[-2353,464,-3149,2.135,-.515],
+ ['Torreón del Serantes',-2335,-3121,14,'Desde la azotea se divisa el Abra y la entrada de la ría. Rodea la torre para encontrar la puerta elevada. Los vigías podían retirar la escala de madera que daba acceso al primer piso.',[-2327,464,-3100,-.367,-.458],
   'Planos originales del torreón y fotografía de 1934 (PDF)','https://www.contratacion.euskadi.eus/webkpe00-kpeperfi/es/contenidos/anuncio_contratacion/expjaso11298/es_doc/adjuntos/otros1.pdf#page=7','serantes'],
  ['Puerto de Santurce',-615,-1240,49,'El agua llegaba hasta la plaza. Busca la rampa de las lanchas en el rincón del muelle, bajo la iglesia de San Jorge. Más allá de los arrecifes de Los Palos se distingue el Muelle de Hierro de Portugalete.',[-513,44,-1141,-.801,-.38],
   'El puerto, las lanchas y el arrecife hacia 1900','https://elbolintxies.wordpress.com/2015/11/27/santurtzi-1900-los-pares-estereoscopicos-de-un-fotografo-anonimo/','santurce'],
@@ -137,7 +137,9 @@ const points=[
  ['Bellamar',-486,-843,18,'La galería de madera de Bellamar dobla la esquina sobre el jardín. Desde el mirador se ve pasar el tranvía entre las fincas de Campo Grande, camino de La Chicharra.',[-444,40,-867,-2.09,-.32],
   'Campo Grande en las fotografías de principios de siglo','https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html','bellamar'],
  ['La figura del jardín',-705.77,-1363.8,4.9,'Mira la proa bajo la rodilla de la figura y la pequeña cruz que sujeta entre las manos. La escultura aparece en una fotografía de 1904. Desconocemos la fecha exacta en que llegó al jardín.',[-702.1,6.73,-1357.8,-.55,-.16],
-  'La escultura y la antigua entrada de Casa Torre','https://santurtzihistorianzehar.net/fortuna-suerte-azar-o-fe-esperanza-y-caridad/','fortuna']
+  'La escultura y la antigua entrada de Casa Torre','https://santurtzihistorianzehar.net/fortuna-suerte-azar-o-fe-esperanza-y-caridad/','fortuna'],
+ ['La pasarela del fuerte',-2172.2,-2867.65,12,'Mira por el arco del cuerpo de guardia. Al otro lado hay una calle entre los cuarteles. Puedes recorrerla a pie o pasar volando muy bajo sobre la pasarela de madera.',[-2188.33,360.05,-2888.92,2.493,-.026],
+  'El acceso al fuerte y la disposición de los pabellones (PDF)','https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=5','pasarela']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -459,7 +461,7 @@ $('#sound').onclick=e=>{
  $('#mute').style.display=sound.enabled?'none':''
  $('#sound').setAttribute('aria-label',sound.enabled?'Desactivar el sonido':'Activar el sonido')
 }
-function floorAt(x,z,y){
+function floorAt(x,z,y,space){
  let h=max(surfaceAt(x,z),tide(time))
  if(abs(z)<6){
   if(y>42&&abs(x)<82)h=max(h,48.5+14.85*(x/80)**2)
@@ -468,7 +470,11 @@ function floorAt(x,z,y){
  for(let i=0;i<bodies.length;i++){
   const b=bodies[i]
   const X=x-b[0],Z=z-b[1]
-  if(abs(X*b[5]-Z*b[6])<b[2]&&abs(X*b[6]+Z*b[5])<b[3])h=max(h,b[4])
+  if(abs(X*b[5]-Z*b[6])>=b[2]||abs(X*b[6]+Z*b[5])>=b[3])continue
+  // Below an arch the body limits ascent. Above it, land on the roof.
+  if(b[7]&&y+.35<=b[7]){
+   if(space)space.top=min(space.top,b[7]-.4)
+  }else h=max(h,b[4])
  }
  return h
 }
@@ -564,8 +570,8 @@ function fly(dt){
  const gap=clamp(y-floorAt(x,z,y),standingHeight,.9)
  if(X!==x&&boundaryDistance(X,z)<=limit&&floorAt(X,z,y)+gap<=y)pos.x=X
  if(Z!==z&&boundaryDistance(pos.x,Z)<=limit&&floorAt(pos.x,Z,y)+gap<=y)pos.z=Z
- const top=abs(pos.x)<76&&abs(pos.z)<10&&y<=42?41:550
- const floor=floorAt(pos.x,pos.z,y)
+ const space={top:abs(pos.x)<76&&abs(pos.z)<10&&y<=42?41:550}
+ const floor=floorAt(pos.x,pos.z,y,space)
  const target=rise<0&&y<max(7,floor+2.7)?perchAt(perches,pos.x,y,pos.z):null
  if(target&&floor<=target.y+.55&&y+rise*step<=max(floor+.91,target.y+standingHeight)){
   perch=target;grounded=true;walkYaw=yaw;stride=0
@@ -575,7 +581,7 @@ function fly(dt){
  }
  const wet=floor<=tide(time)+.04&&surfaceAt(pos.x,pos.z)<=tide(time)+.04
  const land=y<floor+1.3?(wet?tide(time)+.041:landingHeight(pos.x,pos.z,y)):null
- pos.y=clamp(y+rise*step,land??(floor+gap),top)
+ pos.y=clamp(y+rise*step,land??(floor+gap),space.top)
  if(land!==null&&pos.y===land&&rise<0){
   swimming=wet
   grounded=true;walkYaw=yaw;stride=0

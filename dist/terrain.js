@@ -113,7 +113,7 @@ function detail(name,xs,zs,shape){
 }
 const districts=[
   detail('Serantes • cumbre',axis(-2432,[[-2354,8],[-2314,2],[-2240,8]]),
-    axis(-3264,[[-3157,8],[-3117,2],[-3008,8]]),serantesHeight),
+    axis(-3264,[[-3145,8],[-3097,2],[-3008,8]]),serantesHeight),
   detail('Serantes • Nueve Cruces',axis(-2304,[[-2220,12],[-2066,1.5],[-1984,12]]),
     axis(-3008,[[-2927,12],[-2773,1.5],[-2688,12]]),serantesHeight),
   detail('Serantes • El Mazo',axis(-1664,[[-1560,12],[-1458,4],[-1344,12]]),

@@ -1,11 +1,14 @@
-// The three posts on the eastern ridge. Coordinates follow tools/relief.py.
-// The fort enclosure is traced in its own axes from BOPV 2017/3658, p. 4.
+// The posts on the eastern ridge use the bridge axes in tools/relief.py.
+// Project the traces in the PNOA orthophoto into each site's own frame.
+// At Nueve Cruces the barracks, not the outer ditch, define the axes.
 import * as T from './three.js'
+import {walkway} from './walkway.js'
 const {abs,cos,sin,hypot,atan2,PI,max,min}=Math
-const tower={x:-2334,z:-3137,y:451,a:.18}
-const fort={x:-2143,z:-2850,y:358,a:-.30}
-const magazine={x:-1509,z:-2071,y:245,a:-.47}
-const circuit=[[1,-60],[56,-13],[33,49],[-40,49],[-63,16]]
+const tower={x:-2335,z:-3121,y:451,a:.31}
+const fort={x:-2143,z:-2850,y:358,a:-.922}
+const magazine={x:-1509,z:-2071,y:245,a:.774}
+const circuit=[[-27,-50],[42,-46],[58,16],[1,57],[-34,44]]
+const alley=12.6
 const edges=circuit.map(([x,z],i)=>{
   const [u,v]=circuit[(i+1)%circuit.length],dx=u-x,dz=v-z,length=hypot(dx,dz)
   return (p,q)=>((p-x)*dz-(q-z)*dx)/length
@@ -26,7 +29,7 @@ export function serantesHeight(x,z,h){
   let d=hypot(x-tower.x,z-tower.z)
   if(d<60)return h+(tower.y-h)*(1-ease((d-10)/50))
   d=hypot(x-magazine.x,z-magazine.z)
-  if(d<93)return h+(magazine.y-h)*(1-ease((d-39)/54))
+  if(d<112)return h+(magazine.y-h)*(1-ease((d-62)/50))
   const dx=x-fort.x,dz=z-fort.z
   if(abs(dx)>145||abs(dz)>145)return h
   const u=dx*cos(fort.a)-dz*sin(fort.a),v=dx*sin(fort.a)+dz*cos(fort.a)
@@ -44,9 +47,14 @@ export function paradeGround(x,z){
     const dx=x-site.x,dz=z-site.z
     if(abs(dx)>77||abs(dz)>77)continue
     const u=dx*cos(site.a)-dz*sin(site.a),v=dx*sin(site.a)+dz*cos(site.a)
-    if(site===magazine)return .83*(1-ease((max(abs(u)-15,abs(v)-18))/8))
-    const apron=max(abs(u)-21,abs(v+5)-22)
-    const entry=max(abs(v-5)-1.75,abs(u+36)-29)
+    if(site===magazine){
+      const yard=max(abs(u)-10,abs(v+1)-12)
+      const annexe=max(abs(u-32)-7,abs(v-9)-6)
+      const battery=max(abs(u-48)-6,abs(v-1)-16)
+      return .82*(1-ease(min(yard,annexe,battery)/6))
+    }
+    const apron=max(abs(u)-21,abs(v)-22)
+    const entry=max(abs(v-alley)-1.75,abs(u+28)-21)
     const ditch=max(...edges.map(edge=>edge(u,v)))
     return max(.79*(1-ease((apron-1)/11)),.94*(1-ease(entry/3)),.42*(1-ease(abs(ditch-3)/4)))
   }
@@ -64,9 +72,9 @@ export function serantes({scene,ground,obstacle,place,offset,add,b,rock,G,cylind
     const [x,z]=world(site,u,v)
     place(x,site.y,z,site.a+angle)
   }
-  function block(site,u,v,w,d,top,a=0){
+  function block(site,u,v,w,d,top,a=0,clearance=0){
     const [x,z]=world(site,u,v)
-    obstacle(x,z,w,d,site.y+top,site.a+a)
+    obstacle(x,z,w,d,site.y+top,site.a+a,clearance?site.y+clearance:0)
   }
   function perch(site,u,v,h){
     const [x,z]=world(site,u,v)
@@ -248,11 +256,11 @@ export function serantes({scene,ground,obstacle,place,offset,add,b,rock,G,cylind
     block(site,u,v,depth,l,h+.09,yaw)
   }
   for(let i=0;i<4;i++)wall(fort,circuit[i],circuit[i+1],1.29,-4)
-  const gate=v=>-63+(16-v)*64/76
-  wall(fort,circuit[4],[gate(8),8],1.29,-4)
-  wall(fort,[gate(2),2],circuit[0],1.29,-4)
+  const gate=v=>-34+(44-v)*7/94
+  wall(fort,circuit[4],[gate(alley+3),alley+3],1.29,-4)
+  wall(fort,[gate(alley-3),alley-3],circuit[0],1.29,-4)
   // Caponier overlooking the ditch at the north angle.
-  set(fort,55,-13)
+  set(fort,42,-46)
   const drum=new T.CylinderGeometry(.5,.5,1,16)
   add(coat(drum,cutStone,4,1),0,-1.1,0,9.1,5.7,9.1,lime)
   cylinder(0,1.78,0,9.45,.28,pale)
@@ -260,20 +268,22 @@ export function serantes({scene,ground,obstacle,place,offset,add,b,rock,G,cylind
     offset(0,0,0,PI*i/8)
     b(0,.49,4.51,.31,.81,.18,dark)
   }
-  block(fort,55,-13,9.3,9.3,2)
+  block(fort,42,-46,9.3,9.3,2)
+  perch(fort,42,-46,1.93)
   // Recreate the enclosed alley and the separate transverse ranges on
   // the north side, including the split line of the two stores.
-  for(const x of [-15,-4,7])pavilion(fort,x,-10,7.1,21)
-  for(const z of [-5,-16])pavilion(fort,18,z,7.1,9,0,'store')
-  pavilion(fort,3,-26,7.3,39,PI/2)
-  pavilion(fort,2,13.5,9,42,-PI/2,'officers')
+  for(const x of [-14.7,-5.2,4.3])pavilion(fort,x,-1.19,6.45,20.78)
+  for(const z of [-6.76,4.38])pavilion(fort,13.86,z,6.45,9.53,0,'store')
+  pavilion(fort,-1.07,-16.68,7.3,35.16,PI/2)
+  pavilion(fort,-.27,19.41,7.36,36.9,-PI/2,'officers')
   for(const s of [-1,1]){
-    wall(fort,[-25,5+s*2.77],[-18,5+s*2.77],2.84)
-    wall(fort,[-20,5+s*2.77],[-20,s===1?17:-23],3.27)
-    wall(fort,[23,5+s*2.77],[23,s===1?17:-23],3.27)
+    const v=alley+s*2.92
+    wall(fort,[-28,v],[-18.3,v],2.84)
+    wall(fort,[-19,v],[-19,s===1?22.82:-19.88],3.27)
+    wall(fort,[18.3,v],[18.3,s===1?22.82:-19.88],3.27)
   }
   // Gatehouse over an open passage with a shallow arch and brick voussoirs.
-  set(fort,-30,5,-PI/2)
+  set(fort,-31.7,alley,-PI/2)
   for(const s of [-1,1]){
     stone(s*3.37,1.84,0,3.1,4.16,7,lime)
     b(s*3.37,1.98,3.53,.4,.83,.09,dark)
@@ -288,38 +298,75 @@ export function serantes({scene,ground,obstacle,place,offset,add,b,rock,G,cylind
   }
   add(G,0,3.92,0,10.81,2.44,7.88,tile)
   b(0,6.36,0,.22,.23,7.9,brick)
-  block(fort,-30,5,7.85,10.8,6.51)
-  // A timber crossing with white diagonal cross braces.
-  set(fort,-56,5)
-  for(let i=0;i<41;i++)b((i-20)*.48,0,0,.474,.22,4.6,i%3?oak:0x916e46)
-  for(const s of [-1,1]){
-    b(0,-.29,1.8*s,20,.48,.34,oak)
-    b(0,1.23,s*2.15,19.55,.13,.14,pale)
-    for(let j=-6;j<=6;j++){
-      b(j*1.6,.67,s*2.15,.15,1.22,.15,pale)
-      if(j<6)for(const t of [-1,1])b(j*1.6+.8,.69,s*2.15,1.88,.084,.085,pale,0,t*.58)
-    }
+  block(fort,-31.7,alley,7.85,10.8,6.51,0,2.61)
+  perch(fort,-31.7,alley,6.49)
+  for(const s of [-1,1])block(fort,-31.7,alley+s*3.33,7.2,3.43,3.97)
+  // The first half of the crossing is outside the guardhouse. The
+  // floor continues under its arch to the inner edge of the ditch.
+  set(fort,-36.2,alley)
+  const deck=walkway(scene,'Serantes • Tablero de la pasarela',
+    new T.MeshLambertMaterial({color:oak,side:T.DoubleSide}))
+  const edge=(u,v)=>{
+    const [x,z]=fortPoint(-36.2+u,alley+v)
+    return [x,fort.y+.087,z]
   }
-  block(fort,-56,5,19.8,4.61,1.33)
+  for(let i=-17;i<=17;i++)
+    b(i*.48,-.009,0,.462,.218,4.6,i%3?oak:0x916e46)
+  // A continuous backing just under the visible gaps between planks.
+  deck.quad(edge(-8.4,-2.3),edge(-8.4,2.3),edge(8.4,2.3),edge(8.4,-2.3))
+  for(const s of [-1,1]){
+    b(0,-.29,1.8*s,16.8,.48,.34,oak)
+    b(-3.61,1.23,s*2.15,9.58,.13,.14,pale)
+    for(let j=0;j<=6;j++){
+      const u=j*1.56-8.28
+      b(u,.67,s*2.15,.15,1.22,.15,pale)
+      if(j<6)for(const t of [-1,1])b(u+.78,.69,s*2.15,1.844,.084,.085,pale,0,t*.58)
+    }
+    block(fort,-39.81,alley+s*2.15,9.6,.15,1.33)
+  }
+  deck.finish()
   scrub(fort,78,120)
   finish('Serantes • Fuerte')
 
-  // El Mazo: an enclosed magazine with high vents, a detached quarters
-  // building and a walled access. The outbuildings are interpretations.
-  pavilion(magazine,-7,-3,12.3,28.6,0,'store')
-  pavilion(magazine,11,-7,7.3,20,0)
-  pavilion(magazine,12.5,14,6.5,10.3,-PI/2)
-  const fence=[[3,24],[21,24],[21,-24],[-21,-24],[-21,24],[-3,24]]
+  // El Mazo. The detached lodging is across the track, between the
+  // square magazine enclosure and the two platforms on the seaward side.
+  for(const s of [-1,1])pavilion(magazine,s*3.01,-1.6,5.99,12.31,0,'store')
+  const fence=[[2.54,8.75],[9.43,8.75],[9.43,-10.56],[-9.43,-10.56],
+    [-9.43,8.75],[-2.54,8.75]]
   for(let i=1;i<fence.length;i++)wall(magazine,fence[i-1],fence[i],2.61)
   set(magazine)
   for(const s of [-1,1]){
-    stone(2.86*s,1.58,24,1.06,3.4,1.03,lime)
-    b(2.86*s,3.36,24,1.37,.24,1.31,pale)
-    for(let j=0;j<12;j++)b(s*2.35,1.28,23.87-j*.19,.1,2.51,.18,oak)
-    for(let h of [.37,2.19])b(s*2.39,h,22.86,.13,.15,2.26,iron)
+    stone(2.61*s,1.58,8.75,.81,3.4,.91,lime)
+    b(2.61*s,3.36,8.75,1.07,.24,1.11,pale)
+    for(let j=0;j<11;j++)b(s*2.14,1.28,8.67-j*.19,.1,2.51,.18,oak)
+    for(let h of [.37,2.19])b(s*2.18,h,7.71,.13,.15,2.11,iron)
   }
-  wall(magazine,[2,-21],[2,9],3.25)
-  wall(magazine,[-18,16],[-3,16],2.72)
+  pavilion(magazine,31,9,7.92,11.28,-PI/2+.13)
+  // Only the emplacements and their circular foundations are documented.
+  // Leave the centres empty. The rear of each platform opens to the track.
+  const base=coat(new T.CylinderGeometry(.5,.5,1,36),cutStone,3,3)
+  function platform(site,u,v,span){
+    const l=v-span/2,r=v+span/2
+    wall(site,[u-4.98,l],[u+5.22,l],1.14)
+    wall(site,[u+5.22,l],[u+5.22,r],1.14)
+    wall(site,[u+5.22,r],[u-4.98,r],1.14)
+    for(const s of [-1,1])wall(site,[u-4.98,v+s*span/2],[u-4.98,v+s*3],.67)
+    set(site,u,v)
+    add(base,0,.057,0,7.01,.133,7.01,grey)
+    cylinder(0,.142,0,5.94,.048,pale)
+    cylinder(0,.177,0,5.37,.044,grey)
+    cylinder(0,.207,0,2.58,.038,oak)
+    cylinder(0,.235,0,2.33,.036,lime)
+    for(let j=0;j<20;j++){
+      const a=j*PI/10
+      cylinder(2.86*cos(a),.181,2.86*sin(a),.13,.094,iron)
+    }
+    block(site,u,v,5.21,5.21,.262)
+    perch(site,u,v,.26)
+    perch(site,u+5.22,v,1.23)
+  }
+  platform(magazine,48.9,-8.78,11.64)
+  platform(magazine,48.9,8.82,14.34)
   scrub(magazine,37,102)
   finish('Serantes • Polvorín de El Mazo')
 }
