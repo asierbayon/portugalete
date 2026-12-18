@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-import {tracks} from '../dist/serantes-paths.js'
+import {tracks,nearTrail} from '../dist/serantes-paths.js'
 import {animate} from '../dist/motion.js'
 import {llanoPoint,fortPoint,magazinePoint,towerPoint} from '../dist/serantes-plan.js'
 import {walkingSurface} from '../dist/walking.js'
@@ -77,14 +77,27 @@ for(const [x,z] of [magazinePoint(0,7),llanoPoint(-9,7.5),fortPoint(-46,12.6),to
   assert.ok(surfaceAt(x,z)>ground(x,z)+.01,'ramal sin conectar en '+[x,z])
 }
 console.log(Math.round(distance),'metros de camino sin obstáculos entre Mamariga y la cumbre.')
-const herd=scene.children.filter(m=>m.name==='El Mazo • Caballos en el pasto')
-const pose=()=>herd.map(m=>m.instanceMatrix.array.slice())
-const first=pose()
-assert.ok(herd.length>0)
-animate(scene,9)
-assert.notDeepEqual(pose(),first)
-animate(scene,0)
-assert.deepEqual(pose(),first)
+// One box per hoof. Check the actual instance transforms against the
+// rendered slope and keep a wing's clearance from the edges of the trails.
+for(const [name,count] of [['El Mazo • Caballos en el pasto',5],['El Llano • Vacas',6]]){
+  const herd=scene.children.filter(m=>m.name===name)
+  const feet=herd.find(m=>m.geometry.type==='BoxGeometry')
+  assert.equal(feet.count,4*count,name)
+  const pose=()=>herd.map(m=>m.instanceMatrix.array.slice())
+  const first=pose()
+  const a=feet.instanceMatrix.array
+  for(let i=0;i<a.length;i+=16){
+    const x=a[i+12],y=a[i+13],z=a[i+14]
+    assert.ok(Math.abs(y-a[i+5]/2-ground(x,z))<.025,'pezuña sin apoyo en '+[x,z])
+    assert.ok(!nearTrail(x,z,1.1),'ganado en el sendero en '+[x,z])
+  }
+  const planted=a.slice()
+  animate(scene,9)
+  assert.notDeepEqual(pose(),first)
+  assert.deepEqual(a,planted)
+  animate(scene,0)
+  assert.deepEqual(pose(),first)
+}
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
 const pos=new Vector3(),origin=fortPoint(-46,12.6),target=fortPoint(4,12.6)
