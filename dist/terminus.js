@@ -83,15 +83,83 @@ export function terminus(scene,obstacle,chimneys=[]){
  for(let j=0;j<10;j++)b(iron,-92.31,7.31,183.4+3.22*j,4.18,.12,.11,0,0,.19)
  obstacle(X,Z,9.74,30.4,17.53);obstacle(X,Z,3.6,3.6,23.45)
  obstacle(-92.43,Z,4.35,30.15,7.8)
- // Low goods shed beyond the waiting room.
- b(0xa18d77,X,5.73,250,8.19,4.15,62)
- for(const s of [-1,1])b(slate,X+s*2.37,8.55,250,5.06,.21,63,0,0,-s*.32)
- for(let i=0;i<15;i++){
-   b(oak,X+4.16,5.69,221+i*4,.22,4.17,.18)
-   b(glass,X+4.15,6.49,223+i*4,.17,1.18,2.51)
-   b(cream,X+4.28,6.47,223+i*4,.09,.093,2.53)
+ // The goods shed shares the passenger building's stone trim. Keep the
+ // platform edge and both tracks clear along the full length of the shed.
+ function goodsShed(){
+   const z=250,half=4.1,length=62,bay=5.1
+   const clay=0x995744,stone=0x8a7564,paint=0x355851,wood=0x92583a
+   const gable=new T.Shape()
+   gable.moveTo(-half,0);gable.lineTo(half,0);gable.lineTo(0,1.42);gable.closePath()
+   const roofEnd=new T.ExtrudeGeometry(gable,{depth:length,bevelEnabled:false})
+   b(plaster,X,5.76,z,half*2,4.22,length)
+   add(roofEnd,plaster,X,7.85,z-length/2,1,1,1)
+   b(stone,X,4.06,z,8.38,.72,62.18)
+   b(cream,X,4.46,z,8.43,.12,62.23)
+   b(clay,X,7.52,z,8.44,.32,62.24)
+   b(cream,X,7.36,z,8.46,.1,62.26)
+   for(const s of [-1,1]){
+     b(slate,X+s*2.41,8.5,z,5.14,.19,63,0,0,-s*.34)
+     b(iron,X+s*4.82,7.61,z,.15,.23,63)
+   }
+   b(iron,X,9.42,z,.32,.2,63.1)
+
+   // Work in the plane of each elevation, with positive depth facing out.
+   for(let k=0;k<4;k++){
+     const a=k*PI/2,side=k%2,depth=side?half:length/2
+     function face(c,u,y,out,w,h,d,roll=0){
+       b(c,X+u*cos(a)+(depth+out)*sin(a),y,z-u*sin(a)+(depth+out)*cos(a),w,h,d,a,0,roll)
+     }
+     function windowBay(u,w){
+       face(clay,u,6.04,.05,w+.55,1.93,.18)
+       face(cream,u,6.91,.13,w+.69,.18,.23)
+       face(cream,u,5.08,.14,w+.7,.16,.31)
+       face(paint,u,6,.15,w+.16,1.61,.11)
+       face(glass,u,6,.21,w,1.42,.04)
+       face(cream,u,6.16,.24,w,.066,.05)
+       for(const q of (w>2?[-.25,0,.25]:[0]))face(cream,u+q*w,6,.24,.063,1.45,.06)
+     }
+     function loadingDoor(u){
+       face(clay,u,5.43,.07,3.74,3.48,.19)
+       face(dark,u,5.34,.18,3.32,3.24,.08)
+       face(cream,u,7.07,.17,3.97,.2,.27)
+       face(iron,u,6.84,.28,4.33,.11,.12)
+       for(const s of [-1,1]){
+         const q=u+s*.8
+         face(wood,q,5.25,.23,1.56,2.96,.09)
+         for(const v of [-.7,.7])face(oak,q+v,5.25,.3,.13,2.97,.08)
+         for(const h of [3.92,5.25,6.59])face(oak,q,h,.3,1.34,.14,.09)
+         for(const j of [-1,1])face(oak,q,5.25+j*.66,.29,1.79,.13,.07,s*j*.76)
+         face(iron,q-s*.51,5.19,.38,.09,.39,.11)
+       }
+     }
+     if(side){
+       for(let i=0;i<=12;i++){
+         const u=(i-6)*bay
+         face(clay,u,5.68,.09,.45,3.95,.27)
+         face(stone,u,4.06,.13,.61,.72,.33)
+         for(const h of [4.48,7.29])face(cream,u,h,.14,.62,.17,.35)
+         if(i===12)break
+         if(i%3===1)loadingDoor(u+bay/2)
+         else windowBay(u+bay/2,2.64)
+       }
+     }else{
+       loadingDoor(0)
+       for(const s of [-1,1]){
+         windowBay(s*2.79,.85)
+         face(clay,s*3.96,5.68,.04,.56,3.95,.4)
+         face(stone,s*3.96,4.06,.08,.71,.72,.43)
+         for(const h of [4.48,7.29])face(cream,s*3.96,h,.1,.73,.17,.45)
+         face(cream,s*2.37,8.41,.46,5.13,.22,.16,-s*.34)
+       }
+       // A louvred oculus below each bargeboard echoes the station attic.
+       for(const [out,size,c] of [[.1,1.23,clay],[.18,1,cream],[.25,.8,dark]])
+         add(disk,c,X,8.26,z+cos(a)*(depth+out),size,.12,size,a,PI/2)
+       for(let j=-1;j<=1;j++)face(paint,0,8.26+j*.17,.33,.76-.1*Math.abs(j),.08,.08)
+     }
+   }
  }
- obstacle(X,250,9.8,63,9.53)
+ goodsShed()
+ obstacle(X,250,9.8,63.1,9.53)
  railway(scene,b,obstacle)
  for(let i=0;i<53;i++){
    const z=162+i*3.5
