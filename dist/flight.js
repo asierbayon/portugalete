@@ -12,7 +12,8 @@ const $=s=>document.querySelector(s), canvas=$('#world'), go=$('#go'), journal=$
 const {sin,cos,min,max,abs,atan2,hypot,exp}=Math, clamp=(n,a,b)=>min(b,max(a,n))
 const skyPhoto=new Image()
 skyPhoto.src=new URL('./evening.jpg',import.meta.url)
-const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.12,24000)
+// A 36 cm near plane gives three times the previous depth precision over the quays.
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.36,24000)
 const gull=createGull(), bodies=[]
 function obstacle(x,z,w,d,y,a=0){bodies.push([x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)])}
 terrain(scene,obstacle)
@@ -180,11 +181,17 @@ function floorAt(x,z,y){
  }
  return h
 }
+function flightLimit(x,z){
+ const u=Math.abs((x+268)/870),v=Math.abs((z-100)/1023)
+ return Math.pow(u**12+v**12,1/12)
+}
 function fly(dt){
  let turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
  const rise=clamp(dy+Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS)),-1,1)
  const boost=keys.Space||flapId!==null
- let dist=hypot(pos.x/560,(pos.z+112)/765)
+ // Include the entire approach to Los Hoyos and the Burceña road to Azeta.
+ // The rounded corners turn the gull back before it leaves detailed terrain.
+ const dist=flightLimit(pos.x,pos.z)
  if(!turnHome && dist>1){turnHome=true;message('Turning back towards the estuary')}
  if(turnHome){
   const angle=atan2(-pos.x,pos.z+112)-yaw
@@ -240,13 +247,13 @@ function chart(){
  ctx.setTransform(.245,0,0,.245,x0,z0)
  ctx.fillStyle='#9da983'
  for(const side of [-1,1]){
-  ctx.beginPath();ctx.moveTo(side*1350,-1650)
-  for(let z=-1650;z<1420;z+=10)ctx.lineTo(side<0?beachStart(z):80+max(0,-300-z)*.48,z)
-  ctx.lineTo(side*1350,1420);ctx.fill()
+  ctx.beginPath();ctx.moveTo(side*1900,-1650)
+  for(let z=-1650;z<=1800;z+=10)ctx.lineTo(side<0?beachStart(z):80+max(0,-300-z)*.48,z)
+  ctx.lineTo(side*1900,1800);ctx.fill()
  }
  ctx.fillStyle='#f5e3c1';ctx.fillRect(-82,-846,6,655);ctx.fillRect(-98,-4,196,8)
  ctx.fillStyle='#637f67'
- for(const [x,z,w,d,,c,s] of bodies)if(w>4&&d>4&&abs(x)>99){
+ for(const [x,z,w,d,,c,s] of bodies)if(w>4&&d>4&&abs(x)>99&&abs(pos.x-x)<650&&abs(pos.z-z)<650){
    ctx.save();ctx.transform(c,-s,s,c,x,z);ctx.fillRect(-w,-d,w*2,d*2);ctx.restore()
  }
  ctx.setTransform(1,0,0,1,0,0)
