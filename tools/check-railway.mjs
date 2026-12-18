@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {Scene,Raycaster,Vector3} from '../dist/three.js'
 import {terrain,ground} from '../dist/terrain.js'
+import {landmarks} from '../dist/landmarks.js'
 import {terminus} from '../dist/terminus.js'
 import {grade,trackX,platformX} from '../dist/railway.js'
 
@@ -27,5 +28,17 @@ for(const sign of [-1,1]){
   check(platformX-4.02+sign*.824,340)
 }
 assert.equal(stops.filter(([,z])=>z<170).length,2)
-assert.ok(trackX(920)>-74&&trackX(920)<-47,'Missed the ore viaduct')
-console.log('Both platforms, buffer stops and passenger rail clearance passed.')
+// Measure the gap below the trestle and check the mouth in the hillside.
+const district=new Scene()
+landmarks(district,ground,()=>{})
+ray.ray.direction.set(0,1,0)
+for(const offset of [-1.7,0,1.7]){
+  ray.ray.origin.set(trackX(920)+offset,grade(920)+.56,920-offset)
+  const span=ray.intersectObjects(district.children)[0]
+  assert.ok(span&&span.distance>8&&span.distance<14,'Gálibo del paso inferior')
+}
+ray.ray.origin.set(-104,21,954)
+ray.ray.direction.set(-25,0,9).normalize()
+const bore=ray.intersectObjects(district.children)[0]
+assert.ok(bore&&bore.distance>20&&bore.distance<23,'Boca del túnel de La Benedicta')
+console.log('Andenes, topes, vía de viajeros, paso inferior y túnel minero verificados.')

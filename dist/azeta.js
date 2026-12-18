@@ -8,7 +8,7 @@ import * as T from './three.js'
 // https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html
 // G. Pérez de la Peña, Portugalete (1852–1960), pp. 92–93, 118, 131–133, fig. 29.
 // The villa, buildings and cross sections are interpreted, not surveyed.
-export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,cylinder,opening,inlay,glass,finish}){
+export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,cylinder,opening,inlay,glass,finish,coat},earth){
   const pi=Math.PI,half=pi/2
   const lime=0xeee0c5,brick=0x994833,tile=0xa45334,wood=0x5f4133,iron=0x3b3733,
     buff=0xd7b990,shade=0x977761,slate=0x4c4948
@@ -337,7 +337,69 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
   // The 1873 plan shows the mineral railway emerging below the ridge,
   // bending back downriver onto the long narrow quay. Adapt its shape to
   // the game's bank. Trestle members, chute spacing and wagons inferred.
-  const ore=[[-129,963],[-104,954],[-74,936],[-47,911],[-28,883],
+  // La Benedicta tunnel. The mine track emerges from beneath the ridge,
+  // then crosses the passenger line. Model the mouth and a short dark bore.
+  const a=Math.atan2(25,-9),px=-129+10*Math.sin(a),pz=963+10*Math.cos(a)
+  place(px,18.6,pz,a)
+  const face=new T.Shape()
+  face.moveTo(-5,-2);face.lineTo(-2.24,-2);face.lineTo(-2.24,2.63)
+  face.absarc(0,2.63,2.24,pi,0,true)
+  face.lineTo(2.24,-2);face.lineTo(5,-2);face.lineTo(5,6.34)
+  face.lineTo(-5,6.34);face.closePath()
+  const arch=new T.ExtrudeGeometry(face,{depth:5,bevelEnabled:false,curveSegments:10})
+  add(arch,0,0,-5,1,1,1,shade)
+  b(0,2.55,-4.95,4.87,5.7,.14,0x110f0f)
+  b(0,6.42,-.24,10.47,.33,1.14,buff)
+  for(let i=0;i<17;i++){
+    const t=(i+.5)*pi/17
+    b(2.58*Math.cos(t),2.63+2.58*Math.sin(t),.14,
+      i===8?.94:.73,.478,.53,i%3?0xc2ab8b:0xb49b7b,0,t)
+  }
+  for(const s of [-1,1]){
+    for(let i=0;i<6;i++)b(2.58*s,.215+i*.44,.14,.73,.425,.53,buff)
+    b(2.64*s,2.63,.22,1.01,.18,.61,lime)
+    masonry(4.37*s,1.64,.15,1.08,8.8,.65,shade)
+    b(4.37*s,6.11,.21,1.29,.33,.89,buff)
+    for(let i=0;i<5;i++){
+      const h=5.23-i*.89
+      add(rock(1,h+5,1.55),s*(4.4+i*.62),h*.5-2.5,.93+i*1.37,1,h+5,1.55,shade,s*.425)
+      b(s*(4.4+i*.62),h+.08,.93+i*1.37,1.16,.2,1.58,buff,s*.425)
+    }
+  }
+  obstacle(px,pz,11,11,25.25,a)
+  obstacle(px+5*Math.sin(a),pz+5*Math.cos(a),15,5,23.6,a)
+  // Blend the top and the two flanks back into the sampled hillside.
+  const fill=new T.BufferGeometry(),verts=[],faces=[],uv=[],colors=[]
+  const widths=[-16,-10,-7,-5,-4.35,0,4.35,5,7,10,16]
+  for(const row of [0,-5,-12,-20,-28,-44])for(const u of widths){
+    const side=Math.abs(u)
+    const v=row===0&&side>4.35?Math.min(6.8,(side-4.35)*2.2):row
+    const x=px+u*Math.cos(a)+v*Math.sin(a),z=pz-u*Math.sin(a)+v*Math.cos(a)
+    const y=ground(x,z)-18.6
+    const top=6.21-v*(v>0?.91:.091)+.11*Math.sin(u+v)
+    const weight=Math.min(1,(16-side)/11,(44+v)/16)
+    const n=verts.length/3,k=widths.length
+    const height=y-.6+weight*(top-y+.6)
+    verts.push(u,height,v-.05)
+    uv.push(.5+x/1740,.5-z/1740)
+    const tint=new T.Color(0x85974d).multiplyScalar(.9+.1*Math.cos(u+v))
+    colors.push(tint.r,tint.g,tint.b)
+    if(row<0&&row>-44&&side<12&&(n%3||side===7)){
+      const size=2.8+Math.sin(n*2.45)
+      add(S,u,height+.28,v,1.46*size,size,1.76*size,n%2?0x4c6536:0x657936,n)
+    }
+    if(n>=k&&n%k)faces.push(n-k-1,n-k,n,n-k-1,n,n-1)
+  }
+  fill.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+  fill.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  fill.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  fill.setIndex(faces);fill.computeVertexNormals()
+  if(earth)coat(fill,earth)
+  add(fill,0,0,0,1,1,1,earth?0xffffff:0x677941)
+  for(const depth of [6,16,26,36]){
+    obstacle(px-depth*Math.sin(a),pz-depth*Math.cos(a),17,11,26.85+depth*.09,a)
+  }
+  const ore=[[px-5*Math.sin(a),pz-5*Math.cos(a)],[-104,954],[-74,936],[-47,911],[-28,883],
     [-18,850],[-18,818],[-24,791],[-54,714],[-72,663]]
   for(let i=1;i<ore.length;i++){
     const [x,z]=ore[i-1],[X,Z]=ore[i],len=Math.hypot(X-x,Z-z)
