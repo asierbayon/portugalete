@@ -65,6 +65,13 @@ function height(x,z,side,d){
   // the first two metres to within 2 cm of the sea, causing depth shimmer.
   const wet = coast-soft*(1-s(0,7.5,d))*max(0,coast-.047*d)
   let y = mix(wet,elevation(x,z),s(915,1140,edge))
+  // Cut the uphill side of Santa María's forecourt into the slope. Allow
+  // for terrain triangles that span the edge of the rotated paving.
+  if(w && y>22.6){
+    const dx=x+184,dz=z-306
+    const outside=max(abs(dx-dz)*Math.SQRT1_2-20.8,abs(dx+dz)*Math.SQRT1_2-28.8)
+    if(outside<22)y=mix(22.6,y,s(5,22,outside))
+  }
   // A level shelf for the passenger line. Leave room for interpolation
   // between the increasingly widely spaced terrain rows at La Benedicta.
   if(w&&z>480&&z<1180){

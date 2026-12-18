@@ -1,7 +1,7 @@
 // Node geometry regression. Stub only the canvas used to paint materials.
 import assert from 'node:assert/strict'
 import {landmarks} from '../dist/landmarks.js'
-import {Scene,Color,Box3,Matrix4} from '../dist/three.js'
+import {Scene,Color,Box3,Matrix4,Raycaster,Vector3} from '../dist/three.js'
 import {ground,terrain} from '../dist/terrain.js'
 import {town} from '../dist/town.js'
 const gradient=()=>({addColorStop(){}})
@@ -152,4 +152,14 @@ function paved(x,z){
 for(let x=86;x<=314;x+=.5)paved(x,0)
 for(const [x,lo,hi] of [[104,-281,283],[158,-276,283],[213,-276,266],[268,-276,266],[314,-174,179]]){
   for(let z=lo;z<=hi;z+=.5)paved(x,z)
+}
+
+// Probe the exposed paving on both sides of Santa María, including the
+// uphill corner. The foundation and hillside must both clear the surface.
+for(const [u,v] of [[16,0],[-20,-28],[-20,-18],[0,-28]]){
+  const x=-184+(u+v)*Math.SQRT1_2,z=306+(v-u)*Math.SQRT1_2
+  const ray=new Raycaster(new Vector3(x,90,z),new Vector3(0,-1,0))
+  const [floor,below]=ray.intersectObjects(scene.children)
+  assert.ok(floor && floor.point.y>ground(x,z)+.1,'terreno sobre el atrio de Santa María')
+  assert.ok(!below || floor.point.y>below.point.y+.1,'superficies superpuestas en el atrio de Santa María')
 }

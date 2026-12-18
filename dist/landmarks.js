@@ -209,8 +209,11 @@ export function landmarks(scene,ground,obstacle){
   }
   const cx=-184, cz=306, cy=ground(-200,cz)+.6;
   place(cx,cy,cz,pi/4);
-  // Terraced stone forecourt cut into the hillside.
-  b(0,-6,0,41,12,57,shade); b(0,-.28,0,41.6,.56,57.6,0xd5bc98);
+  // End the retaining wall at the underside of the paving so only one
+  // surface is visible at floor level.
+  const slab=.56, wallHeight=16;
+  b(0,-slab-wallHeight/2,0,41,wallHeight,57,shade);
+  b(0,-slab/2,0,41.6,slab,57.6,0xd5bc98);
   b(20,.35,0,.72,.75,57,stone);b(20,.78,0,.99,.16,57,sun);
   b(0,.33,28.25,40,.72,.7,stone);
   for(let i=0;i<16;i++)b(20.5+i*.46,-.28-i*.39,-5,.49,.9,6,stone);
