@@ -279,11 +279,13 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
   for(const [x,z,n,span] of [[-202,813,15,42],[-217,866,18,46],[-208,907,10,27],[-225,962,13,44]]){
     for(let j=0;j<n;j++)plant(x+9*Math.cos(j*2.4),z+span*(j/n-.5),12+4*Math.sin(1.7*j),j%4===1)
   }
+  // The earlier panorama has a cultivated ridge above the roof line.
+  for(let j=0;j<22;j++)plant(-281-11*Math.cos(j*1.7),807+6.81*j,8.98+Math.sin(j)*3.59,j%7===0)
   // John Browne's villa, box hedges, asymmetric tree groups and dormers.
   const vx=-166,vz=908
-  slab(vx,vz,25,17,half-.12,13.63,2.36)
+  slab(vx,vz,25,17,half-.12,13.63,3.57)
   add(wall,0,4.23,0,21.7,8.46,14.73,0xead6b7)
-  add(H,0,8.56,0,16.8,4.19,24.26,slate,half)
+  add(H,0,8.56,0,17.33,4.26,24.76,0x847976,half)
   for(let f=0;f<4;f++){
     offset(0,0,0,f*half)
     const z=f%2?10.92:7.43
@@ -292,10 +294,20 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
     for(let i=-n;i<=n;i++){
       if(!f&&!i)opening(0,.16,z,1.84,3.53,wood)
       else pane(i*3.13,2.12,z,1.4,2.4)
-      pane(i*3.13,6.22,z,1.35,2.38)
+      const x=!f?[ -9.26,-6.06,-2.46,0,2.46,6.06,9.26 ][i+3]:i*3.13
+      pane(x,6.22,z,1.33,2.52)
+      if(f!==2)for(const s of [-1,1]){
+        b(x+s*.94,6.21,z+.078,.43,2.67,.145,0x534231)
+        b(x+s*.94,6.23,z+.16,.28,2.34,.07,0x655443)
+      }
+    }
+    if(f%2){
+      b(0,10.02,8.51,1.78,1.88,3.23,wood)
+      add(G,0,10.92,8.47,2.12,.69,3.77,slate)
+      pane(0,10.18,10.16,.84,1.15)
     }
     if(!f)for(const i of [-1,0,1]){
-      const x=i*4.65
+      const x=i*4.92
       b(x,10.05,5.28,1.66,1.89,2.36,buff)
       add(G,x,10.97,5.28,1.98,.55,2.82,slate)
       pane(x,10.18,6.53,.88,1.06)
@@ -303,8 +315,8 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
   }
   offset(0,0,0)
   for(const s of [-1,1]){
-    b(s*5.98,11.48,-1,1.19,4.75,1.16,lime)
-    b(s*5.98,13.97,-1,1.49,.32,1.43,brick)
+    b(s*6.88,11.48,-1,1.19,4.75,1.16,lime)
+    b(s*6.88,13.97,-1,1.49,.32,1.43,brick)
   }
   // The light gallery across the central windows breaks the villa façade.
   b(0,4.32,8.16,9.94,.21,1.51,lime)
@@ -314,8 +326,17 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
     b(u,4.88,8.74,.096,1.06,.098,iron)
   }
   b(0,5.4,8.74,9.51,.087,.1,iron)
+  for(let i=-7;i<=7;i++)b(i*1.48,8.48,7.97,.14,.23,1.35,wood)
+  for(let i=-4;i<=4;i++){
+    const u=i*2.32
+    if(i){
+      b(u,2.08,8.43,.14,4.13,.16,0x3f4232)
+      add(S,u,3.89+Math.sin(i)*.16,8.39,3.47,1.63,1.82,0x435833,i)
+      add(S,u-.34,2.91,8.64,.99,2.23,1.1,0x536736,i+1)
+    }
+  }
   cellar(8.58,3.13,3)
-  steps(0,8.74,3.69,23,.36)
+  steps(0,8.74,2.64,23,.36)
   path([[-149,910],[-143,911],[-142,889],[-154,880],[-174,882],[-180,887],[-184,916],[-178,938],[-145,933],[-143,911]],2.72)
   path([[-177,942],[-137,934],[-138,884],[-165,873],[-182,882]],1.42,true)
   for(let i=0;i<9;i++)for(const s of [-1,1]){
@@ -328,10 +349,77 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
     const x=-155+Math.sin(2.24*i)*1.56,z=909+s*(5.4+i*1.26)
     plant(x,z,5+1.79*Math.sin(i*4+s),i===3)
   }
+  for(let i=0;i<15;i++)plant(-191+Math.cos(i*2.4)*8,810+i*4.25,12.8+Math.sin(i)*3.2,i%5===0)
   for(let i=0;i<24;i++)plant(-160+Math.sin(i*37)*19,837+i*1.52,8+Math.cos(i)*2)
   for(let i=0;i<16;i++)plant(-179+Math.cos(i)*11,960+i*1.98,6+Math.sin(i)*2)
   for(let j=0;j<17;j++)plant(-191+4*Math.sin(j),864+j*5.7,8+2*Math.cos(j),j%5===0)
   for(let j=0;j<8;j++)plant(-137+j*.6,878+j*8.38,5.4+Math.cos(j),j%3===0)
+  finish()
+
+  // British Church, 1878. Velasco's drawing, the winter photograph and
+  // Echarte's view place it down the bank, under the director's house.
+  // https://mareometro.blogspot.com/2023/05/british-church-portugalete.html
+  // https://mareometro.blogspot.com/2012/11/la-iglesia-anglicana-de-portugalete.html
+  const chapelX=-97,chapelZ=898,angle=.21
+  const claret=0x774236,clapboard=0x955946,edging=0xf4e5ca
+  const chapelY=slab(chapelX,chapelZ,7.9,14.9,angle,7.69,1.03)
+  const gable=new T.BufferGeometry()
+  gable.setAttribute('position',new T.Float32BufferAttribute([-3.45,4.24,0,3.45,4.24,0,0,6.56,0],3))
+  gable.computeVertexNormals()
+  b(0,2.14,0,6.8,4.28,13.52,claret)
+  add(G,0,4.31,0,7.63,2.62,14.52,slate)
+  for(const s of [-1,1]){
+    offset(0,0,0,s>0?0:pi)
+    add(gable,0,0,7.29,1,1,1,claret)
+    for(let i=0;i<17;i++)b(0,.19+i*.24,6.776,6.81,.204,.057,clapboard)
+    for(const t of [-1,1]){
+      b(t*3.32,2.13,6.81,.16,4.31,.21,edging)
+      b(t*1.86,5.62,7.34,4.67,.15,.16,edging,0,-t*.59)
+    }
+    b(0,4.34,7.32,7.4,.12,.14,edging)
+    round(0,5.54,7.37,.66)
+    if(s<0){
+      b(0,1.73,6.89,2.18,3.51,.16,wood)
+      for(const t of [-1,1]){
+        b(t*1.63,1.73,6.91,1.03,3.36,.13,claret)
+        b(t*1.63,1.72,7.02,.14,3.28,.14,wood,0,t*.29)
+      }
+      b(0,3.55,6.95,2.65,.23,.36,edging)
+    }else{
+      b(0,1.84,7.18,2.38,3.71,1.07,claret)
+      pane(0,2.04,7.76,1.27,2.27)
+      masonry(0,-1.33,7.18,2.4,2.72,1.1,shade)
+      b(0,2.04,7.88,.075,2.28,.08,lime)
+      add(H,0,3.69,7.18,2.89,.62,1.62,slate)
+    }
+    offset(0,0,0,s*half)
+    for(let i=0;i<17;i++)b(0,.19+i*.24,3.416,13.53,.204,.057,clapboard)
+    for(const x of [-4.36,0,4.36]){
+      pane(x,2.17,3.5,1.26,2.19)
+      b(x,2.17,3.58,.082,2.17,.08,edging)
+      for(const t of [-1,1])b(x+t*.97,2.17,3.51,.49,2.27,.1,claret)
+    }
+    b(0,4.23,3.49,14.16,.19,.34,edging)
+  }
+  offset(0,0,-7.22)
+  b(0,7.12,0,.076,1.09,.081,iron)
+  b(0,7.26,0,.77,.079,.081,iron)
+  offset(4.32,0,3.38)
+  b(0,1.51,0,2.36,3.02,3.18,claret)
+  add(H,0,3.05,0,2.94,1.07,3.66,slate)
+  masonry(0,-1.91,0,2.36,3.85,3.21,shade)
+  pane(0,1.62,1.62,.98,1.86)
+  offset(5.51,0,3.38,half)
+  pane(0,1.55,.06,1.41,1.97)
+  b(0,1.51,.18,.1,1.96,.11,lime)
+  obstacle(chapelX+4.92,chapelZ+2.4,2.95,3.66,chapelY+4.12,angle)
+  path([[-139,899],[-128,887],[-110,879],[-107,881],[-99,890]],1.79)
+  for(let i=0;i<14;i++){
+    const x=-91.2+i*.27,z=891+i
+    place(x,ground(x,z),z)
+    add(S,0,.52,0,1.95,1.96+.42*Math.sin(i),1.88,0x526931,i)
+  }
+  for(let i=0;i<9;i++)plant(-132+i*2.7,909+7*Math.sin(i*1.8),6.4+Math.sin(i)*1.63)
   finish()
 
   // The 1873 plan shows the mineral railway emerging below the ridge,
