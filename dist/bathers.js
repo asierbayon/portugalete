@@ -36,7 +36,7 @@ export function bathers(scene,ground){
           if(animated){
             mesh.userData.bathers=true
             mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-            mesh.boundingSphere=new T.Sphere(new T.Vector3(-110,1,-296),65)
+            mesh.boundingSphere=new T.Sphere(new T.Vector3(-110,1,-318),72)
           }
           batch.list.forEach(([matrix,c],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,tint.setHex(c))})
           scene.add(mesh);batch.list=[]
@@ -120,8 +120,16 @@ export function bathers(scene,ground){
     origin(x,-.24-rand()*.62,z,rand()*PI*2)
     person(visitor(),false,false,i%3?'chat':'wave')
   }
+  // The shore turns sharply west under Saltillo. Follow it into the cove.
+  for(const z of [-348,-354,-357]){
+    origin(beachStart(z)+1.82,-.48,z,.56)
+    person(visitor(),false,false,z===-354?'wave':'chat')
+  }
   beach.end()
   const swimmers=Array.from({length:10},(_,i)=>({...visitor(),x:-92.5-i%3*4.3,z:-275-i*6.2,pace:.143+.035*rand()}))
+  for(const [x,z] of [[-97,-337],[-91,-345],[-102,-351],[-109,-358]]){
+    swimmers.push({...visitor(),x,z,pace:.15+.025*rand()})
+  }
   const players=[visitor(),visitor()]
   function swim(p,t){
     // Elongated loops parallel to the beach. Alternate the recovery stroke
