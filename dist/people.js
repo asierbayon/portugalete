@@ -37,6 +37,12 @@ function portrait({add,disk},p,y,z,yaw){
 
   if(dress){
     part(round,0,-.023,-.151,.182,.181,.155,hair)
+    if(p.headscarf){
+      part(round,0,.083,-.033,.348,.289,.341,p.headscarf)
+      part(round,0,.053,-.181,.289,.194,.173,p.headscarf)
+      for(const a of sides)part(round,a*.081,-.083,-.216,.118,.238,.096,p.headscarf,a*.29)
+      return
+    }
     part(disk,0,.122,0,.56+.043*style,.032,.55+.043*style,hat)
     part(taper,0,.199,0,.34,.14,.34,hat)
     part(disk,0,.161,0,.338,.047,.338,trim)
@@ -89,7 +95,7 @@ export function walker(parts,p,bounce,swing,lift,glance,sway,rightArm){
   }
 }
 
-export function passenger(parts,p,x,y,z,yaw,phase,parent){
+export function passenger(parts,p,x,y,z,yaw,phase,parent,arms){
   const {place,add,b}=parts
   // Seat the hips just above the bench. Tilt only from the waist up.
   place(x,y+.095,z,yaw,0,1,parent)
@@ -108,7 +114,7 @@ export function passenger(parts,p,x,y,z,yaw,phase,parent){
     b(side,-.61,.49,.144,.048,.274,ink)
   }
   place(x,y+.095,z,yaw,.073*Math.sin(phase),1,parent)
-  upperBody(parts,p,0,.51*Math.sin(.83*phase),0,0,phase)
+  upperBody(parts,p,0,.51*Math.sin(.83*phase),0,0,phase,arms)
 }
 
 function upperBody(parts,p,hip,glance,swing,sway,seatedPhase,rightArm){
@@ -145,7 +151,7 @@ function upperBody(parts,p,hip,glance,swing,sway,seatedPhase,rightArm){
     const grip=parasol&&a===1
     const x=a*(grip?.285:.245)
     const seated=seatedPhase!==undefined
-    const arm=a===1&&rightArm
+    const arm=typeof rightArm==='function'?rightArm(a):a===1&&rightArm
     const reach=arm?arm.reach:seated?.3:grip?.025:-a*swing+sway
     const elbow=shoulder-.268*Math.cos(reach),z=.268*Math.sin(reach)
     const bend=arm?arm.bend:seated?1.29+.38*Math.sin(seatedPhase*1.6+a):grip?1.61:reach+.32

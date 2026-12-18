@@ -5,6 +5,7 @@ import {onFrame} from './motion.js'
 // Quay lights. Use a single pool of light on the paving nearest the viewer.
 export function lamps(scene,camera){
  const lights=Array.from({length:16},(_,j)=>new T.Vector3(-82.23,7.53,14+(j-9)*22.93))
+ lights.push(...(scene.userData.quayLights??[]))
  scene.userData.lamps=lights
  const lamp=new T.PointLight(0xffba62,0,13,1.6)
  scene.add(lamp)

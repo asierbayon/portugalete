@@ -44,10 +44,12 @@ export function soundscape(trains){
      const {x,z}=pos
      air.at(0,0,yaw,.055+.005*v+.035*wind(t))
      surf.at(bank-x,0,yaw,.19+.08*Math.sin(t*1.72))
-     docks.at(-72-x,75-z,yaw,.7)
-     market.at(-115-x,118-z,yaw,.33)
-     voices.at(-115-x,118-z,yaw,.23+.073*Math.sin(t*4))
-     bell.at(-184-x,306-z,yaw,1)
+     const santurce=x< -250&&z< -660
+     const mx=(santurce?-639:-115)-x,mz=(santurce?-1226:118)-z
+     docks.at((santurce?-574:-72)-x,(santurce?-1237:75)-z,yaw,.7)
+     market.at(mx,mz,yaw,.33)
+     voices.at(mx,mz,yaw,.23+.073*Math.sin(t*4))
+     bell.at((santurce?-671:-184)-x,(santurce?-1303:306)-z,yaw,1)
      const engine=trains.find(p=>p.strength>.5)??trains[0]
      const tick=period=>last>=0&&Math.floor(t/period)!==Math.floor(last/period)
      if(engine){
@@ -62,7 +64,7 @@ export function soundscape(trains){
      if(last>=0&&Math.floor(minutes(t)/60)!==Math.floor(minutes(last)/60)){
        const count=Math.floor(minutes(t)/60)%12||12
        for(let i=0;i<count;i++)for(const [f,v] of [[264,.078],[528,.055],[633,.022],[1070,.016]])
-         note(bell.gain,f,2.8,v,i*.89)
+         note(bell.gain,santurce?f*1.125:f,2.8,v,i*.89)
      }
      if(tick(4.6))note(docks.gain,175,.72,.063,0,410,'triangle')
      if(tick(.37)){

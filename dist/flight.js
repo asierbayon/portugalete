@@ -1,3 +1,5 @@
+import {sardineras} from './sardineras.js'
+import {launches} from './lanchas.js'
 import {murrieta,mayor} from './santurce-streets.js'
 import {mole} from './santurce-quay.js'
 import {album,keepsakes} from './album.js'
@@ -45,6 +47,8 @@ neighbours(scene,surfaceAt,obstacle)
 const findObject=keepsakes(scene,surfaceAt)
 const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
+launches(scene,obstacle)
+sardineras(scene,surfaceAt,obstacle)
 lamps(scene,camera)
 scene.add(gull.model)
 for(const s of [-1,1]){
@@ -109,7 +113,9 @@ const points=[
  ['San Jorge y la plaza del Concejo',-663,-1293,27,'Sigue las columnas del pórtico hasta la torre. Sus cuatro relojes marcan la misma hora que el de Santa María. La casa blanca de dos pisos con balcón corrido es el antiguo ayuntamiento de 1827.',[-635,23,-1223,-.38,-.22],
   'El pórtico de San Jorge en los planos de 1882','https://elbolintxies.wordpress.com/2017/10/20/la-reforma-del-portico-de-san-jorge-de-1882/','san-jorge'],
  ['Avenida de Cristóbal Murrieta',-668,-1185,25,'La calle del Barrio Nuevo tomó el nombre de Cristóbal Murrieta en 1899. Desde la fonda de León puedes seguir el camino de la costa hacia Peñota o adentrarte en las callejas de La Chicharra.',[-622,18,-1228,-2.324,-.36],
-  'Un paseo por el Santurce de fines del siglo XIX','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','murrieta']
+  'Un paseo por el Santurce de fines del siglo XIX','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','murrieta'],
+ ['Las sardineras',-639,-1226,12,'Las lanchas desembarcaban la pesca junto a la rampa del puerto. Fíjate en el rodete de tela sobre el que las sardineras apoyan la cesta. Tras la venta, sigue los paños de red tendidos en el muro del muelle.',[-627,5.1,-1210,-.645,-.245],
+  'Cesta de sardinera · Museotik, Gobierno Vasco','https://museotik.euskadi.eus/titulo-cesta-de-sardinera/objeto-cesta/museotik-ca-177767/webmus00-contenedor/es/','sardineras']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
