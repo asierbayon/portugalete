@@ -97,11 +97,37 @@ export function terminus(scene,obstacle,chimneys=[]){
    b(cream,X,4.46,z,8.43,.12,62.23)
    b(clay,X,7.52,z,8.44,.32,62.24)
    b(cream,X,7.36,z,8.46,.1,62.26)
+   // Folded seams run down each slope. Raised roof lights sit over the
+   // four pairs of loading doors, with a separate flight clearance apiece.
+   const zinc=0x69777a,lightGlass=0x789299
    for(const s of [-1,1]){
-     b(slate,X+s*2.41,8.5,z,5.14,.19,63,0,0,-s*.34)
+     const roll=-s*.34
+     b(slate,X+s*2.41,8.5,z,5.14,.19,63,0,0,roll)
+     for(let i=-24;i<=24;i++)b(0x556064,X+s*2.45,8.6,z+i*bay/4,5.04,.074,.056,0,0,roll)
      b(iron,X+s*4.82,7.61,z,.15,.23,63)
+     b(zinc,X+s*4.85,7.74,z,.14,.064,63)
+     for(let i=-2;i<=2;i++){
+       const drain=z+i*3*bay
+       b(iron,X+s*4.49,5.52,drain,.14,3.6,.14)
+       b(iron,X+s*4.65,7.44,drain,.49,.14,.14,0,0,s*.74)
+       for(const h of [4.21,6.85])b(zinc,X+s*4.47,h,drain,.23,.1,.2)
+     }
    }
    b(iron,X,9.42,z,.32,.2,63.1)
+   obstacle(X,z,9.84,63.1,9.53)
+   for(const i of [-1.5,-.5,.5,1.5]){
+     const center=z+i*3*bay
+     b(paint,X,9.16,center,2.94,.76,7.2)
+     add(roofEnd,paint,X,9.53,center-3.6,1.47/half,.44,7.2/length)
+     for(const s of [-1,1]){
+       const roll=-s*.4
+       b(lightGlass,X+s*.77,9.89,center,1.69,.1,7.26,0,0,roll)
+       b(iron,X+s*1.53,9.54,center,.12,.16,7.4)
+       for(let j=-4;j<=4;j++)b(iron,X+s*.79,9.94,center+j*.9,1.73,.1,.08,0,0,roll)
+     }
+     b(zinc,X,10.27,center,.19,.14,7.45)
+     obstacle(X,center,3.22,7.45,10.35)
+   }
 
    // Work in the plane of each elevation, with positive depth facing out.
    for(let k=0;k<4;k++){
@@ -159,7 +185,6 @@ export function terminus(scene,obstacle,chimneys=[]){
    }
  }
  goodsShed()
- obstacle(X,250,9.8,63.1,9.53)
  railway(scene,b,obstacle)
  for(let i=0;i<53;i++){
    const z=162+i*3.5
