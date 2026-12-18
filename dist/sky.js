@@ -28,9 +28,9 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  sun.shadow.bias=-.00014
  let side=innerWidth<700?2048:4096
  sun.shadow.mapSize.set(side,side)
- scene.add(sun,sun.target,new T.HemisphereLight(0xe1eaff,0xe4c6af,1.12))
- scene.fog=new T.FogExp2(0xc9c8c3,.00077)
- const rim=new T.DirectionalLight(0xffe9cf,.20)
+ scene.add(sun,sun.target,new T.HemisphereLight(0xe1eaff,0xe4c6af,1.52))
+ scene.fog=new T.FogExp2(0xb0c3d2,.00065)
+ const rim=new T.DirectionalLight(0xffe9cf,.32)
  rim.position.set(-.37,.36,-.87);scene.add(rim)
  // Compress highlights on pale plaster and the white feathers.
  renderer.toneMapping=T.NeutralToneMapping
@@ -38,14 +38,17 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  const photo=new T.Texture(skyPhoto)
  photo.wrapS=T.RepeatWrapping;photo.flipY=false;photo.needsUpdate=true
  const u={time:{value:0},photo:{value:photo}}
- const dome=new T.Mesh(new T.SphereGeometry(6400,32,24),new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:vtx,fragmentShader:`
+ const dome=new T.Mesh(new T.SphereGeometry(22400,48,32),new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:vtx,fragmentShader:`
  varying vec3 wp;
  uniform sampler2D photo;
  void main(){
   vec3 d=normalize(wp-cameraPosition);
   vec2 uv=vec2(.6841-atan(d.x,d.z)*.15915494,.5-asin(clamp(d.y,0.,1.))*.31830989);
-  vec3 c=texture2D(photo,uv).rgb*vec3(.81,.81,.823)+vec3(.106,.125,.149);
-  c=mix(c,vec3(.882,.863,.843),pow(max(0.,1.-max(0.,d.y)*11.),2.));
+  // Differentiate through the panorama wrap without sampling the coarsest mip.
+  vec2 dx=dFdx(uv),dy=dFdy(uv);
+  dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
+  vec3 c=textureGrad(photo,uv,dx,dy).rgb*vec3(.81,.81,.823)+vec3(.106,.125,.149);
+  c=mix(c,vec3(.882,.863,.843),pow(max(0.,1.-max(0.,d.y)*5.2),2.));
   float s=max(0.,dot(d,normalize(vec3(.62,.29,1.))));
   c+=vec3(1.,.93,.79)*(.19*pow(s,16.)+.68*pow(s,161.)+2.2*pow(s,4100.));
   gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
@@ -57,7 +60,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  const clipWater=[new T.Plane(new T.Vector3(0,1,0),.025)]
  const mtx=new T.Matrix4(), dir=new T.Vector3()
  const shadowTex={value:null}
- const water=new T.Mesh(new T.PlaneGeometry(11500,11500).rotateX(-Math.PI/2),new T.ShaderMaterial({
+ const water=new T.Mesh(new T.PlaneGeometry(43000,43000).rotateX(-Math.PI/2),new T.ShaderMaterial({
   uniforms:{...u,ref:{value:rt.texture},vp:{value:mtx},shade:shadowTex,shadowVP:{value:sun.shadow.matrix}},vertexShader:vtx,fragmentShader:`
   varying vec3 wp;
   uniform sampler2D ref;
@@ -95,7 +98,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    vec3 P=(shadowVP*vec4(wp+vec3(h*.5,0.,h),1.)).xyz;
    vec2 off=vec2(.00042,.00024);
    float occlusion=0.;
-   if(P.x>0.&&P.y>0.&&P.x<1.&&P.y<1.){
+   if(all(greaterThan(P,vec3(0.)))&&all(lessThan(P,vec3(1.)))){
      occlusion=.25*(shadowAt(off,P)+shadowAt(-off,P)+shadowAt(vec2(-off.x,off.y),P)+shadowAt(vec2(off.x,-off.y),P));
    }
    color*=vec3(1.)-vec3(.22,.17,.11)*occlusion-.1*shore;
@@ -128,7 +131,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    void main(){
     vec2 uv=wp.xy*.5+.5;
     vec3 col=pow(max(texture2D(colorImage,uv).rgb,vec3(.00001)),vec3(.454545));
-    float nearZ=.12,farZ=8500.;
+    float nearZ=.12,farZ=24000.;
     float z=texture2D(depthImage,uv).x;
     float distanceToEye=nearZ*farZ/(farZ-(farZ-nearZ)*z);
     if(distanceToEye<7.&&texture2D(depthImage,uv+vec2(-.0004,.0013)).x>.99){

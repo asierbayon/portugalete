@@ -1,5 +1,6 @@
 // Local waterfront reconstruction. Coordinates in metres, scene +z points up river.
-// Topography beyond the historic centre is interpreted relief, not surveyed elevation.
+// The local quay and beach blend into modern relief sampled in the same axes.
+import {axis as coord, heights} from './relief.js'
 import * as THREE from './three.js'
 const {min,max,abs,sin,cos,floor,hypot} = Math
 const mix=(a,b,t)=>a+(b-a)*t
@@ -39,15 +40,44 @@ function height(x,z,side,d){
   const cliff=s(0,w?24:80,-dune+noise(x/47,z/27)*3)
   const local=mix(town,mix(sandh,terrace+(w?5:1)*noise(x/64,z/88)*s(15,170,hBack)
     +2.65*noise(x/13,z/22)*4*cliff*(1-cliff),cliff),s(0,55,a))
-  const close=w?mix(1,.45,s(0,1850,z)):0.53
-  const hills=(
-    82+55*noise(x/410,z/340)+30*noise(x/225,z/245)+7*noise(x/96,z/114)
-    +s(650,1780,r)*(151+101*noise(x/613,z/420)+61*noise(x/286,z/303))
-    +s(1680,2750,r)*(183+156*noise(x/830,z/790))
-    +s(2570,4500,r)*225)*mix(close,1,s(1850,3000,r))
-  const shore=s(-22,(w?385:468)+69*sin(z*.008)+45*noise(z/157,5)+1250*s(950,2700,z),d)
-  const natural=mix( min(d*.138,21)*(1+.19*noise(x/23,z/49)),max(24,hills)*(1-.36*s(805,1720,z)),shore)
-  return max(0,mix(mix(local,natural,max(outer,s(290,578,a),s(493,807,z))),0,soft*(1-s(0,7.5,d))))
+  const edge = max(abs(x),abs(z))
+  const apron = min(d*.138,21)*(1+.19*noise(x/23,z/49))
+  const inland = s(0,w?340:430,d)
+  const relief = mix(apron,max(0,elevation(x,z)),inland)
+  const coast = mix(local,relief,max(outer,s(290,578,a),s(493,807,z)))
+  const wet = coast*(1-soft*(1-s(0,7.5,d)))
+  const y = mix(wet,elevation(x,z),s(915,1140,edge))
+  // Overlap the two meshes below the surface to avoid cracks at different LODs.
+  return y-55*s(1152,1340,edge)
+}
+function elevation(x,z){
+  const i=lower(coord,x), j=lower(coord,z), n=coord.length
+  const u=(x-coord[i])/(coord[i+1]-coord[i]),v=(z-coord[j])/(coord[j+1]-coord[j])
+  const k=i+j*n
+  return mix(mix(heights[k],heights[k+1],u),mix(heights[k+n],heights[k+n+1],u),v) || -3
+}
+function mountains(scene,earth){
+  const geo=new THREE.BufferGeometry(), pos=[],col=[],uv=[],idx=[]
+  const n=coord.length, green=new THREE.Color(0x50714e), rock=new THREE.Color(0x77715e)
+  const coast=new THREE.Color(0x748451),tint=new THREE.Color()
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const x=coord[j],z=coord[i],k=i*n+j,r=max(abs(x),abs(z))
+    const h=heights[k]
+    const y=(h||-3)-55*(1-s(1024,1152,r))
+    const variation=noise(x/235,z/264)*.17+noise(x/544,z/519)*.21
+    tint.copy(coast).lerp(green,s(24,195,h)).lerp(rock,s(365,820,h)).multiplyScalar(1+variation)
+    pos.push(x,y,z);col.push(tint.r,tint.g,tint.b);uv.push(.5+x/1740,.5-z/1740)
+    if(i&&j && (max(abs(coord[i-1]),abs(coord[j-1]),r)>1024)){
+      const a=k-n-1,b=k-n,c=k-1
+      if(h||heights[a]||heights[b]||heights[c])idx.push(a,c,k,k,b,a)
+    }
+  }
+  for(const [key,data,size] of [['position',pos,3],['color',col,3],['uv',uv,2]])
+    geo.setAttribute(key,new THREE.Float32BufferAttribute(data,size))
+  geo.setIndex(idx);geo.computeVertexNormals()
+  const mesh=new THREE.Mesh(geo,earth)
+  mesh.name='Abra and the mountains of Bizkaia'
+  scene.add(mesh)
 }
 // Resolve the very same triangle the gull can see on the slopes, including along the sinuous beach.
 // Signal land as soon as the mesh starts. The vertical quay edge is not a gradual ramp.
@@ -62,6 +92,7 @@ function lower(array,x){
   return lo
 }
 export function ground(x,z){
+  if(max(abs(x),abs(z))>1152)return max(0,elevation(x,z))
   const side=x<bend(z)?-1:1
   if(!grid)return height(x,z,side,side*(x-bank(z,side)))
   const {ds,zs}=grid, row=grid[side],i=lower(zs,z)
@@ -181,13 +212,23 @@ export function terrain(scene){
     mesh.name=name;mesh.receiveShadow=true;scene.add(mesh);return mesh
   }
   const material=opts=>new THREE.MeshLambertMaterial(opts)
-  const zs=axis(-5400,[[-2150,290],[-1200,56],[-650,34],[-350,16],[-300,10],[-273,9],[-105,10],[-60,9],[0,10],[500,14],[700,12],[1200,36],[2150,55],[5400,300]])
-  const ds=axis(0,[[8,2],[47,4],[69,4],[160,6],[223,10],[346,10],[630,22],[1200,36],[1960,61],[5400,263]])
+  const zs=axis(-1360,[[-1200,40],[-650,34],[-350,16],[-300,10],[-273,9],[-105,10],[-60,9],[0,10],[500,14],[700,12],[1200,36],[1360,40]])
+  const ds=axis(0,[[8,2],[47,4],[69,4],[160,6],[223,10],[346,10],[630,22],[1200,36],[1640,43]])
   grid={ds,zs}
   const palette = {}
   const color=hex=>palette[hex]||(palette[hex]=new THREE.Color(hex))
   const spare=new THREE.Color()
   const earth=material({vertexColors:true,map:field})
+  // Let the foreground haze recede gradually so distant ridgelines stay distinct.
+  earth.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <fog_vertex>', `
+      #include <fog_vertex>
+      #ifdef USE_FOG
+        vFogDepth = min(vFogDepth,850.) + 505.*log(1.+max(vFogDepth-850.,0.)/960.);
+      #endif
+    `)
+  }
+  mountains(scene,earth)
   for(const side of [-1,1]){
     const west=side<0
     const row=grid[side]={x:[],h:[]}

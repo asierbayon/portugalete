@@ -113,7 +113,7 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
          const nx=(Y-y)*(w-z)-(v-y)*(Z-z),ny=(Z-z)*(u-x)-(w-z)*(X-x),nz=(X-x)*(v-y)-(u-x)*(Y-y);
          const area=sqrt(nx*nx+ny*ny+nz*nz);if(!dynamic&&area<1e-8)continue;
          const dot=(nx*sunX+ny+nz*sunZ)*invSun/max(1e-8,area);
-         const scale=abs(x)>810||abs(z)>880?1272:abs(x)>460||abs(z)>535?433:111;
+         const scale=abs(x)>2800||abs(z)>2800?4250:abs(x)>810||abs(z)>880?1272:abs(x)>460||abs(z)>535?433:111;
          const cell=one||bucket(((floor((x+X+u)/scale)*65536+floor((z+Z+w)/scale))*3+(area<.08?0:area<1?1:2))*1500+scale);
          const r=cell.a, k=cell.n;cell.n+=stride;
          r[k]=x;r[k+1]=y;r[k+2]=z;r[k+3]=X;r[k+4]=Y;r[k+5]=Z;r[k+6]=u;r[k+7]=v;r[k+8]=w;
@@ -168,9 +168,10 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
    if(stop<start||max(x,X,h)<0||min(x,X,h)>=W)return;
    const light=max(0,r[k+18]*(det<0?1:-1));
    const f=(q+Q+t)/3;
-   const fog=min(.995,1-1/(1+f*(.00086+.00000056*f)));
+   const range=min(f,850)+505*Math.log1p(max(0,f-850)/960);
+   const fog=1-1/(1+range*(.00079+.00000036*range));
    const R=r[k+15]*(.524+.819*light)*(1-fog),G=r[k+16]*(.544+.652*light)*(1-fog),L=r[k+17]*(.594+.388*light)*(1-fog);
-   const haze=min(1,f/4500),hr=(180+15*haze)*fog,hg=(182+14*haze)*fog,hb=(185+19*haze)*fog;
+   const haze=min(1,f/4500),hr=(172+5*haze)*fog,hg=(184+11*haze)*fog,hb=(197+13*haze)*fog;
    let texture=null,tw=0,th=0;
    if(b.tex){
      const chain=b.tex,area=abs(((U-u)*(p-v)-(l-u)*(B-v))/det)*chain[0].w*chain[0].h;
@@ -333,7 +334,7 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
    const rgb=env(x,y,z),r=rgb&255,g=rgb>>8&255,b=rgb>>16&255
    const sun=max(0,(x*sunX+y+z*sunZ)*invSun*inv),s2=sun*sun,s4=s2*s2,s16=s4*s4*s4*s4;
    const glow=s16*47+(sun>.983?130*(sun-.983)*58:0);
-   const haze=max(0,1-y*inv*11)**2
+   const haze=max(0,1-y*inv*5.2)**2
    return pack((r*.81+27)*(1-haze)+225*haze+glow,(g*.81+32)*(1-haze)+220*haze+glow*.93,(b*.823+38)*(1-haze)+215*haze+glow*.79)
  }
  function sea(x,y,z,t,d,px,py){

@@ -12,7 +12,7 @@ const $=s=>document.querySelector(s), canvas=$('#world'), go=$('#go'), journal=$
 const {sin,cos,min,max,abs,atan2,hypot,exp}=Math, clamp=(n,a,b)=>min(b,max(a,n))
 const skyPhoto=new Image()
 skyPhoto.src=new URL('./evening.jpg',import.meta.url)
-const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.12,8500)
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.12,24000)
 const gull=createGull(), bodies=[]
 function obstacle(x,z,w,d,y){bodies.push([x,z,w/2+1.1,d/2+1.1,y])}
 terrain(scene)
