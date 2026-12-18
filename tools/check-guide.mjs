@@ -1,4 +1,4 @@
-// Exercise the shipped field guide with a saved game from before the five
+// Exercise the shipped field guide with a saved game from before the latest
 // new stops. No WebGL, server or browser dependencies are required.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -8,7 +8,7 @@ const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
 const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let eye='))
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
-for(const view of ['salazar','cristo','santa-clara','piloto','punta','unknown','']){
+for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
   const state={localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],

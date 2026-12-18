@@ -1,3 +1,4 @@
+import {hoyos} from './hoyos.js'
 import {hill} from './hill.js'
 import {abaro} from './abaro.js'
 import * as THREE from './three.js';
@@ -740,5 +741,7 @@ export function landmarks(scene,ground,obstacle){
     }
   }
   finish();
-  hill({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish})
+  const kit={ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox}
+  hill(kit)
+  hoyos(kit)
 }

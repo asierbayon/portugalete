@@ -4,7 +4,7 @@ import {bridge} from './bridge.js'
 import {town} from './town.js'
 import {harbour} from './harbour.js'
 import {landmarks} from './landmarks.js'
-import {terrain,ground,beachStart} from './terrain.js'
+import {terrain,ground,bank as riverBank} from './terrain.js'
 import {pier} from './pier.js'
 import {fishing} from './fishing.js'
 import {sky} from './sky.js'
@@ -60,7 +60,8 @@ const points=[
  ['Torre del Piloto Mayor',-90,-188,24,'The round pilot station and its wooden gallery stand beside the green Mareómetro at the start of the iron pier. The dial showed the tide. Look out to La Punta for the later signal mast.',[-60,13,-159,-.806],
   'Pilot tower photographed in 1882','https://mareometro.blogspot.com/2013/03/la-torre-del-piloto-mayor-de-la-barra.html','piloto'],
  ['Faro de la Punta',-80,-838,26,'At the seaward end of the pier, four lamps and a disc signalled conditions at the sandbar. The game shortens the pier and shows the signals in a fixed position.',[-46,15,-815,-.98],
-  'Beacon and signal diagrams, 1900','https://mareometro.blogspot.com/2011/05/el-faro-de-la-punta-y-las-senales-del.html','punta']
+  'Beacon and signal diagrams, 1900','https://mareometro.blogspot.com/2011/05/el-faro-de-la-punta-y-las-senales-del.html','punta'],
+ ['Los Hoyos',-1055,-561,54,'Eight caseríos made up this cattle farming district. Look for three farmhouses at the head of the meadow and milk churns by the gate. The farm locations are approximate.',[-1022,107,-484,-.404],'Farms of Los Hoyos · photographs and 1897 record','https://mareometro.blogspot.com/2013/07/el-barrio-de-los-hoyos-hace-un-siglo.html','hoyos']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -248,7 +249,7 @@ function chart(){
  ctx.fillStyle='#9da983'
  for(const side of [-1,1]){
   ctx.beginPath();ctx.moveTo(side*1900,-1650)
-  for(let z=-1650;z<=1800;z+=10)ctx.lineTo(side<0?beachStart(z):80+max(0,-300-z)*.48,z)
+  for(let z=-1650;z<=1800;z+=10)ctx.lineTo(riverBank(z,side),z)
   ctx.lineTo(side*1900,1800);ctx.fill()
  }
  ctx.fillStyle='#f5e3c1';ctx.fillRect(-82,-846,6,655);ctx.fillRect(-98,-4,196,8)

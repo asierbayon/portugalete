@@ -15,7 +15,7 @@ function noise(x,z){
   return mix(mix(p(a,b),p(a+1,b),u),mix(p(a,b+1),p(a+1,b+1),u),v)
 }
 const bend=z=>z<550?0:(z-550)*.102+100*(1-cos((z-550)*.004))+680*s(940,2700,z)
-function bank(z,side){
+export function bank(z,side){
   if(z>500)return bend(z)+side*(80+9*s(530,960,z)*sin(.011*z))
   if(side<0) {
     const a=max(0,-195-z),b=max(0,a-300)
@@ -407,8 +407,15 @@ function populate(scene,rand,field){
     g.addColorStop(0,'#28321c');g.addColorStop(.43,'#263420a9');g.addColorStop(1,'#30472200')
     brush.fillStyle=g;brush.fillRect(0,0,64,64)
   }
+  // Hand-placed districts supersede the scenery generator. Consume the same
+  // random choices even in reserved plots so distant scenery stays in place.
+  function district(x,z){
+    return (x>-1190&&x< -912&&z> -685&&z< -398)||
+      (x> -455&&x< -214&&z> -710&&z< -40)||
+      (x> -364&&x<22&&z>484&&z<1105)
+  }
   function shadeGround(x,z,r,opacity){
-    if(!ctx||abs(x)>836||abs(z)>836)return
+    if(district(x,z)||!ctx||abs(x)>836||abs(z)>836)return
     const scale=canvas.width/1740
     ctx.globalAlpha=opacity
     ctx.drawImage(ink,canvas.width*.5+(x-r)*scale,canvas.width*.5+(z-r)*scale,2*r*scale,2*r*scale)
@@ -437,6 +444,7 @@ function populate(scene,rand,field){
     const h=between(5,10.5)*size,y=ground(x,z),a=rand()*Math.PI
     shadeGround(x,z,h*(cypress?.52:.83),.64)
     const tint=cypress?pick([0x304d36,0x324d34,0x30462f]):pick(leaf)
+    if(district(x,z))return
     put('trunks',x,y+h*.2,z,h*.035,h*.88,h*.035,a,0x65563e)
     if (cypress)put('trees',x,y+h*.83,z,h*.19,h*.79,h*.193,a,tint)
     else {
@@ -505,6 +513,7 @@ function populate(scene,rand,field){
       if(z<0 && z>-760 && x>0 && x<417)continue
       const y=ground(x,z),size=between(9,21)
       if(y<15) continue
+      if(district(x,z)){rand();rand();continue}
       shadeGround(x,z,size*1.48,.63)
       put('woods',x,y+2,z,size*1.09,size*.74,size,between(0,Math.PI),pick(leaf))
     }
@@ -524,6 +533,7 @@ function populate(scene,rand,field){
   function farmhouse(x,z,a){
     const y=ground(x,z)
     if(y<3.5)return
+    if(district(x,z)){for(let i=0;i<6;i++)rand();return}
     shadeGround(x,z,11,.38)
     const w=between(8,15),d=between(7,12),h=between(4.8,9),rise=between(3,5)
     put('farms',x,y+(h-6)*.5,z,w,h+6,d,a,pick([0xcdaf8e,0xf5debc,0xe2c89e,0xe4cdad]))
