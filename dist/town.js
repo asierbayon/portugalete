@@ -298,7 +298,21 @@ export function town(scene,ground,obstacle){
    slope(C,E,P,Q,2*W,off,Math.hypot(D,peak));
    for(let [a,b,c] of [[B,C,Q],[E,A,P]]){
      if(W-ridge>.12)slope(a,b,c,c,2*D,D/4,Math.hypot(W-ridge,peak));
-     else quad(ornament,a,b,c,c,plaster[tone],0,0,1,1,.78)
+     else {
+       quad(ornament,a,b,c,c,plaster[tone],0,0,1,1,.78);
+       // Bargeboards follow both rakes. Recess the attic grille between them.
+       const side=Math.sign(a[2]-z),end=a[2]+side*.055;
+       for(const e of [a,b]){
+         const low=[e[0],h,end],high=[x,h+peak,end];
+         quad(ornament,low,high,[x,h+peak-.16,end],[e[0],h-.16,end],wood);
+       }
+       if(peak>1.38&&Math.sin(x*7+z*4+side)>-.22){
+         const mid=h+peak*.39;
+         box(x,mid,end,.93,.72,.15,limestone);
+         box(x,mid,end+side*.09,.72,.53,.08,0x392d26);
+         for(let r=-1;r<2;r++)box(x,mid+.14*r,end+side*.14,.71,.049,.07,0x846349)
+       }
+     }
    }
    box(x,h-.12,z,d+t*2,.24,w+2*t,grand?limestone:wood);
    if(ridge>0.2)box(x,h+peak,z,.21,.17,ridge*2+.07,roofColor);
@@ -307,11 +321,14 @@ export function town(scene,ground,obstacle){
    for(let k=0;k<chim;k++){
      const cx=x+(k%2?-.17:.17)*d,cz=z+(k<2?.25:-.25)*w, top=h+peak+rand()*1.2;
      box(cx,(h+top)/2,cz,.78,top-h,1,grand?ashlar:pick([0xae6240,0xe2c39e,0xcf9b78]));
+     box(cx,top-.22,cz,.89,.13,1.1,0x724834);
      box(cx,top,cz,.96,.24,1.2,wood);
+     box(cx,top+.11,cz,1.04,.09,1.27,grand?ashlar:0xa2654b);
      if(grand||k===0){
        box(cx,top+.17,cz,.63,.13,.8,0x473530);
        box(cx,top+.4,cz,.47,.44,.58,0x87513e);
-       box(cx,top+.64,cz,.54,.07,.69,0x4c3630)
+       box(cx,top+.61,cz,.55,.105,.68,0x744432)
+       box(cx,top+.66,cz,.37,.03,.49,0x292326)
        // Use the same plot rotation as the chimney, without advancing the layout RNG.
        if(k===0&&!civic&&style!=='chapel'&&Math.sin(x*81+z*39)>.79){
          chimneys.push({x:x+cr*(cx-x)+S*(cz-z),y:top+.675,z:z-S*(cx-x)+cr*(cz-z),scale:.86+.14*Math.sin(z)})
@@ -335,7 +352,10 @@ export function town(scene,ground,obstacle){
      if(primary||grand){
        trim(length/2,h-.27,.1,length+.35,.18,.34,grand?0xd7c1a1:0x66422c);
        trim(length/2,h-.13,t-.04,length+.48,.16,.18,0x5c5046);
-       if(!civic)trim(.19,(h+base)/2,.13,.104,h-base,.12,0x5f544c)
+       if(!civic){
+         trim(.19,(h+base)/2,.13,.104,h-base,.12,0x5f544c);
+         for(let j=0;j<floors;j++)trim(.19,base+j*floorH+.61,.13,.15,.11,.17,metal)
+       }
      }
      const corners=grand&&primary&&!named;
      // Casa Consistorial has eight ground arches but nine upper bays.
@@ -376,17 +396,66 @@ export function town(scene,ground,obstacle){
          const y=base+j*floorH;
          const styleId=j===0?(civic?1:shops&&primary?6:i===Math.floor(n/2)?0:2)
             :grand?(calvo&&j===floors-1?5:3):bayStyle;
-         const u=tone/8+.001,v=(7-styleId)/8+.001;
+         const covered=primary&&gallery&&(i===0||i===n-1)&&j>0;
+         const inset=!covered&&styleId>=2&&styleId<=5;
+         // The open shutter leaves use their own section of the atlas.
+         // Underneath them expose plain plaster, even at oblique angles.
+         const shutters=inset&&styleId===4&&side<2;
+         const u=tone/8+.001,v=(7-(shutters?2:styleId))/8+.001;
     
          // Match the texture across extra vertices just below the cornice
          // and along the plinth. Shared baked lighting for GPU and Canvas.
          const light=.91+.09*wet(),tint=new THREE.Color().setRGB(light,light,light);
-         function panel(a,b,lo,hi){
+         function panel(a,b,lo,hi,left=0,right=1,depth=0){
            const k=faces.c.length;
-           quad(faces,at(q,y+a*floorH),at(q+bay,y+a*floorH),at(q+bay,y+b*floorH),at(q,y+b*floorH),tint,u,v+a*.123,u+.123,v+b*.123,lo);
+           const l=q+bay*left,r=q+bay*right,bottom=y+a*floorH,top=y+b*floorH;
+           quad(faces,at(l,bottom,depth),at(r,bottom,depth),at(r,top,depth),at(l,top,depth),
+             tint,u+left*.123,v+a*.123,u+right*.123,v+b*.123,lo);
            for(const n of [6,12,15])for(let l=0;l<3;l++)faces.c[k+n+l]*=hi;
          }
-         if(j===floors-1){panel(0,.77,shade,1);panel(.77,1,1,.28)}
+         if(inset){
+           // Align the four reveals to the sash pixels on the 128px atlas.
+           const attic=styleId===5,door=styleId===3;
+           const margin=(attic?29:35)/126,low=(attic?42:door?11:27)/126,high=(attic?91:106)/126;
+           const l=q+bay*margin,r=q+bay*(1-margin),bottom=y+floorH*low,top=y+floorH*high;
+           const depth=grand?-.19:-.145;
+           panel(0,low,j?shade:.32,.86);
+           panel(low,high,.86,1,0,margin);
+           panel(low,high,.86,1,1-margin,1);
+           panel(high,1,1,j===floors-1?.34:1);
+           panel(low,high,.85,.61,margin,1-margin,depth);
+           for(const edge of [l,r]){
+             quad(ornament,at(edge,bottom),at(edge,bottom,depth),at(edge,top,depth),at(edge,top),ashlar)
+           }
+           for(const level of [bottom,top]){
+             quad(ornament,at(l,level),at(r,level),at(r,level,depth),at(l,level,depth),level===top?0x79614d:limestone)
+           }
+           const mid=q+bay/2;
+           trim(mid,bottom-.095,.055,r-l+.41,.145,.43,grand?limestone:0xd6bd9d);
+           if(!grand&&side<2)trim(mid,top+.119,.043,r-l+.32,.16,.21,0xd9bd98);
+           if(shutters){
+             for(const sign of [-1,1]){
+               const hinge=mid+sign*((r-l)/2+.05),angle=.13+.54*(1+Math.sin(x+z*3+q*5+j+sign));
+               const tip=hinge+sign*.229*bay*Math.cos(angle),out=.06+.229*bay*Math.sin(angle);
+               const U=tone/8+(sign<0?6:95)/1024;
+               const [a,b]=sign<0?[[tip,out],[hinge,.06]]:[[hinge,.06],[tip,out]];
+               // Both sides of a projecting shutter can be seen from the lane.
+               for(const [p1,p2] of [[a,b],[b,a]]){
+                 quad(faces,at(p1[0],bottom,p1[1]),at(p2[0],bottom,p2[1]),at(p2[0],top,p2[1]),at(p1[0],top,p1[1]),
+                   0xffffff,U,.403,U+.026,.479,.82)
+               }
+             }
+           }
+           if(!grand&&j&&side<2&&Math.cos(z*2.3+q*4+j*9+x)>.86){
+             trim(mid,bottom-.027,.25,1.06,.23,.28,0x984b32);
+             trim(mid,bottom+.08,.25,1.14,.07,.33,0xbd7654);
+             for(let k=-2;k<=2;k++){
+               const pos=mid+k*.204,dy=.04*Math.sin(k*5+q);
+               trim(pos,bottom+.16+dy,.26,.23,.16,.26,k%2?0x455831:0x627238);
+               trim(pos+.037,bottom+.26+dy,.34,.107,.11,.12,k%2?0xe8c798:0xb52c25)
+             }
+           }
+         }else if(j===floors-1){panel(0,.77,shade,1);panel(.77,1,1,.28)}
          else if(!j){panel(0,.21,.23,.74);panel(.21,1,.74,1)}
          else panel(0,1,shade,1);
        }
@@ -403,6 +472,10 @@ export function town(scene,ground,obstacle){
            quad(faces,at(q+.11,y,.76),at(q+bay-.11,y,.76),at(q+bay-.11,y+floorH,.76),at(q+.11,y+floorH,.76),0xffffff,.001,.001,.124,.124,.8);
          }
          trim(q+bay/2,base+(floors+1)*floorH/2,.365,bay-.18,(floors-1)*floorH,.75,limestone);
+         for(const edge of [q+.12,q+bay-.12]){
+           trim(edge,base+(floors+1)*floorH/2,.775,.11,(floors-1)*floorH,.12,limestone)
+         }
+         for(let j=1;j<floors;j++)trim(q+bay/2,base+j*floorH,.48,bay-.08,.16,.81,ashlar);
          trim(q+bay/2,h,.46,bay+.05,.2,1.02,wood)
        }
      }
