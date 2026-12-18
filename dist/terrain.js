@@ -460,13 +460,13 @@ function populate(scene,rand,field){
     }
   }
   // Natural edge of the gardens. Leave both bridge stays and the villas clear.
-  for(let i=0;i<73;i++){
-    const z=between(-146,-16),x=between(-242,-161)
-    if(z< -86&&x< -206)continue
+  for(let i=0;i<41;i++){
+    const z=between(-146,-16),x=between(-257,-212)
+    if(Math.hypot(x+260,z+92)<11||Math.hypot(x+255,z+51)<11||Math.hypot(x+222,z+155)<12)continue
     tree(x,z,between(.52,1.23),rand()<.16)
   }
   for(let i=0;i<42;i++){
-    const x=between(-331,-234),z=between(12,26)
+    const x=between(-331,-234),z=between(-5,42)+9*sin(x/19)
     tree(x,z,between(.53,1.08),rand()<.15)
   }
   for(const side of [-1,1])for(let i=0;i<52;i++){
@@ -476,7 +476,7 @@ function populate(scene,rand,field){
   }
   for(let i=0;i<58;i++){
     const z=between(-412,-20)
-    tree(between(-328,-294),z,.96,i%4===0)
+    tree(between(-351,-283)+16*sin(z/60),z,between(.52,1.24),i%4===0)
   }
   for(const side of [-1,1])for(let j=0;j<19;j++){
     const z0=between(-675,775),x0=side*between(376,666)
