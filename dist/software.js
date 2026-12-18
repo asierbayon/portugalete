@@ -550,7 +550,7 @@ export function software(canvas,scene,camera,gull,skyPhoto){
      if(o.userData.bathers&&Math.hypot(sx+110,sz+296)>=245)continue;
      for(const b of bake(o,true))draw(b);
    }
-   gull.traverseVisible(o=>{if(o.isMesh)for(let b of bake(o,true))draw(b)});
+   gull.traverseVisible(o=>{if(o.isMesh&&!o.userData.gpu)for(let b of bake(o,true))draw(b)});
    reflect();
    finish(time,flying);
    wiresAA();

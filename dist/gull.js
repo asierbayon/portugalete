@@ -5,6 +5,8 @@ import * as THREE from './three.js';
 // integrates a varying bend along their span, preserving the bone lengths.
 export function createGull(){
   const model = new THREE.Group();
+  const torso = new THREE.Group();
+  model.add(torso);
   model.name = 'Larus michahellis';
   const pi = Math.PI, {sin, cos} = Math;
   const mix = (x,y,t)=>x+(y-x)*t;
@@ -119,13 +121,15 @@ export function createGull(){
       });
     }
   }
+  body.build(torso,'Mantle');
+  const tucked=builder();
   for(const s of [-1,1]){
-    body.oval(.043*s,-.037,.253,.013,.014,.093,0xd88c29);
-    body.oval(.047*s,-.037,.336,.018,.008,.044,0xedaa42);
+    tucked.oval(.043*s,-.037,.253,.013,.014,.093,0xd88c29);
+    tucked.oval(.047*s,-.037,.336,.018,.008,.044,0xedaa42);
     for(let j=-1;j<=1;j++)
-      body.oval(.048*s+.012*j,-.036,.361,.005,.006,j===0?.029:.022,0xd88325);
+      tucked.oval(.048*s+.012*j,-.036,.361,.005,.006,j===0?.029:.022,0xd88325);
   }
-  body.build(model,'Mantle and tucked feet');
+  const tuckedFeet=tucked.build(torso,'Tucked feet');
   const head=builder();
   head.loft([
     [-.413,.061,.003,.012],[-.4,.062,.044,.043],[-.377,.065,.066,.065],
@@ -144,7 +148,7 @@ export function createGull(){
     head.oval(.08*s,.08,-.356,.0015,.002,.002,white);
     head.oval(.019*s,.064,-.437,.0015,.003,.009,0x7d4930);
   }
-  const face=head.build(model,'Head and bill');
+  const face=head.build(torso,'Head and bill');
   const tail=builder();
   for(let i=0;i<12;i++){
     const k=(i-5.5)/5.5;
@@ -168,7 +172,89 @@ export function createGull(){
         0xe5e0d8,.66+.23*u-.29*a*a,.122*ease((u-.8)/.2)];
     });
   }
-  const fan=tail.build(model,'Fan tail');
+  const fan=tail.build(torso,'Fan tail');
+
+  // At rest the primaries cross above the tail and the coverts wrap the flanks.
+  const folded=builder(),legs=[];
+  for(const s of [-1,1]){
+    folded.loft([
+      [-.16,.02,.006,.009,1,s*.077],[-.11,.018,.038,.063,1,s*.088],
+      [0,.021,.043,.079,1,s*.093],[.14,.035,.041,.067,1,s*.082],
+      [.28,.048,.034,.043,1,s*.066],[.38,.051,.033,.025,1,s*.048],
+      [.47,.047,.028,.015,1,s*.031],[.53,.042,.009,.006,1,s*.018]
+    ],(i,up)=>i===7?white:i>=5?black:up<-.68?pearl:slate);
+    for(let j=0;j<9;j++){
+      const k=j/8;
+      folded.patch(10,5,(u,v)=>{
+        const a=2*v-1,z=-.12+k*.28+u*(.235+.10*k);
+        const x=.126-.096*ease((z-.055)/.51)+.004*sin(pi*u)-.003*a*a;
+        const y=.045+.026*sin(pi*u)-.061*u*(1-k)+a*.022*(1-u**5);
+        return [s*x,y,z,z>.466?white:z>.35?black:u>.9?pearl:cloud,.86-.24*a*a];
+      });
+    }
+    const leg=new THREE.Group();
+    leg.position.x=s*.052;
+    model.add(leg);
+    const upper=builder(),lower=builder(),foot=builder();
+    upper.oval(0,-.043,0,.026,.066,.032,paper);
+    upper.oval(0,-.105,0,.013,.035,.013,0xe3a431);
+    lower.oval(0,-.067,0,.009,.077,.009,0xf5b436);
+    foot.oval(0,.014,0,.015,.018,.017,0xe99a25);
+    for(let j=-1;j<=1;j++){
+      foot.patch(7,6,(u,v)=>{
+        const a=2*pi*v,r=.006*(1-.5*u);
+        return [j*.043*u+r*cos(a),.008+r*sin(a),-u*(j?.081:.105),0xf7b12e];
+      });
+    }
+    foot.patch(4,6,(u,v)=>[.041*u*(2*v-1),.006+.005*(1-u),
+      -u*(.076+.024*(1-Math.abs(2*v-1))-.018*Math.abs(sin(2*pi*v))),0xe99922]);
+    legs.push({leg,upper:upper.build(leg,'Thigh'),lower:lower.build(leg,'Shin'),foot:foot.build(leg,'Webbed foot')});
+  }
+  const back=folded.build(torso,'Folded wings');
+  // The town's shadow map is static. Fade a small contact shadow out to the
+  // edge of an ellipse so the feet stay readable against pale paving.
+  const disk=new THREE.CircleGeometry(1,32);
+  disk.rotateX(-pi/2);
+  const tint=new Float32Array(disk.attributes.position.count*4);
+  tint[3]=.46;
+  disk.setAttribute('color',new THREE.BufferAttribute(tint,4));
+  const shade=new THREE.Mesh(disk,new THREE.MeshBasicMaterial({
+    transparent:true,vertexColors:true,depthWrite:false
+  }));
+  shade.scale.set(.21,1,.45);
+  shade.position.y=-.314;
+  shade.userData.gpu=true;
+  model.add(shade);
+  function walkPose(fold,stride,motion){
+    const bob=.014*motion*sin(4*pi*stride);
+    torso.position.y=fold*bob;
+    torso.rotation.x=.135*fold;
+    torso.rotation.z=.042*fold*motion*sin(2*pi*stride);
+    tuckedFeet.visible=fold<.45;
+    back.visible=fold>0;
+    shade.visible=fold===1;
+    back.scale.x=.64+.36*fold;
+    for(const [i,{leg,upper,lower,foot}] of legs.entries()){
+      leg.visible=fold>0;
+      if(!leg.visible)continue;
+      // Each foot stays planted for half a stride, then lifts and swings forward.
+      const cycle=(stride+i*.5)%1, swing=Math.max(0,2*cycle-1);
+      const z=.025+(i?1:-1)*.026*(1-motion)+.42*motion*(cycle-.25-.5*ease(swing));
+      const lift=.058*motion*sin(pi*swing);
+      leg.scale.y=fold;
+      leg.position.y=-.08*(1-fold);
+      foot.position.set(0,-.32+lift,z);
+      const hip=-.08+bob,ankle=foot.position.y+.018;
+      const dy=ankle-hip,dz=z-.02;
+      // Solve the two equal-length segments with the hock pointing backwards.
+      const bend=Math.sqrt(Math.max(0,.138**2/(dy*dy+dz*dz)-.25));
+      const kneeY=hip+dy*.5+dz*bend,kneeZ=.02+dz*.5-dy*bend;
+      upper.position.set(0,hip,.02);
+      lower.position.set(0,kneeY,kneeZ);
+      upper.rotation.x=Math.atan2(.02-kneeZ,hip-kneeY);
+      lower.rotation.x=Math.atan2(kneeZ-z,kneeY-ankle);
+    }
+  }
 
   const wing=builder();
   // Outer remiges bend back from the elbow and narrow into the tip.
@@ -254,8 +340,8 @@ export function createGull(){
       });
     }
   }
-  const right=wing.build(model,'Right wing');
-  const left=wing.build(model,'Left wing');
+  const right=wing.build(torso,'Right wing');
+  const left=wing.build(torso,'Left wing');
   left.scale.x=-1;
   // A little extra light through the sun-facing margin.
   const edgeColors=left.geometry.attributes.color;
@@ -302,14 +388,23 @@ export function createGull(){
     }
     p.needsUpdate=q.needsUpdate=true;
   }
-  function update(t,flapStrength=0,bank=0,pitch=0){
+  function update(t,flapStrength=0,bank=0,pitch=0,fold=0,stride=0,speed=0){
     const f=sat(flapStrength), phase=t*15.9;
-    pose(right,t,f,bank,phase); pose(left,t,f,bank,phase);
+    const motion=sat(speed/.72);
+    walkPose(fold,stride,motion);
+    right.visible=left.visible=fold<1;
+    right.scale.x=1-.93*fold;left.scale.x=-right.scale.x;
+    right.rotation.y=-1.12*fold;left.rotation.y=-right.rotation.y;
+    if(fold<1){
+      pose(right,t,f,bank,phase); pose(left,t,f,bank,phase);
+    }
     face.rotation.z=-bank*.67;face.rotation.y=.105*sin(t*1.17)+bank*.17;
-    face.rotation.x=-pitch*.081+.009*sin(phase)*f;
-    fan.rotation.x=-pitch*.21+.027*sin(t*2.6)+f*.048*cos(phase);
+    face.rotation.x=-pitch*.081+.009*sin(phase)*f-.12*fold;
+    face.position.y=fold*(.119+.009*motion*sin(4*pi*stride));
+    face.position.z=fold*(.053+.017*motion*cos(4*pi*stride));
+    fan.rotation.x=-pitch*.21+.027*sin(t*2.6)+f*.048*cos(phase)-.036*fold;
     fan.rotation.y=.18*bank;
-    fan.scale.x=1+.19*Math.abs(bank)+.18*pitch;
+    fan.scale.x=(1+.19*Math.abs(bank)+.18*pitch)*(1-.48*fold);
   }
   update(0);
   return {model,update};
