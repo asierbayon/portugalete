@@ -1,4 +1,4 @@
-import {outfit,passenger} from './people.js'
+import {outfit,passenger,walker} from './people.js'
 import {movingParts} from './motion.js'
 import * as THREE from './three.js';
 
@@ -208,6 +208,21 @@ export function bridge(scene) {
     for(const p of passengers){
       const phase=t*(1.2+.08*p.seat)+p.seat+2*p.side
       passenger(parts,p,ferry.position.x+p.seat*.91,p.side*1.68,p.side>0?0:Math.PI,phase)
+    }
+  })
+  // The centre aisle takes one traveller each way. At each stop the
+  // outgoing passenger crosses the other traveller on the landing.
+  movingParts(scene,'Barquilla • embarque',(t,parts)=>{
+    // Each person waits on land for a round trip. Stagger the pair by
+    // one circuit so someone is always aboard during a crossing.
+    for(const shore of sides)for(const lane of sides){
+      const u=(t+16+(shore===1?42:0)+(lane===1?0:84))%168
+      const dx=u<76?0:Math.min(11.6,(u-76)*1.45,(168-u)*1.45)
+      const height=3.29-.26*Math.max(0,Math.min(1,(dx-3.2)/1.5))
+      const x=u<76?ferry.position.x:shore*(70+dx)
+      const swing=u>=76&&u<84||u>=160?Math.sin(dx*5):0
+      parts.place(x+shore*.52,height,lane*.62,-shore*(u<38||u>121?1:-1)*Math.PI/2)
+      walker(parts,passengers[(lane===1?1:4)+(shore===1?2:0)],0,.36*swing,.09*swing,.18*Math.sin(t),0)
     }
   })
   return t=>{

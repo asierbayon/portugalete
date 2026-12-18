@@ -1,3 +1,5 @@
+import {movingParts} from './motion.js'
+import {minutes} from './weather.js'
 import {threshold} from './threshold.js'
 import {canopy,leafClusters,trunk as fork} from './foliage.js'
 import {estates} from './estates.js'
@@ -377,11 +379,20 @@ export function landmarks(scene,ground,obstacle){
     add(C,0,23.58,4.76,3.26,.32,3.26,shade,0,0,pi/2);
     add(C,0,23.58,4.94,2.91,.16,2.91,cream,0,0,pi/2);
     for(let j=0;j<12;j++){let a=j*pi/6;b(1.28*Math.sin(a),23.58+1.28*Math.cos(a),5.04,.07,.23,.07,arch,0,-a);}
-    b(-.35,23.8,5.1,.09,.92,.09,arch,0,1);b(.48,23.88,5.1,.08,1.18,.08,arch,0,-1);
     cylinder(3.83,37.73,3.83,.73,1.2,stone);
     add(P,3.83,38.92,3.83,.84,1.44,.84,sun);
     if(i===2)opening(0,0,4.75,4.9,9.33,wood);
   }
+  movingParts(scene,'Santa María • reloj',(t,{place,b})=>{
+    for(let i=0;i<4;i++){
+      const a=pi/4+i*pi/2
+      place(cx+tz*Math.SQRT1_2+5.11*Math.sin(a),cy+23.58,cz+tz*Math.SQRT1_2+5.11*Math.cos(a),a)
+      for(const [period,length] of [[60,1.18],[720,.86]]){
+        const theta=minutes(t)*2*pi/period
+        b(.5*length*Math.sin(theta),.5*length*Math.cos(theta),period===60?.033:0,.088,length,.064,arch,0,-theta)
+      }
+    }
+  })
   frame=basis; const dome=0x807563;
   add(D,0,37.21,tz,8.72,9.22,8.72,dome);
   for(let i=0;i<8;i++){

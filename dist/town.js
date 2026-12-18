@@ -1045,6 +1045,20 @@ export function town(scene,ground,obstacle){
  }
  movingParts(scene,'Portugalete • paseo',(time,parts)=>{
    for(const walker of walkers)stroll(walker,time,parts)
+   // The terrier follows its owner, including the turn at each end.
+   const {x,z,route}=walkers[0]
+   const {distance,turn,pace}=shuttle(time+route.offset,route.length,route.speed,1.8,.55)
+   const X=x+1.1,Z=z+distance-.77*Math.cos(turn)
+   parts.place(X,streetLevel(X,Z),Z,turn)
+   const {b}=parts
+   b(0,.31,0,.24,.23,.53,0xd3a364)
+   b(0,.48,.24,.24,.23,.25,0xbb7e4b)
+   b(0,.45,.382,.152,.093,.091,0x352723)
+   b(0,.47,-.29,.045,.3,.052,0xbd8248,0,.48*Math.sin(time*10),-.46)
+   for(const s of [-1,1]){
+     b(.12*s,.467,.221,.059,.19,.118,0x54362e)
+     for(const k of [-1,1])b(s*.082,.136,.179*k,.067,.273,.079,0x9b5f3a,0,0,s*k*.52*pace*Math.sin(distance*11))
+   }
  })
  shopfronts(scene,fronts)
  pave()

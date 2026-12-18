@@ -1,3 +1,4 @@
+import {neighbours} from './neighbours.js'
 import {lamps} from './lamps.js'
 import {soundscape} from './sound.js'
 import {flock,perchAt} from './flock.js'
@@ -36,6 +37,7 @@ const chimneys=town(scene,ground,obstacle)
 const surfaceAt=walkingSurface(scene.getObjectByName('Town paving'),ground)
 const {oreLoader}=landmarks(scene,ground,obstacle)
 market(scene,surfaceAt,obstacle)
+neighbours(scene,surfaceAt,obstacle)
 const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
 lamps(scene,camera)
