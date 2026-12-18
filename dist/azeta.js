@@ -1,0 +1,365 @@
+import * as T from './three.js'
+
+// Road bends, relative levels, industrial sidings and original waterside.
+// https://mareometro.blogspot.com/2014/11/el-origen-del-actual-paseo-de-la.html (1873 map)
+// https://mareometro.blogspot.com/2011/04/plano-del-muelle-viejo-y-su-proyecto-de.html (AMP C92/8, 1889)
+// Villa, front dormers, orchard, gabled houses behind and school to the right.
+// https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html
+// G. Pérez de la Peña, Portugalete (1852–1960), pp. 92–93, 118, 131–133, fig. 29.
+// The villa, buildings and cross sections are interpreted, not surveyed.
+export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,cylinder,opening,inlay,glass,finish}){
+  const pi=Math.PI,half=pi/2
+  const lime=0xeee0c5,brick=0x994833,tile=0xa45334,wood=0x5f4133,iron=0x3b3733,
+    buff=0xd7b990,shade=0x977761,slate=0x4c4948
+  const spire=new T.ConeGeometry(.5,1,8),disk=new T.CylinderGeometry(.5,.5,1,18)
+  const masonry=(x,y,z,w,h,d,c)=>add(rock(w,h,d),x,y,z,w,h,d,c)
+  const plant=(x,z,h,thin=false)=>{place(x,ground(x,z),z);tree(0,0,0,h,thin)}
+  // Foundations extend into the actual relief on the steep bank.
+  let baseY,baseX,baseZ,baseA
+  function slab(x,z,w,d,a,height){
+    let low=Infinity,high=-Infinity
+    for(const u of [-.5,0,.5])for(const v of [-.5,0,.5]){
+      const y=ground(x+u*w*Math.cos(a)+v*d*Math.sin(a),z-u*w*Math.sin(a)+v*d*Math.cos(a))
+      low=Math.min(low,y);high=Math.max(high,y)
+    }
+    const y=high+.2,h=y-low+.55
+    baseX=x;baseZ=z;baseY=y;baseA=a
+    place(x,y,z,a)
+    masonry(0,-h/2,0,w,h,d,shade)
+    b(0,-.095,0,w+.35,.23,d+.35,buff)
+    obstacle(x,z,w,d,y+height,a)
+    return y
+  }
+  function pane(x,y,z,w=1,h=1.66,balcony=false){
+    inlay(x,y,z,w+.22,h+.26,lime)
+    inlay(x,y,z+.036,w,h,glass)
+    b(x,y+.28,z+.08,w,.07,.07,wood)
+    b(x,y-h*.5,z+.09,w+.4,.14,.27,buff)
+    if(!balcony)return
+    const v=y-h*.5
+    b(x,v,z+.38,w+.65,.18,.95,shade)
+    b(x,v+.86,z+.79,w+.53,.079,.091,iron)
+    for(let i=-4;i<=4;i++)b(x+i*(w+.5)/8,v+.44,z+.79,.048,.85,.06,iron)
+    for(const i of [-1,1])b(x+i*(w*.5+.25),v+.86,z+.41,.074,.07,.82,iron)
+  }
+  function round(x,y,z,r){
+    add(disk,x,y,z,r,.25,r,lime,0,0,half)
+    add(disk,x,y,z+.15,r*.82,.095,r*.82,iron,0,0,half)
+    for(let j=0;j<4;j++)b(x,y,z+.215,r*.82,.056,.054,buff,0,j*pi/4)
+  }
+  function rise(x,y,z,w,h){
+    b(x,y+h*.5,z,w,h,.18,wood)
+    for(const s of [-1,1]){
+      b(x+s*w*.49,y+h*.5,z+.07,.21,h,.36,lime)
+      b(x+s*w*.255,y+h+w*.33,z+.08,.2,w*.89,.38,lime,0,s*.63)
+    }
+    add(G,x,y+h,z,w,w*.68,.28,wood)
+  }
+  function steps(x,z,w,n,run){
+    const l=z+n*run
+    const drop=baseY-ground(baseX+Math.sin(baseA)*l,baseZ+Math.cos(baseA)*l)
+    for(const k of [-1,1])for(let j=1;j<4;j++){
+      const y=-j*drop/4
+      b(x+k*w*.49,y+.44,z+j*n*run/4,.13,1.19,.13,iron)
+    }
+    for(const k of [-1,1]){
+      b(x+k*w*.49,1.02-drop*.5,z+n*run*.5,.12,.13,Math.hypot(n*run,drop),iron,0,0,Math.atan2(drop,n*run))
+    }
+    for(let i=0;i<n;i++){
+      const h=drop*(n-i)/n
+      b(x,-drop+h*.5-.32,z+i*run,w,h+.64,run+.012,buff)
+    }
+  }
+  // Break up the retaining walls with cellar lights.
+  function cellar(front,spacing,n){
+    for(let i=-n;i<=n;i++)if(i) {
+      pane(i*spacing,-1.42,front,1.16,1.24)
+      for(let j=-1;j<=1;j++)b(i*spacing+j*.3,-1.42,front+.1,.047,1.29,.054,iron)
+    }
+  }
+  // Short, sloping gravel paths and hedges follow the relief.
+  function path(points,w=2.2,hedge=false){
+    for(let i=1;i<points.length;i++){
+      const [x,z]=points[i-1],[X,Z]=points[i]
+      const n=Math.ceil(Math.hypot(X-x,Z-z)/4),u=(X-x)/n,v=(Z-z)/n
+      for(let j=0;j<n;j++){
+        const a=x+u*j,c=z+v*j,y=ground(a,c),h=ground(a+u,c+v)-y
+        place(a+.5*u,y+h*.5,c+.5*v,Math.atan2(u,v))
+        b(0,hedge?.32:.028,0,w,hedge?1.5:.18,Math.hypot(u,v,h)+.09,hedge?0x485e2c:0xc6a678,0,0,-Math.atan2(h,Math.hypot(u,v)))
+      }
+    }
+  }
+  // The electric Bilbao–Santurce tram followed the Bilbao road by 1896.
+  // Fit continuous triangulated strips across slope changes. The track is
+  // flush with the road except for the railheads.
+  const spine=[[-284,388],[-269,406],[-227,447],[-229,462],[-252,512],
+    [-258,529],[-251,554],[-225,593],[-216,631],[-218,680],[-228,728],
+    [-239,796],[-241,838],[-248,915],[-268,953],[-292,990],[-310,1055],[-314,1090]]
+  function route(z){
+    let i=1
+    while(i<spine.length-1&&z>spine[i][1])i++
+    const [x0,z0]=spine[i-1],[x1,z1]=spine[i]
+    return x0+(x1-x0)*(z-z0)/(z1-z0)
+  }
+  const samples=[]
+  for(let i=1;i<spine.length;i++){
+    const [x,z]=spine[i-1],[X,Z]=spine[i],n=Math.ceil(Math.hypot(X-x,Z-z)/2.86)
+    for(let j=0;j<n;j++)samples.push([x+j*(X-x)/n,z+j*(Z-z)/n])
+  }
+  samples.push(spine.at(-1))
+  const track=samples.map(([x,z],i)=>{
+    const [a,c]=samples[Math.max(0,i-1)],[A,C]=samples[Math.min(i+1,samples.length-1)]
+    const r=Math.atan2(A-a,C-c)
+    return (u,h)=>{
+      const X=x+u*Math.cos(r),Z=z-u*Math.sin(r)
+      return [X,ground(X,Z)+h,Z]
+    }
+  })
+  place(0,0,0)
+  function strip(l,r,y,c){
+    const geo=new T.BufferGeometry(),coords=[],indices=[]
+    for(const point of track){
+      const n=coords.length/3
+      coords.push(...point(l,y),...point(r,y))
+      if(n)indices.push(n-2,n,n-1,n-1,n,n+1)
+    }
+    geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));geo.setIndex(indices)
+    geo.computeVertexNormals()
+    add(geo,0,0,0,1,1,1,c)
+  }
+  strip(-4.6,-3.8,.14,0xb6956f);strip(3.8,4.6,.14,0xb6956f)
+  for(let j=0;j<4;j++)strip(-3.8+j*1.9,-1.9+j*1.9,.14,0xd4ba95)
+  strip(-.61,-.49,.234,iron);strip(.49,.61,.234,iron)
+  let previous
+  for(let i=4;i<track.length;i+=10){
+    const [x,y,z]=track[i](3.68,0)
+    place(x,y,z)
+    cylinder(0,3.57,0,.145,7.22,iron)
+    cylinder(0,.61,0,.31,1.27,iron)
+    const [u,,v]=track[i](0,0)
+    const a=Math.atan2(u-x,v-z)
+    b((u-x)*.5,6.87,(v-z)*.5,.11,.14,4.12,iron,a)
+    obstacle(x,z,.22,.22,y+7.23)
+    if(previous){
+      const [X,Y,Z]=previous,dx=X-u,dz=Z-v,dy=Y-y
+      place(u,y+6.81,v,Math.atan2(dx,dz))
+      b(0,dy/2,Math.hypot(dx,dz)/2,.045,.045,Math.hypot(dx,dz,dy),iron,0,0,-Math.atan2(dy,Math.hypot(dx,dz)))
+    }
+    previous=[u,y,v]
+  }
+  // Earlier Atalaya building. Recessed wings flank the 1891 municipal
+  // slaughterhouse's two-storey block and brick pediment.
+  const mx=-229,mz=533,ma=-half
+  slab(mx,mz,27,17,ma,10.3)
+  for(const s of [-1,0,1]){
+    const x=s*8.63,h=s?5.1:8.44,d=s?10:15
+    masonry(x,h/2,0,8.63,h,d,0xd0b08b)
+    add(G,x,h,0,9.19,2.09,d+.83,tile)
+    for(let k=-1;k<=1;k++)opening(x+k*2.49,.64,d*.5+.08,1.74,3.37,wood)
+    if(!s){
+      for(const k of [-1,0,1])pane(k*2.47,6.18,7.56)
+      add(G,0,4.43,8.23,6.03,1.36,1.75,brick)
+      for(const k of [-1,1])b(k*2.56,2.3,8.69,.36,4.62,.41,brick)
+    }
+  }
+  offset(0,0,0,pi)
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
+    pane(8.63*i+j*2.42,2.83,i?5.07:7.57,1.22,2.13)
+  offset(0,0,0)
+  steps(0,8.73,3.22,16,.34)
+  path([[-243,533],[-252,533]],3)
+  for(let i=0;i<6;i++)plant(-211+2*Math.sin(i),524+i*5.71,5.66+Math.cos(i))
+  finish()
+  // Colegio del Carmen. Saracíbar's rebuilding after the fire, with a
+  // projecting chapel, five central axes and a smaller gabled end pavilion.
+  const sx=-258,sz=750,sa=half+.16
+  const sy=slab(sx,sz,46.5,21.5,sa,17.86)
+  add(wall,0,6.39,0,44.3,12.79,16.29,0xecd4ae)
+  add(H,0,12.81,0,17.86,3.55,45.24,tile,half)
+  for(const f of [0,1,2,3]){
+    offset(0,0,0,f*half)
+    const z=f%2?22.22:8.22,n=f===2?6:2
+    for(let k=-n;k<=n;k++)for(let j=0;j<3;j++){
+      const x=k*(f===0?4.08:f===2?3.23:2.9)
+      if(!f&&!j&&!k)rise(0,.1,z,2.38,2.97)
+      else pane(x,2.13+j*3.96,z,1.19,2.2)
+    }
+  }
+  offset(0,0,0)
+  for(let j=0;j<4;j++)b(0,.18+j*4.13,0,44.7,.29,16.71,lime)
+  for(const s of [-1,1]){
+    const x=s*16.29
+    masonry(x,6.53,6.19,11.97,13.06,8.81,0xdbbd96)
+    add(G,x,13.07,5.56,12.78,4.42,11.21,tile)
+    for(const k of [-1,1]){
+      const u=x+k*5.51
+      b(u,6.77,10.63,.74,13.54,.92,lime)
+      b(u,13.53,10.63,1.04,.32,1.2,buff)
+      add(spire,u,14.77,10.63,1.06,2.35,1.06,lime)
+      b(x+3.1*k,15.19,11.13,7.97,.31,.41,lime,0,-k*.607)
+    }
+    if(s>0){
+      for(let j=0;j<3;j++)for(const k of [-1,0,1])pane(x+k*2.94,2.35+j*3.99,10.67,1.46,2.25)
+      round(x,14.51,11.19,1.75)
+    }else{
+      rise(x,.13,10.76,3.07,4.08)
+      round(x,8.77,10.78,3.21)
+      for(const k of [-1,1]){
+        round(x+3.78*k,2.7,10.81,1.39)
+        rise(x+3.78*k,5.5,10.77,1.52,3.7)
+      }
+      for(let k=-3;k<=3;k++)opening(x+1.17*k,11.49,10.69,.69,1.2,wood)
+      masonry(x,16.84,6,5.51,7.1,5.63,0xe2c6a2)
+      for(let f=0;f<4;f++){
+        offset(x,0,6,f*half)
+        for(let j=-1;j<=1;j++)rise(j*1.52,17.6,2.9,.91,1.58)
+      }
+      offset(0,0,0)
+      b(x,20.43,6,5.97,.37,5.97,lime)
+      add(spire,x,24.91,6,6.63,8.82,6.63,slate)
+      b(x,30.14,6,.13,2,.12,iron);b(x,30.45,6,1.17,.12,.11,iron)
+      obstacle(sx+x*Math.cos(sa)+6*Math.sin(sa),sz-x*Math.sin(sa)+6*Math.cos(sa),7,7,sy+31.2)
+    }
+  }
+  cellar(10.83,4.11,5)
+  steps(0,10.91,5.55,27,.31)
+  path([[-239,747],[-235,746]],5.7)
+  for(const s of [-1,1])for(let i=0;i<7;i++)
+    plant(-247+3*i+Math.sin(i)*2,749+Math.cos(i)*2+s*(13+i*.63),8+Math.sin(i)*2,i%3===0)
+  for(let i=0;i<12;i++)plant(-276+4*Math.sin(i),724+i*5.1,9+Math.cos(i)*2,true)
+  // Covered communal washhouse facing the school across the road, 1893.
+  const wx=route(sz)+10
+  slab(wx,sz,14,6,sa,5.35)
+  b(0,.46,0,11.92,.92,2.81,buff)
+  b(0,.935,0,11.24,.06,2.23,0x588888)
+  for(let j=-2;j<=2;j++)for(const k of [-1,1])b(3.17*j,1.85,k*2.39,.22,3.71,.22,wood)
+  add(G,0,3.67,0,6.28,1.72,14.58,brick,half)
+  for(let i=0;i<7;i++)plant(-270-i*4.36,708+Math.sin(i)*2,5.3+Math.cos(i))
+  finish()
+  // Eleven houses were built between 1874 and 1904. Nine shown, fitted
+  // individually to the outside of the road, with some open plots.
+  const rows=[[811,13,3],[827,14,3],[843,12,4],[868,15,3],[887,14,4],
+    [907,15,3],[942,14,3],[966,13,3],[989,16,4]]
+  for(const [i,[z,w,floors]] of rows.entries()){
+    const x=route(z)-14.7,a=half-Math.atan2(route(z+4)-route(z-4),8)
+    const d=12+i%3,h=floors*3.1
+    slab(x,z,w,d,a,h+3.44)
+    add(wall,0,h*.5,0,w,h,d,[0xe4cfa9,0xb37955,0xdab48e,0xefe0c1,0xcc9977][i%5])
+    const gabled=i%3!==1
+    add(gabled?G:H,0,h+.13,0,w+.82,3.21,d+.93,i%2?tile:brick)
+    b(0,h,0,w+.57,.32,d+.67,wood)
+    b(w*.28,h+2.32,-3,.83,2.18,.79,buff)
+    for(const f of [0,1,2,3]){
+      offset(0,0,0,f*half)
+      const front=(f%2?w:d)*.5+.05
+      for(let j=0;j<floors;j++)for(const k of [-1,0,1]){
+        const u=k*(f%2?3.3:w*.312)
+        if(!f&&!j&&!k)b(0,1.31,front,1.54,2.61,.13,wood)
+        else if(!(f%2&&k===0))pane(u,1.82+j*3.1,front,1.04,j?1.77:1.53,!f&&!!j&&!k)
+      }
+      if(gabled&&!(f%2))round(0,h+1.23,front,.8)
+    }
+    offset(0,0,0)
+    cellar(d*.5+.075,w*.31,1)
+    steps(0,d*.5+.17,2.89,16,.282)
+    if(i%2){
+      b(0,4.12,d*.5+.89,6.2,.052,.057,iron)
+      for(let j=0;j<4;j++)b(-2.76+j*1.19,3.5,d*.5+.91,.8,1.25,.05,[lime,0xb3bfc4,0x8a5c48,0xdbcaa7][j])
+    }
+  }
+  for(const z of [798,801,817.9,855,858,895,919,924,931,955,978,999,1004])
+    plant(route(z)-8,z,6+1.68*Math.cos(z),z%2===0)
+  for(let i=0;i<14;i++){
+    const z=785+i*15+Math.sin(i)*4
+    plant(route(z)+12+Math.cos(i)*3,z,6.77+1.45*Math.sin(i))
+  }
+  // John Browne's villa, box hedges, asymmetric tree groups and dormers.
+  const vx=-166,vz=908
+  slab(vx,vz,25,17,half-.12,13.63)
+  add(wall,0,4.23,0,21.7,8.46,14.73,0xead6b7)
+  add(H,0,8.56,0,16.8,4.19,24.26,slate,half)
+  for(let f=0;f<4;f++){
+    offset(0,0,0,f*half)
+    const z=f%2?10.92:7.43
+    const n=f%2?2:3
+    b(0,4.26,z,n*6.41+2.3,.21,.41,wood)
+    for(let i=-n;i<=n;i++){
+      if(!f&&!i)opening(0,.16,z,1.84,3.53,wood)
+      else pane(i*3.13,2.12,z,1.4,2.4)
+      pane(i*3.13,6.22,z,1.35,2.38)
+    }
+    if(!f)for(const i of [-1,0,1]){
+      const x=i*4.65
+      b(x,10.05,5.28,1.66,1.89,2.36,buff)
+      add(G,x,10.97,5.28,1.98,.55,2.82,slate)
+      pane(x,10.18,6.53,.88,1.06)
+    }
+  }
+  offset(0,0,0)
+  for(const s of [-1,1]){
+    b(s*5.98,11.48,-1,1.19,4.75,1.16,lime)
+    b(s*5.98,13.97,-1,1.49,.32,1.43,brick)
+  }
+  cellar(8.58,3.13,3)
+  steps(0,8.74,3.69,23,.36)
+  path([[-149,910],[-143,911],[-142,889],[-154,880],[-174,882],[-180,887],[-184,916],[-178,938],[-145,933],[-143,911]],2.72)
+  path([[-177,942],[-137,934],[-138,884],[-165,873],[-182,882]],1.42,true)
+  for(let i=0;i<9;i++)for(const s of [-1,1]){
+    const x=-153+Math.sin(i)*3,z=909+s*(4+i*2.12)
+    place(x,ground(x,z),z)
+    add(S,0,.91,0,3.7,3.2,4.51,i%3?0x6b822f:0x43643a,i)
+    if(!i)tree(0,0,0,8,true)
+  }
+  for(let i=0;i<24;i++)plant(-160+Math.sin(i*37)*19,837+i*1.52,8+Math.cos(i)*2)
+  for(let i=0;i<16;i++)plant(-179+Math.cos(i)*11,960+i*1.98,6+Math.sin(i)*2)
+  for(let j=0;j<17;j++)plant(-191+4*Math.sin(j),864+j*5.7,8+2*Math.cos(j),j%5===0)
+  for(let j=0;j<8;j++)plant(-137+j*.6,878+j*8.38,5.4+Math.cos(j),j%3===0)
+  finish()
+
+  // The 1873 plan shows the mineral railway emerging below the ridge,
+  // bending back downriver onto the long narrow quay. Adapt its shape to
+  // the game's bank. Trestle members, chute spacing and wagons inferred.
+  const ore=[[-129,963],[-104,954],[-74,936],[-47,911],[-28,883],
+    [-18,850],[-18,818],[-24,791],[-54,714],[-72,663]]
+  for(let i=1;i<ore.length;i++){
+    const [x,z]=ore[i-1],[X,Z]=ore[i],len=Math.hypot(X-x,Z-z)
+    const a=Math.atan2(X-x,Z-z),m=Math.ceil(len/6.3),bay=len/m
+    const y=18.6
+    place((x+X)/2,y,(z+Z)/2,a)
+    b(0,-.65+(i%2)*.024,0,5.11,1.16,len+.11,wood)
+    if(i===ore.length-1){
+      masonry(0,-9.52,len*.5-1.22,5.52,17.22,3.16,shade)
+      b(0,.55,len*.5-.58,3.16,1.34,.56,wood)
+    }
+    obstacle((x+X)/2,(z+Z)/2,5.31,len,y+(i===8?2.64:.22),a)
+    for(const s of [-1,1])b(s*.68,.1,0,.15,.17,len+.17,iron)
+    for(let j=0;j<m;j++){
+      const u=(j+.5)/m,v=(u-.5)*len
+      const h=Math.max(3,y-ground(x+(X-x)*u,z+(Z-z)*u)+2)
+      for(let k=-2;k<=2;k++)b(0,-.021,v+k*bay/5,2.4,.09,.22,0x382d28)
+      b(0,-1.4,v,5.36,.65,.66,wood)
+      for(const s of [-1,1]){
+        b(s*1.94,-h*.5-.6,v,.49,h,.6,wood)
+        if(h>6)b(0,-h*.5,v+.27*s,.21,Math.hypot(h-3,3.84),.26,wood,0,s*Math.atan2(3.84,h-3))
+      }
+      if(i>=8&&j%5===1){
+        const reach=i===8?16.7:17.5
+        const mid=-1.76-reach*.466
+        b(mid,-4.16,v,reach,.48,2.63,wood,0,.37)
+        for(const s of [-1,1])b(mid,-3.57,v+s*1.31,reach,1.11,.21,iron,0,.37)
+        obstacle(x+(X-x)*u+mid*Math.cos(a),z+(Z-z)*u-mid*Math.sin(a),reach,3,y-1,a)
+      }
+    }
+    if(i===8)for(let j=-4;j<=4;j++){
+      const v=j*4.52
+      b(0,.74,v,2.11,.36,4.41,iron)
+      b(0,1.49,v,2.05,1.22,3.84,j%2?0x8b513a:0x664531)
+      add(S,0,2.05,v,2.06,.94,3.52,0x692e1e)
+      for(const s of [-1,1])for(const k of [-1,1]){
+        b(s*1.05,1.5,v+k*1.56,.065,1.26,.13,iron)
+        add(disk,s*.73,.53,v+k*1.24,.75,.18,.75,iron,0,half)
+      }
+    }
+  }
+  finish()
+}

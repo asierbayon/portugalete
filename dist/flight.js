@@ -61,7 +61,8 @@ const points=[
   'Pilot tower photographed in 1882','https://mareometro.blogspot.com/2013/03/la-torre-del-piloto-mayor-de-la-barra.html','piloto'],
  ['Faro de la Punta',-80,-838,26,'At the seaward end of the pier, four lamps and a disc signalled conditions at the sandbar. The game shortens the pier and shows the signals in a fixed position.',[-46,15,-815,-.98],
   'Beacon and signal diagrams, 1900','https://mareometro.blogspot.com/2011/05/el-faro-de-la-punta-y-las-senales-del.html','punta'],
- ['Los Hoyos',-1055,-561,54,'Eight caseríos made up this cattle farming district. Look for three farmhouses at the head of the meadow and milk churns by the gate. The farm locations are approximate.',[-1022,107,-484,-.404],'Farms of Los Hoyos · photographs and 1897 record','https://mareometro.blogspot.com/2013/07/el-barrio-de-los-hoyos-hace-un-siglo.html','hoyos']
+ ['Los Hoyos',-1055,-561,54,'Eight caseríos made up this cattle farming district. Look for three farmhouses at the head of the meadow and milk churns by the gate. The farm locations are approximate.',[-1022,107,-484,-.404],'Farms of Los Hoyos · photographs and 1897 record','https://mareometro.blogspot.com/2013/07/el-barrio-de-los-hoyos-hace-un-siglo.html','hoyos'],
+ ['Azeta',-246,868,95,'Follow the tram road past the workers’ houses, school and washhouse. Downhill, look for John Browne’s villa above the Galdames ore railway.',[-75,72,952,-1.12],'Azeta in 1891 · Hauser and Menet','https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html','azeta']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}

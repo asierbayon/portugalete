@@ -1,3 +1,4 @@
+import {azeta} from './azeta.js'
 import {hoyos} from './hoyos.js'
 import {hill} from './hill.js'
 import {abaro} from './abaro.js'
@@ -744,4 +745,5 @@ export function landmarks(scene,ground,obstacle){
   const kit={ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox}
   hill(kit)
   hoyos(kit)
+  azeta(kit)
 }
