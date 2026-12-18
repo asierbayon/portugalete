@@ -69,7 +69,9 @@ const points=[
  ['Miraflores · Peñota',-399,-556,33,'Fíjate en la cubierta abuhardillada y los dos miradores de la casa de Juan Bailey, conocida más tarde como Mugakoa. El proyecto se remonta a 1895 aproximadamente. Se desconoce si las obras habían terminado en 1900.',[-351,54,-537,-1.18],'Miraflores · Historia de la finca y fotografías posteriores','https://mareometro.blogspot.com/2026/09/el-desaparecido-palacio-de-mugakoa-en.html','miraflores'],
  ['Chalet de Mazas',-302,-667,27,'La torre roja se alza en Santurtzi, al otro lado del límite de Peñota. Vuelve por el antiguo paseo del acantilado hacia El Saltillo y la playa.',[-262,32,-642,-1.04],'El Salto · Plano de la costa y fotografías','https://mareometro.blogspot.com/2010/02/la-playa-del-salto-en-1900.html','mazas'],
  ['La Benedicta',-57,920,57,'Aquí se cruzan dos ferrocarriles. Por abajo circulaban los trenes de viajeros hacia Bilbao. Por arriba llegaban las vagonetas de Galdames. Sigue la vía elevada desde el túnel hasta los cargaderos de mineral de la ría.',[-87,35,806,2.89],
-  'La formación de la dársena y el plano de 1873','https://mareometro.blogspot.com/2014/11/el-origen-del-actual-paseo-de-la.html','benedicta']
+  'La formación de la dársena y el plano de 1873','https://mareometro.blogspot.com/2014/11/el-origen-del-actual-paseo-de-la.html','benedicta'],
+ ['Capilla anglicana',-97,898,16,'En 1878 se construyó esta capilla de madera en los terrenos de la compañía del ferrocarril de Galdames. Sigue el sendero cuesta arriba hasta la casa de su director, John Browne.',[-75,22,863,-2.58],
+  'British Church Portugalete · Félix Velasco','https://mareometro.blogspot.com/2023/05/british-church-portugalete.html','capilla']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -325,6 +327,8 @@ function chart(){
 function discover(){
  for(let i=0;i<points.length;i++){
   let [name,x,z,r]=points[i]
+  // Keep discovery on the quay separate from the uphill chapel.
+  if(points[i][8]==='benedicta'&&pos.x< -79)continue
   // The long, narrow beach ends below the Abaro gardens.
   const westScale=name==='Playa del Salto'&&pos.x<x?1.95:1
   if(found.has(i)||hypot((pos.x-x)*westScale,pos.z-z)>r)continue

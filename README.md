@@ -1,6 +1,6 @@
 # Portugalete 1900
 
-Sobrevuela la ría del Nervión como una gaviota, pasa a ras del agua bajo el Puente Bizkaia o remonta el vuelo sobre el Casco Viejo. La guía de campo guarda en tu navegador cuáles de los veintiún lugares has visitado y te permite empezar un vuelo cerca de cualquiera de ellos.
+Sobrevuela la ría del Nervión como una gaviota, pasa a ras del agua bajo el Puente Bizkaia o remonta el vuelo sobre el Casco Viejo. La guía de campo guarda en tu navegador cuáles de los veintidós lugares has visitado y te permite empezar un vuelo cerca de cualquiera de ellos.
 
 ![Una gaviota se acerca al Puente Bizkaia desde el mar](dist/flight.jpg)
 

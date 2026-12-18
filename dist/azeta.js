@@ -239,14 +239,19 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
   finish()
   // Eleven houses were built between 1874 and 1904. Nine shown, fitted
   // individually to the outside of the road, with some open plots.
-  const rows=[[811,13,3],[827,14,3],[843,12,4],[868,15,3],[887,14,4],
-    [907,15,3],[942,14,3],[966,13,3],[989,16,4]]
+  // In 1891 a single tall white gable stands over lower tiled roofs.
+  const rows=[[809,12,2],[826,14,2],[846,12,3],[866,14,2],[887,14,4],
+    [908,15,2],[942,14,3],[966,13,2],[989,16,3]]
+  const endWall=new T.BufferGeometry()
+  endWall.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,0,1,0],3))
+  endWall.computeVertexNormals()
   for(const [i,[z,w,floors]] of rows.entries()){
     const x=route(z)-[14.7,17,15.5,14.3,16.4,15,19,15,17.6][i],a=half-Math.atan2(route(z+4)-route(z-4),8)
     const d=12+i%3,h=floors*3.1
     slab(x,z,w,d,a,h+3.44)
-    add(wall,0,h*.5,0,w,h,d,[0xe4cfa9,0xb37955,0xdab48e,0xefe0c1,0xcc9977][i%5])
-    const gabled=i%3!==1
+    const tint=[0xe7d9c1,0xceab84,0xc38a68,0xe6d7b9,0xf8edda,0xe1d3b7,0xf0d7ab,0xb17e61,0xd2b496][i]
+    add(wall,0,h*.5,0,w,h,d,tint)
+    const gabled=i===4||i%3!==1
     add(gabled?G:H,0,h+.13,0,w+.82,3.21,d+.93,i%2?tile:brick)
     b(0,h,0,w+.57,.32,d+.67,wood)
     b(w*.28,h+2.32,-3,.83,2.18,.79,buff)
@@ -258,7 +263,11 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
         if(!f&&!j&&!k)b(0,1.31,front,1.54,2.61,.13,wood)
         else if(!(f%2&&k===0))pane(u,1.82+j*3.1,front,1.04,j?1.77:1.53,!f&&!!j&&!k)
       }
-      if(gabled&&!(f%2))round(0,h+1.23,front,.8)
+      if(gabled&&!(f%2)){
+        add(endWall,0,h+.13,front+.44,w+.83,3.22,1,tint)
+        for(const s of [-1,1])b(s*(w+.82)*.25,h+1.73,front+.58,Math.hypot((w+.82)*.5,3.21),.17,.21,wood,0,-s*Math.atan2(6.42,w+.82))
+        round(0,h+1.41,front+.51,.8)
+      }
     }
     offset(0,0,0)
     cellar(d*.5+.075,w*.31,1)
@@ -413,7 +422,15 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
   pane(0,1.55,.06,1.41,1.97)
   b(0,1.51,.18,.1,1.96,.11,lime)
   obstacle(chapelX+4.92,chapelZ+2.4,2.95,3.66,chapelY+4.12,angle)
-  path([[-139,899],[-128,887],[-110,879],[-107,881],[-99,890]],1.79)
+  const entranceX=chapelX-6.94*Math.sin(angle),entranceZ=chapelZ-6.94*Math.cos(angle)
+  const walkY=ground(entranceX-1.4,entranceZ-4.9)
+  for(let j=0;j<14;j++){
+    const rise=chapelY+(walkY-chapelY)*j/14
+    const x=entranceX-j*.37*Math.sin(angle),z=entranceZ-j*.37*Math.cos(angle)
+    place(x,rise,z,angle)
+    b(0,-1.41,0,2.57,2.85,.38,shade)
+  }
+  path([[-139,899],[-128,887],[-110,879],[-107,881],[-99.5,886.45]],1.79)
   for(let i=0;i<14;i++){
     const x=-91.2+i*.27,z=891+i
     place(x,ground(x,z),z)

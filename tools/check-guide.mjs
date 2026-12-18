@@ -9,7 +9,7 @@ const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let 
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
 assert.match(html,/<html lang="es">/)
-for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','unknown','']){
+for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
   const state={localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
@@ -49,9 +49,17 @@ for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','az
     assert.ok(Math.abs(sx+Math.sin(yaw)*d-x)<15)
     continue
   }
+  if(view==='capilla'){
+    assert.equal(points.indexOf(matches[0]),21)
+    state.pos.x=sx
+    state.pos.z=sz
+    state.discover()
+    assert.equal(dom['#count'].textContent,'10/'+total)
+  }
   state.pos.x=sx+Math.sin(yaw)*d
   state.pos.z=sz-Math.cos(yaw)*d
   state.discover()
   assert.ok(JSON.parse(localStorage.pt1900).includes(points.indexOf(matches[0])),name)
+  if(view==='capilla')assert.equal(dom['#count'].textContent,'11/'+total)
 }
 console.log('Guía en español, visitas guardadas, enlaces directos e inicio predeterminado verificados.')
