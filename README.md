@@ -24,6 +24,8 @@ Para subir al Serantes, despega junto al [polvorín de El Mazo](https://portugal
 
 ## Un paseo por la villa
 
+Para ver a los vecinos de cerca, sube por [Coscojales](https://portugalete-zeta.vercel.app/?view=coscojales) entre los escaparates o acércate a los [andenes](https://portugalete-zeta.vercel.app/?view=andenes) mientras los viajeros esperan con sus maletas. También hay familias junto al tranvía de Azeta, trabajadores en los caminos de Los Hoyos y centinelas en el Serantes.
+
 Empieza en el [mercado de las aldeanas](https://portugalete-zeta.vercel.app/?view=mercado). Busca los cestos de verdura y las balanzas junto al quiosco. Sigue el paseo hacia el puente para ver el carro y a los pescadores que remiendan las redes. Activa el sonido y gira para localizar las campanas de Santa María, el tren o el murmullo de la plaza.
 
 Baja sobre una cumbrera, una chimenea, la barandilla del Muelle de Hierro o el mástil de un bote de pesca para posarte. Despega para cambiar de sitio. En la playa puedes caminar, dejar huellas en la arena húmeda y entrar en el agua a nado. La gaviota picotea si descansa junto a las migas del mercado.

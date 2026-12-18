@@ -149,6 +149,12 @@ const destination=requested&&points.find(p=>p[8]===(requested==='santurtzi'?'san
 if(requested==='mercado'){
  spawn([-111,5.1,118,-1.57])
  $('#placeName').textContent='Mercado de las aldeanas'
+}else if(requested==='coscojales'){
+ spawn([-172,15.7,149.6,-2.073,.095])
+ $('#placeName').textContent='Calle de Coscojales'
+}else if(requested==='andenes'){
+ spawn([-94,6.7,159,2.72,-.135])
+ $('#placeName').textContent='Andenes de Portugalete'
 }else if(requested==='pretil'){
  spawn([-81.12,4.16,73.75,.33,-.19])
  $('#placeName').textContent='Pretil del Muelle Nuevo'
