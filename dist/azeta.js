@@ -16,13 +16,13 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
   const plant=(x,z,h,thin=false)=>{place(x,ground(x,z),z);tree(0,0,0,h,thin)}
   // Foundations extend into the actual relief on the steep bank.
   let baseY,baseX,baseZ,baseA
-  function slab(x,z,w,d,a,height){
+  function slab(x,z,w,d,a,height,cut=0){
     let low=Infinity,high=-Infinity
     for(const u of [-.5,0,.5])for(const v of [-.5,0,.5]){
       const y=ground(x+u*w*Math.cos(a)+v*d*Math.sin(a),z-u*w*Math.sin(a)+v*d*Math.cos(a))
       low=Math.min(low,y);high=Math.max(high,y)
     }
-    const y=high+.2,h=y-low+.55
+    const y=high+.2-cut,h=y-low+.55
     baseX=x;baseZ=z;baseY=y;baseA=a
     place(x,y,z,a)
     masonry(0,-h/2,0,w,h,d,shade)
@@ -241,7 +241,7 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
   const rows=[[811,13,3],[827,14,3],[843,12,4],[868,15,3],[887,14,4],
     [907,15,3],[942,14,3],[966,13,3],[989,16,4]]
   for(const [i,[z,w,floors]] of rows.entries()){
-    const x=route(z)-14.7,a=half-Math.atan2(route(z+4)-route(z-4),8)
+    const x=route(z)-[14.7,17,15.5,14.3,16.4,15,19,15,17.6][i],a=half-Math.atan2(route(z+4)-route(z-4),8)
     const d=12+i%3,h=floors*3.1
     slab(x,z,w,d,a,h+3.44)
     add(wall,0,h*.5,0,w,h,d,[0xe4cfa9,0xb37955,0xdab48e,0xefe0c1,0xcc9977][i%5])
@@ -273,9 +273,14 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
     const z=785+i*15+Math.sin(i)*4
     plant(route(z)+12+Math.cos(i)*3,z,6.77+1.45*Math.sin(i))
   }
+  // A broken screen of tall trees runs behind Browne's roof in the
+  // Hauser and Menet panorama. Keep gaps at the school and tram stops.
+  for(const [x,z,n,span] of [[-202,813,15,42],[-217,866,18,46],[-208,907,10,27],[-225,962,13,44]]){
+    for(let j=0;j<n;j++)plant(x+9*Math.cos(j*2.4),z+span*(j/n-.5),12+4*Math.sin(1.7*j),j%4===1)
+  }
   // John Browne's villa, box hedges, asymmetric tree groups and dormers.
   const vx=-166,vz=908
-  slab(vx,vz,25,17,half-.12,13.63)
+  slab(vx,vz,25,17,half-.12,13.63,2.36)
   add(wall,0,4.23,0,21.7,8.46,14.73,0xead6b7)
   add(H,0,8.56,0,16.8,4.19,24.26,slate,half)
   for(let f=0;f<4;f++){
@@ -300,6 +305,14 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
     b(s*5.98,11.48,-1,1.19,4.75,1.16,lime)
     b(s*5.98,13.97,-1,1.49,.32,1.43,brick)
   }
+  // The light gallery across the central windows breaks the villa façade.
+  b(0,4.32,8.16,9.94,.21,1.51,lime)
+  for(let i=-3;i<=3;i++){
+    const u=i*1.55
+    if(Math.abs(i)>1)b(u,2.17,8.74,.23,4.12,.22,buff)
+    b(u,4.88,8.74,.096,1.06,.098,iron)
+  }
+  b(0,5.4,8.74,9.51,.087,.1,iron)
   cellar(8.58,3.13,3)
   steps(0,8.74,3.69,23,.36)
   path([[-149,910],[-143,911],[-142,889],[-154,880],[-174,882],[-180,887],[-184,916],[-178,938],[-145,933],[-143,911]],2.72)
@@ -309,6 +322,10 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
     place(x,ground(x,z),z)
     add(S,0,.91,0,3.7,3.2,4.51,i%3?0x6b822f:0x43643a,i)
     if(!i)tree(0,0,0,8,true)
+  }
+  for(const s of [-1,1])for(let i=0;i<6;i++){
+    const x=-155+Math.sin(2.24*i)*1.56,z=909+s*(5.4+i*1.26)
+    plant(x,z,5+1.79*Math.sin(i*4+s),i===3)
   }
   for(let i=0;i<24;i++)plant(-160+Math.sin(i*37)*19,837+i*1.52,8+Math.cos(i)*2)
   for(let i=0;i<16;i++)plant(-179+Math.cos(i)*11,960+i*1.98,6+Math.sin(i)*2)
