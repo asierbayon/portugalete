@@ -234,6 +234,9 @@ function showLoader(){
   progress===1?'Repetir carga':'Cargando… '+Math.floor(progress*100)+' %'
  if(loadButton.lastElementChild.textContent!==label)loadButton.lastElementChild.textContent=label
 }
+const tips=$('#tips')
+$('#help').onclick=()=>tips.showModal()
+tips.onclick=e=>{if(e.target===tips)tips.close()}
 $('#pauseBtn').onclick=()=>setMode('pause')
 $('#guide').onclick=()=>{clear();journal.showModal();if(sound)sound.level(0)}
 $('#close').onclick=()=>journal.close()
@@ -244,7 +247,7 @@ journal.addEventListener('click',e=>{
  journal.close();spawn(points[+b.dataset.id][5]);setMode('fly')
 })
 addEventListener('keydown',e=>{
- if(journal.open||e.ctrlKey||e.metaKey||e.altKey)return
+ if(tips.open||journal.open||e.ctrlKey||e.metaKey||e.altKey)return
  if(mode==='fly'&&(e.code==='KeyZ'||e.code==='KeyX')){
   stepZoom(e.code==='KeyZ'?1:-1)
   return

@@ -33,7 +33,7 @@ const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
    return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch,wing,freeFlight,pace,grounded,walkBlend,stride,walkYaw}
  }})`,{
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
-   addEventListener:(name,fn)=>events[name]=fn,go:{},journal:{},canvas,
+   addEventListener:(name,fn)=>events[name]=fn,go:{},tips:{},journal:{},canvas,
    document:{body:{dataset:{},classList:{toggle(){}}}},
    $:key=>controls[key]??={setAttribute(){}},
    stick:{style:{},firstElementChild:{style:{}}},

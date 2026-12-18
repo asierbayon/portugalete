@@ -34,15 +34,17 @@
 <button id="free" aria-pressed="true"><svg><use href="#compass"/></svg>Vuelo libre</button>
 <button id="glide" aria-pressed="false"><svg><use href="#wing"/></svg>Planeo</button>
 </div>
-<div class="actions"><button id="go" disabled><span>Preparando el vuelo…</span></button>
+<div class="actions">
+<button class="glass circle" id="help" aria-label="Cómo jugar" aria-haspopup="dialog">?</button>
+<button id="go" disabled><span>Preparando el vuelo…</span></button>
 <button class="glass circle" id="home" aria-label="Reiniciar el vuelo" title="Reiniciar el vuelo"><svg><use href="#reset"/></svg></button></div>
 </div>
 <div class="glideHelp">
 <div class="keys"><div><kbd>←</kbd><kbd>→</kbd> Girar</div><div><kbd>↑</kbd><kbd>↓</kbd> Subir y bajar</div><div><kbd>Espacio</kbd> Aletear</div><div><kbd>−</kbd><kbd>+</kbd> Velocidad</div><div><kbd>0</kbd> Detenerse</div></div>
-<div class="touchHelp">Desliza para girar, subir o bajar. Pulsa el ala para aletear.<br>Lleva la velocidad a cero para detenerte y mirar.</div></div>
+</div>
 <div class="freeHelp">
 <div class="keys"><div><kbd>WASD</kbd> Moverse</div><div><kbd>Espacio</kbd> Subir</div><div><kbd>Shift</kbd> Bajar</div><div>Arrastra para mirar</div><div><kbd>−</kbd><kbd>+</kbd> Velocidad</div><div><kbd>0</kbd> Detenerse</div></div>
-<div class="touchHelp">Pulgar izquierdo para moverte, derecho para mirar.<br>Suelta para detenerte. Usa las flechas para subir y bajar.</div></div>
+</div>
 </section>
 <div id="toast" role="status"></div>
 <div class="play hud">
@@ -61,14 +63,6 @@
 <div><kbd>Z X</kbd>Zoom<span class="detail"> en reposo</span></div>
 <div><kbd>Esc</kbd>Pausa</div>
 <div><kbd>R</kbd>Reiniciar</div>
-</div>
-<div class="gestures">
-<div class="freeHelp moving">
-<span class="airborne">Izq. mover · Der. mirar<br>↑ Subir · ↓ Bajar y aterrizar</span>
-<span class="onFoot">Izq. caminar · Der. mirar<br>↑ Despegar</span>
-</div>
-<div class="glideHelp moving">↔ Girar · ↕ Subir y bajar<br>Pulsa el ala para aletear.</div>
-<div class="stopped">Arrastra para mirar.<br>Dos dedos para el zoom.</div>
 </div>
 </aside>
 <div id="zoom" class="glass" role="group" aria-label="Zoom de la cámara" hidden>
@@ -94,6 +88,18 @@
 <div id="height"><button id="rise" class="glass circle" aria-label="Subir"><svg><use href="#up"/></svg></button>
 <button id="sink" class="glass circle" aria-label="Bajar"><svg><use href="#up"/></svg></button></div>
 <div id="stick"><div></div></div></div>
+<dialog id="tips" aria-labelledby="tipsTitle">
+<form method="dialog"><h2 id="tipsTitle">Cómo jugar</h2><button class="circle" aria-label="Cerrar ayuda"><svg><use href="#cross"/></svg></button></form>
+<div class="freeHelp">
+<p>Desliza el pulgar izquierdo para moverte y el derecho para mirar. Suelta para detenerte.</p>
+<p>Mantén pulsada ↓ para aterrizar y caminar. Pulsa ↑ para despegar o subir.</p>
+</div>
+<div class="glideHelp">
+<p>La gaviota avanza sola. Desliza hacia los lados para girar o hacia arriba y abajo para cambiar de altura.</p>
+<p>Mantén pulsada el ala para acelerar.</p>
+</div>
+<p>Con la velocidad a cero, arrastra para mirar o separa dos dedos para acercar la vista.</p>
+</dialog>
 <dialog id="journal"><div class="sheethead"><div><div class="kicker">PORTUGALETE &nbsp; / &nbsp; 1900</div><h2>Guía de campo</h2></div>
 <button class="circle" id="close" aria-label="Cerrar la guía de campo"><svg><use href="#cross"/></svg></button></div>
 <div class="pages"><p id="progress"></p><div id="entries"></div>
