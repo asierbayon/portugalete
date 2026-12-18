@@ -4,7 +4,9 @@ import {ground,terrain} from '../dist/terrain.js'
 import {town} from '../dist/town.js'
 import {landmarks} from '../dist/landmarks.js'
 import {walkingSurface} from '../dist/walking.js'
-import {districts,pedestrians} from '../dist/pedestrians.js'
+import {sardineras} from '../dist/sardineras.js'
+import {districts} from '../dist/footpaths.js'
+import {pedestrians} from '../dist/pedestrians.js'
 
 const gradient=()=>({addColorStop(){}})
 const brush=new Proxy({
@@ -22,6 +24,7 @@ town(map,ground,obstacle)
 landmarks(map,ground,obstacle)
 const surface=map.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
   .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
+sardineras(map,surface,obstacle)
 // The platforms and Getxo carriageways are instanced boxes. Check each
 // fixed height against the actual top face, including the rotated crossings.
 const slabs=[],matrix=new Matrix4(),point=new Vector3()
