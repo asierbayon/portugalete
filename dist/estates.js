@@ -454,50 +454,114 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
   finish()
 
   // Chalet de Mazas (1882), beyond the Peñota stream on the Santurtzi side.
-  // The shoreline plan inset shows a low white wing and a red corner tower.
-  const maz=terrace(-302,-667,28,13,east)
-  add(wall,0,2.87,0,25,5.74,9.6,white)
-  add(H,0,5.82,0,10.91,2.15,26.52,tile,east)
-  for(let s of [-1,1]){
-    offset(0,0,0,s>0?0:PI)
-    for(let j=-2;j<=2;j++)sash(j*3.48,3.17,4.88,1.29,2.89)
-  }
-  offset(-10,0,0)
-  add(wall,0,3.65,0,6.03,7.3,10.81,plaster)
-  add(pyramid,0,9.37,0,7.38,4.28,11.91,tile)
-  sash(0,4.93,5.45,1.4,2.71)
-  offset(9,0,0)
-  add(rock(8,6,11),0,3.07,0,8,6.14,11,plaster)
-  b(0,9.51,0,8,6.85,11,0xbd6040)
-  for(let h of [5.69,6.19,12.41,12.87])b(0,h,0,8.74,.28,11.73,cream)
-  add(mansard,0,14.43,0,8.93,3.07,11.82,tile)
-  add(pyramid,0,17.22,0,7.5,2.79,9.58,tile)
-  for(let i=0;i<4;i++){
-    offset(9,0,0,i*east)
-    const v=i%2?4.05:5.55
-    for(let j of [-1,1]){
-      sash(j*1.69,9.23,v,1.53,3.23)
-      opening(j*1.69,.43,v,1.71,3.47,wood)
-      b(j*(i%2?5.25:3.75),9.42,v,.46,6.29,.26,stone)
-    }
-    b(0,7.11,v+.55,5.78,.28,1.42,cream)
-    rail(0,7.23,v+1.18,5.57)
-  }
+  // Cortés, beach view towards Santurtzi, 1896. The tall corner has one
+  // opening per face above a glazed return. The long wing is one storey.
+  const maz=terrace(-302,-667,29,13.7,east,1.39)
+  add(wall,-3,2.3,-.62,20,4.6,8.69,white)
+  add(H,-3,4.66,-.62,9.1,.78,20.62,tile,east)
   for(const s of [-1,1]){
-    offset(9,0,0,s<0?PI:0)
-    b(0,14.27,5.02,1.87,2.3,1.13,plaster)
-    opening(0,13.19,5.61,1.21,1.93,wood)
-    add(G,0,15.39,5.1,2.17,.81,1.53,tile)
-    for(const k of [-1,1]){
-      b(k*3.96,14.57,5.14,.21,3.26,.28,cream,0,k*.31,-.41)
-      cylinder(k*3.94,13.49,5.53,.16,1.49,iron)
-      add(ball,k*3.94,14.11,5.53,.34,.34,.34,iron)
+    offset(-2.3,0,-.62,s>0?0:PI)
+    b(0,4.59,4.36,15.92,.27,.37,cream)
+    for(let j=-1;j<=1;j++){
+      b(j*4.7,2.1,4.36,1.65,3.2,.13,wood)
+      inlay(j*4.7,2.1,4.45,1.34,2.93,glass)
+      b(j*4.7,3.84,4.42,2.03,.17,.25,plaster)
     }
   }
-  obstacle(-302,-667,13,28,maz+11.82)
-  obstacle(-302,-676,13,9,maz+18.63)
+  offset(-11.02,0,0)
+  add(wall,0,2.57,0,5.42,5.14,8.96,plaster)
+  add(pyramid,0,6.77,0,6.16,3.34,9.57,tile)
+  finial(0,8.36,0)
+  sash(0,2.37,4.5,1.37,2.74)
+  offset(9.11,0,0)
+  add(wall,0,2.29,0,8.28,4.58,9.41,plaster)
+  add(wall,0,7.39,0,8.28,5.62,9.41,0xb65a3f)
+  for(const h of [4.53,9.89,10.21])b(0,h,0,8.78,.23,9.93,cream)
+  // Taper then flare at the break in the four-sided roof, as in the print.
+  const profile=[[4.49,10.34],[3.55,12.62],[3.87,12.71],[2.62,13.29],[1.08,14.63],[.34,15.86],[.09,16.38]]
+  const bellRoof=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r*Math.SQRT2,y)),4,PI/4)
+  add(bellRoof,0,0,0,1,1,1.11,0xa74427)
+  finial(0,16.3,0)
+  b(-3.52,10.94,-3.66,.79,3.51,.89,plaster)
+  b(-3.52,12.73,-3.66,1.04,.26,1.12,wood)
+  for(let i=0;i<4;i++){
+    offset(9.11,0,0,i*east)
+    const v=i%2?4.18:4.73,w=i%2?4.5:3.92
+    b(0,7.02,v,2.07,3.95,.18,wood)
+    inlay(0,7.03,v+.127,1.69,3.64,glass)
+    b(0,7.03,v+.172,.09,3.64,.12,wood)
+    b(0,9.24,v+.18,2.71,.24,.48,stone)
+    rail(0,4.99,v+.28,2.13)
+    for(const s of [-1,1]){
+      b(w*s,7.31,v,.41,5.04,.34,stone)
+      b(w*s,7.38,v+.19,.16,4.96,.096,cream)
+      b(w*s,9.69,v,.7,.37,.53,cream)
+      b(s*2.84,10.79,v-.27,.3,.86,.33,stone)
+    }
+    if(i<2){
+      b(0,11.44,v-.48,1.54,1.97,.99,cream)
+      opening(0,10.66,v+.06,1.15,1.63,wood)
+      add(G,0,12.39,v-.5,2.03,.91,1.57,tile)
+    }
+  }
+  // Three arched lights on the short side and a run of five on the return.
+  function gallery(n,pitch){
+    const width=n*pitch
+    b(0,2.47,0,width,4.59,.17,0x483a30)
+    for(let i=0;i<n;i++){
+      const u=(i-(n-1)/2)*pitch
+      inlay(u,2.52,.111,pitch-.17,2.16,glass)
+      b(u,.88,.11,pitch-.19,.91,.11,0x956247)
+      b(u,2.53,.18,.063,2.27,.056,cream)
+      for(let j=0;j<9;j++){
+        const a=(j+.5)*PI/9
+        b(u+cos(a)*pitch*.47,3.61+sin(a)*.77,.16,pitch*.19,.09,.12,cream,0,a-east)
+      }
+    }
+    for(let i=0;i<=n;i++)b((i-n/2)*pitch,2.47,.13,.125,4.48,.2,cream)
+    for(const h of [.34,1.4,3.64,4.58])b(0,h,.21,width+.31,.16,.29,cream)
+  }
+  offset(9.11,0,5.73)
+  gallery(5,1.66)
+  for(const s of [-1,1]){
+    offset(9.11+s*4.18,0,3.34,s*east)
+    gallery(3,1.59)
+  }
+  offset(9.11,0,5.1)
+  b(0,4.82,0,9.01,.24,2.23,wood)
+  b(0,2.41,0,8.21,4.81,1.11,wood)
+  obstacle(-302,-667,14,29,maz+9.93)
+  obstacle(-302,-676,12.8,9.1,maz+17.9)
   grove(-308,-640,5,13,9,11)
   grove(-331,-669,10,21,16,12)
-  border([[-281,-623],[-290,-660],[-299,-691],[-316,-698]])
+  grove(-306,-641,4,5,5,7.2)
+  // The wall shields the lower wing in the 1896 view.
+  for(let j=0;j<19;j++){
+    const z=-646.2-j*1.85,x=-294.26-.043*j,h=maz+.98-ground(x,z)
+    place(x,maz+.98,z)
+    add(rock(.8,6,2),0,-h/2-.63,0,.84,h+1.26,1.86,base)
+    b(0,0,0,1,.21,1.87,stone)
+  }
+  border([[-294,-647],[-288,-631],[-283,-616]])
+  border([[-295,-680],[-302,-686],[-316,-698]])
+  // Small double-door gabled building visible downhill at the left edge.
+  const shed=terrace(-269,-627,5.77,8.36,.91,.65)
+  add(wall,0,1.79,0,5.3,3.58,7.93,white)
+  add(G,0,3.58,0,6.07,1.95,8.68,tile)
+  for(const s of [-1,1]){
+    b(s*1.13,1.49,4,1.49,3,.18,wood)
+    b(s*1.13,1.53,4.13,.061,2.93,.091,iron)
+  }
+  const endPanel=new T.BufferGeometry()
+  endPanel.setAttribute('position',new T.Float32BufferAttribute([-2.84,3.55,0,2.84,3.55,0,0,5.38,0],3))
+  endPanel.computeVertexNormals()
+  for(const s of [-1,1]){
+    add(endPanel,0,0,s*4.38,1,1,1,white,s===1?0:PI)
+    b(s*1.53,4.53,4.44,3.63,.18,.18,cream,0,-s*.57)
+    b(s*1.23,1.64,4.15,.073,2.72,.11,iron)
+    b(s*1.13,1.62,4.16,1.55,.076,.11,iron)
+  }
+  b(0,4.13,4.43,.73,.85,.11,wood)
+  obstacle(-269,-627,6.07,8.68,shed+5.57,.91)
   finish()
 }
