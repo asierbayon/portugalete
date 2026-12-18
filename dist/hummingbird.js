@@ -4,6 +4,7 @@ import * as T from './three.js'
 export function createHummingbird(){
  const model=new T.Group(),body=new T.Group(),head=new T.Group(),tail=new T.Group()
  model.name='Colibrí'
+ model.scale.setScalar(.64)
  model.add(body,head)
  body.add(tail)
  const {sin,cos,PI}=Math
@@ -109,19 +110,26 @@ export function createHummingbird(){
   }
   wings.push(stroke)
  }
+ let phase=0,lastTime=0
  function update(t,forward,bank,preview){
-  const phase=t*67+sin(t*4)
+  // Keep at least twelve poses per beat, even on a slow frame or when
+  // returning from first person. Only the wings slow down, never flight.
+  const dt=Math.max(0,t-lastTime)
+  lastTime=t
+  const rate=2*PI*(5+.25*sin(t*3))
+  phase=(phase+Math.min(PI/6,dt*rate))%(2*PI)
   body.rotation.x=.91-.64*forward+.025*sin(t*4)
   tail.rotation.x=.12+.11*sin(t*5)
   tail.scale.x=1-.34*forward
   head.rotation.y=.46*sin(1.9*t)+bank*.9
   head.rotation.x=.055*sin(t*3.6)
-  model.position.y+=.012*sin(t*4.4)
+  model.position.y+=.008*sin(t*4.4)
   model.rotation.z=-bank
   if(preview)model.rotation.y+=1.04+.18*sin(t*1.35)
   for(const stroke of wings)for(let i=0;i<stroke.length;i++){
-   const angle=phase-.09*i
-   stroke[i].rotation.set(.51+.42*cos(angle),-.12-.54*cos(angle),.26+.61*sin(angle),'ZXY')
+   const angle=phase-.075*i
+   // Let the feather pitch follow the change of sweep through each reversal.
+   stroke[i].rotation.set(.51+.32*cos(angle-.28),-.12-.46*cos(angle),.26+.5*sin(angle),'ZXY')
   }
  }
  return {model,update}
