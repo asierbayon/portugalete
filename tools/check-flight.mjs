@@ -40,3 +40,23 @@ for(const dt of [.008,.01,.016]){
  }
 }
 console.log('Bank, reversal and pitch response passed.')
+
+const halfPi=Math.PI/2
+for(const [x,z,heading] of [[603,100,halfPi],[-1139,100,-halfPi],[-268,-924,0],
+                            [-268,1124,Math.PI],[554,-866,halfPi/2]]){
+ for(const input of [{},{Space:true}]){
+   spawn([x,60,z,heading])
+   assert.ok(advance(.1,input).turnHome,'begin return')
+   assert.equal(advance(3.9,input).turnHome,0,'release steering on inward heading')
+   const home=advance(2,input)
+   assert.ok(((home.x+268)/870)**12+((home.z-100)/1023)**12<1,'back inside map')
+ }
+ spawn([x,60,z,heading+Math.PI])
+ const inward=advance(.2,{KeyA:true})
+ assert.ok(!inward.turnHome && inward.bank<-.6,'leave inward flight alone')
+}
+for(const key of ['KeyA','KeyD']){
+ spawn([603,60,100,halfPi])
+ assert.equal(advance(.1,{[key]:true}).turnHome,key==='KeyA'?-1:1)
+}
+console.log('Map edge recovery and pilot steering passed.')

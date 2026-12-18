@@ -77,7 +77,7 @@ function entries(){
 }
 entries()
 let eye=false,mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
-let time=0, last=0, yaw=0, bank=0,pitch=0, speed=14, wing=0, ferryX=0, turnHome=false,  viewPitch=0, sound=null,toastTimer
+let time=0, last=0, yaw=0, bank=0,pitch=0, speed=14, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
 const pos=new T.Vector3(), stick=$('#stick')
 function setCamera(on){
  eye=on;$('#eye').setAttribute('aria-pressed',String(on))
@@ -86,7 +86,7 @@ function setCamera(on){
 $('#eye').onclick=e=>{e.currentTarget.blur();setCamera(!eye)}
 function spawn([x,y,z,a]){
  setCamera(false)
- pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=14;turnHome=false;viewPitch=y<9?.015:-.165
+ pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=14;turnHome=0;viewPitch=y<9?.015:-.165
 }
 // Start at the requested landmark while preserving the normal restart point.
 const requested=new URLSearchParams(location.search).get('view')
@@ -187,9 +187,22 @@ function floorAt(x,z,y){
  }
  return h
 }
-function flightLimit(x,z){
- const u=Math.abs((x+268)/870),v=Math.abs((z-100)/1023)
- return Math.pow(u**12+v**12,1/12)
+// The gradient of the rounded map boundary points outwards, even at the corners.
+function boundaryTurn(turn){
+ const u=(pos.x+268)/870,v=(pos.z-100)/1023
+ if(u**12+v**12<=1){turnHome=0;return turn}
+ const inward=atan2(-(u**11)/870,v**11/1023)-yaw
+ const alignment=cos(inward)
+ // Give control back on an inward heading, without waiting to fly inland.
+ if(alignment>.65)turnHome=0
+ if(!turnHome&&alignment<=0){
+  // On a head-on approach, continue the pilot's turn in either direction.
+  const side=sin(inward)
+  const preference=abs(side)<.2 ? turn||bank||side : side
+  turnHome=preference<0?-1:1
+  message('De vuelta a la ría')
+ }
+ return turnHome||turn
 }
 // Ease into a bank or climb, but level promptly on release or reversal.
 function steer(current,target,response,dt){
@@ -197,19 +210,10 @@ function steer(current,target,response,dt){
  return current+(target-current)*(1-exp(-rate*dt))
 }
 function fly(dt){
- let turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
+ const turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
  const rise=clamp(dy+Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS)),-1,1)
  const boost=keys.Space||flapId!==null
- // Include the entire approach to Los Hoyos and the Burceña road to Azeta.
- // The rounded corners turn the gull back before it leaves detailed terrain.
- const dist=flightLimit(pos.x,pos.z)
- if(!turnHome && dist>1){turnHome=true;message('De vuelta a la ría')}
- if(turnHome){
-  const angle=atan2(-pos.x,pos.z+112)-yaw
-  turn=clamp(atan2(sin(angle),cos(angle))*2,-1,1)
-  if(dist<.91)turnHome=false
- }
- bank=steer(bank,turn*.93,7.5,dt)
+ bank=steer(bank,boundaryTurn(turn)*.93,7.5,dt)
  yaw+=bank*dt*(1.11-speed*.011)
  speed+=((boost?23:14)-pitch*9-speed)*(1-exp(-1.4*dt))
  const vx=sin(yaw),vz=-cos(yaw)
