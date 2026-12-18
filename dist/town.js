@@ -1,4 +1,5 @@
 import * as THREE from './three.js';
+import {heritage} from './heritage.js'
 
 // See docs/portugalete-1900.md for references, dimensions and estimates.
 export function town(scene,ground,obstacle){
@@ -232,7 +233,7 @@ export function town(scene,ground,obstacle){
    box(x,h-.12,z,d+t*2,.24,w+2*t,grand?limestone:wood);
    if(ridge>0.2)box(x,h+peak,z,.21,.17,ridge*2+.07,roofColor);
    if(grand)box(x,h-.5,z,d+.21,.4,w+.21,ashlar);
-   const chim=grand?4:rand()<.35?2:1;
+   const chim=named?1:grand?4:rand()<.35?2:1;
    for(let k=0;k<chim;k++){
      const cx=x+(k%2?-.17:.17)*d,cz=z+(k<2?.25:-.25)*w, top=h+peak+rand()*1.2;
      box(cx,(h+top)/2,cz,.78,top-h,1,grand?ashlar:pick([0xae6240,0xe2c39e,0xcf9b78]));
@@ -299,7 +300,7 @@ export function town(scene,ground,obstacle){
        for(let j=0;j<floors;j++){
          if(civic&&primary&&j===0)continue;
          const y=base+j*floorH;
-         const styleId=j===0?(civic||calvo?1:shops&&primary?6:i===Math.floor(n/2)?0:2)
+         const styleId=j===0?(civic?1:shops&&primary?6:i===Math.floor(n/2)?0:2)
             :grand?(calvo&&j===floors-1?5:3):bayStyle;
          const u=tone/8+.001,v=(7-styleId)/8+.001;
     
@@ -338,7 +339,7 @@ export function town(scene,ground,obstacle){
        }
        trim(length/2,base+floorH,.19,length+.2,.21,.43,limestone);
      }
-     if(primary&&(grand||!gallery&&rand()<.45)&&floors>1){
+     if(primary&&!['uriguen','dome','chapel'].includes(style)&&(grand||!gallery&&rand()<.45)&&floors>1){
        const l=grand?length*(civic?.955:.42):length*.83;
        for(let j=1;j<(calvo||civic?2:floors);j++){
          const y=base+j*floorH;
@@ -562,7 +563,8 @@ export function town(scene,ground,obstacle){
    person(x,z,dir);
    if(rand()<.54)person(x-1.02,z+.25,dir)
  }
- for(let i=0;i<14;i++)person(-106+rand()*10,99+rand()*52);
+ for(let i=0;i<14;i++)person(-105+rand()*8,(i%2?99:135)+rand()*16);
+ heritage(scene,ground,obstacle);
  for(const b of [faces,roof,paving,ornament]){
    if(!b.p.length)continue;
    const geo=new THREE.BufferGeometry();
