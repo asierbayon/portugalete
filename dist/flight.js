@@ -62,7 +62,8 @@ const points=[
  ['Faro de la Punta',-80,-838,26,'At the seaward end of the pier, four lamps and a disc signalled conditions at the sandbar. The game shortens the pier and shows the signals in a fixed position.',[-46,15,-815,-.98],
   'Beacon and signal diagrams, 1900','https://mareometro.blogspot.com/2011/05/el-faro-de-la-punta-y-las-senales-del.html','punta'],
  ['Los Hoyos',-1055,-561,54,'Eight caseríos made up this cattle farming district. Look for three farmhouses at the head of the meadow and milk churns by the gate. The farm locations are approximate.',[-1022,107,-484,-.404],'Farms of Los Hoyos · photographs and 1897 record','https://mareometro.blogspot.com/2013/07/el-barrio-de-los-hoyos-hace-un-siglo.html','hoyos'],
- ['Azeta',-246,868,95,'Follow the tram road past the workers’ houses, school and washhouse. Downhill, look for John Browne’s villa above the Galdames ore railway.',[-75,72,952,-1.12],'Azeta in 1891 · Hauser and Menet','https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html','azeta']
+ ['Azeta',-246,868,95,'Follow the tram road past the workers’ houses, school and washhouse. Downhill, look for John Browne’s villa above the Galdames ore railway.',[-75,72,952,-1.12],'Azeta in 1891 · Hauser and Menet','https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html','azeta'],
+ ['Lexarza · Palacio de los Perros',-244,-332,38,'Fly past the chapel and the hexagonal tea house. Two stone dogs guard the uphill entrance to the Martínez de las Rivas estate.',[-186,43,-298,-1.04],'Lexarza · palace photographs and history','https://mareometro.blogspot.com/2013/12/el-palacio-de-los-perros-de-martinez.html','lexarza']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -269,7 +270,9 @@ function chart(){
 function discover(){
  for(let i=0;i<points.length;i++){
   let [name,x,z,r]=points[i]
-  if(found.has(i)||hypot(pos.x-x,pos.z-z)>r)continue
+  // The long, narrow beach ends below the Abaro gardens.
+  const westScale=name==='Playa del Salto'&&pos.x<x?1.95:1
+  if(found.has(i)||hypot((pos.x-x)*westScale,pos.z-z)>r)continue
   found.add(i);entries();message(name+'  ·  '+(found.size===points.length?'All landmarks visited':found.size+' of '+points.length+' visited'))
   sound?.chime();try{localStorage.pt1900=JSON.stringify([...found])}catch{}
  }

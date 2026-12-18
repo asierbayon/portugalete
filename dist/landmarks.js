@@ -1,3 +1,4 @@
+import {estates} from './estates.js'
 import {azeta} from './azeta.js'
 import {hoyos} from './hoyos.js'
 import {hill} from './hill.js'
@@ -746,4 +747,5 @@ export function landmarks(scene,ground,obstacle){
   hill(kit)
   hoyos(kit)
   azeta(kit)
+  estates(kit)
 }
