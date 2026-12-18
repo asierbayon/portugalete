@@ -1,0 +1,196 @@
+import * as T from './three.js'
+
+// A small Cantabrian working boat. All its fittings share a single shaded mesh.
+export function fishing(scene,ground,obstacle){
+ const {sin,cos,PI,pow,abs,max,sqrt}=Math, tau=2*PI
+ let seed=1900
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
+ function timber(){
+   if(typeof document==='undefined')return null
+   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128
+   const g=canvas.getContext('2d'),img=g.createImageData(512,128)
+   const f=Array.from({length:128},()=>rnd()*.13)
+   for(let i=0;i<65536;i++){
+     const x=i%512,y=i>>9,v=y+sin(x*.01227+y*.091)*1.1+sin(x*.02454)*.35
+     const b=212+sin(v*3.1)*12+f[y]*180+12*sin(x*.07+sin(y*.24))+rnd()*32-22
+     img.data.set([Math.min(b,255),Math.min(b-3,255),Math.min(b-8,255),255],i*4)
+   }
+   g.putImageData(img,0,0)
+   for(let j=0;j<600;j++){
+     const x=rnd()*512,y=rnd()*128
+     g.strokeStyle=j%2?'rgba(57,35,16,.29)':'rgba(255,255,255,.56)'
+     g.lineWidth=.4+rnd();g.beginPath();g.moveTo(x,y);g.lineTo(x+2+pow(rnd(),5)*90,y+rnd());g.stroke()
+   }
+   const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t
+ }
+ const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map:timber()})
+ const cream=0xffefc8,bronze=0xc28746,wood=0xaa693b,oak=0x69371e,rope=0xd6a975,
+       dark=0x382824,teal=0x2a776e,sienna=0x984021,blue=0x294257,skin=0xcd8551
+ const vec=(a)=>new T.Vector3(...a),c=new T.Color()
+ const at=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u)
+ function boat(x,z,yaw,s,hull,hero,load){
+   const p=[],uv=[],rgb=[]
+   function face(col,a,b,d,e,U=0,V=0,u=1,v=1){
+     c.set(col)
+     function pt(k,i,j){p.push(...k);rgb.push(c.r,c.g,c.b);uv.push(i,j)}
+     pt(a,U,V);pt(b,u,V);pt(d,u,v)
+     if(e){pt(a,U,V);pt(d,u,v);pt(e,U,v)}
+   }
+   function line(col,a,b,r,t=r,n=4,caps=false){
+     const m=vec(b).sub(vec(a)),len=m.length();m.normalize()
+     const h=new T.Vector3()
+     if(abs(m.y)>.992)h.set(1,0,0);else h.set(0,1,0)
+     const j=h.cross(m).normalize(),k=m.clone().cross(j)
+     const arc=(u,s,c)=>vec(u).addScaledVector(j,s*cos(c)).addScaledVector(k,s*sin(c)).toArray()
+     let from=arc(a,r,0),to=arc(b,t,0)
+     for(let i=1;i<=n;i++){
+       const A=arc(a,r,tau*i/n),B=arc(b,t,tau*i/n)
+       face(col,from,to,B,A,0,i/n,.2+len*.24,(i+1)/n)
+       if(caps){face(col,a,A,from);face(col,b,to,B)}
+       from=A;to=B
+     }
+   }
+   function ring(col,X,Y,Z,rx,ry,rz,slices=10,rows=6){
+     const pt=(i,j)=>{
+       let a=i/slices*tau,b=j/rows*PI
+       return [X+rx*sin(a)*sin(b),Y+ry*cos(b),Z+rz*cos(a)*sin(b)]
+     }
+     for(let a=0;a<slices;a++)for(let b=0;b<rows;b++)face(col,pt(a,b),pt(a+1,b),pt(a+1,b+1),pt(a,b+1),a/slices,b/rows,(a+1)/slices,(b+1)/rows)
+   }
+   const beam=t=>1.28*pow(max(.0003,1-abs(t)**2.38),.85)
+   const sheer=t=>1.04+.42*t*t+.11*t
+   const side=(a,t,h)=>[a*(beam(t)*(.67+.33*sqrt(h))),sheer(t)-1.64*(1-h),4.85*t]
+   const count=hero?24:14, courses=hero?11:6
+   for(let i=0;i<count;i++){
+     const a=2*i/count-1,b=2*(i+1)/count-1
+     function floor(t,f){return [beam(t)*f*.783,.38+.18*t*t,4.85*t]}
+     face(wood,floor(a,1),floor(b,1),floor(b,-1),floor(a,-1),a*3,0,b*3,3)
+     for(let sign of [-1,1]){
+       const A=side(sign,a,1),B=side(sign,b,1)
+       for(let j=0;j<courses;j++){
+         const f=j/courses,g=(j+1)/courses
+         let paint=g<.49?sienna:j===courses-2?cream:j===courses-1?hull:j%4===0?new T.Color(hull).multiplyScalar(.79):hull
+         const A1=side(sign,a,f),B1=side(sign,b,f)
+         face(paint,A1,B1,side(sign,b,g),side(sign,a,g),a*2,f*3,b*2,g*3)
+         if(hero&&f>.35)line(dark,A1,B1,.008,.008,3)
+       }
+       line(bronze,A,B,.057,.057,hero?7:4)
+       if(hero){
+         line(oak,side(sign,a,.762),side(sign,b,.762),.039)
+         for(let h of [.66,.84,.946]){
+           let [u,v,w]=side(sign,a,h)
+           line(dark,[u,v,w],[u+.02*sign,v,w],.016,.016,4,true)
+         }
+       }
+       if(i%2===1)line(oak,floor(a,sign*.99),side(sign*.98,a,1),.046)
+     }
+   }
+   for(let j=-3;j<=3;j++){
+     let t=j*.214,u=beam(t)*.96,v=.88+.15*t*t
+     for(let b of [-.125,.125])line(j%2?wood:bronze,[-u,v,t*4.85+b],[u,v,t*4.85+b],.14,.14,4,true)
+   }
+   for(let a of [-1,1]){
+     line(oak,[0,-.16,a*4.35],[0,sheer(a)+.28,a*4.93],.098,.065,6,true)
+     line(cream,[0,sheer(a)+.12,a*4.88],[0,sheer(a)+.22,a*4.92],.077,.079,6)
+   }
+   // Stowed lug sail, wooden yard, tiller, hides for the oarlocks and tarred stays.
+   const mz=1.36,peak=[0,6.94,mz]
+   line(wood,[0,.47,mz],peak,.095,.042,8,true)
+   for(const a of [-1,1]){
+     line(dark,[a*1.23,1.1,.08],peak,.018,.011)
+     line(rope,[a*.97,1.1,2.7],[0,5.7,mz],.013,.013)
+     line(dark,[0,sheer(a)+.17,a*4.87],peak,.017,.013)
+     line(wood,[a*.75,1.22,-1.43],[a*1.63,1.05,.17],.041)
+     line(wood,[a*1.63,1.05,.17],[a*2.77,.19,2.52],.048,.033)
+     line(bronze,[a*2.77,.19,2.52],[a*3.23,-.14,3.32],.079,.11,5,true)
+     for(let u of [-.047,.047])line(oak,[a*1.28,.99,u],[a*1.28,1.24,u],.028)
+   }
+   const A=[-.18,1.53,-2.26],B=[-.18,2.48,3.69]
+   line(oak,A,B,.066,.046,7,true)
+   for(let i=0;i<16;i++){
+     const a=at(A,B,.04+i*.057),b=at(A,B,.04+(i+1)*.057)
+     a[1]+=.12;b[1]+=.12
+     line(i%3===0?0xe2c397:cream,a,b,.128+rnd()*.03,.139,7,true)
+     if(i%2===0)line(rope,a,at(a,b,.081),.17,.17,8)
+   }
+   line(wood,[0,.42,-4.86],[0,1.48,-4.88],.135,.055)
+   line(oak,[0,1.48,-4.88],[.36,1.15,-2.79],.04)
+   face(sienna,peak,[0,6.56,mz],[.63,6.63,mz-.8],[.38,6.82,mz-.44])
+   function fisher(X,Y,Z,yaw,coat,hat,seated){
+     const pt=(u,v,w)=>[X+u*cos(yaw)+w*sin(yaw),Y+v,Z+w*cos(yaw)-u*sin(yaw)]
+     const limb=(col,a,b,r,t)=>line(col,pt(...a),pt(...b),r,t,hero?9:5,true)
+     const ball=(col,a,w,h,d)=>ring(col,...pt(...a),w,h,d,hero?10:6,hero?6:4)
+     const h=seated?.46:.85
+     for(let a of [-1,1]){
+       let foot=[a*.19,.09,.26*a],knee=[a*.16,.48,.11+.16*a]
+       if(seated){foot=[a*.18,.04,.4];knee=[a*.17,.49,.42]}
+       limb(blue,[a*.09,h,0],knee,.131,.094)
+       limb(blue,knee,foot,.108,.072)
+       ball(dark,foot,.085,.077,.165)
+     }
+     limb(coat,[0,h-.035,0],[0,h+.53,.105],.216,.245)
+     limb(sienna,[0,h+.06,.03],[0,h+.117,.04],.222,.221)
+     ball(coat,[0,h+.509,.111],.29,.113,.217)
+     for(let a of [-1,1]){
+       const elbow=[a*.33,h+.25,.28],hand=[a*.18,h+.32,.55]
+       limb(coat,[a*.216,h+.54,.1],elbow,.102,.078)
+       limb(coat,elbow,hand,.085,.061)
+       ball(skin,hand,.065,.061,.084)
+       if(hero)line(rope,pt(...hand),pt(a*.58,.36,.83),.012)
+     }
+     ball(sienna,[0,h+.6,.13],.166,.083,.17)
+     ball(skin,[0,h+.744,.183],.113,.158,.116)
+     ball(dark,[0,h+.703,.16],.118,.102,.109)
+     ball(skin,[0,h+.745,.278],.041,.05,.055)
+     ball(hat,[0,h+.854,.178],.176,.07,.178)
+     ball(hat,[0,h+.891,.177],.137,.054,.133)
+   }
+   fisher(.44,.38,-2.49,2.39,load?0xf3d09e:0xd59a39,blue,false)
+   if(hero||load)fisher(.34,.51,2.17,.24,blue,0x852e1c,true)
+   // Wicker creels, a rolled hawser, cork floats and a net drying over the rail.
+   function basket(a,b,y,r){
+     line(wood,[a,y,b],[a,y+.45,b],r*.74,r,10)
+     line(dark,[a,y+.4,b],[a,y+.41,b],r*.97,r*.97,10,true)
+     for(let i=0;i<10;i++){
+       const u=cos(i*tau/10)*r,v=sin(i*tau/10)*r
+       line(bronze,[a+u*.74,y,b+v*.74],[a+u,y+.46,b+v],.017,.017,3)
+     }
+     for(let j=0;j<=4;j++){
+       const h=y+.108*j,R=r*(.76+.065*j)
+       line(rope,[a,h,b],[a,h+.028,b],R,R,10)
+     }
+   }
+   basket(.35,-3.17,.99,.31);basket(-.38,-3.17,.99,.29)
+   if(hero){
+     basket(-.47,2.85,.91,.27)
+     for(let j=0;j<6;j++)for(let i=0;i<20;i++){
+       const r=.18+j*.028
+       const arc=a=>[.57+r*cos(a),1.06+r*.085*sin(a),1+r*sin(a)]
+       line(rope,arc(i*tau/20),arc((i+1)*tau/20),.017,.017,4)
+     }
+     const knot=(i,j)=>{
+       const z=-2.53+i*.113+.03*sin(i*.542)+.01*j
+       return [beam(z/4.85)+.062-.122*j+.047*sin(i*.49+j),sheer(z/4.85)+.064-.78*j+.062*cos(i*.43),z]
+     }
+     for(let i=0;i<17;i++){
+       if(i%3===0)ring(bronze,...knot(i,.08),.08,.08,.085,6,4)
+       for(let j=0;j<7;j++)for(let a of [-1,1])line(0x423f2b,knot(i,(j+(a<0))/7),knot(i+1,(j+(a>0))/7),.009,.009,3)
+     }
+   }
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
+   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals()
+   const mesh=new T.Mesh(geo,mat)
+   mesh.rotation.y=yaw;mesh.position.set(x,0,z);mesh.scale.setScalar(s)
+   mesh.castShadow=mesh.receiveShadow=true;mesh.name='Arrantzaleak'
+   scene.add(mesh)
+   obstacle(x,z,(2.3+6*abs(sin(yaw)))*s,(2.3+6*abs(cos(yaw)))*s,1.73*s)
+   obstacle(x+mz*sin(yaw)*s,z+mz*cos(yaw)*s,.5,.5,6.94*s)
+ }
+ boat(-49.8,-165,.88,1.09,teal,true,false)
+ boat(-71,-136,.18,.99,0x883b24,false,true)
+ boat(-66,65,2.73,.95,0x385b73,false,false)
+ boat(61,122,.21,.98,teal,false,true)
+ boat(-64,259,3.01,1.01,0x8d3e2b,false,false)
+}

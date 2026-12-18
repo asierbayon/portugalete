@@ -1,0 +1,305 @@
+import * as T from './three.js'
+import { beachStart, beachEnd } from './terrain.js'
+
+// The ferry channel, the iron training wall and summer bathing on El Salto.
+// Coordinates are in metres. Static details are baked by neighbourhood.
+export function harbour(scene,ground,obstacle) {
+  const sea=0x1f464b,navy=0x223444,coal=0x2a2a30,iron=0x543f3b,red=0xb73c28,
+        wood=0xb17544,teak=0x82492d,brass=0xe7b452,ivory=0xfff0ca,white=0xfff9ec,
+        blue=0x28607a,tile=0xad4227
+  let positions=[],colors=[],world=new T.Matrix4()
+  const cache=new Map(), color=new T.Color(),point=new T.Vector3(),matrix=new T.Matrix4()
+  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
+  function commit(){
+    if(!positions.length)return
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    g.computeVertexNormals(); g.computeBoundingSphere()
+    const obj=new T.Mesh(g,mat);obj.castShadow=true;obj.receiveShadow=true;obj.name='El Abra • harbour'
+    scene.add(obj);positions=[];colors=[]
+  }
+  function origin(x=0,y=0,z=0,yaw=0,s=1){
+    world.makeRotationY(yaw).scale(new T.Vector3(s,s,s)).setPosition(x,y,z)
+  }
+  function emit(x,y,z){
+    point.set(x,y,z).applyMatrix4(matrix);positions.push(point.x,point.y,point.z);colors.push(color.r,color.g,color.b)
+  }
+  function quad(c,a,b,d,e){
+    color.set(c);matrix.copy(world)
+    emit(...a);emit(...b);emit(...d)
+    if(e){emit(...a);emit(...d);emit(...e)}
+  }
+  const rot=new T.Quaternion(),up=new T.Vector3(0,1,0),v=new T.Vector3()
+  function shape(key,c,x,y,z,w,h,d,q){
+    if(!cache.has(key)){
+      let g=key===0?new T.BoxGeometry():key<0?new T.ConeGeometry(1,1,-key):new T.CylinderGeometry(1,1,1,key)
+      cache.set(key,g.toNonIndexed().attributes.position.array);g.dispose()
+    }
+    let vertices=cache.get(key)
+    matrix.compose(v.set(x,y,z),q||rot.identity(),point.set(w,h,d)).premultiply(world);color.set(c)
+    for(let i=0;i<vertices.length;i+=3) emit(vertices[i],vertices[i+1],vertices[i+2])
+  }
+  const box=(c,...a)=>shape(0,c,...a)
+  const cyl=(c,x,y,z,r,h,n=10)=>shape(n,c,x,y,z,r,h,r)
+  function rod(c,r,x,y,z,a,b,d,square=false){
+    v.set(a-x,b-y,d-z);let len=v.length()
+    rot.setFromUnitVectors(up,v.normalize())
+    shape(square?0:5,c,(x+a)/2,(y+b)/2,(z+d)/2,r,len,r,rot)
+  }
+  const beam=(...a)=>rod(...a,true)
+  function pennant(x,y,z,c=red){
+    quad(c,[x,y,z],[x,y-.54,z],[x+.38,y-.46,z+1.75],[x+.28,y-.13,z+1.05])
+  }
+  function hull(l,w,h,c,deck,detail=false){
+    // Stations run from the stem to the transom; raised gunwales flare at the bow.
+    let sections=[[-.5,.01,1.18],[-.42,.56,1.04],[-.29,.91,1],[-.13,1,1],[.18,1,1],[.35,.9,1],[.45,.65,1.06],[.49,.38,1.09],[.5,.01,1.09]]
+    for(let i=1;i<sections.length;i++){
+      let [z,r,a]=sections[i-1],[zz,rr,b]=sections[i];z*=l;zz*=l;r*=w*.5;rr*=w*.5
+      let y=a*h,yy=b*h
+      quad(deck,[-r,y,z],[r,y,z],[rr,yy,zz],[-rr,yy,zz])
+      for(let side of [-1,1]){
+        let u=r*side,t=rr*side
+        const strake=(col,hi,lo,r1,r2)=>quad(col,[u*r1,y*hi,z],[t*r1,yy*hi,zz],[t*r2,yy*lo,zz],[u*r2,y*lo,z])
+        strake(c,1,.1,1,.85);strake(red,.1,-.75,.85,.6)
+        strake(detail?ivory:wood,1.06,1,1,1)
+        if(detail)strake(brass,.89,.86,.99,.99)
+        if(detail||l>10)rod(detail?coal:teak,detail ? .09 : .045,u,y*1.06,z,t,yy*1.06,zz)
+        // Waterline foam.
+        quad(0xaeddd1,[u*.85,.085,z],[t*.85,.085,zz],[t*.85+side*.13,.085,zz],[u*.85+side*.22,.085,z])
+      }
+    }
+  }
+  function steam(x,z,yaw,scale){
+    origin(x,0,z,yaw,scale)
+    hull(46,8.6,3.4,navy,wood,true)
+    box(ivory,0,4.55,1,6.5,2.45,15);box(teak,0,5.84,1,7.75,.24,16)
+    box(ivory,0,6.87,-3.65,5.65,1.95,4.35);box(white,0,7.94,-3.65,6.45,.22,5.15)
+    box(wood,0,6.1,-6.05,8.45,.92,1.3)
+    for(let i=-3;i<=3;i++)box(sea,i*.77,7.13,-5.84,.63,.95,.1)
+    for(let sign of [-1,1]){
+      for(let i=-5;i<=6;i++){
+        box(sea,sign*3.26,4.84,i*1.13,.06,.88,.74)
+        rod(teak,.054,sign*3.81,3.48,i*1.13,sign*3.81,5.81,i*1.13)
+        if(i%2===0)box(teak,sign*3.27,4.49,i*1.13,.1,1.9,.89)
+        box(coal,sign*4.14,2.62,i*1.45,.14,.33,.4)
+      }
+      for(let i=0;i<4;i++)box(sea,sign*2.83,7.1,-5.2+1.06*i,.09,.95,.82)
+      box(wood,sign*3.78,6.81,1,.09,.1,15.95)
+      for(let i=0;i<17;i++)box(white,sign*3.78,6.38,i-7,.055,.9,.055)
+      for(let i=0;i<20;i++)box(white,sign*4.2,3.98,i-9.5,.058,.84,.058)
+      box(teak,sign*4.2,4.42,.0,.09,.09,20)
+      for(let a of [-3,6]){
+        let p=sign*4.35
+        for(let d of [-1.5,1.5])rod(white,.098,p-sign*.7,5.92,a+d,p+sign*.68,7.74,a+d)
+        box(ivory,p,6.77,a,1.28,.57,4.2)
+        box(wood,p,7.09,a,1.33,.1,4.24)
+        box(teak,p,7.14,a,.94,.06,3.67)
+      }
+      for(let i=0;i<2;i++){
+        let u=sign*1.75,f=3+i*2
+        cyl(ivory,u,7,f,.28,2.5);rod(brass,.47,u,8.23,f,u,8.23,f-.85)
+        rod(red,.36,u,8.23,f-.84,u,8.23,f-.87)
+      }
+    }
+    cyl(coal,0,9,1,1.09,6.6,16);cyl(tile,0,9.06,1,1.12,4.6,16)
+    cyl(brass,0,10.95,1,1.135,.28,16);cyl(coal,0,12.33,1,1.19,.25,16)
+    for(let [f,h] of [[-13.5,18],[14.5,15.5]]){
+      let s=Math.sign(f)
+      box(teak,0,3.94,f+s*2.7,4.8,.86,4)
+      box(wood,0,4.42,f+s*2.7,4.6,.12,3.8)
+      cyl(wood,0,(h+3.4)/2,f,.15,h-3.4)
+      rod(teak,.1,-3,h-3,f,3,h-3,f)
+      pennant(0,h,f)
+      for(let a of [-1,1]){
+        rod(coal,.034,a*3.5,3.72,f-s*3.8,0,h-.8,f)
+        rod(coal,.03,a*3,3.74,f+s*2,0,h-2,f)
+        rod(wood,.088,0,5.2,f,a*2.7,10.2,f+s*3.9)
+        rod(coal,.026,0,h-1,f,a*2.7,10.2,f+s*3.9)
+      }
+      rod(iron,.042,0,h-.4,f,0,3.94,s*22)
+      cyl(iron,0,h-3,f,.84,.61)
+    }
+    rod(iron,.032,0,17,-13.5,0,14.5,14.5)
+    obstacle(x,z,13*scale,45*scale,8*scale)
+    obstacle(x,z,4*scale,5*scale,13*scale)
+    for(let f of [-13.5,14.5])obstacle(x+Math.sin(yaw)*f*scale,z+Math.cos(yaw)*f*scale,2.5*scale,3*scale,18*scale)
+    commit()
+  }
+  steam(26,-112,-.124,1)
+  steam(-48,232,Math.PI-.08,.78)
+  steam(43,-420,Math.PI-.32,1.25)
+
+  function sail(x,z,heading,s,i){
+    origin(x,0,z,heading,s)
+    const body=[sea,red,navy,blue,wood,ivory][i%6],cloth=[ivory,0xe7ba86,0xb85c37,white][i%4]
+    hull(12,3.38,1.3,body,wood)
+    cyl(teak,0,7,-1.65,.102,12)
+    rod(wood,.08,0,1.62,-4,0,2.35,-7.25)
+    rod(wood,.065,0,2.33,-1.65,.97,2.39,4.9)
+    rod(teak,.055,0,12.85,-1.65,0,2.35,-7.25)
+    for(let a of [-1,1])rod(iron,.028,0,12.15,-1.65,a*1.6,1.32,.64)
+    box(teak,0,1.48,2.18,1.63,.49,1.83)
+    box(ivory,0,1.77,2.18,1.78,.13,1.98)
+    pennant(0,13,-1.65)
+    // Wind-filled mainsail and jib, cut into curved cloth panels.
+    function sheet(col,A,B,C){
+      const sample=(u,v)=>A.map((a,k)=>a+(B[k]-a)*u+(C[k]-a)*v+(k===0?11*u*v*(1-u-v):0))
+      for(let j=0;j<7;j++)for(let k=0;k<7-j;k++){
+        let u=j/7,v=k/7,a=sample(u,v),b=sample(u+1/7,v),c=sample(u,v+1/7)
+        quad(col,a,b,c)
+        if(j+k<6)quad(col,b,sample(u+1/7,v+1/7),c)
+      }
+    }
+    sheet(cloth,[.08,2.5,-1.5],[.08,12.38,-1.5],[.95,2.5,4.7])
+    sheet(ivory,[0,2.68,-6.92],[0,11.68,-2.06],[.48,3.03,-2])
+    obstacle(x,z,3.25*s,10*s,2.1*s)
+    obstacle(x-Math.sin(heading)*1.65*s,z-Math.cos(heading)*1.65*s,3*s,5*s,12*s)
+  }
+  ;[[-56,-107,-.15,.79],[-34,-252,.34,1.15],[69,-236,2.73,.92],[30,-322,-.75,.76],
+    [-50,-380,2.7,.8],[142,-454,.74,1],[-156,-572,2.4,.96],[-31,-539,.33,1.26],
+    [-59,96,3.39,.84],[46,156,.25,1.19],[62,194,-.24,.72],[-49,294,-.12,.95],
+    [32,346,3.54,1.13],[60,320,-.3,.86],[-61,397,2.92,.83]].forEach((a,i)=>{
+        sail(...a,i);if(i%4===3)commit()
+    })
+  commit()
+  for(let sign of [-1,1]){
+    for(let i=0;i<21;i++){
+      let z=58+i*17.8+Math.cos(i*8)*5
+      origin(sign*79.16,3,z)
+      cyl(coal,0,.31,0,.23,.62,7);cyl(iron,0,.68,0,.31,.16,7)
+      if(i%4===0)continue
+      let x=sign*(72+Math.sin(12.3*i)*2)
+      origin(x,0,z,.25*Math.sin(i*4.7),.86+.14*Math.cos(i))
+      hull(5.43,1.64,.71,[sea,blue,wood,red,ivory][i%5],teak)
+      for(let f of [-1,0,1])box(wood,0,.83,f,1.49,.14,.29)
+      rod(wood,.047,-.7,.9,-2,.5,.9,1.83)
+      origin();rod(iron,.032,x,.83,z-2,sign*79.16,3.45,z)
+    }
+    commit()
+  }
+  // The Borrell-Wagner tide gauge, installed in 1883, with its 800 mm dial.
+  origin(-82.5,3,-56.6)
+  const bronze=0x1f574b
+  cyl(0xad9984,0,.14,0,.78,.32,16)
+  cyl(0xd8c6ac,0,.35,0,.62,.15,16)
+  cyl(bronze,0,.69,0,.31,.54,12)
+  cyl(bronze,0,1.98,0,.19,2.16,14)
+  for(const y of [.47,.89,1.03,2.79,2.89,3.06])cyl(bronze,0,y,0,y<1 ? .36 : .25,.06,14)
+  cyl(bronze,0,3.14,0,.3,.15,14)
+  const dialY=3.63
+  function disk(c,r,offset,w){
+    shape(32,c,offset,dialY,0,r,w,r,rot.setFromAxisAngle(v.set(0,0,1),Math.PI/2))
+  }
+  disk(bronze,.49,0,.29); disk(brass,.42,.157,.048); disk(ivory,.4,.18,.016)
+  for(let i=0;i<40;i++){
+    const a=i*Math.PI/20,cs=Math.cos(a),sn=Math.sin(a),len=i%5 ? .335 : .279
+    beam(coal,.011,.19,dialY+.38*cs,.38*sn,.19,dialY+len*cs,len*sn)
+  }
+  beam(coal,.024,.207,dialY-.07,.08,.207,dialY+.2,-.21);disk(coal,.039,.213,.03)
+  cyl(bronze,0,4.15,0,.085,.14)
+  obstacle(-82.5,-56.6,1.3,1.3,7.2)
+  commit()
+  // Two levels of Evaristo Churruca's breakwater. The full length is condensed
+  // here, preserving an iron approach followed by a masonry head.
+  const rock=0x958476, coping=0xcbb396, dark=0x674e44
+  origin(-80,0,0)
+  for(let group=0;group<5;group++){
+    let start=-60-group*100
+    box(rock,0,.09,start-50,6.2,1.65,100)
+    box(coping,0,.99,start-50,6.45,.16,100)
+    box(wood,0,2.94,start-50,5.45,.18,100)
+    box(dark,0,2.78,start-50,5.34,.18,100)
+    for(let side of [-1,1]){
+      let x=side*2.58
+      for(let j=0;j<20;j++){
+        let z=start-j*5
+        box(iron,x,1.96,z,.23,1.94,.23)
+        box(dark,x,1.15,z,.38,.21,.38)
+        box(iron,x,3.56,z,.09,1.13,.09)
+        beam(iron,.092,x,2.79,z,x,1.09,z-5)
+        beam(iron,.092,x,1.09,z,x,2.79,z-5)
+        box(0x665756,side*3.26,-.34,z,1.3,1.42+.33*Math.sin(j*16),4.89)
+      }
+      box(iron,x,4.1,start-50,.12,.115,100)
+      box(iron,x,3.55,start-50,.067,.067,100)
+      box(iron,x,2.95,start-50,.25,.28,100)
+    }
+    commit()
+  }
+  box(rock,0,.82,-635,8.33,4,150)
+  box(coping,0,2.94,-635,8.57,.25,150)
+  box(dark,-3.78,3.52,-635,.77,1.24,150)
+  box(coping,-3.78,4.19,-635,.94,.2,150)
+  box(iron,3.9,4.09,-635,.14,.14,150)
+  for(let j=0;j<30;j++)box(iron,3.9,3.53,-560-j*5,.105,1.13,.105)
+  cyl(rock,0,1,-703,7.5,4.1,16)
+  cyl(coping,0,3.03,-703,7.6,.36,16)
+  cyl(rock,0,3.69,-703,3.1,1)
+  cyl(ivory,0,6.69,-703,2,5.3)
+  cyl(red,0,7.32,-703,2.02,1.85)
+  cyl(iron,0,9.47,-703,2.4,.33)
+  cyl(0xffcc68,0,10.52,-703,1.36,1.81)
+  for(let j=0;j<10;j++)cyl(iron,1.38*Math.cos(j*.628),10.52,-703+1.38*Math.sin(j*.628),.08,1.81,5)
+  shape(-10,red,0,11.99,-703,1.95,1.58,1.95)
+  cyl(iron,0,12.9,-703,.069,1.38)
+  obstacle(-80,-385,7.5,650,4.2)
+  obstacle(-80,-703,7.2,7.2,13.4)
+  commit()
+
+  // Bathing cabins on the receding sandy shore.
+  for(let i=0;i<35;i++){
+    let z=-118-i*5.57
+    let x=beachEnd(z)*.57+beachStart(z)*.43+2*Math.sin(i*1.7),y=ground(x,z)
+    let paint=[tile,blue,sea,0xd18c34,blue][Math.floor(i/2)%5]
+    origin(x,y,z,.22+.12*Math.sin(i))
+    box(wood,0,-.12,0,2.7,.6,2.75)
+    box(white,0,1.29,0,2.51,2.25,2.5)
+    for(let j=-3;j<=3;j+=2){
+      box(paint,0,1.3,j*.35,2.55,2.26,.16)
+      box(paint,j*.35,1.3,0,.16,2.26,2.54)
+    }
+    box(teak,1.29,1.05,0,.07,1.87,.87)
+    box(wood,1.31,1.04,0,.056,1.76,.76)
+    box(wood,1.65,-.15,0,.8,.4,1.31)
+    for(let a of [-1,1]){
+      quad(ivory,[-1.25,2.4,a*1.25],[1.25,2.4,a*1.25],[0,3.32,a*1.25])
+      quad(paint,[0,3.38,-1.4],[0,3.38,1.4],[a*1.48,2.35,1.4],[a*1.48,2.35,-1.4])
+    }
+    if(i%3===0){
+      let u=x+7+Math.sin(i)*2,h=ground(u,z)
+      origin(u,h,z)
+      cyl(wood,0,1,0,.047,2.1,6)
+      for(let j=0;j<12;j++){
+        let a=j*Math.PI/6,b=(j+1)*Math.PI/6
+        quad(j%2?ivory:paint,[0,2.32,0],[1.57*Math.sin(a),1.72,1.57*Math.cos(a)],[1.57*Math.sin(b),1.72,1.57*Math.cos(b)])
+      }
+    }
+    obstacle(x,z,2.55,2.55,y+3.4)
+  }
+  commit()
+  // Soft steam puffs share one radial alpha map, made without external assets.
+  const pixels=new Uint8Array(32*32*4)
+  for(let i=0;i<1024;i++){
+    const r=Math.min(1,Math.hypot((i%32)-15.5,(i>>5)-15.5)/15.5)
+    pixels.set([255,255,255,Math.round(255*(1-r*r)**2)],4*i)
+  }
+  const map=new T.DataTexture(pixels,32,32)
+  map.magFilter=T.LinearFilter;map.needsUpdate=true
+  const puffs=[]
+  for(let i=0;i<12;i++){
+    const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,color:0x594d44}))
+    scene.add(sprite);puffs.push(sprite)
+  }
+  return function animateHarbour(t){
+    for(let i=0;i<puffs.length;i++){
+      const plume=i%2
+      const u=(t*.126+Math.floor(i/2)/6+plume*.38)%1
+      const puff=puffs[i],s=plume ? .78 : 1
+      const x=plume?-47.93:25.88,z=plume?231.22:-111.01
+      puff.position.set(x+s*(u*u*16+Math.sin(i*2.4+t)*u),s*(12.56+u*12.7),z+s*(u*5+Math.cos(i+t)*u))
+      puff.scale.setScalar(s*(2.9+10.6*u))
+      puff.material.opacity=.47*(1-u)**1.6
+    }
+  }
+}
