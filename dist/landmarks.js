@@ -596,8 +596,70 @@ export function landmarks(scene,ground,obstacle){
       z+=10+rnd()*5
     }
   }
+  // The Portugalete pavilion (by then Villa ABCD) and the Aguirre
+  // establishment before the sailing club. Getxo heritage panels 10–11.
+  // Follow the historic foreshore, using approximate positions and lengths.
+  for(const [x,z,a,main] of [[227,-441,-2.07,false],[265,-497,-2.12,true]]){
+    const y=ground(x,z)+1.14
+    place(x,y,z,a)
+    const length=main?51:43
+    add(rock(length,5,23),0,-2.65,0,length+4,5.31,23,shade)
+    b(0,.035,0,length+4.32,.21,23.25,stone)
+    for(const s of [-1,1]){
+      b(s*(length/4+2),.59,11.51,length*.5-.19,.97,.42,cream)
+      if(s===1)for(let i=0;i<10;i++)b(0,.02-i*.236,11.7+i*.43,4.38,.34,.56,stone)
+    }
+    for(const [u,w,front,height] of (main?
+      [[-19.5,12,9,11.61],[0,27,6.42,10.48],[19.5,12,9,11.61]]:
+      [[-16,11,7.2,9.24],[0,21,7.74,9.44],[16,11,7.2,9.24]])){
+      const n=main&&u===0?7:u===0?5:3
+      add(wall,u,height/2,0,w,height,2*front,main?0xeee0ca:0xefcf9c)
+      for(const level of [.51,height*.5,height-.31,height])
+        b(u,level,0,w+.31,.29,front*2+.31,level===.51?shade:cream)
+      for(const side of [-1,1])b(u+side*(w/2-.24),height/2,front,.49,height,.81,cream)
+      for(let j=0;j<n;j++){
+        const px=u+(j-(n-1)/2)*w/n
+        for(const side of [0,pi]){
+          offset(0,0,0,side)
+          for(const k of [0,1]){
+            const v=height*k*.5+1.07
+            opening(px,v,front+.07,1.74,main?3.67:3.08,arch)
+            b(px,v+1.4,front+.15,.082,2.79,.09,wood)
+            b(px,v+2.3,front+.15,1.72,.091,.085,wood)
+          }
+        }
+        frame=basis
+        if(main){
+          b(px,height+1.38,front-.26,1.69,2.34,1.39,cream)
+          inlay(px,height+1.42,front+.473,1.21,1.65,glass)
+          add(G,px,height+2.46,front-.26,2.15,.8,1.89,slate)
+        }
+      }
+      if(main){
+        // Steep lower roof slopes with a shallow cap and projecting dormers.
+        for(let k=0;k<10;k++)b(u,height+.15+k*.305,0,w+.39-k*.27,.328,2*front+.38-k*.27,slate)
+        add(H,u,height+3.02,0,front*2-1.88,.88,w-1.82,slate,pi/2)
+      }else add(H,u,height+.12,0,2*front+.7,2.7,w+.69,roof,pi/2)
+      if(!u){
+        b(0,height/2+.24,front+.78,10.97,.29,1.57,cream)
+        for(let k=-16;k<=16;k++)b(k*.326,height/2+.89,front+1.54,.08,1.12,.09,wood)
+        b(0,height/2+1.44,front+1.54,10.74,.12,.12,wood)
+      }
+    }
+    for(const side of [-1,1]){
+      offset(side*length/2,0,0,side*pi/2)
+      for(let k=-1;k<=1;k++)for(const j of [0,1])opening(4.12*k,1.01+j*(main?5.81:4.62),.06,1.66,3.07,arch)
+    }
+    frame=basis
+    obstacle(x,z,length+3,22,y+(main?16:12.4),a)
+    finish()
+  }
+  for(const [x,z,a,kind] of [[288,-545,-2.15,'w'],[308,-572,-2.02,'v'],[329,-604,-2.2,'turret'],[345,-643,-2.03,'b'],[371,-660,-2.22,'g'],[389,-694,-2.29,'v']]){
+    villa(x,z,kind,true,{width:17,d:14,length:25,depth:29,front:8,drift:0,angle:a})
+  }
+  finish()
   // A narrower track continues through the edge of the dunes.
-  for(const [u,v,X,Z] of [[104,-281,115,-308],[115,-308,158,-342],[158,-342,181,-388],[181,-388,226,-436]]){
+  for(const [u,v,X,Z] of [[104,-281,115,-308],[115,-308,158,-342],[158,-342,181,-388],[181,-388,202,-449],[202,-449,232,-496],[232,-496,270,-554]]){
     const d=Math.hypot(X-u,Z-v),a=Math.atan2(X-u,Z-v),steps=Math.ceil(d/2.4)
     for(let j=0;j<steps;j++){
       const x=u+(X-u)*(j+.5)/steps,z=v+(Z-v)*(j+.5)/steps

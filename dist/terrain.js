@@ -500,6 +500,17 @@ function populate(scene,rand,field){
       put('woods',x,y+2,z,size*1.09,size*.74,size,between(0,Math.PI),pick(leaf))
     }
   }
+  // The dark canopy behind the lantern in AL0014/0130 ends before the stairs.
+  for(const [x,z,k] of [[-178,-296,1.26],[-184,-290,1.33],[-192,-290,1.58],[-177,-285,1.13],[-189,-280,1.05],[-171,-293,.84],[-193,-299,1.35]]){
+    tree(x,z,k)
+  }
+  for(const [z0,span] of [[-366,27],[-329,15],[-301,22]]){
+    for(let i=0;i<40;i++){
+      const z=z0+rand()*span,x=beachEnd(z)-between(1.9,8.1),r=between(.44,2.45)
+      const h=ground(x,z)
+      if(h>5&&h<16.3)put('shrubs',x,h-.21,z,r*.67,r,r*1.15,rand()*Math.PI,pick(leaf))
+    }
+  }
   // Iberian farmhouse silhouettes at the outer edge of the navigable scene.
   function farmhouse(x,z,a){
     const y=ground(x,z)
@@ -507,6 +518,22 @@ function populate(scene,rand,field){
     shadeGround(x,z,11,.38)
     const w=between(8,15),d=between(7,12),h=between(4.8,9),rise=between(3,5)
     put('farms',x,y+(h-6)*.5,z,w,h+6,d,a,pick([0xcdaf8e,0xf5debc,0xe2c89e,0xe4cdad]))
+    // Recessed dark openings read from the river, even on the outlying farms.
+    if(abs(x)<550&&abs(z)<900){
+      const front=x<0?1:-1
+      function detail(u,v,k,width,height,depth,col){
+        put('farms',x+u*cos(a)+k*sin(a),y+v,z+k*cos(a)-u*sin(a),width,height,depth,a,col)
+      }
+      for(const f of [-1,1]){
+        for(let i=-1;i<=1;i++){
+          detail(w*.28*i,h-1.62,f*d*.5,1.08,1.49,.12,0x554641)
+          if(h>6)detail(w*.28*i,1.46,f*d*.5,1.33,2.23,.13,0x685042)
+        }
+        for(let j=-1;j<=1;j++)detail(f*w*.5,h-1.62,j*d*.27,.16,1.53,1.08,0x493c37)
+      }
+      detail(front*w*.5,1,0,.18,3.6,2.38,0x4b3d32)
+      detail(-w*.18,h+rise*.6,-d*.23,1.06,rise+.45,.96,0xc9a788)
+    }
     put('tiles',x,y+h+rise*.5,z,w+1.2,rise,d+1.2,a,pick([0x994a35,0x91503c,0xaf5132,0x794335]))
   }
   for(let i=0;i<38;i++){
@@ -519,11 +546,13 @@ function populate(scene,rand,field){
   }
   for(const side of [-1,1]){
     for(const z0 of [-848,651]){
-      for(let i=0;i<14;i++){
-        const z=z0+i*17
-        const x=bank(z,side)+side*(58+between(0,10))
+      for(let i=0;i<10;i++){
+        const z=z0+i*23+between(-6,6)
+        const x=bank(z,side)+side*(64+between(0,91))
+        if(side>0&&z<0&&x<424)continue
         farmhouse(x,z,between(-.2,.2))
-        if (i%3)farmhouse(x+side*23,z,between(-.4,.4))
+        if(rand()<.45)farmhouse(x+side*between(19,29),z+between(-7,8),between(-.4,.4))
+        tree(x-side*13,z+7,1.2)
       }
     }
   }
