@@ -609,6 +609,7 @@ function loop(now){
  ferryX=ferry(time);animate(scene,time);ships(time)
  if(mode==='fly'){
   flyFrame(start,now,dt);discover()
+  document.body.classList.toggle('walking',grounded)
   $('#zoom').hidden=!stationary()
   $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)
   if(frame%5===0)sound?.level(speed)

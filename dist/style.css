@@ -41,6 +41,39 @@ body:not(.hovering) #resume,.hovering #switchFlight,.hovering #flap,.hovering #h
 [data-mode=pause] #paused{display:block;position:fixed;top:21%;width:100%;font-size:36px;text-shadow:0 2px 14px #092729}
 [data-mode=fly] h1{font-size:32px}[data-mode=fly] .year{font-size:15px}
 .hud{pointer-events:none;position:fixed;inset:0;align-items:end;justify-content:space-between;padding:var(--pad);padding-bottom:max(env(safe-area-inset-bottom),var(--pad))}
+#controls{position:absolute;left:var(--pad);top:calc(max(env(safe-area-inset-top),var(--pad)) + 78px);background:#092c39bd;border:1px solid #ffffff38;border-radius:16px;backdrop-filter:blur(12px);padding:12px;font-size:13px}
+.shortcuts{display:grid;gap:5px;white-space:nowrap}
+.shortcuts kbd:last-of-type{display:inline-block;width:56px;margin:0 9px 0 0;padding:1px 0;text-align:center;color:#ffefca;font-size:12px;background:#ffffff0e;border-color:#ffffff54}
+.gestures,body:not(.hovering) .stopped,.hovering #controls .moving,
+body:not(.walking) .onFoot,.walking #controls .airborne,
+[data-flight=glide]:not(.hovering) .lookHelp{display:none}
+@media(max-height:590px),(max-width:700px){
+ #controls{top:calc(max(env(safe-area-inset-top),var(--pad)) + 64px);padding:8px 10px;font-size:13px}
+ .shortcuts{gap:2px}.shortcuts kbd:last-of-type{padding:0}
+}
+@media(max-height:460px),(max-width:700px){
+ .shortcuts{grid-template-columns:repeat(2,auto);column-gap:10px}
+ .shortcuts .detail{display:none}
+ .shortcuts kbd:last-of-type{width:49px;margin-right:6px}
+}
+@media(pointer:fine) and (max-width:700px){
+ #controls{font-size:12px}
+}
+@media(pointer:fine) and (max-width:560px){
+ #controls{top:calc(max(env(safe-area-inset-top),var(--pad)) + 158px)}
+ body[data-mode=fly] #toast{top:44%}
+}
+@media(pointer:coarse){
+ #controls{top:auto;bottom:calc(max(env(safe-area-inset-bottom),var(--pad)) + 112px);font-size:13px;line-height:1.45;padding:7px 12px;border-radius:13px}
+ .shortcuts{display:none}.gestures{display:block}
+}
+@media(pointer:coarse) and (max-height:660px){
+ #controls{top:calc(max(env(safe-area-inset-top),var(--pad)) + 72px);bottom:auto}
+}
+@media(pointer:coarse) and (max-height:660px) and (max-width:460px){
+ #controls{top:calc(max(env(safe-area-inset-top),var(--pad)) + 158px)}
+ body[data-mode=fly] #toast{top:42%}
+}
 #zoom:not([hidden]){display:flex;position:absolute;top:calc(max(env(safe-area-inset-top),var(--pad)) + 58px);right:var(--pad);pointer-events:auto;background:#092c39bd}
 #zoom button{width:44px;height:100%;border-radius:50%}
 #zoom button:hover{background:#ffffff24}
