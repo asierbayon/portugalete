@@ -104,7 +104,7 @@ export function fishing(scene,ground,obstacle){
      line(rope,[a*.97,1.1,2.7],[0,5.7,mz],.013,.013)
      line(dark,[0,sheer(a)+.17,a*4.87],peak,.017,.013)
      if(hero){
-       // Lay the oars across the thwarts while both hands are busy with the net.
+       // Lay the oars across the thwarts while the crew fish.
        const u=-.55+.115*a
        line(wood,[u,1.11,-2.67],[u,1.11,1.49],.039,.054,7,true)
        line(bronze,[u,1.11,1.49],[u,1.11,2.47],.064,.093,6,true)
@@ -149,10 +149,9 @@ export function fishing(scene,ground,obstacle){
        }
      }
    }
-   // A working line runs through the grips to a fixed point on the gunwale.
-   function cord(){
+   function cord(col=rope,r=.016){
      const start=p.length,axis=new T.Vector3(0,0,1),delta=new T.Vector3(),q=new T.Quaternion()
-     line(rope,[0,0,0],[0,0,1],.016,.016,5)
+     line(col,[0,0,0],[0,0,1],r,r,5)
      const place=part(start,[0,0,0])
      return (a,b)=>{
        const len=delta.subVectors(b,a).length()
@@ -240,6 +239,21 @@ export function fishing(scene,ground,obstacle){
          fingers=part(start,[hand[0],hand[1],hand[2]+.025])
        }
        const base=new T.Vector3(),bend=new T.Vector3(),grip=new T.Vector3(),q=new T.Quaternion()
+       if(seated){
+         // Solve both elbows from the grips on the same rigid handle.
+         const down=vec([0,-1,0]),forward=vec([0,0,1]),axis=new T.Vector3()
+         return target=>{
+           base.set(side*.216,.53,.1).applyQuaternion(body).add(hip)
+           const d=axis.subVectors(target,base).length()
+           axis.normalize()
+           const along=(d*d+.32**2-.31**2)/(2*d)
+           bend.set(side*.58,-1,0).applyQuaternion(body)
+           bend.addScaledVector(axis,-bend.dot(axis)).setLength(sqrt(max(0,.32**2-along**2)))
+           bend.addScaledVector(axis,along).add(base)
+           upper(base,q.setFromUnitVectors(down,grip.subVectors(bend,base).normalize()))
+           lower(bend,q.setFromUnitVectors(forward,grip.subVectors(target,bend).normalize()))
+         }
+       }
        return (pull,lift=0,swing=0,open=0)=>{
          base.set(side*.216,.53,.1).applyQuaternion(body).add(hip)
          const reach=lerp(-.88+.99*pull,-.26,lift)
@@ -259,30 +273,82 @@ export function fishing(scene,ground,obstacle){
          return grip
        }
      }
-     const left=arm(1),right=arm(-1),lead=cord(),span=cord()
-     const rail=vec(seated?side(1,2.09/4.85,1):knot(2,.08))
+     function pose(lean,twist,roll,nod,turn,tilt){
+       body.setFromEuler(angles.set(lean,twist,roll,'YXZ')).premultiply(heading)
+       torso(hip,body)
+       chin.set(0,.59,.13).applyQuaternion(body).add(hip)
+       look.setFromEuler(angles.set(nod,turn,tilt,'YXZ')).premultiply(body)
+       head(chin,look)
+     }
+     const left=arm(1),right=arm(-1)
+     if(seated){
+       const start=p.length
+       line(oak,[0,0,-.36],[0,0,.32],.037,.032,8,true)
+       for(const z of [-.31,0,.27])line(bronze,[0,0,z],[0,0,z+.04],.039,.039,8)
+       const handle=part(start,[0,0,0])
+       // Bend the cane progressively towards the tip under tension.
+       const cane=Array.from({length:6},(_,i)=>{
+         const start=p.length,r=.032-.0034*i
+         line(wood,[0,0,0],[0,0,.42],r,r-.0034,6)
+         if(i%2===0)line(dark,[0,0,.36],[0,0,.42],r+.002,r+.002,6)
+         return part(start,[0,0,0])
+       })
+       const thread=cord(cream,.009),cork=p.length
+       ring(cream,0,.014,0,.078,.11,.078)
+       ring(0xe2421a,0,.088,0,.072,.08,.072)
+       line(dark,[0,-.16,0],[0,.19,0],.012,.01)
+       const float=part(cork,[0,0,0])
+       const center=new T.Vector3(),axis=new T.Vector3(),tip=new T.Vector3(),bob=new T.Vector3()
+       const q=new T.Quaternion(),up=vec([0,1,0]),vertical=new T.Vector3()
+       crew.push((_,t)=>{
+         const cycle=(t+.24*sin(.71*t))%9.7
+         const tug=smoothstep(cycle,3.2,3.54)*(1-smoothstep(cycle,3.72,4.1))
+         const lift=smoothstep(cycle,3.66,4.24)*(1-smoothstep(cycle,4.63,6.28))
+         const glance=smoothstep(t,1,1.8)*(1-smoothstep(t,2.32,2.97))
+         pose(.08+.07*tug-.19*lift,-.09,.026*sin(t*1.6),.14-.24*lift-.2*glance,-.35+1.32*glance,0)
+         const elevation=.38+.042*sin(t*1.87)-.09*tug+.64*lift
+         const bearing=.79+.035*sin(.92*t)
+         center.set(.02,.42+.13*lift,.5-.06*lift).applyQuaternion(body).add(hip)
+         function aim(angle){
+           q.setFromEuler(angles.set(-angle,bearing,0,'YXZ'))
+           axis.set(0,0,1).applyQuaternion(q)
+         }
+         aim(elevation)
+         handle(center,q)
+         left(tip.copy(center).addScaledVector(axis,-.122))
+         right(tip.copy(center).addScaledVector(axis,.122))
+         tip.copy(center).addScaledVector(axis,.32)
+         for(let i=0;i<cane.length;i++){
+           aim(elevation-(.18+.37*tug+.54*lift)*((i+1)/cane.length)**2)
+           cane[i](tip,q)
+           tip.addScaledVector(axis,.416)
+         }
+         // Express the water plane in hull space so roll and heave don't
+         // carry the float out of the river.
+         vertical.copy(up).applyQuaternion(q.copy(mesh.quaternion).invert())
+         bob.set(3.02+.06*sin(1.24*t)-.31*lift,0,4.28+.08*cos(t)-.28*lift)
+         bob.y=((tide(t)-mesh.position.y)/s-bob.dot(vertical))/vertical.y+.018*sin(4*t)-.23*tug
+         float(bob,q.setFromUnitVectors(up,vertical))
+         thread(tip,bob)
+       })
+       return
+     }
+     const lead=cord(),span=cord(),rail=vec(knot(2,.08))
      const basketRim=vec([.64,1.46,-3.1])
-     if(seated)line(rope,rail.toArray(),[1.61,-.38,2.42],.015,.015,5)
      crew.push((_,t)=>{
        // Stagger the grips. Take the weight with the back, then recover
        // more slowly while the other hand reaches down for the line.
-       const phase=seated?2.52*t+1.7+.35*sin(.8*t):2.04*t+.28*sin(1.17*t)
+       const phase=2.04*t+.28*sin(1.17*t)
        const haul=.5+.5*sin(phase-.31*cos(phase))
        // The fisherman at the stern spots the gull, drops the line into
        // the creel and gives two waves before going back to work.
-       const attention=seated?0:smoothstep(t,.18,.8)*(1-smoothstep(t,3.16,3.87))
-       const release=seated?0:smoothstep(t,.47,.83)*(1-smoothstep(t,3.14,3.54))
-       const lift=seated?0:smoothstep(t,.82,1.42)*(1-smoothstep(t,2.6,3.15))
+       const attention=smoothstep(t,.18,.8)*(1-smoothstep(t,3.16,3.87))
+       const release=smoothstep(t,.47,.83)*(1-smoothstep(t,3.14,3.54))
+       const lift=smoothstep(t,.82,1.42)*(1-smoothstep(t,2.6,3.15))
        const swing=.47*sin((t-1.38)*9.1)*lift
-       const lean=lerp((seated?.19:.31)*(1-haul)-.07,-.14,attention)
-       body.setFromEuler(angles.set(lean,.14*sin(phase-.7)*(1-attention),.043*cos(phase),'YXZ')).premultiply(heading)
-       torso(hip,body)
-       chin.set(0,.59,.13).applyQuaternion(body).add(hip)
-       const glance=seated?smoothstep(t,1,1.8)*(1-smoothstep(t,2.45,3.26)):0
-       const nod=lerp(.24-.13*haul,-.12,attention+glance)
-       const turn=.23*sin(phase+.6)*(1-attention-glance)+.8*glance
-       look.setFromEuler(angles.set(nod,turn,-.08*attention,'YXZ')).premultiply(body)
-       head(chin,look)
+       const lean=lerp(.31*(1-haul)-.07,-.14,attention)
+       pose(lean,.14*sin(phase-.7)*(1-attention),.043*cos(phase),
+         lerp(.24-.13*haul,-.12,attention),.23*sin(phase+.6)*(1-attention),-.08*attention)
        const a=left(lerp(haul,.31,attention))
        const b=right(.5+.45*sin(phase-2.35),lift,swing,release)
        lead(rail,a);span(a,b.lerp(basketRim,release))
@@ -294,7 +360,7 @@ export function fishing(scene,ground,obstacle){
    }
    const crewStart=p.length
    fisher(.44,.38,-2.49,2.39,load?0xf3d09e:0xd59a39,blue,false)
-   if(hero)fisher(.49,.61,2.17,1.94,blue,0x852e1c,true)
+   if(hero)fisher(.49,.61,2.17,1.35,blue,0x852e1c,true)
    else if(load)fisher(.34,.51,2.17,.24,blue,0x852e1c,true)
    const crewSize=p.length-crewStart
    // Wicker creels, a rolled hawser, cork floats and a net drying over the rail.

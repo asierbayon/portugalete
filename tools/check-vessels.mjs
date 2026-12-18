@@ -30,6 +30,26 @@ assert.ok(out.y>2.3&&back.y>2.3&&out.distanceTo(back)>.2)
 assert.ok(raisedHand(4.2).y<2.25)
 assert.notDeepEqual(normal.array,originalNormals)
 assert.deepEqual(raisedHand(1.56),out)
+// The float rides the water independently of hull roll, dips on a bite
+// and resurfaces as the fisherman lifts the tip of the cane.
+function tackle(t){
+  animate(scene,t)
+  const [{start,count}]=position.updateRanges
+  const point=new Vector3()
+  let tip=-Infinity,float=Infinity
+  for(let i=start/3;i<(start+count)/3;i++){
+    point.fromBufferAttribute(position,i)
+    if(point.x<2||point.z<2)continue
+    tip=Math.max(tip,point.y)
+    float=Math.min(float,point.applyMatrix4(boats[0].matrix).y-tide(t))
+  }
+  return {tip,float}
+}
+const waiting=tackle(0),bite=tackle(3.45),strike=tackle(4.35)
+assert.ok(bite.tip<waiting.tip-.3&&strike.tip>waiting.tip+.9)
+assert.ok(bite.float<waiting.float-.15&&tackle(120).float<waiting.float-.15)
+for(const {float} of [waiting,strike,tackle(8),tackle(18),tackle(121)])assert.ok(Math.abs(float+.17)<.035)
+assert.deepEqual(tackle(3.45),bite)
 animate(scene,0)
 assert.deepEqual(normal.array,originalNormals)
 const ships=scene.children.filter(m=>m.name==='El Abra • vapor')
