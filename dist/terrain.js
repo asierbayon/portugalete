@@ -1,3 +1,4 @@
+import {serantesHeight,paradeGround} from './serantes.js'
 import {threshold} from './threshold.js'
 import {trackX,grade} from './railway.js'
 import {leafClusters} from './foliage.js'
@@ -89,28 +90,58 @@ function elevation(x,z){
   const k=i+j*n
   return mix(mix(heights[k],heights[k+1],u),mix(heights[k+n],heights[k+n+1],u),v) || -3
 }
-function mountains(scene,earth){
-  const geo=new THREE.BufferGeometry(), pos=[],col=[],uv=[],idx=[]
-  const n=coord.length, green=new THREE.Color(0x50714e), rock=new THREE.Color(0x77715e)
-  const coast=new THREE.Color(0x748451),tint=new THREE.Color()
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
-    const x=coord[j],z=coord[i],k=i*n+j,r=max(abs(x),abs(z))
-    const h=heights[k]
-    const y=(h||-3)-55*(1-s(1024,1152,r))
-    const variation=noise(x/235,z/264)*.17+noise(x/544,z/519)*.21
-    tint.copy(coast).lerp(green,s(24,195,h)).lerp(rock,s(365,820,h)).multiplyScalar(1+variation)
-    pos.push(x,y,z);col.push(tint.r,tint.g,tint.b);uv.push(.5+x/1740,.5-z/1740)
-    if(i&&j && (max(abs(coord[i-1]),abs(coord[j-1]),r)>1024)){
-      const a=k-n-1,b=k-n,c=k-1
-      if(h||heights[a]||heights[b]||heights[c])idx.push(a,c,k,k,b,a)
-    }
+// Refine just the DEM cells occupied by hand-built districts. Boundaries
+// are multiples of the 64 m sample spacing. The extra vertices along each
+// outer edge stay on the coarse segment so there are no gaps in the slope.
+function detail(name,xs,zs,shape){
+  function subdivide(values){
+    const samples=coord.filter(x=>x>values[0]&&x<values.at(-1))
+    return [...new Set([...samples,...values])].sort((a,b)=>a-b)
   }
-  for(const [key,data,size] of [['position',pos,3],['color',col,3],['uv',uv,2]])
-    geo.setAttribute(key,new THREE.Float32BufferAttribute(data,size))
-  geo.setIndex(idx);geo.computeVertexNormals()
-  const mesh=new THREE.Mesh(geo,earth)
-  mesh.name='Abra and the mountains of Bizkaia'
-  scene.add(mesh)
+  xs=subdivide(xs);zs=subdivide(zs)
+  const h=new Float32Array(xs.length*zs.length)
+  for(const [i,z] of zs.entries())for(const [j,x] of xs.entries())
+    h[i*xs.length+j]=shape(x,z,elevation(x,z))
+  return {name,xs,zs,h,contains:(x,z)=>x>=xs[0]&&x<=xs.at(-1)&&z>=zs[0]&&z<=zs.at(-1)}
+}
+const districts=[
+  detail('Serantes • cumbre',axis(-2432,[[-2354,8],[-2314,2],[-2240,8]]),
+    axis(-3264,[[-3157,8],[-3117,2],[-3008,8]]),serantesHeight),
+  detail('Serantes • Nueve Cruces',axis(-2304,[[-2220,12],[-2066,1.5],[-1984,12]]),
+    axis(-3008,[[-2927,12],[-2773,1.5],[-2688,12]]),serantesHeight),
+  detail('Serantes • El Mazo',axis(-1664,[[-1560,12],[-1458,4],[-1344,12]]),
+    axis(-2240,[[-2122,12],[-2020,4],[-1920,12]]),serantesHeight)
+]
+function mountains(scene,earth){
+  const green=new THREE.Color(0x50714e),rock=new THREE.Color(0x77715e)
+  const coast=new THREE.Color(0x748451),tint=new THREE.Color(),gravel=new THREE.Color(0xbca378)
+  function build({name,xs,zs,h},outer=false){
+    const geo=new THREE.BufferGeometry(),pos=[],col=[],uv=[],idx=[]
+    const n=xs.length
+    for(let i=0;i<zs.length;i++)for(let j=0;j<n;j++){
+      const x=xs[j],z=zs[i],k=i*n+j,r=max(abs(x),abs(z))
+      const y=(h[k]||-3)-55*(1-s(1024,1152,r))
+      const variation=noise(x/235,z/264)*.17+noise(x/544,z/519)*.21
+      tint.copy(coast).lerp(green,s(24,195,y)).lerp(rock,s(365,820,y)).multiplyScalar(1+variation)
+      if(!outer){
+        const wear=paradeGround(x,z)
+        tint.lerp(gravel,wear).multiplyScalar(1+noise(x/6,z/7)*.19)
+      }
+      pos.push(x,y,z);col.push(tint.r,tint.g,tint.b);uv.push(.5+x/1740,.5-z/1740)
+      if(!i||!j||max(abs(zs[i-1]),abs(xs[j-1]),r)<=1024)continue
+      if(outer&&x<0&&z<0&&districts.some(d=>d.contains((x+xs[j-1])/2,(z+zs[i-1])/2)))continue
+      const a=k-n-1,b=k-n,c=k-1
+      if(h[k]||h[a]||h[b]||h[c])idx.push(a,c,k,k,b,a)
+    }
+    for(const [key,data,size] of [['position',pos,3],['color',col,3],['uv',uv,2]])
+      geo.setAttribute(key,new THREE.Float32BufferAttribute(data,size))
+    geo.setIndex(idx);geo.computeVertexNormals()
+    const mesh=new THREE.Mesh(geo,earth)
+    mesh.name=name;mesh.receiveShadow=!outer
+    scene.add(mesh)
+  }
+  build({name:'Abra and the mountains of Bizkaia',xs:coord,zs:coord,h:heights},true)
+  for(const district of districts)build(district)
 }
 // Resolve the very same triangle the gull can see on the slopes, including along the sinuous beach.
 // Signal land as soon as the mesh starts. The vertical quay edge is not a gradual ramp.
@@ -124,8 +155,19 @@ function lower(array,x){
   }
   return lo
 }
+function triangle(h,k,n,u,v){
+  const l=k+n
+  if(u>=v)return (1-u)*h[k]+(u-v)*h[k+1]+v*h[l+1]
+  return (1-v)*h[k]+(v-u)*h[l]+u*h[l+1]
+}
+const relief={xs:coord,zs:coord,h:heights}
 export function ground(x,z){
-  if(max(abs(x),abs(z))>1152)return max(0,elevation(x,z))
+  if(max(abs(x),abs(z))>1152){
+    const {xs,zs,h}=districts.find(d=>d.contains(x,z))??relief
+    const i=lower(zs,z),j=lower(xs,x)
+    const u=(x-xs[j])/(xs[j+1]-xs[j]),v=(z-zs[i])/(zs[i+1]-zs[i])
+    return max(0,triangle(h,i*xs.length+j,xs.length,u,v))
+  }
   const side=x<bend(z)?-1:1
   if(!grid)return height(x,z,side,side*(x-bank(z,side)))
   const {ds,zs}=grid, row=grid[side],i=lower(zs,z)
@@ -133,9 +175,7 @@ export function ground(x,z){
   const d=side*(x-mix(row.x[i],row.x[i+1],fracZ))
   if(d<0)return 0
   const j=lower(ds,d),fracX=clamp((d-ds[j])/(ds[j+1]-ds[j]))
-  const k=i*ds.length+j,l=k+ds.length,h=row.h
-  if(fracX>=fracZ)return (1-fracX)*h[k]+(fracX-fracZ)*h[k+1]+fracZ*h[l+1]
-  return (1-fracZ)*h[k]+(fracZ-fracX)*h[l]+fracX*h[l+1]
+  return triangle(row.h,i*ds.length+j,ds.length,fracX,fracZ)
 }
 function tex2D(kind){
   if(typeof document==='undefined')return null

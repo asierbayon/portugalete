@@ -1,6 +1,6 @@
 # Portugalete 1900
 
-Explora Portugalete como una gaviota. Puedes detenerte junto a un mirador del Casco Viejo, volar de lado bajo el Puente Bizkaia o planear a lo largo de la ría. La guía de campo guarda en tu navegador cuáles de los veintitrés lugares has visitado y te permite empezar un vuelo cerca de cualquiera de ellos.
+Explora Portugalete como una gaviota. Puedes detenerte junto a un mirador del Casco Viejo, volar de lado bajo el Puente Bizkaia o planear a lo largo de la ría. La guía de campo guarda en tu navegador qué lugares has visitado y te permite empezar un vuelo cerca de cualquiera de ellos.
 
 ![Una gaviota se acerca al Puente Bizkaia desde el mar](dist/flight.jpg)
 
@@ -17,6 +17,8 @@ Abre [localhost:8000](http://localhost:8000). En `dist/` están los módulos del
 Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https://portugalete-zeta.vercel.app/?view=estacion). También puedes volar directamente a [La Benedicta](https://portugalete-zeta.vercel.app/?view=benedicta), donde el ferrocarril minero cruza sobre la vía de viajeros. Para ver la descarga, vuela a los [cargaderos de mineral](https://portugalete-zeta.vercel.app/?view=cargaderos). Cuando el operario levanta la bandera, se abre la compuerta y el mineral baja por la rampa hasta la gabarra.
 
 Para cargar el [vapor de La Benedicta](https://portugalete-zeta.vercel.app/?view=vapor), elige «Alzar el vuelo» y pulsa **E** o toca «Cargar mineral». El porcentaje indica cuánto se ha llenado la bodega desde que cayó la primera piedra. Para volver a empezar con la bodega vacía, toca «Repetir carga».
+
+Para subir al Serantes, despega junto al [polvorín de El Mazo](https://portugalete-zeta.vercel.app/?view=polvorin). Reconocerás el [fuerte](https://portugalete-zeta.vercel.app/?view=fuerte) por el foso de cinco lados. Desde allí puedes seguir la cresta hasta el [torreón de la cima](https://portugalete-zeta.vercel.app/?view=serantes) y posarte en su parapeto.
 
 ## Un paseo por la villa
 

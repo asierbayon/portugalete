@@ -32,9 +32,9 @@ export function software(canvas,scene,camera,gull,skyPhoto){
  const sunX=0.62/.29,sunZ=1/.29,invSun=1/Math.hypot(sunX,1,sunZ);
  const shadeW=2048, shadeH=2560, spm=2.5, offsetX=1090,offsetZ=1160;
  const shadow=new Float32Array(shadeW*shadeH);
- // Static coverage for the outer districts. The 2 m grid uses 3.1 MiB
- // at 1/64 m height precision, without enlarging the detailed quay atlas.
- const outerW=1152,outerH=1408,outerX=812,outerZ=796,outerScale=.5;
+ // Include the projection of the summit onto the tidal datum. Keep
+ // 2 m cells at 1/64 m height precision outside the detailed quay atlas.
+ const outerW=2112,outerH=3072,outerX=1772,outerZ=2460,outerScale=.5;
  const outerShadow=new Uint16Array(outerW*outerH);
  function cast(x,y,z,X,Y,Z,u,v,w,outer=false){
    // Project onto the tidal datum parallel to the sunlight; store highest caster.
@@ -134,7 +134,7 @@ export function software(canvas,scene,camera,gull,skyPhoto){
          const nx=(Y-y)*(w-z)-(v-y)*(Z-z),ny=(Z-z)*(u-x)-(w-z)*(X-x),nz=(X-x)*(v-y)-(u-x)*(Y-y);
          const area=sqrt(nx*nx+ny*ny+nz*nz);if(!dynamic&&area<1e-8)continue;
          const dot=(nx*sunX+ny+nz*sunZ)*invSun/max(1e-8,area);
-         const scale=abs(x)>2800||abs(z)>2800?4250:abs(x)>810||abs(z)>880?1272:abs(x)>460||abs(z)>535?433:111;
+         const scale=x<0&&z< -920&&area<25?160:abs(x)>2800||abs(z)>2800?4250:abs(x)>810||abs(z)>880?1272:abs(x)>460||abs(z)>535?433:111;
          const cell=one||bucket(((floor((x+X+u)/scale)*65536+floor((z+Z+w)/scale))*3+(area<.08?0:area<1?1:2))*1500+scale);
          const r=cell.a, k=cell.n;cell.n+=stride;
          r[k]=x;r[k+1]=y;r[k+2]=z;r[k+3]=X;r[k+4]=Y;r[k+5]=Z;r[k+6]=u;r[k+7]=v;r[k+8]=w;

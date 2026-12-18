@@ -62,6 +62,12 @@ Empieza en [Los Hoyos](https://portugalete-zeta.vercel.app/?view=hoyos) o sigue 
 * El [plano y las fotografías de El Salto](https://mareometro.blogspot.com/2010/02/la-playa-del-salto-en-1900.html) ayudan a trazar el paseo del acantilado y muestran el [Chalet de Mazas](https://portugalete-zeta.vercel.app/?view=mazas) al otro lado del arroyo, en Santurtzi. Su [construcción en 1882](https://santurtzihistorianzehar.net/el-chalet-de-mazas-y-el-arrecife-los-palos/) es anterior a la de las casas de estilo inglés de la zona. En la [fotografía de Juan Antonio Cortés desde la playa en 1896](https://mareometro.blogspot.com/2015/01/el-chalet-de-mazas-y-la-bateria-de.html), conservada en el Archivo Municipal de Burgos, se distinguen el mirador acristalado de la esquina, el perfil curvo de la cubierta y la caseta de dos puertas a menor altura. La ilustración en color sirve de referencia para la torre roja de la esquina y el ala baja de color claro. La pendiente y el muro que delimita la finca son aproximados.
 * La [panorámica de 1921](https://mareometro.blogspot.com/2020/07/las-mansiones-de-la-burguesia-hace-un.html) ayuda a determinar el orden de las fincas. Dueñas, las villas de Butrón y el castillo de Chávarri son posteriores a 1900 y quedan fuera de la reconstrucción. Algunas casas y parcelas ajardinadas siguen modelos genéricos.
 
+## Las defensas de Santurce
+
+El [inventario del Gobierno Vasco, págs. 4 y 5](https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=4) recoge la planta pentagonal del fuerte del Serantes, el foso, la caponera, los pabellones y la casa de oficiales. Para reconstruir el torreón de la cumbre a 451 m usamos [el proyecto de 1879 y la fotografía de 1934, págs. 7 a 10](https://www.contratacion.euskadi.eus/webkpe00-kpeperfi/es/contenidos/anuncio_contratacion/expjaso11298/es_doc/adjuntos/otros1.pdf#page=7). Busca las esquinas achaflanadas, las aspilleras, los matacanes y la escala de acceso al primer piso.
+
+La [descripción del polvorín de El Mazo](https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/) y el [mapa de la subida](https://visitsanturtzi.eus/wp-content/uploads/2022/02/2022_02-PLANO-SERANTES-ES-talaia.pdf) ayudan a situar el primer recinto. La disposición de las dependencias del polvorín, el remate de la torre, los colores y la carpintería son interpretaciones. Refinamos el relieve alrededor de cada edificio para representar las explanadas y el foso.
+
 ## Vida en la villa y álbum de fotografías
 
 La [fotografía R.170 del Archivo de Bizkaia](https://mareometro.blogspot.com/2010/05/portugalete-hace-un-siglo.html), anterior a 1912, muestra a las aldeanas con sus cestos y tenderetes junto al antiguo quiosco. El número de puestos, los toldos de rayas, los productos, la fuente y las escenas de compraventa son interpretaciones. Las [cuentas municipales de 1886 y los comentarios sobre las partidas posteriores](https://mareometro.blogspot.com/2021/04/placas-de-calles-1886.html) dan cuenta de la rotulación con placas de zinc. Hemos recreado la tipografía, la numeración, los nombres de los comercios y las mercancías. Las pistas de la guía combinan elementos de la arquitectura con objetos imaginados.
@@ -73,6 +79,8 @@ La hora avanza dos minutos por segundo de simulación. Los relojes, las campanas
 Para hacer visible la marea durante una partida, el nivel de la ría recorre 36 cm entre bajamar y pleamar en dos minutos y tarda otros dos en volver. La aguja del Mareómetro representa ese ciclo abreviado. El recorrido de la aguja y la escala del agua son ilustrativos. Las gabarras y el vapor de los cargaderos conservan una altura fija para mantener la alineación con las rampas.
 
 ## Pruebas de regresión
+
+Ejecuta `node tools/check-serantes.mjs` para comparar las alturas de aterrizaje con la malla de la montaña y comprobar los posaderos de los tres recintos.
 
 Ejecuta `node tools/check-life.mjs` para comprobar el ciclo de la marea, las huellas, el reloj, los viajeros de la barquilla y el registro de hallazgos.
 

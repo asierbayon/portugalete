@@ -40,8 +40,10 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  const texelX=900/side, texelZ=996/side*ray.length()/ray.y
  const shift=new T.Vector3()
  function recenterShadow(){
-  shift.subVectors(camera.position,sun.target.position);shift.y=0
+  shift.subVectors(camera.position,sun.target.position)
   if(shift.lengthSq()<300*300)return
+  // At the Serantes summit even the ground is 450 m above the quay.
+  sun.target.position.y=Math.round(camera.position.y/50)*50
   sun.target.position.addScaledVector(right,Math.round(shift.dot(right)/texelX)*texelX)
   sun.target.position.addScaledVector(forward,Math.round(shift.dot(forward)/texelZ)*texelZ)
   sun.position.copy(sun.target.position).add(ray)

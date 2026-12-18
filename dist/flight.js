@@ -94,7 +94,13 @@ const points=[
  ['Capilla anglicana',-97,898,16,'En 1878 se construyó esta capilla de madera en los terrenos de la compañía del ferrocarril de Galdames. Sigue el sendero cuesta arriba hasta la casa de su director, John Browne.',[-75,22,863,-2.58],
   'British Church Portugalete · Félix Velasco','https://mareometro.blogspot.com/2023/05/british-church-portugalete.html','capilla'],
  ['Vapor de La Benedicta',-14,746,23,'El ferrocarril de Galdames traía el mineral de hierro hasta la ría. Acércate al vapor y pulsa «Cargar mineral» o la tecla E. Sigue la bandera del operario y mira cómo se llena la bodega.',[12,19,756,-1.2,-.46],
-  'Rialia · La Benedicta','https://rialia.eus/museo/exposicion-permanente/hierro/la-benedicta/','vapor']
+  'Rialia · La Benedicta','https://rialia.eus/museo/exposicion-permanente/hierro/la-benedicta/','vapor'],
+ ['Polvorín de El Mazo',-1509,-2071,38,'El primer recinto de piedra en la subida al Serantes guardaba la pólvora. Entra sobre el portón de madera para ver el almacén con respiraderos altos y los alojamientos separados por un muro.',[-1559,277,-2017,.747,-.54],
+  'El Mazo y las baterías de El Llano','https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/','polvorin'],
+ ['Fuerte del Serantes',-2143,-2850,59,'Sigue el perímetro del foso hasta la pasarela. Tras el arco del cuerpo de guardia, la calle separa los pabellones de la tropa de la casa de dos pisos de los oficiales. El fuerte se terminó en 1882.',[-2250,417,-2897,1.985,-.55],
+  'Plano y descripción del fuerte · Gobierno Vasco (PDF)','https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=4','fuerte'],
+ ['Torreón del Serantes',-2334,-3137,14,'Desde la azotea se divisa el Abra y la entrada de la ría. Rodea la torre para encontrar la puerta elevada. Los vigías podían retirar la escala de madera que daba acceso al primer piso.',[-2353,464,-3149,2.135,-.515],
+  'Planos originales del torreón y fotografía de 1934 (PDF)','https://www.contratacion.euskadi.eus/webkpe00-kpeperfi/es/contenidos/anuncio_contratacion/expjaso11298/es_doc/adjuntos/otros1.pdf#page=7','serantes']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -412,7 +418,10 @@ function floorAt(x,z,y){
  return h
 }
 function boundaryDistance(x,z){
- return ((x+268)/870)**12+((z-100)/1023)**12
+ // Two overlapping flight areas keep the bridge and upstream limits intact.
+ const river=((x+268)/870)**12+((z-100)/1023)**12
+ const ridge=((x-.5*z+280)/1090)**8+((z+2050)/1540)**8
+ return min(river,ridge)
 }
 // Ease into a bank or climb, but level promptly on release or reversal.
 function steer(current,target,response,dt){
@@ -500,7 +509,7 @@ function fly(dt){
  const gap=clamp(y-floorAt(x,z,y),standingHeight,.9)
  if(X!==x&&boundaryDistance(X,z)<=limit&&floorAt(X,z,y)+gap<=y)pos.x=X
  if(Z!==z&&boundaryDistance(pos.x,Z)<=limit&&floorAt(pos.x,Z,y)+gap<=y)pos.z=Z
- const top=abs(pos.x)<76&&abs(pos.z)<10&&y<=42?41:165
+ const top=abs(pos.x)<76&&abs(pos.z)<10&&y<=42?41:550
  const floor=floorAt(pos.x,pos.z,y)
  const target=rise<0&&y<max(7,floor+2.7)?perchAt(perches,pos.x,y,pos.z):null
  if(target&&floor<=target.y+.55&&y+rise*step<=max(floor+.91,target.y+standingHeight)){
@@ -589,9 +598,9 @@ function chart(){
  ctx.setTransform(.245,0,0,.245,x0,z0)
  ctx.fillStyle='#9da983'
  for(const side of [-1,1]){
-  ctx.beginPath();ctx.moveTo(side*1900,-1650)
-  for(let z=-1650;z<=1800;z+=10)ctx.lineTo(riverBank(z,side),z)
-  ctx.lineTo(side*1900,1800);ctx.fill()
+  ctx.beginPath();ctx.moveTo(side*4500,pos.z-630)
+  for(let z=Math.floor(pos.z/6)*6-624;z<=pos.z+630;z+=6)ctx.lineTo(riverBank(z,side),z)
+  ctx.lineTo(side*4500,pos.z+630);ctx.fill()
  }
  ctx.fillStyle='#f5e3c1';ctx.fillRect(-82,-846,6,655);ctx.fillRect(-98,-4,196,8)
  ctx.fillStyle='#637f67'

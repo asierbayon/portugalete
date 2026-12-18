@@ -1,3 +1,4 @@
+import {serantes} from './serantes.js'
 import {movingParts} from './motion.js'
 import {minutes} from './weather.js'
 import {threshold} from './threshold.js'
@@ -192,13 +193,13 @@ export function landmarks(scene,ground,obstacle){
     }
     if(!slim)add(crown,x+size*.17,y+h*.8,z-.15,size*.68,h*.43,size*.7,pick([0x8a9c50,0x738a4d,0x809651]),rnd()*2);
   };
-  function finish(){
+  function finish(name='Santa María • Las Arenas'){
     for(const [g,items] of batches){
       const m=new THREE.InstancedMesh(g,materials.get(g)||mat,items.length);
       items.forEach(([mx,c],i)=>{m.setMatrixAt(i,mx);m.setColorAt(i,new THREE.Color(c));});
       if(g===crown)leafClusters(scene,m,.5)
       m.castShadow=g!==pane&&g!==glazing;m.receiveShadow=true;
-      m.name=g===roads||g===crossRoad?'Las Arenas streets':'Santa María • Las Arenas';scene.add(m);
+      m.name=g===roads||g===crossRoad?'Las Arenas streets':name;scene.add(m);
     }batches.clear();
   }
   // Arched window on the local +Z face.
@@ -884,10 +885,11 @@ export function landmarks(scene,ground,obstacle){
     }
   }
   finish();
-  const kit={scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox,paint,coat}
+  const kit={scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox,paint,coat,cutStone,tile}
   hill(kit)
   hoyos(kit)
   const oreLoader=azeta(kit,scene.getObjectByName('Portugalete and the western hills')?.material)
   estates(kit)
+  serantes(kit)
   return {oreLoader}
 }
