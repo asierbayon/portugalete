@@ -37,7 +37,7 @@ const {spawn,advance,frame,clear,view}=runInNewContext(
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
    addEventListener:(name,fn)=>events[name]=fn,go:{},tips:{},journal:{},canvas,
    document:{body:{dataset:{},classList:{toggle(){}}}},
-   $:key=>controls[key]??={setAttribute(){}},
+   $:key=>controls[key]??={setAttribute(name,value){this[name]=value},blur(){}},
    stick:{style:{},firstElementChild:{style:{}}},
    perches:[{x:312,y:6,z:108}],perchAt,bodies,tide,ground,surfaceAt,message(){},
    camera,gull,innerWidth:1080,innerHeight:680
@@ -143,6 +143,25 @@ assert.ok(!advance(.5).grounded)
 events.pointerup({pointerId:1})
 assertStill(advance(0))
 console.log('Planeo, giros, altura, despegue y parada sin deriva verificados.')
+
+const toggle=controls['#speedToggle']
+spawn(cruise)
+toggle.onclick()
+assert.equal(toggle['aria-pressed'],'true')
+assertStill(advance(0))
+pad.onpointerdown(pointer())
+const fastGlide=advance(.5)
+assert.ok(Math.abs(fastGlide.z-190)<1e-6&&fastGlide.wing<.01)
+pad.onpointermove(pointer(15,-35))
+assert.ok(Math.abs(advance(.5).speed-20)<1e-6)
+toggle.onpointerup({pointerType:'touch',isPrimary:false})
+events.pointerup({pointerId:2})
+assert.equal(toggle['aria-pressed'],'false')
+const normalGlide=advance(.5)
+assert.ok(Math.abs(normalGlide.speed-10)<1e-6&&normalGlide.yaw>fastGlide.yaw)
+events.pointerup({pointerId:1})
+assertStill(normalGlide)
+console.log('Cambio de velocidad en reposo y con un segundo dedo durante el planeo verificado.')
 
 function tap(frames){
  clear()

@@ -46,7 +46,7 @@ En **Guía de campo → Fotografías de época y postales**, elige una vista de 
 
 ## Controles de vuelo
 
-En el móvil, toca **?** antes de empezar o durante la pausa para consultar los controles de vuelo. Toca la velocidad para abrir la barra de ajuste.
+En el móvil, toca **?** antes de empezar o durante la pausa para consultar los controles de vuelo.
 
 ### Vuelo libre
 
@@ -61,21 +61,21 @@ En el móvil, mantén pulsado el centro de la palanca para planear en línea rec
 | Subir o despegar | Espacio | Mueve la palanca hacia arriba |
 | Bajar o aterrizar | Mayús | Mueve la palanca hacia abajo |
 | Retroceder o desplazarse de lado | S o A / D | — |
-| Mirar alrededor sin avanzar | Arrastra el ratón o usa las flechas | Pon la velocidad a cero y arrastra el dedo |
+| Mirar alrededor sin avanzar | Arrastra el ratón o usa las flechas | Amplía la vista con dos dedos y arrastra el dedo |
 
 ### Velocidad y zoom
 
-La barra regula la velocidad máxima entre 0 y 86 km/h. El indicador junto a la altura muestra la velocidad real.
+En el móvil, toca el botón de la derecha para cambiar de velocidad. Una flecha indica **velocidad normal** (36 km/h) y dos flechas, **velocidad rápida** (72 km/h). Puedes cambiar de velocidad mientras diriges el vuelo con el otro dedo. El indicador junto a la altura muestra la velocidad real.
 
-Para observar un lugar sin moverte, pulsa **0** o lleva la barra al extremo izquierdo. Puedes mirar alrededor con las flechas o arrastrando el ratón o el dedo. Pulsa **0** otra vez o toca «Seguir» para recuperar la velocidad anterior.
+En el ordenador, la barra regula la velocidad máxima entre 0 y 86 km/h. Pulsa **0** o lleva la barra al extremo izquierdo para observar un lugar sin moverte. Pulsa **0** otra vez o haz clic en «Seguir» para recuperar la velocidad anterior.
 
 Cuando estés en reposo, centra la vista en el edificio y usa la rueda del ratón, las teclas **Z** y **X** o las lupas para acercar y alejar la imagen hasta 8×. En una pantalla táctil también puedes separar o juntar dos dedos. Toca el número entre las lupas para volver a 1×. El zoom se restablece al moverte.
 
 | Acción | Teclado | Pantalla táctil |
 | --- | --- | --- |
-| Ajustar la velocidad | Teclas − y + (1 km/h por pulsación) o rueda del ratón en movimiento | Arrastra la barra o toca − y + |
+| Ajustar la velocidad | Teclas − y + (1 km/h por pulsación) o rueda del ratón en movimiento | Toca el botón de las flechas |
 | Acercar o alejar la vista en reposo | Rueda del ratón o Z y X | Separa o junta dos dedos, o toca las lupas |
-| Detenerse y recuperar la velocidad anterior | 0 | Toca la velocidad y pulsa ■ para parar. Toca «Seguir» para reanudar |
+| Detenerse y recuperar la velocidad anterior | 0 | Suelta la palanca y vuelve a pulsarla para avanzar |
 | Pausar el vuelo | Esc o P | Toca el botón de pausa |
 | Reiniciar el vuelo | R | Pausa el vuelo y toca el botón de reinicio |
 

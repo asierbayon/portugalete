@@ -163,7 +163,8 @@ function entries(){
 entries()
 let mode='start', keys={}, finger=null, dx=0,dy=0
 let zoom=1,pinch=null
-let look=null,pace=36,lastPace=pace,lastMode,wheelDelta=0
+const normalPace=36,fastPace=72
+let fast=false,look=null,pace=normalPace,lastPace=pace,lastMode,wheelDelta=0
 let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, viewPitch=0, sound=null,toastTimer
 let swimming=false,perch=null
 const standingHeight=.32
@@ -242,7 +243,6 @@ function placeTitle(){
 }
 function setMode(m){
  placeTitle()
- showThrottle(false)
  mode=m;document.body.dataset.mode=m;clear();document.activeElement?.blur()
  $('#go span').textContent=m==='pause'?'Reanudar el vuelo':'Alzar el vuelo'
  $('#toast').classList.remove('show');if(sound)sound.level(m==='fly'?speed:null)
@@ -289,15 +289,17 @@ $('#faster').onclick=e=>{e.currentTarget.blur();setPace(pace+1)}
 $('#pace').oninput=e=>setPace(e.currentTarget.valueAsNumber,false)
 $('#pace').onchange=e=>setPace(e.currentTarget.valueAsNumber)
 $('#pace').onpointerup=e=>e.currentTarget.blur()
-function showThrottle(open){
- $('.instruments').classList.toggle('open',open)
- $('#adjust').setAttribute('aria-expanded',String(open))
+const speedToggle=$('#speedToggle')
+function toggleSpeed(){
+ fast=!fast
+ speedToggle.setAttribute('aria-pressed',String(fast))
+ speedToggle.blur()
 }
-$('#adjust').onclick=()=>showThrottle(!$('.instruments').classList.contains('open'))
-$('#stop').onclick=()=>{setPace(0);showThrottle(false)}
-addEventListener('pointerdown',e=>{
- if($('.instruments.open')&&!e.target.closest('.throttle,#adjust'))showThrottle(false)
-})
+speedToggle.onclick=toggleSpeed
+// A second thumb gets pointer events but no click while the first steers.
+speedToggle.onpointerup=e=>{
+ if(e.pointerType==='touch'&&!e.isPrimary)toggleSpeed()
+}
 $('#home').onclick=restart
 const loadButton=$('#loadOre')
 function loadOre(){
@@ -578,7 +580,8 @@ function fly(dt){
   grounded=false;swimming=false;perch=null
   wing=.88
  }
- const length=max(1,hypot(forward,side,rise)),step=pace/3.6*dt/length
+ const flightPace=gliding?(fast?fastPace:normalPace):pace
+ const length=max(1,hypot(forward,side,rise)),step=flightPace/3.6*dt/length
  const {x,y,z}=pos
  const X=x+step*(forward*sin(yaw)+side*cos(yaw))
  const Z=z+step*(side*sin(yaw)-forward*cos(yaw))

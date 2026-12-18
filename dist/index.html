@@ -63,23 +63,26 @@
 <div class="instruments">
 <div class="telemetry">
 <button class="glass" id="resume" title="Recuperar la velocidad anterior (0)"><kbd>0</kbd>Seguir</button>
-<div class="readings"><span id="alt">2</span> m <i></i> <span id="speed">0</span> km/h<button id="adjust" aria-label="Ajustar velocidad" aria-controls="throttle" aria-expanded="false"><svg><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div class="readings"><span id="alt">2</span> m <i></i> <span id="speed">0</span> km/h</div>
 </div>
-<div class="glass throttle" id="throttle">
-<button id="stop" aria-label="Detenerse"><svg><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>
+<div class="glass throttle">
 <button id="slower" aria-label="Reducir velocidad" title="Reducir velocidad (−)">−</button>
 <input type="range" id="pace" min="0" max="86" value="36" aria-label="Velocidad de vuelo" aria-valuetext="36 km/h" title="Ajustar velocidad · 0 para detenerse">
 <button id="faster" aria-label="Aumentar velocidad" title="Aumentar velocidad (+)">+</button>
 <label for="pace"><small>Máxima</small><span><b id="target">36</b> km/h</span></label>
 </div></div>
 <canvas id="chart" width="300" height="300" aria-label="Mapa de vuelo con el norte hacia arriba a la derecha y puntos de interés"></canvas>
+<button id="speedToggle" class="glass circle" aria-label="Velocidad rápida" aria-pressed="false">
+<svg aria-hidden="true" viewBox="0 0 32 32" stroke-width="3"><path d="m12 7 9 9-9 9"/><path d="m23 7 9 9-9 9"/></svg>
+</button>
 <div class="pad" id="movePad" aria-hidden="true"><svg><use href="#chevrons"/></svg><div><svg><use href="#wing"/></svg></div></div>
 <div id="stick"><div></div></div></div>
 <dialog id="tips" aria-labelledby="tipsTitle">
 <form method="dialog"><h2 id="tipsTitle">Cómo jugar</h2><button class="circle" aria-label="Cerrar ayuda"><svg><use href="#cross"/></svg></button></form>
 <p>Mantén pulsado el centro de la palanca para planear en línea recta. Suelta el dedo para detenerte.</p>
-<p>Mueve la palanca hacia los lados para girar, hacia arriba para subir o hacia abajo para aterrizar.</p>
-<p>Toca la velocidad para ajustarla. En reposo, separa dos dedos para acercar la vista.</p>
+<p>Mueve la palanca a los lados para girar, arriba para subir y abajo para aterrizar.</p>
+<p>Toca el botón de la derecha para cambiar de velocidad. Una flecha indica velocidad normal y dos, rápida.</p>
+<p>En reposo, separa dos dedos para acercar la vista.</p>
 </dialog>
 <dialog id="journal"><div class="sheethead"><div><div class="kicker">PORTUGALETE &nbsp; / &nbsp; 1900</div><h2>Guía de campo</h2></div>
 <button class="circle" id="close" aria-label="Cerrar la guía de campo"><svg><use href="#cross"/></svg></button></div>

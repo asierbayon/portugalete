@@ -114,7 +114,7 @@ const {advance,floorAt}=runInNewContext(section('const {sin,cos','const skyPhoto
   section('function floorAt','function flyFor')+`
  let keys,time=0,speed=0,stride=0,walkYaw=0,swimming=false,grounded=true,perch=null
  let walkBlend=1,wing=0,pitch=0,bank=0,viewPitch=0
- const standingHeight=.32,pace=36,zoom=1,dx=0,dy=0
+ const standingHeight=.32,pace=36,zoom=1,finger=null,dx=0,dy=0
  let yaw=atan2(target[0]-origin[0],origin[1]-target[1])
  ;({advance(input,n){
    keys=input
