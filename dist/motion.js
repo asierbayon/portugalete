@@ -83,3 +83,19 @@ export function movingObstacle(register,width,length){
     }else if(typeof move==='function')move(x,z,top,yaw)
   }
 }
+
+// Articulate a contiguous run of triangles in a coloured, non-indexed mesh.
+// Always start from the rest pose so repeated frames cannot accumulate drift.
+export function hinge(positions,start,pivot,axis){
+  const rest=new Float32Array(positions.slice(start))
+  const center=new T.Vector3(...pivot),direction=new T.Vector3(...axis).normalize()
+  const rotation=new T.Quaternion(),v=new T.Vector3()
+  return (attribute,angle)=>{
+    rotation.setFromAxisAngle(direction,angle)
+    for(let k=0;k<rest.length;k+=3){
+      v.fromArray(rest,k).sub(center).applyQuaternion(rotation).add(center)
+      v.toArray(attribute.array,start+k)
+    }
+    attribute.needsUpdate=true
+  }
+}

@@ -1,3 +1,5 @@
+import {vessel} from './vessels.js'
+import {hinge,onFrame} from './motion.js'
 import * as T from './three.js'
 
 // A small Cantabrian working boat. All its fittings share a single shaded mesh.
@@ -29,7 +31,7 @@ export function fishing(scene,ground,obstacle){
  const vec=(a)=>new T.Vector3(...a),c=new T.Color()
  const at=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u)
  function boat(x,z,yaw,s,hull,hero,load){
-   const p=[],uv=[],rgb=[]
+   const p=[],uv=[],rgb=[],crew=[]
    function face(col,a,b,d,e,U=0,V=0,u=1,v=1){
      c.set(col)
      function pt(k,i,j){p.push(...k);rgb.push(c.r,c.g,c.b);uv.push(i,j)}
@@ -100,9 +102,12 @@ export function fishing(scene,ground,obstacle){
      line(dark,[a*1.23,1.1,.08],peak,.018,.011)
      line(rope,[a*.97,1.1,2.7],[0,5.7,mz],.013,.013)
      line(dark,[0,sheer(a)+.17,a*4.87],peak,.017,.013)
+     const oar=p.length
      line(wood,[a*.75,1.22,-1.43],[a*1.63,1.05,.17],.041)
      line(wood,[a*1.63,1.05,.17],[a*2.77,.19,2.52],.048,.033)
      line(bronze,[a*2.77,.19,2.52],[a*3.23,-.14,3.32],.079,.11,5,true)
+     const dip=hinge(p,oar,[a*1.63,1.05,.17],[1,-.68,-.52*a])
+     crew.push((position,t)=>dip(position,.113*sin(1.87*t+z-.91)))
      for(let u of [-.047,.047])line(oak,[a*1.28,.99,u],[a*1.28,1.24,u],.028)
    }
    const A=[-.18,1.53,-2.26],B=[-.18,2.48,3.69]
@@ -128,6 +133,7 @@ export function fishing(scene,ground,obstacle){
        limb(blue,knee,foot,.108,.072)
        ball(dark,foot,.085,.077,.165)
      }
+     const waist=p.length
      limb(coat,[0,h-.035,0],[0,h+.53,.105],.216,.245)
      limb(sienna,[0,h+.06,.03],[0,h+.117,.04],.222,.221)
      ball(coat,[0,h+.509,.111],.29,.113,.217)
@@ -144,6 +150,11 @@ export function fishing(scene,ground,obstacle){
      ball(skin,[0,h+.745,.278],.041,.05,.055)
      ball(hat,[0,h+.854,.178],.176,.07,.178)
      ball(hat,[0,h+.891,.177],.137,.054,.133)
+     const bend=hinge(p,waist,pt(0,h,0),[cos(yaw),0,-sin(yaw)])
+     crew.push((position,t)=>{
+       const q=t*(seated?1.42:1.87)+X+Z+z
+       bend(position,.07+(seated?.112:.23)*sin(q)+.036*sin(q*2))
+     })
    }
    fisher(.44,.38,-2.49,2.39,load?0xf3d09e:0xd59a39,blue,false)
    if(hero||load)fisher(.34,.51,2.17,.24,blue,0x852e1c,true)
@@ -185,8 +196,18 @@ export function fishing(scene,ground,obstacle){
    mesh.rotation.y=yaw;mesh.position.set(x,0,z);mesh.scale.setScalar(s)
    mesh.castShadow=mesh.receiveShadow=true;mesh.name='Arrantzaleak'
    scene.add(mesh)
-   obstacle(x,z,(2.3+6*abs(sin(yaw)))*s,(2.3+6*abs(cos(yaw)))*s,1.73*s)
-   obstacle(x+mz*sin(yaw)*s,z+mz*cos(yaw)*s,.5,.5,6.94*s)
+   const ship=vessel(mesh,obstacle,2.56*s,9.7*s,2.28*s)
+   ship.mast(mz,.5,.5,6.94)
+   const {position}=geo.attributes
+   position.setUsage(T.DynamicDrawUsage)
+   onFrame(scene,t=>{
+     const q=t*1.66+x+z
+     const drift=2.24*sin(.23*t+z)+.17*sin(q)
+     mesh.position.set(x+drift*sin(yaw),.105*sin(q),z+drift*cos(yaw))
+     mesh.rotation.set(.027*sin(q*.81),yaw+.129*sin(.37*t+z),.058*cos(q),'YXZ')
+     for(const work of crew)work(position,t)
+     ship.sync()
+   })
  }
  boat(-49.8,-165,.88,1.09,teal,true,false)
  boat(-71,-136,.18,.99,0x883b24,false,true)

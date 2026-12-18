@@ -1,3 +1,5 @@
+import {circuit,vessel} from './vessels.js'
+import {movable} from './motion.js'
 import {smoke} from './smoke.js'
 import {bathers} from './bathers.js'
 import * as T from './three.js'
@@ -11,6 +13,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
   let positions=[],colors=[],world=new T.Matrix4()
   const cache=new Map(), color=new T.Color(),point=new T.Vector3(),matrix=new T.Matrix4()
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true})
+  const fleet=[]
   function commit(){
     if(!positions.length)return
     const g=new T.BufferGeometry()
@@ -19,6 +22,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     g.computeVertexNormals(); g.computeBoundingSphere()
     const obj=new T.Mesh(g,mat);obj.castShadow=true;obj.receiveShadow=true;obj.name='El Abra • harbour'
     scene.add(obj);positions=[];colors=[]
+    return obj
   }
   function origin(x=0,y=0,z=0,yaw=0,s=1){
     world.makeRotationY(yaw).scale(new T.Vector3(s,s,s)).setPosition(x,y,z)
@@ -72,10 +76,10 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     }
   }
   const sources=[...chimneys]
-  function steam(x,z,yaw,scale){
-    origin(x,0,z,yaw,scale)
-    const mouth=new T.Vector3(0,12.46,1).applyMatrix4(world)
-    sources.push({...mouth,scale,ship:true})
+  function steam(route,scale){
+    origin()
+    const funnel={scale,ship:true,phase:route[0]*.73+route[1]*.39}
+    sources.push(funnel)
     hull(46,8.6,3.4,navy,wood,true)
     box(ivory,0,4.55,1,6.5,2.45,15);box(teak,0,5.84,1,7.75,.24,16)
     box(ivory,0,6.87,-3.65,5.65,1.95,4.35);box(white,0,7.94,-3.65,6.45,.22,5.15)
@@ -125,17 +129,22 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
       cyl(iron,0,h-3,f,.84,.61)
     }
     rod(iron,.032,0,17,-13.5,0,14.5,14.5)
-    obstacle(x,z,13*scale,45*scale,8*scale)
-    obstacle(x,z,4*scale,5*scale,13*scale)
-    for(let f of [-13.5,14.5])obstacle(x+Math.sin(yaw)*f*scale,z+Math.cos(yaw)*f*scale,2.5*scale,3*scale,18*scale)
-    commit()
+    const mesh=commit(),navigate=circuit(route)
+    mesh.name='El Abra • vapor'
+    mesh.scale.setScalar(scale)
+    const ship=vessel(mesh,obstacle,13*scale,46*scale,8*scale)
+    ship.mast(1,4*scale,5*scale,13)
+    ship.mast(-13.5,2.5*scale,3*scale,18)
+    ship.mast(14.5,2.5*scale,3*scale,15.5)
+    ship.attach(12.46,1,(x,z,y)=>{funnel.x=x;funnel.z=z;funnel.y=y})
+    fleet.push(t=>{navigate(mesh,t);ship.sync()})
   }
-  steam(26,-112,-.124,1)
-  steam(-48,232,Math.PI-.08,.78)
-  steam(43,-420,Math.PI-.32,1.25)
+  steam([2,-210,-78,24,3.4,10],1)
+  steam([-3,114,358,25,3.1,144],.78)
+  steam([81,-616,-466,38,4.2,68],1.25)
 
-  function sail(x,z,heading,s,i){
-    origin(x,0,z,heading,s)
+  function sail(route,s,i){
+    origin()
     const body=[sea,red,navy,blue,wood,ivory][i%6],cloth=[ivory,0xe7ba86,0xb85c37,white][i%4]
     hull(12,3.38,1.3,body,wood)
     cyl(teak,0,7,-1.65,.102,12)
@@ -157,16 +166,25 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     }
     sheet(cloth,[.08,2.5,-1.5],[.08,12.38,-1.5],[.95,2.5,4.7])
     sheet(ivory,[0,2.68,-6.92],[0,11.68,-2.06],[.48,3.03,-2])
-    obstacle(x,z,3.25*s,10*s,2.1*s)
-    obstacle(x-Math.sin(heading)*1.65*s,z-Math.cos(heading)*1.65*s,3*s,5*s,12*s)
+    const mesh=commit(),navigate=circuit(route)
+    mesh.name='El Abra • velero'
+    mesh.scale.setScalar(s)
+    const boat=vessel(mesh,obstacle,3.38*s,12*s,2.1*s)
+    boat.mast(-1.65,3*s,5*s,13)
+    fleet.push(t=>{navigate(mesh,t);boat.sync()})
   }
-  ;[[-56,-107,-.15,.79],[-34,-252,.34,1.15],[69,-236,2.73,.92],[30,-322,-.75,.76],
-    [-50,-380,2.7,.8],[142,-454,.74,1],[-156,-572,2.4,.96],[-31,-539,.33,1.26],
-    [-59,96,3.39,.84],[46,156,.25,1.19],[62,194,-.24,.72],[-49,294,-.12,.95],
-    [32,346,3.54,1.13],[60,320,-.3,.86],[-61,397,2.92,.83]].forEach((a,i)=>{
-        sail(...a,i);if(i%4===3)commit()
-    })
-  commit()
+  // Keep the entrance to the beach, the pier and the moorings clear.
+  const courses=[
+    [-55,-113,-79,8,1.32,19,.79],[-33,-308,-262,13,2.1,33,1.15],
+    [57,-254,-181,11,1.84,65,.92],[24,-351,-286,16,1.53,29,.76],
+    [-50,-438,-366,12,1.87,83,.8],[82,-387,-352,12,1.43,21,1],
+    [-141,-621,-538,15,2.05,84,.96],[-26,-637,-505,21,2.16,16,1.26],
+    [-53,108,147,8,1.32,11,.84],[46,155,206,10,1.61,8,1.19],
+    [52,255,284,9,1.85,45,.72],[-51,283,333,9,1.68,41,.95],
+    [35,422,477,17,1.77,12,1.13],[50,332,378,10,1.49,31,.86],
+    [-49,410,464,11,1.72,48,.83]
+  ]
+  courses.forEach((route,i)=>sail(route,route[6],i))
   for(let sign of [-1,1]){
     for(let i=0;i<21;i++){
       let z=58+i*17.8+Math.cos(i*8)*5
@@ -174,11 +192,22 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
       cyl(coal,0,.31,0,.23,.62,7);cyl(iron,0,.68,0,.31,.16,7)
       if(i%4===0)continue
       let x=sign*(72+Math.sin(12.3*i)*2)
-      origin(x,0,z,.25*Math.sin(i*4.7),.86+.14*Math.cos(i))
+      commit()
+      origin()
       hull(5.43,1.64,.71,[sea,blue,wood,red,ivory][i%5],teak)
       for(let f of [-1,0,1])box(wood,0,.83,f,1.49,.14,.29)
       rod(wood,.047,-.7,.9,-2,.5,.9,1.83)
-      origin();rod(iron,.032,x,.83,z-2,sign*79.16,3.45,z)
+      const skiff=movable(commit()),s=.86+.14*Math.cos(i)
+      skiff.name='El Abra • bote'
+      skiff.scale.setScalar(s)
+      // Swing about the bow eye, keeping the other end of the line on land.
+      const eye=new T.Vector3(0,.83,-2),anchor=new T.Vector3(x,.83*s,z-2*s)
+      rod(iron,.032,anchor.x,anchor.y,anchor.z,sign*79.16,3.45,z)
+      fleet.push(t=>{
+        const q=t*1.72+z*.43
+        skiff.rotation.set(.043*Math.sin(q),.25*Math.sin(i*4.7)+.118*Math.sin(q*.4),.072*Math.cos(q*.85),'YXZ')
+        skiff.position.copy(eye).multiplyScalar(-s).applyQuaternion(skiff.quaternion).add(anchor)
+      })
     }
     commit()
   }
@@ -371,8 +400,11 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
   commit()
   const drift=smoke(scene,sources)
   const swim=bathers(scene,ground)
-  return function animateHarbour(t){
+  function animateHarbour(t){
+    for(const move of fleet)move(t)
     swim(t)
     drift(t)
   }
+  animateHarbour(0)
+  return animateHarbour
 }
