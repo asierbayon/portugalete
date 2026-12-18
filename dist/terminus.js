@@ -183,6 +183,55 @@ export function terminus(scene,obstacle,chimneys=[]){
        for(let j=-1;j<=1;j++)face(paint,0,8.26+j*.17,.33,.76-.1*Math.abs(j),.08,.08)
      }
    }
+
+   // Enamel signs on the two gables share one painted surface.
+   if(typeof document!=='undefined'){
+     const board=document.createElement('canvas')
+     board.width=512;board.height=128
+     const ctx=board.getContext('2d')
+     ctx.fillStyle='#21423f';ctx.fillRect(0,0,512,128)
+     ctx.fillStyle=ctx.strokeStyle='#ffe5ae'
+     ctx.lineWidth=5;ctx.strokeRect(9,9,494,110)
+     ctx.textAlign='center';ctx.font='bold 82px Georgia, serif'
+     ctx.fillText('MERCANCÍAS',256,94,455)
+     const map=new T.CanvasTexture(board)
+     map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+     const signs=new T.InstancedMesh(new T.PlaneGeometry(3.56,.63),new T.MeshLambertMaterial({map}),2)
+     for(const [i,s] of [[0,1],[1,-1]]){
+       b(iron,X,7.25,z+s*31.34,3.64,.7,.16)
+       signs.setMatrixAt(i,new T.Matrix4().makeRotationY(i*PI).setPosition(X,7.25,z+s*31.43))
+     }
+     signs.name='Estación • mercancías'
+     scene.add(signs)
+   }
+
+   // Leave each door clear. Stow cases beneath the windows and casks
+   // alongside the jambs, within the narrow strip behind the platform edge.
+   function crate(x,y,v,a){
+     const c=cos(a),s=sin(a)
+     b(0xbb8650,x,y+.36,v,.93,.72,.67,a)
+     for(const j of [-1,1]){
+       b(oak,x+j*.34*c,y+.37,v-j*.34*s,.086,.74,.71,a)
+       b(0xe0b577,x,y+.36+j*.29,v,.97,.083,.72,a)
+     }
+   }
+   function cask(x,v){
+     add(disk,wood,x,4.18,v,.65,.91,.65)
+     for(const h of [3.81,4.12,4.53])add(disk,iron,x,h,v,.68,.064,.68)
+     add(disk,0xc49763,x,4.64,v,.58,.027,.58)
+   }
+   for(const s of [-1,1]){
+     const end=z+s*31.76
+     crate(X-2.75,3.725,end,.08*s)
+     crate(X-2.69,4.465,end,-.18*s)
+     cask(X+2.45,end);cask(X+3.2,end+.13*s)
+     obstacle(X,end,7.32,1.2,5.21)
+     const x=X+s*4.76
+     for(const v of [z-5.5*bay,z+2.5*bay]){
+       crate(x,3.725,v,PI/2+.05)
+       cask(x,v+.96)
+     }
+   }
  }
  goodsShed()
  railway(scene,b,obstacle)
