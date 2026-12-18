@@ -776,7 +776,7 @@ export function town(scene,ground,obstacle){
       map:b.map,vertexColors:true,envMap:env,specularMap:specular,
       specular:0x8b9698,shininess:48,reflectivity:.26,combine:THREE.MixOperation
    }):new THREE.MeshLambertMaterial({map:b.map,vertexColors:true,side:b===ornament?THREE.DoubleSide:THREE.FrontSide});
-   const mesh=new THREE.Mesh(geo,material);mesh.castShadow=b.shadow;mesh.receiveShadow=true;scene.add(mesh)
+   const mesh=new THREE.Mesh(geo,material);if(b===paving)mesh.name="Town paving";mesh.castShadow=b.shadow;mesh.receiveShadow=true;scene.add(mesh)
  }
  const temp=new THREE.Object3D();
  function instances(geo,list,tree){

@@ -1,0 +1,67 @@
+// Node geometry regression. Stub only the canvas used to paint materials.
+import assert from 'node:assert/strict'
+import {Scene} from '../dist/three.js'
+import {ground,terrain} from '../dist/terrain.js'
+import {town} from '../dist/town.js'
+const gradient=()=>({addColorStop(){}})
+const brush=new Proxy({
+  createLinearGradient:gradient,createRadialGradient:gradient,
+  createImageData:()=>({data:new Uint8ClampedArray(0)}),
+  getImageData:()=>({data:new Uint8ClampedArray(0)})
+},{get:(g,key)=>g[key]??(()=>{})})
+globalThis.document={createElement:()=>({getContext:()=>brush})}
+const scene=new Scene()
+terrain(scene)
+town(scene,ground,()=>{})
+const mesh=scene.getObjectByName('Town paving')
+assert.ok(mesh)
+const pos=mesh.geometry.attributes.position.array
+const triangles=[]
+let below=0,bad=0,area=0
+for(let i=0;i<pos.length;i+=9){
+  const a=Array.from(pos.subarray(i,i+9))
+  if(!a.every(Number.isFinite))throw Error("NaN")
+  let [x,y,z,u,v,w,r,s,t]=a
+  let d=((w-z)*(r-x)-(u-x)*(t-z))/2
+  area+=d
+  if(d<=0)bad++
+  if((y+v+s)/3<=ground((x+u+r)/3,(z+w+t)/3))below++
+  triangles.push({a:[[x,z],[u,w],[r,t]],lo:Math.min(x,u,r),hi:Math.max(x,u,r),min:Math.min(z,w,t),max:Math.max(z,w,t)})
+}
+triangles.sort((a,b)=>a.lo-b.lo)
+let overlaps=0,maxOverlap=0,total=0,location
+for(let i=0;i<triangles.length;i++){
+  const A=triangles[i]
+  for(let j=i+1;j<triangles.length;j++){
+    const B=triangles[j]
+    if(B.lo>=A.hi)break
+    if(B.max<=A.min||B.min>=A.max)continue
+    let face=A.a
+    for(let k=0;k<3;k++){
+      const [x,z]=B.a[k], [u,w]=B.a[(k+1)%3], piece=[]
+      const dist=([a,b])=>(w-z)*(a-x)-(u-x)*(b-z)
+      for(let m=0;m<face.length;m++){
+        const p=face[m],q=face[(m+1)%face.length],d=dist(p),e=dist(q)
+        if(d>=0)piece.push(p)
+        if(d*e<0){const t=d/(d-e);piece.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}
+      }
+      face=piece
+      if(face.length<3)break
+    }
+    if(face.length>=3){
+      let d=0
+      for(let k=0;k<face.length;k++){
+        const [x,z]=face[k],[u,w]=face[(k+1)%face.length];d+=(z*u-w*x)/2
+      }
+      if(d>.0001){
+        overlaps++;total+=d
+        if(d>maxOverlap){maxOverlap=d;location=face[0]}
+      }
+    }
+  }
+}
+console.log({triangles:triangles.length,overlaps,total,maxOverlap,location,below,bad,area})
+assert.ok(triangles.length>0 && Number.isFinite(area))
+assert.equal(bad,0,'reversed or degenerate faces')
+assert.equal(below,0,'paving centres under the terrain')
+assert.equal(overlaps,0,'paving overlaps larger than one square centimetre')
