@@ -5,7 +5,8 @@ import {pedestrians} from './pedestrians.js'
 import {murrieta,mayor,virgen,climb} from './santurce-streets.js'
 import {mole} from './santurce-quay.js'
 import {ridgeTrails} from './serantes-plan.js'
-import {album,keepsakes} from './album.js'
+import {album,keepsakes,photoFor} from './album.js'
+import {townAt} from './santurce-plan.js'
 import {neighbours} from './neighbours.js'
 import {lamps} from './lamps.js'
 import {soundscape} from './sound.js'
@@ -121,7 +122,7 @@ const points=[
   'Un paseo por el Santurce de fines del siglo XIX','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','murrieta'],
  ['Las sardineras',-639,-1226,12,'Las lanchas desembarcaban la pesca junto a la rampa del puerto. Fíjate en el rodete de tela sobre el que las sardineras apoyan la cesta. Tras la venta, sigue los paños de red tendidos en el muro del muelle.',[-627,5.1,-1210,-.645,-.245],
   'Cesta de sardinera · Museotik, Gobierno Vasco','https://museotik.euskadi.eus/titulo-cesta-de-sardinera/objeto-cesta/museotik-ca-177767/webmus00-contenedor/es/','sardineras'],
- ['Palacio de Casa Torre',-711.65,-1380,22,'Sube la escalinata entre los leones. La figura de piedra está en el centro del jardín, frente a la puerta. Sobre la esquina que da a la calle Mayor asoma el escudo de los Hormaza.',[-693.55,10.8,-1336,-.398,-.158],
+ ['Palacio de Casa Torre',-711.65,-1380,22,'La fachada mira al sureste. Sube entre los dos leones y sigue el paseo que rodea la estatua hasta la puerta central. Sobre la esquina que da a la calle Mayor asoma el escudo de los Hormaza.',[-693.55,10.8,-1336,-.398,-.158],
   'Planta y fachada sureste del palacio · Gobierno Vasco (PDF)','https://www.euskadi.eus/bopv2/datos/2011/11/1105332a.pdf#page=4','casa-torre'],
  ['Los jardines de la calle Mayor',-690,-1465,21,'El palacio de los marqueses de Santurce se abre hacia la calle. Detrás crece el bosque sobre los acantilados. Al otro lado de la carretera se ven los tejados de La Portalada.',[-746,31,-1448,1.276,-.28],
   'El camino de San Jorge a Mamariga','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','calle-mayor'],
@@ -150,10 +151,14 @@ const points=[
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
+function photoButton(id){
+ const photo=photoFor(id)
+ return photo?'<button class="compare" data-photo="'+id+'" aria-haspopup="dialog">Comparar con la foto · '+photo+'</button>':''
+}
 function entries(){
  $('#count').textContent=found.size+'/'+points.length
  $('#progress').textContent=found.size===points.length?'Ya has visitado todos los lugares. Elige uno para volver a volar desde allí.':'Has visitado '+found.size+' de '+points.length+' lugares. Vuela cerca de cada uno para marcarlo en la guía o elige dónde empezar el vuelo.'
- $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visitado':'Sin visitar')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Volar desde aquí</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a></section>').join('')
+ $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visitado':'Sin visitar')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Volar desde aquí</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a>'+photoButton(i)+'</section>').join('')
 }
 entries()
 let mode='start', keys={}, finger=null, dx=0,dy=0
@@ -233,7 +238,7 @@ function clear(){
 }
 const title=$('header h1')
 function placeTitle(){
- const name=pos.z< -710&&pos.x< -224?'Santurce':'Portugalete'
+ const name=townAt(pos.x,pos.z)
  if(title.textContent!==name)title.textContent=name
 }
 function setMode(m){
@@ -325,12 +330,20 @@ const tips=$('#tips')
 $('#help').onclick=()=>tips.showModal()
 tips.onclick=e=>{if(e.target===tips)tips.close()}
 $('#pauseBtn').onclick=()=>setMode('pause')
-$('#guide').onclick=()=>{clear();journal.showModal();sound?.level(null)}
+$('#guide').onclick=()=>{
+ clear()
+ const current=mode==='start'&&$('#placeName').textContent&&destination
+ const id=current?points.indexOf(current):points.findIndex(([,x,z,r],i)=>photoFor(i)&&hypot(pos.x-x,pos.z-z)<r)
+ $('#nearPhoto').innerHTML=photoButton(id)
+ journal.showModal();sound?.level(null)
+}
 $('#close').onclick=()=>journal.close()
 journal.onclose=()=>{document.activeElement?.blur();last=performance.now();clear()}
 journal.addEventListener('click',e=>{
  if(e.clientX<journal.getBoundingClientRect().left)journal.close()
- let b=e.target.closest('.visit');if(!b)return
+ const photo=e.target.closest('.compare')
+ if(photo){openPhoto(+photo.dataset.photo);return}
+ const b=e.target.closest('.visit');if(!b)return
  journal.close();spawn(points[+b.dataset.id][5]);setMode('fly')
 })
 addEventListener('keydown',e=>{
@@ -714,6 +727,15 @@ function chart(){
   ctx.fillStyle=found.has(i)?'#2d6964':'#e69a3a';ctx.strokeStyle='#fff6d9';ctx.lineWidth=3
   ctx.beginPath();ctx.arc(a,b,8,0,2*Math.PI);ctx.fill();ctx.stroke()
  })
+ // Map right follows the bridge (bearing 55.5° in tools/relief.py).
+ // North is 34.5° clockwise from screen up. The map never yaws with us.
+ ctx.save();ctx.translate(209,64)
+ ctx.fillStyle='#12383a';ctx.strokeStyle='#fff6d9';ctx.lineWidth=2
+ ctx.beginPath();ctx.arc(0,0,20,0,2*Math.PI);ctx.fill();ctx.stroke()
+ ctx.font='bold 26px Sans, sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff6d9';ctx.fillText('N',0,9)
+ ctx.rotate((90-55.5)*Math.PI/180)
+ ctx.beginPath();ctx.moveTo(0,-39);ctx.lineTo(9,-21);ctx.lineTo(-9,-21);ctx.closePath()
+ ctx.fillStyle='#ffa855';ctx.fill();ctx.stroke();ctx.restore()
  ctx.save();ctx.translate(150,150);ctx.rotate(yaw);ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(13,14);ctx.lineTo(0,8);ctx.lineTo(-13,14);ctx.closePath();ctx.strokeStyle='#163842';ctx.lineWidth=4;ctx.fillStyle='white';ctx.stroke();ctx.fill();ctx.restore()
 }
 function discover(){
@@ -744,14 +766,14 @@ function render(t,flying){
 }
 // Read the canvas synchronously after rendering. WebGL may discard its
 // back buffer on return to the browser. Keep the player's flight unchanged.
-album(points,angle=>{
+const openPhoto=album(points,pos,angle=>{
  const before=camera.clone(),visible=gull.model.visible
  const image=document.createElement('canvas')
  try{
   if(angle){
-   const [x,y,z,a,p,fov]=angle
+   const [x,y,z,a,p,fov,aspect=1.6]=angle
    camera.position.set(x,y,z);camera.rotation.set(p,-a,0,'YXZ')
-   camera.aspect=1.6;camera.zoom=1;camera.fov=fov;camera.updateProjectionMatrix()
+   camera.aspect=aspect;camera.zoom=1;camera.fov=fov;camera.updateProjectionMatrix()
   }
   gull.model.visible=false
   camera.updateMatrixWorld()

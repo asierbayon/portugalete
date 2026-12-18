@@ -72,7 +72,7 @@
 <button id="faster" aria-label="Aumentar velocidad" title="Aumentar velocidad (+)">+</button>
 <label for="pace"><small>Máxima</small><span><b id="target">36</b> km/h</span></label>
 </div></div>
-<canvas id="chart" width="300" height="300" aria-label="Mapa de vuelo con puntos de interés"></canvas>
+<canvas id="chart" width="300" height="300" aria-label="Mapa de vuelo con el norte hacia arriba a la derecha y puntos de interés"></canvas>
 <button id="flap" class="glass circle" aria-label="Aletear para avanzar"><svg><use href="#wing"/></svg></button>
 <div class="pad" id="movePad" aria-hidden="true"><svg><use href="#chevrons"/></svg><div></div></div>
 <div id="stick"><div></div></div></div>
@@ -85,6 +85,7 @@
 <dialog id="journal"><div class="sheethead"><div><div class="kicker">PORTUGALETE &nbsp; / &nbsp; 1900</div><h2>Guía de campo</h2></div>
 <button class="circle" id="close" aria-label="Cerrar la guía de campo"><svg><use href="#cross"/></svg></button></div>
 <div class="pages"><p id="progress"></p><button id="openAlbum" aria-haspopup="dialog">Fotografías de época y postales <span>↗</span></button>
+<div id="nearPhoto"></div>
 <details id="hunt"><summary id="objects">Hallazgos</summary><p>Acércate a ras de suelo para descubrir cinco detalles. Las piezas pequeñas son recreaciones.</p><ol id="clues"></ol></details>
 <div id="entries"></div>
 <details><summary>Notas históricas y fuentes</summary>
@@ -97,7 +98,7 @@
 <a target="_blank" rel="noopener" href="https://polyhaven.com/a/evening_road_01_puresky">Fotografía del cielo · Evening Road 01, Poly Haven</a><a target="_blank" rel="noopener" href="https://registry.opendata.aws/copernicus-dem/">Datos de elevación de Copernicus · GLO-30</a>
 <p>Relieve elaborado con datos de Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, facilitados por la Unión Europea y la ESA en el marco del programa COPERNICUS. Todos los derechos reservados.</p></details></div></dialog>
 <dialog id="album" aria-labelledby="albumTitle">
-<form method="dialog" class="sheethead"><h2 id="albumTitle">Álbum de la villa</h2><button class="circle" aria-label="Volver a la guía"><svg><use href="#cross"/></svg></button></form>
+<form method="dialog" class="sheethead"><h2 id="albumTitle">Álbum de la ría</h2><button class="circle" aria-label="Volver a la guía"><svg><use href="#cross"/></svg></button></form>
 <div class="albumBody">
 <label for="plate">Vista</label>
 <select id="plate"><option value="-1">Mi encuadre actual</option></select>

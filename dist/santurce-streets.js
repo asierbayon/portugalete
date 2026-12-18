@@ -137,6 +137,9 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   // approach to the steps level and connect it to the street on the east.
   const forecourt=[torrePoint(-13,30.5),torrePoint(-13,46),torrePoint(11,46),torrePoint(15.5,30.5)]
   tile(patch(forecourt,quay),...forecourt,0xe2d0b4,0,0,4,7)
+  // The eastern fence recedes from the road on the way down to the steps.
+  const walk=[torrePoint(12.52,10.8),torrePoint(7.55,30.5),torrePoint(15.5,30.5),torrePoint(15.5,10.8)]
+  tile(patch(walk,quay),...walk,0xdcd0b8,0,0,5,1.39)
   track([[-689,-1331],torrePoint(0,43.5)],5.65)
   track([torrePoint(17,-17),[-732,-1391],[-771,-1377],[-791,-1386]],3.8)
   track([[-728,-1462],[-715,-1465],[-698.65,-1465]],3.2)

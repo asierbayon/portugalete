@@ -7,7 +7,7 @@ import {walkway} from './walkway.js'
 const {PI,cos,sin}=Math
 
 export function casaTorre(kit){
-  const {scene,place,offset,add,b,H,S,cylinder,inlay,glass,finish,cutStone}=kit
+  const {scene,place,offset,add,b,H,S,cylinder,inlay,glass,finish,cutStone,obstacle}=kit
   const {ashlar,building,panel,railing,balcony,pier,fence,plant,grove}=gardens(kit)
   const {block,perch}=building(torre)
   const ochre=0xe2c492,carved=0xc8a56f,red=0x95523c,shutter=0x354943
@@ -46,6 +46,14 @@ export function casaTorre(kit){
       }
       panel(u,6.46,side,1.49,2.93,carved)
       if(face===0||face===2)balcony(u,4.93,side,2.44,!u?1.09:.59)
+      if(!u&&!face){
+        for(const s of [-1,1]){
+          b(s*.79,6.51,side+.19,.105,3.04,.18,pale)
+          b(s*.65,8.04,side+.18,.53,.134,.21,pale)
+          b(s*.35,8.16,side+.18,.139,.37,.21,pale)
+        }
+        b(0,8.34,side+.18,.81,.14,.21,pale)
+      }
       const top=!u&&!face
       panel(u,top?10.52:10.68,side,1.18,top?2.16:1.39,carved)
       if(top)balcony(u,9.43,side,1.81,.35)
@@ -119,18 +127,32 @@ export function casaTorre(kit){
   function slab(surface,u,U,v,V,h=0){
     surface.quad(point(u,v,h),point(u,V,h),point(U,V,h),point(U,v,h))
   }
-  slab(lawn,-12.7,12.7,10.8,30.6,-.077)
+  // In the view from Calle Mayor the wall tapers towards the stairs.
+  // Keep its coping, rail, walkable lawn and collision on the same line.
+  const edge=v=>12.59-.25*(v-10.8)
+  lawn.quad(point(-12.59,10.8,-.077),point(-12.59,30.6,-.077),
+    point(edge(30.6),30.6,-.077),point(edge(10.8),10.8,-.077))
   slab(court,-9.2,9.2,10.8,14.21)
   slab(court,-3.1,3.1,28.4,30.6)
   for(const s of [-1,1]){
-    ashlar(s*12.59,-.62,20.7,.33,1.66,20.07)
-    ashlar(s*7.91,-.62,30.47,9.62,1.66,.38)
-    railing(s*7.91,.23,30.47,9.45)
-    for(let k=0;k<5;k++){
-      const v=12.58+3.92*k
-      railing(s*12.59,.21,v,3.91,PI/2)
-      b(s*12.59,.77,v+1.96,.35,1.46,.41,pale)
+    const end=s<0?-12.59:edge(30.6),start=s*12.59
+    const yaw=Math.atan2(end-start,19.8),length=Math.hypot(end-start,19.8)
+    const width=Math.abs(end)-3.1,front=(end+3.1*s)/2
+    ashlar(front,-.62,30.47,width,1.66,.38)
+    railing(front,.23,30.47,width)
+    block(front,30.47,width,.4,1.16)
+    offset(start,0,10.8,yaw)
+    ashlar(0,-.62,length/2,.34,1.66,length+.18)
+    b(0,.24,length/2,.48,.12,length+.21,pale)
+    obstacle(...at((start+end)/2,20.7),.35,length,torre.y+1.57,torre.a+yaw)
+    for(let k=1;k<=5;k++){
+      const v=length*k/5
+      railing(0,.26,v-length/10,length/5,PI/2)
+      ashlar(0,.83,v,.49,1.48,.5)
+      b(0,1.57,v,.64,.15,.65,pale)
+      b(0,1.69,v,.54,.12,.55,stone)
     }
+    offset(0,0,0)
     // Two gravel paths curve round the long central flower bed.
     let prev
     for(let j=0;j<=26;j++){
@@ -147,22 +169,34 @@ export function casaTorre(kit){
         add(S,s*(q-.43),.097,v,.89,.57,1.04,0x44603a)
         add(ball,s*(q-.47),.36,v,.41,.24,.36,j%3?0xf2e6c5:0xde6547)
       }
-      if(j%2===0)add(S,s*(q+3.93),.39,v,1.52,.99,1.93,0x4a6e40)
+      if(j%2===0){
+        const h=.76+.18*cos(j*1.42)
+        add(S,s*(q+3.93),h*.5,v,1.52,h+.31,1.93,0x4a6e40)
+        if(s>0)add(S,edge(v)-1.33,h,v,2.46,1.38+h,2.73,0x415d33)
+      }
     }
     // Stone plinths flank the stair.
     ashlar(s*3.62,-.32,32.28,1.07,2.34,3.71)
     b(s*3.62,.89,32.28,1.24,.18,3.89,pale)
     block(s*3.62,32.28,1.07,3.71,1.89)
-    block(s*7.91,30.47,9.61,.4,1.16)
-    block(s*12.59,20.7,.33,19.87,1.31)
   }
-  // A thin, recessed backing closes the gaps behind the masonry.
-  b(0,-.88,20.67,25.26,1.54,19.82,stone)
+  // Concentric bands of bedding plants within the oval border. Leave the
+  // base of the figure and a clear view from both paths.
+  for(let k=0;k<3;k++)for(let j=0;j<32;j++){
+    const a=PI*j/16,u=(2.54-.83*k)*sin(a),v=21.32+(5.28-k*1.41)*cos(a)
+    if(v<18.36&&Math.abs(u)<1.1)continue
+    const h=.27+.119*k+.054*sin(j*7)
+    add(S,u,h-.24,v,1.44,.88,1.83,k===1?0x749340:0x4c7039,a)
+    if(k!==1||j%2===0)add(ball,u,h+.14,v,.28,.24,.27,
+      k===1?0xf9df99:j%3?0xc45844:0xffebd5)
+  }
+  for(let k=-2;k<=2;k++)add(S,0,.25,21.67+k,1.72,.99,1.82,0x667f39)
   for(let k=0;k<9;k++){
     const v=30.6+k*.38,h=-.15*(k+1)
     slab(court,-3.1,3.1,v,v+.38,h)
     ashlar(0,h-.58,v+.19,6.21,1.13,.38,pale)
-    b(0,h+.073,v,6.204,.154,.035,stone)
+    b(0,h+.073,v,6.204,.154,.035,0x987b5e)
+    b(0,h+.146,v+.012,6.218,.043,.102,pale)
   }
   court.finish()
   lawn.finish()
@@ -232,11 +266,11 @@ export function casaTorre(kit){
   fence([at(12.59,10.77),at(12.59,-13.5),at(-51,-13.5)],.77)
   fence([at(-51,-13.5),at(-51,25),at(-31,24),at(-16,19),at(-12.59,17)],.98,false)
   pier(...at(12.59,-13.5))
-  for(const [u,v,h] of [[-20,-6,11],[-30,14,9],[-37,16,7],[-21,11,9],[-18,17,7]])
+  for(const [u,v,h] of [[-20,-6,11],[-30,14,9],[-37,16,7],[-21,11,9],[-18,17,7],[-10.83,18.3,8.83],[-11.3,24,6.1]])
     plant(...at(u,v),h)
   place(torre.x,torre.y+.18,torre.z,torre.a)
   for(const s of [-1,1])for(const v of [15,21,27]){
-    offset(s*10.47,-.06,v)
+    offset(s<0?-10.47:edge(v)-1.61,-.06,v)
     add(S,0,.82,0,2.79,2.24,3.34,0x416438)
     add(S,-.43*s,1.64,0,1.94,2.22,2.1,0x60814a)
   }

@@ -26,7 +26,7 @@ En [Lo Liso](https://portugalete-zeta.vercel.app/?view=lo-liso) verás las seis 
 
 Los dos coches del [tranvía de Santurce](https://portugalete-zeta.vercel.app/?view=tranvia) se cruzan en el apartadero de Murrieta. Sigue uno de ellos junto a la línea aérea hasta la plaza o, en sentido contrario, hacia Peñota, El Cristo y Azeta.
 
-Desde la iglesia sube hacia [Casa Torre](https://portugalete-zeta.vercel.app/?view=casa-torre). Entre los dos leones se sube a [la escultura del jardín](https://portugalete-zeta.vercel.app/?view=fortuna). La carretera bordea el palacio y sube a [los jardines de la calle Mayor](https://portugalete-zeta.vercel.app/?view=calle-mayor). Los dos caminos que se separan junto a la fuente vuelven a encontrarse en [Mamariga](https://portugalete-zeta.vercel.app/?view=mamariga). Busca el mirador del chalet Mac Lennan frente a [la ermita de la Virgen del Mar](https://portugalete-zeta.vercel.app/?view=virgen-del-mar).
+Desde la iglesia ve a [Casa Torre](https://portugalete-zeta.vercel.app/?view=casa-torre). La fachada mira al sureste. La flecha junto a la **N** del mapa señala el norte. Sube entre los dos leones hasta [la escultura del jardín](https://portugalete-zeta.vercel.app/?view=fortuna). Abre **Guía de campo → Comparar con la foto** para ver el palacio desde la calle en 1904. La carretera bordea el palacio y sube a [los jardines de la calle Mayor](https://portugalete-zeta.vercel.app/?view=calle-mayor). Los dos caminos que se separan junto a la fuente vuelven a encontrarse en [Mamariga](https://portugalete-zeta.vercel.app/?view=mamariga). Busca el mirador del chalet Mac Lennan frente a [la ermita de la Virgen del Mar](https://portugalete-zeta.vercel.app/?view=virgen-del-mar).
 
 Para subir al Serantes, sigue desde Mamariga el camino de tierra que aparece en el mapa de vuelo. Una desviación lleva al [polvorín de El Mazo](https://portugalete-zeta.vercel.app/?view=polvorin), con los caballos junto a la tapia, y otra a la [batería de El Llano](https://portugalete-zeta.vercel.app/?view=llano). Reconocerás el [fuerte](https://portugalete-zeta.vercel.app/?view=fuerte) por el foso de cinco lados. Puedes cruzar la [pasarela de madera](https://portugalete-zeta.vercel.app/?view=pasarela) y entrar por el arco del cuerpo de guardia. Desde allí puedes seguir la cresta hasta el [torreón de la cima](https://portugalete-zeta.vercel.app/?view=serantes) y posarte en su parapeto.
 
@@ -42,7 +42,7 @@ Baja sobre una cumbrera, una chimenea, la barandilla del Muelle de Hierro o el m
 
 Abre **Guía de campo → Hallazgos** para consultar las cinco pistas. Acércate a baja altura para registrar cada hallazgo. La guía guarda los hallazgos y las visitas por separado en el navegador.
 
-En **Guía de campo → Fotografías de época y postales**, elige una de las cuatro vistas para compararla con una fotografía de archivo o usa **Mi encuadre actual** para fotografiar lo que tienes delante. **Guardar postal en PNG** descarga la vista de la reconstrucción sin controles. Las fotos originales requieren conexión. Puedes guardar tu postal sin conexión una vez cargado el juego.
+En **Guía de campo → Fotografías de época y postales**, elige una vista de Portugalete o Santurce para compararla con una fotografía de archivo o usa **Mi encuadre actual** para fotografiar lo que tienes delante. **Guardar postal en PNG** descarga la vista de la reconstrucción sin controles. Las fotos originales requieren conexión. Puedes guardar tu postal sin conexión una vez cargado el juego.
 
 ## Controles de vuelo
 
@@ -90,6 +90,6 @@ El renderizador WebGL 2 utiliza reflejos planos, mapas de sombras e iluminación
 
 ## Alcance histórico
 
-El juego recrea la ribera de Portugalete hacia 1900. El Muelle de Hierro es más corto que el original. El relieve, la distancia entre calles, las dimensiones de los edificios, los colores y la actividad cotidiana son aproximados. La guía de campo enlaza a fotografías de época, estudios de arquitectura y la historia técnica del puente. Las [notas sobre la reconstrucción](docs/portugalete-1900.md) detallan las fuentes y las decisiones tomadas en cada zona.
+El juego recrea las riberas de Portugalete y Santurce y el monte Serantes hacia 1900. El Muelle de Hierro es más corto que el original. El relieve, la distancia entre calles, las dimensiones de los edificios, los colores y la actividad cotidiana son aproximados. La guía de campo enlaza a fotografías de época, estudios de arquitectura y la historia técnica del puente. Las [notas sobre la reconstrucción](docs/portugalete-1900.md) detallan las fuentes y las decisiones tomadas en cada zona.
 
 La [panorámica del cielo](https://polyhaven.com/a/evening_road_01_puresky) procede de Poly Haven. Las licencias de Three.js, DM Sans y Fraunces se incluyen junto a los archivos correspondientes.

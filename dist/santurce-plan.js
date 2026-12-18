@@ -1,6 +1,7 @@
 // West bank before the harbour infill. In metres, +X seaward and –Z
 // towards Mamariga. The bend in front of San Jorge shelters the old dock.
 // See the 1888 and 1901 plans linked in docs/portugalete-1900.md.
+export const townAt=(x,z)=>z< -710&&x< -224?'Santurce':'Portugalete'
 export const coast=[
   [-710,-236],[-770,-266],[-805,-292],[-882,-347],[-939,-398],
   [-975,-412],[-1025,-449],[-1080,-482],[-1107,-498],[-1132,-534],

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
+import {photoFor} from '../dist/album.js'
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
 const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let mode='))
@@ -12,7 +13,7 @@ assert.match(html,/<html lang="es">/)
 for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','pretil','barandilla','santurce','san-jorge','murrieta','sardineras','coscojales','andenes','casa-torre','calle-mayor','mamariga','virgen-del-mar','tranvia','arana','sangines','bellamar','fortuna','pasarela','llano','isabelon','lo-liso','caballos','vacas','ovejas','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
-  const state={localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
+  const state={photoFor,localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
     $:key=>dom[key]??={},spawn:p=>start=p,sound:null,hypot:Math.hypot,pos:{},message:()=>{}}
   const points=runInNewContext(data+entry+discover+'\npoints',state)
   const total=points.length
@@ -26,6 +27,10 @@ for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','az
     assert.equal(entries.match(/aria-label="Visitado"/g).length,10)
     assert.equal(entries.match(/aria-label="Sin visitar"/g).length,total-10)
     assert.equal(entries.match(/>Volar desde aquí<\/button>/g).length,total)
+    assert.equal(photoFor(30),'Casa Torre · 1904')
+    assert.equal(photoFor(30),photoFor(38))
+    assert.equal(entries.match(/class="compare"/g).length,points.filter((p,i)=>photoFor(i)).length)
+    assert.equal(photoFor(-1),undefined)
     let notice
     state.message=text=>notice=text
     for(const [,x,z] of points.slice(10)){

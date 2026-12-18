@@ -94,7 +94,9 @@ h2{font-size:40px}.pages{padding:0 26px 40px}.pages p{font-size:16px;line-height
 #tips button{background:#e4ebe1;width:46px;height:46px}
 #tips>p{margin-bottom:0}
 #close,.visit{background:#e4ebe1}.visit{padding:8px 14px;border-radius:30px;font-size:14px;white-space:nowrap}
-#close:hover,.visit:hover{background:#cedcca}
+.compare{margin-top:7px;padding:10px 14px;background:#e4ebe1;color:#174e49;border-radius:12px;text-align:left;font-size:14px}
+#nearPhoto .compare{width:100%;font-size:16px}
+#close:hover,.visit:hover,.compare:hover{background:#cedcca}
 .entry{border-top:1px solid #16383829;padding:14px 0}
 .entry>div{display:flex;align-items:center;gap:9px}
 .entry svg{color:#a45a33;flex:none}.entry.seen svg{fill:#147061;color:#147061}
@@ -202,4 +204,4 @@ nav{gap:6px}.circle,.glass{height:42px}.circle{width:42px}#guide{padding:0 11px;
 .pair a{color:var(--ink);text-underline-offset:3px}
 #saveCard{margin:auto}
 .albumBody p{text-align:center;margin-bottom:0}
-@media(max-width:700px){.pair{flex-direction:column}.albumBody{padding:12px}.pair img,.pair canvas{max-height:35dvh}#album .sheethead{padding:10px 14px}}
+@media(max-width:700px){.pair{flex-direction:column}.albumBody{padding:12px}.pair img,.pair canvas{max-height:clamp(150px,47dvh - 145px,31dvh)}#album .sheethead{padding:10px 14px}}
