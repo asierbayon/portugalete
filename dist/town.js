@@ -455,8 +455,26 @@ export function town(scene,ground,obstacle){
  // The Caminillo, above the houses on Muelle Viejo.
  const turns=[[-162,254],[-157,269],[-150,241],[-143,262],[-130,241.5]]
  for(let i=1;i<turns.length;i++)road(turns[i-1],turns[i],3.05,0xe3d2b6)
- road(townPoint(115,-29),[-301,220],5.2);
- road([-301,220],[-323,306],5.5);
+ road(townPoint(115,-29),[-273,195],4.2);
+ road([-273,195],[-301,195],4.2);
+ // Plazuela and the three approaches on the 1891 plan.
+ road([-301,220],[-309,254],7.8)
+ road([-309,254],[-310,277],8.1)
+ road([-310,277],[-282,327],6.4)
+ road([-282,327],[-284,388],6.2)
+ road([-306,253],[-385,254],6.1)
+ road([-385,254],[-464,240],4.8)
+ for(let x=-320;x<=-297;x+=1.25){
+   const z0=233+Math.max(0,-x-308)*.95,z1=277-Math.abs(x+310)*.63
+   const point=(x,z)=>[x,ground(x,z)+.147,z]
+   quad(paving,point(x,z0),point(x,z1),point(x+1.25,z1),point(x+1.25,z0),0xd3b58e,x/4,z0/4,(x+1.25)/4,z1/4)
+ }
+ road([-223,62],[-247,65],4.52)
+ road([-229,63],[-231,76],2.6)
+ road([-294,213],[-301,213],4.6)
+ road([-353,246],[-353,254],3)
+ road([-223,62],[-227,111],4.83)
+ road([-222,62],[-197,54],3.6)
  road([-150,116],[-150,155],4.18);
  // The harbour chart gives block limits. Individual party walls are inferred.
  // Hold each row's street line while allowing shallow plots and rear courts.
@@ -579,9 +597,13 @@ export function town(scene,ground,obstacle){
    if(z<31+(-145-x)*.79||Math.abs(z-70)<3)continue
    groves.push([x,z])
  }
- for(const [x,z] of [[-222,-155],[-260,-92],[-255,-51],[-288,35],[-234,75],[-294,92],[-267,165],[-324,196],[-276,291],[-272,357],[-224,362],[-187,392],[-307,389]]){
+ for(const [x,z] of [[-222,-155],[-260,-92],[-255,-51],[-336,35],[-227,130],[-342,99],[-258,160],[-327,194],[-255,309],[-272,357],[-224,362],[-187,392],[-307,389]]){
    house(x,z,9+rand()*5,10+rand()*8,pick([1,2,2,3]),'rural',pick([0,4,7,5]),pick(roofs),rand()*.92-.36);
    groves.push([x+11,z-8],[x-10,z+7])
+ }
+ // The smaller frontages on both sides of the Ojillo.
+ for(const [x,z,w,d,f] of [[-325,239,13,15,3],[-338,239,13,14,2],[-348,267,11,14,2],[-359,267,10.6,14,2],[-371,267,12.5,14,3],[-385,267,14.4,14,2]]){
+   house(x,z,d,w-.28,f,'old',pick([1,3,4,6]),pick(roofs),z>254?Math.PI/2:-Math.PI/2)
  }
  for(const z of [101,110,119,128,137,146,152])groves.push([-121,z],[-94,z]);
  for(const [x,z,size] of [[-186,89,10],[-189,64,6],[-149,51,5],[-211,-79,8],[-201,-68,8],[-153,-101,5],[-236,46,9],[-253,115,12],[-224,139,13],[-233,-120,14],[-250,-38,15],[-271,-77,7]]){

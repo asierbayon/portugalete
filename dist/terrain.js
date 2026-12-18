@@ -425,6 +425,8 @@ function populate(scene,rand,field){
   }
   const leaf=[0x40623b,0x768545,0x546b35,0x445e32,0x516a33,0x829043,0x5b7732]
   function tree(x,z,size=1,cypress=false){
+    // Keep the convent, the Cristo junction and the Ojillo clear of hillside trees.
+    if(x< -220&&x> -320&&z>6&&z<106||x< -262&&x> -401&&z>185&&z<299)return
     const h=between(5,10.5)*size,y=ground(x,z),a=rand()*Math.PI
     shadeGround(x,z,h*(cypress?.52:.83),.64)
     const tint=cypress?pick([0x304d36,0x324d34,0x30462f]):pick(leaf)
