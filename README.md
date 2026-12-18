@@ -27,7 +27,6 @@ Es el modo inicial. Al soltar los controles, la gaviota se queda en el aire sin 
 | Avanzar, retroceder o desplazarse de lado | W / S y A / D | Desliza el dedo en la mitad izquierda |
 | Mirar alrededor | Arrastra el ratón o usa las flechas | Desliza el dedo en la mitad derecha |
 | Subir o bajar | Espacio / Mayús | Mantén pulsada la flecha correspondiente |
-| Ajustar la velocidad | Rueda del ratón o teclas − y + | Toca − o + junto al indicador de velocidad |
 
 ### Planeo
 
@@ -39,12 +38,16 @@ La gaviota avanza sola y gana altura para esquivar obstáculos.
 | Subir o bajar | ↑ / ↓ o W / S | Desliza el dedo hacia arriba o hacia abajo |
 | Aletear para ganar velocidad | Mantén pulsada la barra espaciadora | Mantén pulsado el botón de las alas |
 
-#Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https://portugalete-zeta.vercel.app/?view=estacion). También puedes volar directamente a [La Benedicta](https://portugalete-zeta.vercel.app/?view=benedicta), donde el ferrocarril minero cruza sobre la vía de viajeros.
+### Controles comunes
 
-## Controles comunes
+La barra permite elegir entre 0 y 86 km/h. En vuelo libre indica la velocidad máxima. En planeo marca la velocidad de crucero, que puede variar al subir, bajar o aletear. El indicador junto a la altura muestra la velocidad real. Cada modo recuerda su propio ajuste durante la partida.
+
+Para observar un lugar sin moverte, pulsa **0** o lleva la barra al extremo izquierdo. Puedes mirar alrededor con las flechas o arrastrando el ratón o el dedo. Pulsa **0** otra vez o toca «Seguir» para recuperar la velocidad anterior.
 
 | Acción | Teclado | Pantalla táctil |
 | --- | --- | --- |
+| Ajustar la velocidad | Teclas − y + (1 km/h por pulsación) o rueda del ratón | Arrastra la barra o toca − y + |
+| Detenerse y recuperar la velocidad anterior | 0 | Lleva la barra a cero y toca «Seguir» |
 | Alternar entre vuelo libre y planeo | F | Toca «Planear» o «Frenar» |
 | Pausar el vuelo | Esc o P | Toca el botón de pausa |
 | Reiniciar el vuelo | R | Pausa el vuelo y toca el botón de reinicio |

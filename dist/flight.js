@@ -89,11 +89,14 @@ function entries(){
 }
 entries()
 let mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
-let freeFlight=true,look=null,riseId=null,sinkId=null,pace=10,lastMode
+// Keep the settings in the same units as the controls. Zero holds position
+// without overwriting the last moving speed of either flight mode.
+const cruising={free:36,glide:50}
+let freeFlight=true,look=null,riseId=null,sinkId=null,pace=cruising.free,lastMode,wheelDelta=0
 let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
 const pos=new T.Vector3(), stick=$('#stick')
 function spawn([x,y,z,a]){
- pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:14;turnHome=0;viewPitch=y<9?.015:-.165
+ pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:pace/3.6;turnHome=0;viewPitch=y<9?.015:-.165
 }
 // Start at the requested landmark while preserving the normal restart point.
 const requested=new URLSearchParams(location.search).get('view')
@@ -115,7 +118,7 @@ function flightKey(code){
 }
 const keyChanges=[]
 function clear(){
- keyChanges.length=0;keys={};dx=dy=0;finger=flapId=look=riseId=sinkId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
+ keyChanges.length=0;keys={};dx=dy=wheelDelta=0;finger=flapId=look=riseId=sinkId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
 }
 function setMode(m){
  mode=m;document.body.dataset.mode=m;clear();document.activeElement?.blur()
@@ -132,19 +135,38 @@ function setFreeFlight(free){
  $('#glide').setAttribute('aria-pressed',String(!free))
  clear()
  pitch=bank=turnHome=0
- speed=free?0:14
+ resumePace()
+ speed=free?0:pace/3.6
  if(!free)viewPitch=pos.y<9?.015:-.165
  lastMode=null
 }
-function changePace(factor){
- pace=clamp(pace*factor,1,24)
- message('Velocidad máxima · '+Math.round(pace*3.6)+' km/h')
+function resumePace(){
+ setPace(freeFlight?cruising.free:cruising.glide)
+}
+function setPace(value,remember=true){
+ const next=clamp(value,0,86)
+ if((next===0)!==(pace===0)){
+  clear()
+  speed=bank=pitch=turnHome=0
+  document.body.classList.toggle('hovering',next===0)
+ }
+ if(!freeFlight&&next<pace)speed=min(speed,next/3.6)
+ pace=next
+ if(remember&&pace)cruising[freeFlight?'free':'glide']=pace
+ $('#pace').value=pace
+ $('#pace').setAttribute('aria-valuetext',pace+' km/h')
+ $('#target').textContent=pace
 }
 $('#free').onclick=()=>setFreeFlight(true)
 $('#glide').onclick=()=>setFreeFlight(false)
 $('#switchFlight').onclick=e=>{e.currentTarget.blur();setFreeFlight(!freeFlight)}
-$('#slower').onclick=e=>{e.currentTarget.blur();changePace(1/1.4)}
-$('#faster').onclick=e=>{e.currentTarget.blur();changePace(1.4)}
+$('#resume').onclick=resumePace
+$('#slower').onclick=e=>{e.currentTarget.blur();setPace(pace-1)}
+$('#faster').onclick=e=>{e.currentTarget.blur();setPace(pace+1)}
+// Preview a drag continuously, but restore its starting speed if it ends at zero.
+$('#pace').oninput=e=>setPace(e.currentTarget.valueAsNumber,false)
+$('#pace').onchange=e=>setPace(e.currentTarget.valueAsNumber)
+$('#pace').onpointerup=e=>e.currentTarget.blur()
 $('#home').onclick=restart
 $('#pauseBtn').onclick=()=>setMode('pause')
 $('#guide').onclick=()=>{clear();journal.showModal();if(sound)sound.level(0)}
@@ -158,11 +180,19 @@ journal.addEventListener('click',e=>{
 addEventListener('keydown',e=>{
  if(journal.open||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.code==='KeyF'&&mode==='fly'&&!e.repeat){setFreeFlight(!freeFlight);return}
- if(freeFlight&&mode==='fly'&&(e.key==='+'||e.key==='='||e.key==='-')){
-  e.preventDefault()
-  if(!e.repeat)changePace(e.key==='-'?1/1.4:1.4)
+ if(mode==='fly'&&e.key==='0'){
+  if(!e.repeat){
+   if(pace)setPace(0)
+   else resumePace()
+  }
   return
  }
+ if(mode==='fly'&&(e.key==='+'||e.key==='='||e.key==='-')){
+  e.preventDefault()
+  setPace(pace+(e.key==='-'?-1:1))
+  return
+ }
+ if(e.target===$('#pace')&&e.code.startsWith('Arrow'))return
  if((e.key==='Enter'||e.key===' ')&&document.activeElement?.tagName==='BUTTON')return
  if(e.code==='Escape'||e.code==='KeyP'){if(mode!=='start'&&!e.repeat)setMode(mode==='fly'?'pause':'fly');return}
  if(e.code==='KeyR'&&!e.repeat){restart();return}
@@ -193,7 +223,7 @@ function moveStick(e){
 }
 canvas.onpointerdown=e=>{
  if(mode!=='fly')return
- if(freeFlight&&(e.pointerType==='mouse'||e.clientX>=innerWidth/2)){
+ if(!pace||freeFlight&&(e.pointerType==='mouse'||e.clientX>=innerWidth/2)){
   if(look)return
   look={id:e.pointerId,x:e.clientX,y:e.clientY}
   canvas.setPointerCapture(e.pointerId)
@@ -211,9 +241,12 @@ canvas.onpointermove=e=>{
  look.x=e.clientX;look.y=e.clientY
 }
 canvas.onwheel=e=>{
- if(!freeFlight||mode!=='fly'||e.ctrlKey||journal.open)return
+ if(mode!=='fly'||e.ctrlKey||journal.open)return
  e.preventDefault()
- changePace(Math.exp(-e.deltaY*(e.deltaMode?.09:.002)))
+ // Accumulate small trackpad deltas. One typical wheel notch is 100 px or 3 lines.
+ wheelDelta-=e.deltaY/(e.deltaMode?1:32)
+ const steps=Math.trunc(wheelDelta)
+ if(steps){wheelDelta-=steps;setPace(pace+steps)}
 }
 $('#flap').onpointerdown=e=>{flapId=e.pointerId;e.currentTarget.setPointerCapture(flapId)}
 $('#rise').onpointerdown=e=>{riseId=e.pointerId;e.currentTarget.setPointerCapture(riseId)}
@@ -293,10 +326,14 @@ function steer(current,target,response,dt){
 function explore(dt){
  yaw+=(Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85
  viewPitch=clamp(viewPitch+(Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5,-1.5,1.5)
+ if(!pace){
+  wing=steer(wing,.54,6,dt)
+  return
+ }
  const forward=dy+Number(!!keys.KeyW)-Number(!!keys.KeyS)
  const side=dx+Number(!!keys.KeyD)-Number(!!keys.KeyA)
  const rise=Number(keys.Space||riseId!==null)-Number(!!(keys.ShiftLeft||keys.ShiftRight)||sinkId!==null)
- const length=max(1,hypot(forward,side,rise)),step=pace*dt/length
+ const length=max(1,hypot(forward,side,rise)),step=pace/3.6*dt/length
  const {x,y,z}=pos
  const X=x+step*(forward*sin(yaw)+side*cos(yaw))
  const Z=z+step*(side*sin(yaw)-forward*cos(yaw))
@@ -317,13 +354,16 @@ function explore(dt){
  wing=steer(wing,effort,6,dt)
 }
 function fly(dt){
- if(freeFlight)return explore(dt)
+ if(freeFlight||!pace)return explore(dt)
  const turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
  const rise=clamp(dy+Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS)),-1,1)
  const boost=keys.Space||flapId!==null
  bank=steer(bank,boundaryTurn(turn)*.93,7.5,dt)
  yaw+=bank*dt*(1.11-speed*.011)
- speed+=((boost?23:14)-pitch*9-speed)*(1-exp(-1.4*dt))
+ // Scale the climb penalty at low speeds so a steep ascent can't reverse flight.
+ const cruise=pace/3.6
+ const target=cruise+(boost?9:0)-pitch*min(9,cruise*.65)
+ speed+=(target-speed)*(1-exp(-1.4*dt))
  const vx=sin(yaw),vz=-cos(yaw)
  let needed=-20
  for(let k=1;k<=8;k++){
@@ -363,7 +403,8 @@ function flyFrame(start,end,dt){
 function view(t){
  const a=yaw+(mode==='start'?sin(t*.115)*.008:0)
  const p=viewPitch, ratio=innerWidth/innerHeight
- camera.aspect=ratio;camera.fov=clamp(55+max(0,1.32-ratio)*31+(freeFlight?0:(speed-14)*.43),47,86)
+ const hovering=freeFlight||!pace
+ camera.aspect=ratio;camera.fov=clamp(55+max(0,1.32-ratio)*31+(hovering?0:(speed-14)*.43),47,86)
  camera.updateProjectionMatrix()
  const f=Math.tan(camera.fov*Math.PI/360)
  const dist=max(freeFlight&&mode==='fly'?5.5:4.45,2.32/(2*f*ratio*.43))
@@ -376,7 +417,7 @@ function view(t){
  // Looking up from water level or backing against a wall can put the
  // chase camera underground. Use the bird's viewpoint until it clears.
  const behind=camera.position
- const close=freeFlight&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
+ const close=hovering&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
  if(close)camera.position.copy(pos)
  camera.updateMatrixWorld()
  gull.model.visible=!close

@@ -5,14 +5,15 @@ import {runInNewContext} from 'node:vm'
 
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
-const events={},bodies=[]
+const events={},bodies=[],canvas={},controls={}
 const {spawn,advance,frame,clear,setFreeFlight}=runInNewContext(
  section('const {sin,cos','const skyPhoto')+
  section('let mode=','const pos=')+
  section('function spawn','const requested=')+
  section('const flightKeys','function setMode')+
- section('function setFreeFlight',"$('#free').onclick")+
+ section('function setFreeFlight',"$('#home').onclick")+
  section("addEventListener('keydown'","addEventListener('blur'")+
+ section('canvas.onwheel=',"$('#flap').onpointerdown")+
  section('function floorAt','function view(')+`
  mode='fly'
  ;({spawn,clear,setFreeFlight,frame(start,end){
@@ -24,8 +25,9 @@ const {spawn,advance,frame,clear,setFreeFlight}=runInNewContext(
    return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch,wing,freeFlight,pace}
  }})`,{
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
-   addEventListener:(name,fn)=>events[name]=fn,go:{},journal:{},document:{body:{dataset:{}}},
-   $:()=>({setAttribute(){}}),
+   addEventListener:(name,fn)=>events[name]=fn,go:{},journal:{},canvas,
+   document:{body:{dataset:{},classList:{toggle(){}}}},
+   $:key=>controls[key]??={setAttribute(){}},
    stick:{style:{},firstElementChild:{style:{}}},
    bodies,ground:()=>0,message(){}
  })
@@ -45,7 +47,7 @@ for(const dt of [.008,.01,.016]){
  spawn(cruise)
  const strokes=Array.from({length:50},()=>advance(.1,{},dt).wing)
  assert.ok(Math.max(...strokes)>.4&&Math.min(...strokes)<.05,'alternar aleteos y planeo')
- assert.equal(advance(0).speed,14,'aletear sin acelerar durante el planeo')
+ assert.equal(advance(0).speed,50/3.6,'aletear sin acelerar durante el planeo')
  assert.ok(advance(1,{Space:true},dt).wing>.9,'aleteo sostenido al acelerar')
  spawn(cruise)
  const turn=advance(1,{ArrowRight:true},dt)
@@ -161,7 +163,7 @@ const wall=advance(1,{KeyW:true,KeyD:true})
 assert.ok(wall.z>=197&&wall.x>7&&wall.y===60,'deslizarse junto a una fachada')
 setFreeFlight(false)
 assert.deepEqual(locationOf(advance(0)),locationOf(wall))
-assert.equal(advance(0).speed,14)
+assert.equal(advance(0).speed,50/3.6)
 console.log('Vuelo estacionario, desplazamiento libre y límites verificados.')
 
 events.keydown({code:'KeyW',timeStamp:40,preventDefault(){}})
@@ -175,13 +177,45 @@ assert.ok(advance(0).freeFlight)
 spawn(cruise)
 const adjust=key=>events.keydown({key,preventDefault(){}})
 adjust('+')
-assert.equal(advance(0).pace,14)
-for(let i=0;i<20;i++)adjust('-')
+assert.equal(advance(0).pace,37)
+for(let i=0;i<36;i++)adjust('-')
 assert.equal(advance(0).pace,1)
-assert.deepEqual(locationOf(advance(1,{KeyD:true})),[1,60,200])
-for(let i=0;i<20;i++)adjust('=')
-assert.equal(advance(0).pace,24)
+assert.deepEqual(locationOf(advance(3.6,{KeyD:true})),[1,60,200])
+adjust('-')
+const held=advance(2,{KeyD:true,Space:true,ArrowLeft:true})
+assert.equal(held.speed,0)
+assert.deepEqual(locationOf(held),[1,60,200])
+assert.ok(held.yaw<0)
+for(let i=0;i<90;i++)adjust('=')
+assert.equal(advance(0).pace,86)
 assert.ok(advance(1,{KeyW:true}).wing>resting.wing,'mantener el aleteo a velocidad máxima')
+for(let i=0;i<4;i++)canvas.onwheel({deltaY:8,deltaMode:0,preventDefault(){}})
+assert.equal(advance(0).pace,85)
 events.keydown({code:'KeyF'})
 assert.ok(!advance(0).freeFlight)
-console.log('Frenado, cambio a planeo y ajuste de velocidad verificados.')
+assert.equal(advance(0).pace,50)
+const slider=controls['#pace']
+for(const valueAsNumber of [33,12,2,0])slider.oninput({currentTarget:{valueAsNumber}})
+slider.onchange({currentTarget:{valueAsNumber:0}})
+const before=advance(0)
+const hover=advance(8,{Space:true,ArrowUp:true,ArrowRight:true})
+assert.equal(hover.speed,0)
+assert.deepEqual(locationOf(hover),locationOf(before))
+assert.ok(hover.yaw>before.yaw&&hover.viewPitch>before.viewPitch)
+controls['#resume'].onclick()
+assert.equal(advance(0).pace,50,'recuperar la velocidad anterior al arrastre')
+spawn(cruise)
+slider.onchange({currentTarget:{valueAsNumber:1}})
+const slow=advance(1,{ArrowUp:true})
+assert.ok(slow.speed>0&&slow.speed<=1/3.6&&slow.z<200&&slow.z>199.7)
+events.keydown({code:'Space',timeStamp:20,preventDefault(){}})
+adjust('0')
+events.keydown({key:'0',repeat:true})
+frame(0,100)
+assert.deepEqual(locationOf(advance(2)),locationOf(slow))
+adjust('0')
+assert.equal(advance(0).pace,1)
+assert.ok(advance(2).z<slow.z)
+setFreeFlight(true)
+assert.equal(advance(0).pace,85)
+console.log('Frenado, vuelo estacionario y ajuste de velocidad en ambos modos verificados.')
