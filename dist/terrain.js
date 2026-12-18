@@ -55,7 +55,10 @@ function height(x,z,side,d){
   const inland = s(0,w?340:430,d)
   const relief = mix(apron,max(0,elevation(x,z)),inland)
   const coast = mix(local,relief,max(outer,s(290,578,a),s(493,807,z)))
-  const wet = coast*(1-soft*(1-s(0,7.5,d)))
+  // Taper cliffs to the water but keep a positive grade on sand. Multiplying
+  // a beach that already slopes to zero by a second smoothstep flattened
+  // the first two metres to within 2 cm of the sea, causing depth shimmer.
+  const wet = coast-soft*(1-s(0,7.5,d))*max(0,coast-.047*d)
   const y = mix(wet,elevation(x,z),s(915,1140,edge))
   // Overlap the two meshes below the surface to avoid cracks at different LODs.
   return y-55*s(1152,1340,edge)
@@ -311,8 +314,12 @@ export function terrain(scene,obstacle=()=>{}){
     }
     wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(wu,2));wg.setIndex(wi);wg.computeVertexNormals()
     build(wg,material({map:wall,side:THREE.DoubleSide}),'Tidal wall')
-    const curb=new THREE.BoxGeometry(.84,.28,500-quay)
-    curb.translate(side*80,2.91,(500+quay)/2)
+    // The western promenade in town.js reaches x=-80.25 at y=3.07.
+    // Terminate the lip there, rather than burying a long strip 2 cm
+    // below the paving. Split the surface to keep grazing angles stable.
+    const length=500-quay,land=west?.25:.42
+    const curb=new THREE.BoxGeometry(.42+land,.34,length,1,1,Math.ceil(length/12))
+    curb.translate(side*(80+(land-.42)/2),2.94,(500+quay)/2)
     build(curb,material({color:0xdac7a4}),'Quay coping')
   }
   rockFace(scene,obstacle)
@@ -577,12 +584,12 @@ function surf(scene,zs){
       const i=lower(zs,z),u=(z-zs[i])/(zs[i+1]-zs[i])
       const bankX=mix(bank(zs[i],side),bank(zs[i+1],side),u)
       const shape=noise(z*.126,22)+noise(z*.63,101)*.38
-      const foam=1.16+.58*shape+.5*sin(.159*z)
+      const foam=max(.32,1.16+.58*shape+.5*sin(.159*z))
       const w=s(0,32,z0-z)*(1-s(316,455,z0-z))
       const n=position.length/3
-      for(const [x,c,a] of [[.02,0xfff9d4,.6],[foam*.45,0xfffdee,.83],[foam,0xf7ffee,.1],[foam+.34,0x74c6b7,.4],[foam+4.2+.41*sin(.28*z),0x80d2b7,0]]){
+      for(const [x,c,a] of [[0,0xfff9d4,.6],[foam*.45,0xfffdee,.83],[foam,0xf7ffee,.1],[foam+.34,0x74c6b7,.4],[foam+4.2+.41*sin(.28*z),0x80d2b7,0]]){
         const color=new THREE.Color(c)
-        position.push(bankX-x*side,.04,z)
+        position.push(bankX-x*side,.014,z)
         rgb.push(color.r,color.g,color.b,w*a*(.8+shape*.27))
       }
       if(z!==z0)for(let k=n;k<n+4;k++)indices.push(k,k+1,k-4,k-4,k-5,k)
@@ -591,7 +598,12 @@ function surf(scene,zs){
   const g=new THREE.BufferGeometry()
   g.setAttribute('position',new THREE.Float32BufferAttribute(position,3))
   g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,4));g.setIndex(indices)
-  const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide}))
+  // Keep the fringe on the water with a constant depth offset, even when
+  // both surfaces round to the same depth value. Retain rock/boat occlusion.
+  const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({
+    vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-2
+  }))
   mesh.material.forceSinglePass=true
   mesh.name='Low tide';mesh.userData.gpu=true;scene.add(mesh)
 }
