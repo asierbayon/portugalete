@@ -1,3 +1,4 @@
+import {threshold} from './threshold.js'
 import * as T from './three.js'
 
 // Lexarza, the former Martínez de las Rivas gardens and the Peñota road.
@@ -382,7 +383,10 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
     for(let j=-1;j<=1;j++){
       const x=j*(i%2?3.82:5.45)
       if(!i&&j)continue
-      if(i===2&&j===0)opening(x,2.88,z,2.04,3.38,wood)
+      if(i===2&&j===0){
+        const sill=Math.max(2.88,threshold(ground,-399,-556,-east,x,z,1.29)-home)
+        opening(x,sill,z,2.04,6.26-sill,wood)
+      }
       else french(x,4.99,z,!i||j===-1)
       french(x,9.16,z,!i||j===1)
       cellar(x,z)
@@ -608,7 +612,9 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
   border([[-294,-647],[-288,-631],[-283,-616]])
   border([[-295,-680],[-302,-686],[-316,-698]])
   // Small double-door gabled building visible downhill at the left edge.
-  const shed=terrace(-269,-627,5.77,8.36,.91,.65)
+  const shed=terrace(-269,-627,5.77,8.36,.91,.22)
+  // The bank falls a metre across the pair of doors.
+  for(let i=0;i<6;i++)b(0,-.68-i*.17,4.54+i*.34,4.35,1.12,.34,stone)
   add(wall,0,1.79,0,5.3,3.58,7.93,white)
   add(G,0,3.58,0,6.07,1.95,8.68,tile)
   for(const s of [-1,1]){

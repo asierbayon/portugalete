@@ -1,3 +1,4 @@
+import {threshold} from './threshold.js'
 import {movingParts} from './motion.js'
 import * as T from './three.js'
 
@@ -49,7 +50,8 @@ export function hoyos({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,tr
   gable.computeVertexNormals()
   function farm(u,v,angle,w,d,h,tint,roof,kind){
     const [x,z]=world(u,v),r=a+angle
-    const y=ground(x,z)+.25
+    // The plank ends sit 11 cm below the frame origin.
+    const y=Math.max(ground(x,z)+.25,threshold(ground,x,z,r,0,d/2+.18,1.3)+.11)
     place(x,y,z,r)
     const white=kind==='white',loft=kind==='loft',badge=kind==='arms'
     const f=d/2
@@ -108,6 +110,11 @@ export function hoyos({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,tr
       }
     }
     offset(0,0,0)
+    for(let j=0;j<4;j++){
+      const v=f+.41+j*.32,level=-.11-j*.17
+      if(j&&ground(x+v*sin(r),z+v*cos(r))>=y+level)break
+      b(0,level-.36,v,2.63,.72,.32,lintel)
+    }
     b(0,1.29,f+.06,2.48,2.84,.24,lintel)
     for(let i=0;i<8;i++)b((i-3.5)*.253,1.18,f+.22,.25,2.58,.12,i%2?oak:timber)
     for(let s of [-1,1])for(let k of [.42,1.91])b(s*.72,k,f+.29,.55,.115,.055,iron)

@@ -1,3 +1,4 @@
+import {threshold} from './threshold.js'
 import {trackX,grade} from './railway.js'
 import {leafClusters} from './foliage.js'
 // Local waterfront reconstruction. Coordinates in metres, scene +z points up river.
@@ -561,17 +562,25 @@ function populate(scene,rand,field){
     // Recessed dark openings read from the river, even on the outlying farms.
     if(abs(x)<550&&abs(z)<900){
       const front=x<0?1:-1
+      const sill=threshold(ground,x,z,a+front*Math.PI/2,0,w/2,1.32)-y
       function detail(u,v,k,width,height,depth,col){
         put('farms',x+u*cos(a)+k*sin(a),y+v,z+k*cos(a)-u*sin(a),width,height,depth,a,col)
       }
       for(const f of [-1,1]){
         for(let i=-1;i<=1;i++){
           detail(w*.28*i,h-1.62,f*d*.5,1.08,1.49,.12,0x554641)
-          if(h>6)detail(w*.28*i,1.46,f*d*.5,1.33,2.23,.13,0x685042)
+          if(h>6){
+            const low=threshold(ground,x,z,a+(f<0?Math.PI:0),f*w*.28*i,d/2,.67)-y
+            detail(w*.28*i,Math.max(.345,low)+1.115,f*d*.5,1.33,2.23,.13,0x685042)
+          }
         }
-        for(let j=-1;j<=1;j++)detail(f*w*.5,h-1.62,j*d*.27,.16,1.53,1.08,0x493c37)
+        for(let j=-1;j<=1;j++){
+          if(f===front&&!j&&h-2.5<sill+2.54)continue
+          detail(f*w*.5,h-1.62,j*d*.27,.16,1.53,1.08,0x493c37)
+        }
       }
-      detail(front*w*.5,1,0,.18,3.6,2.38,0x4b3d32)
+      detail(front*w*.5,sill+1.27,0,.18,2.54,2.38,0x4b3d32)
+      detail(front*(w*.5+.19),sill-.32,0,.44,.64,2.64,0xb39b81)
       detail(-w*.18,h+rise*.6,-d*.23,1.06,rise+.45,.96,0xc9a788)
     }
     put('tiles',x,y+h+rise*.5,z,w+1.2,rise,d+1.2,a,pick([0x994a35,0x91503c,0xaf5132,0x794335]))

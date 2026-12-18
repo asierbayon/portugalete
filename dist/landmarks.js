@@ -1,3 +1,4 @@
+import {threshold} from './threshold.js'
 import {canopy,leafClusters,trunk as fork} from './foliage.js'
 import {estates} from './estates.js'
 import {azeta} from './azeta.js'
@@ -359,9 +360,11 @@ export function landmarks(scene,ground,obstacle){
       const shed=!sal&&(style===0||style===3||style===5)
       if(shed){
         const u=left+sign*(span*.5-3.56)
-        b(u,1.44,back+2.63,5.31,2.8,3.84,shade)
-        add(G,u,2.84,back+2.63,4.3,1.29,5.93,roof,pi/2)
-        b(u,1.18,back+4.56,1.67,2.32,.13,wood)
+        const sill=Math.max(.04,threshold(ground,x,z,angle,u,back+4.56,.97)-y)
+        b(u,1.4+sill/2,back+2.63,5.31,2.8+sill,3.84,shade)
+        add(G,u,2.8+sill,back+2.63,4.3,1.29,5.93,roof,pi/2)
+        b(u,1.16+sill,back+4.56,1.67,2.32,.13,wood)
+        b(u,sill/2,back+4.75,1.94,sill,.42,stone)
       }
       if(style===1||style===3){
         for(let j=0;j<3;j++){

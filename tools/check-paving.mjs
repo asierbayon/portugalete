@@ -195,3 +195,32 @@ for(const [u,v] of [[16,0],[-20,-28],[-20,-18],[0,-28]]){
   assert.ok(floor && floor.point.y>ground(x,z)+.1,'terreno sobre el atrio de Santa María')
   assert.ok(!below || floor.point.y>below.point.y+.1,'superficies superpuestas en el atrio de Santa María')
 }
+
+// Farm doors and shed doors use individual boxes instead of atlas panels.
+// Transform the bottom corners of the actual leaves, including the boards
+// of the eight Los Hoyos doors. The distant farm fronts face local ±X.
+const point=new Vector3()
+let boards=0,farms=0,sheds=0,miraflores=0
+for(const mesh of scene.children){
+  if(!mesh.isInstancedMesh||mesh.geometry.type!=='BoxGeometry')continue
+  for(let i=0;i<mesh.count;i++){
+    mesh.getMatrixAt(i,matrix)
+    const m=matrix.elements
+    const w=Math.hypot(m[0],m[2]),d=Math.hypot(m[8],m[10])
+    const matches=(width,depth)=>Math.abs(w-width)<.001&&Math.abs(d-depth)<.001
+    if(mesh.name==='farms'&&matches(.18,2.38))farms++
+    else if(m[12]<-900&&matches(.25,.12)&&Math.abs(m[5]-2.58)<.001)boards++
+    else if(matches(2.04,.12)&&Math.abs(m[12]+405.53)<.01&&Math.abs(m[14]+556)<.01)miraflores++
+    else if((matches(1.67,.13)&&Math.abs(m[5]-2.32)<.001)||
+            (matches(1.49,.18)&&Math.abs(m[5]-3)<.001))sheds++
+    else continue
+    for(const u of [-.5,.5])for(const v of [-.5,.5]){
+      const {x,y,z}=point.set(u,-.5,v).applyMatrix4(matrix)
+      assert.ok(y>ground(x,z),`puerta enterrada en (${x}, ${z})`)
+    }
+  }
+}
+assert.equal(miraflores,1)
+assert.equal(boards,8*8)
+assert.ok(farms>0&&sheds>=3)
+console.log(`Comprobados ${farms+boards/8} caseríos y ${sheds} puertas de cobertizo.`)
