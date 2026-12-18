@@ -132,6 +132,12 @@ const destination=requested&&points.find(p=>p[8]===requested)
 if(requested==='mercado'){
  spawn([-111,5.1,118,-1.57])
  $('#placeName').textContent='Mercado de las aldeanas'
+}else if(requested==='pretil'){
+ spawn([-81.12,4.16,73.75,.33,-.19])
+ $('#placeName').textContent='Pretil del Muelle Nuevo'
+}else if(requested==='barandilla'){
+ spawn([-80,4.22,-196.15,0,-.12])
+ $('#placeName').textContent='Entrada del Muelle de Hierro'
 }else if(requested==='cargaderos'){
  // A second angle on La Benedicta, sharing its existing guide entry.
  spawn([10,15,795,-1.02])

@@ -13,6 +13,12 @@ El origen de coordenadas está en el punto medio del puente. La distancia a lo l
 
 Adaptamos las calles al vuelo. El plano del puerto muestra el contorno de las manzanas, pero carecemos de un catastro completo de 1900. Hemos interpretado la división de las parcelas medievales, los edificios menores, la vegetación de los jardines, los comercios y los caminos de las afueras. Las imágenes enlazadas sirven de referencia. El juego genera su propia geometría y sus propias texturas.
 
+## Del pretil del Muelle Nuevo a la barandilla de La Punta
+
+En el [Muelle Nuevo](https://portugalete-zeta.vercel.app/?view=pretil), la gente podía sentarse sobre el pretil. [El Mareómetro documenta su historia](https://mareometro.blogspot.com/2017/07/el-pretil-en-los-muelles.html) y sitúa la sustitución por una barandilla metálica a finales del siglo XX. En la [fotografía de Alfredo Lirón de principios del XX](https://mareometro.blogspot.com/2021/11/la-ria-principios-del-siglo-xx-3-fotos.html) se distingue la losa que salva el hueco de la amarra. Por esos huecos pasan los cabos de los botes hasta los noráis del paseo. Hemos estimado la altura del pretil en unos 65 cm sobre el borde del muelle y adaptado los huecos a los amarres de la escena. El pretil se interrumpe en el embarcadero del puente y termina junto al andén de la estación.
+
+La [vista de la entrada del Muelle de Hierro](https://aureliogutierrez.blogspot.com/2018/02/muelle-de-hierro-de-portugalete-del.html) muestra dos postes gruesos de fundición, el entablado longitudinal y una barandilla abierta a ambos lados. En la [reconstrucción de la entrada](https://portugalete-zeta.vercel.app/?view=barandilla) se ven los manguitos del pasamanos y una única pletina a media altura. Las cruces de San Andrés arriostraban la estructura bajo el tablero, como explica la [Asociación Vasca de Patrimonio Industrial y Obra Pública](https://www.cazarabet.com/alarifes/muelle.pdf). La [fotografía de La Punta de 1900](https://mareometro.blogspot.com/2011/05/el-faro-de-la-punta-y-las-senales-del.html) muestra un pretil macizo frente al mar y una barandilla clara hacia la ría. Los colores, el punto de cambio de pintura, el perfil de las piezas y la separación entre montantes son aproximados.
+
 ## Abaro y los jardines de ambas márgenes
 
 * Para comparar la vista desde el muelle con la fotografía AL0014/0130, abre **Guía de campo → Playa del Salto**. En El Salto sobresalen un pórtico de arcos, dos hastiales y una linterna estrecha. El Saltillo tiene una cubierta mucho más plana, un mirador de tres caras y una entrada lateral. La bajada por la escalera, la pared de roca escarpada, los grupos de casetas y los bañistas siguen la fotografía. La imagen no permite determinar con precisión la altura de la marea, las cotas del terreno ni el aspecto de las fachadas ocultas. Los personajes, los trajes de baño, el juego de pelota, los colores y los recorridos a nado son recreaciones.
@@ -81,6 +87,8 @@ Para hacer visible la marea durante una partida, el nivel de la ría recorre 36 
 ## Pruebas de regresión
 
 Ejecuta `node tools/check-serantes.mjs` para comparar las alturas de aterrizaje con la malla de la montaña y comprobar los posaderos de los tres recintos.
+
+Ejecuta `node tools/check-quay.mjs` para comprobar el paso de los cabos por el pretil, los accesos al puente y al muelle y los puntos donde se posa la gaviota.
 
 Ejecuta `node tools/check-life.mjs` para comprobar el ciclo de la marea, las huellas, el reloj, los viajeros de la barquilla y el registro de hallazgos.
 

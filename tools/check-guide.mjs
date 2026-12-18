@@ -9,7 +9,7 @@ const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let 
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
 assert.match(html,/<html lang="es">/)
-for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','unknown','']){
+for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','pretil','barandilla','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
   const state={localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
@@ -38,6 +38,13 @@ for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','az
     continue
   }
   if(view==='unknown'){assert.equal(start,state.preview);continue}
+  if(view==='pretil'||view==='barandilla'){
+    const [x,y,z]=start
+    assert.ok(y>4&&y<5&&Math.abs(x+80)<2)
+    assert.ok(view==='pretil'?z>62&&z<76:z<-195&&z>-201)
+    assert.match(dom['#placeName'].textContent,/Muelle/)
+    continue
+  }
   if(view==='cargaderos'){
     assert.equal(dom['#placeName'].textContent,'Cargaderos de La Benedicta')
     const [x,y,z,yaw]=start
