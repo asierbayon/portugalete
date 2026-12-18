@@ -2,7 +2,7 @@ import {abaro} from './abaro.js'
 import * as THREE from './three.js';
 
 // Estuary landmarks circa 1900. A modelling interpretation, dimensions approximate.
-// Santa María after the 1887 tower reconstruction; the medieval Torre de
+// Santa María after the 19th-century tower repairs; the medieval Torre de
 // Salazar is still encased in its 1890s residence (before the 1934 fire).
 export function landmarks(scene,ground,obstacle){
   let seed = 541, rnd=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
@@ -318,7 +318,8 @@ export function landmarks(scene,ground,obstacle){
     const gate=sal?0:Math.min(span*.32,Math.max(-span*.32,sign*span*(style===0?0:style===1?.31:.16)))
     const openingX=left+gate
     const hedge=pick([0x4a6b35,0x647934,0x556637,0x3c6535])
-    if(sal||lot.angle)b(left,-3.15,centre,span,6,depth,shade)
+    if(sal)add(rock(span,8,depth),left,-4.15,centre,span,8,depth,0xb09072)
+    else if(lot.angle)b(left,-3.15,centre,span,6,depth,shade)
     add(lawnBox,left,-.123,centre,span,.28,depth,kind==='r'?0xc2ab83:pick([0x78934b,0xb4a365,0x728445,0x728354,0x95a15b]))
     const walk=(u,v,U,V,width)=>{
       add(gardenPath,(u+U)/2,.043,(v+V)/2,width,.055,Math.hypot(U-u,V-v)+.28,0xefd4a0,Math.atan2(U-u,V-v))
@@ -332,7 +333,8 @@ export function landmarks(scene,ground,obstacle){
       const section=span/2-s*gate-1.62
       b(edge,.33,centre,.29,.76,depth,stone)
       if(style===0||style===4)b(edge,.78,centre,.39,.12,depth,sun)
-      b(openingX+s*(section/2+1.62),.31,gateZ,section,.65,.29,stone)
+      if(!sal||s>0)b(openingX+s*(section/2+1.62),.31,gateZ,section,.65,.29,stone)
+      else b(-6,.31,gateZ,8.9,.65,.29,stone)
       b(openingX+s*1.62,.72,gateZ,.46,1.5,.51,sun)
       if(style===2||style===5){
         for(let j=1.15;j<section;j+=1.95)add(S,openingX+s*(1.62+j),.86,gateZ-.51,2.68,1.27+weather()*.64,1.24,hedge)
@@ -344,7 +346,7 @@ export function landmarks(scene,ground,obstacle){
     b(left,.33,back,span,.66,.29,shade)
     const gap=-d/2-back
     if(gap>6){
-      const shed=style===0||style===3||style===5
+      const shed=!sal&&(style===0||style===3||style===5)
       if(shed){
         const u=left+sign*(span*.5-3.56)
         b(u,1.44,back+2.63,5.31,2.8,3.84,shade)
@@ -476,15 +478,59 @@ export function landmarks(scene,ground,obstacle){
       add(windowBay?H:G,side,h+.16,front-1,5.95,windowBay?1.75:3.34,2*depth+3,cover)
       if(!windowBay)b(side,h+.56,front+depth,2.11,.24,.31,trim)
     }else if(sal){
-      // Raised central pavilion and full-height bays on the 1891 proposal.
-      b(0,h+.61,0,8.42,3.9,8.42,stucco);b(0,h+2.4,0,9,.33,9,cream);
-      for(let i=-1;i<=1;i++)b(i*2.04,h+1.21,4.22,1.02,1.46,.18,glass);
-      add(H,0,h+2.54,0,9.33,2.61,9.33,roof);
-      for(let s of [-1,1]){
-        b(s*7.49,h*.52,d*.5+.65,3.7,h*.97,1.24,cream);
-        for(let k=0;k<3;k++)for(let i=-1;i<=1;i++)b(s*7.49+i,k*3.51+2.4,d*.5+1.3,.74,2.59,.18,glass);
-        add(H,s*7.49,h+.32,d*.5+.65,4.25,1.3,2.53,roof);
+      // Salazar. The tower was incorporated into a much larger house in
+      // the 1890s. The upper galleries and roof are inferred from the proposal.
+      const iron=0x3d3b34
+      b(0,h+1.11,0,8.42,4.9,8.42,stucco)
+      for(let face=0;face<4;face++){
+        offset(0,0,0,face*pi/2)
+        for(let k=-1;k<=1;k++)opening(k*2.13,h+1.36,4.27,1.17,1.85,arch)
       }
+      frame=basis
+      b(0,h+3.62,0,9.05,.41,9.05,cream)
+      add(H,0,h+3.83,0,9.85,2.38,9.85,roof)
+      function mirador(u,v,width,levels){
+        const count=Math.round(width/.8)
+        for(let j=0;j<levels;j++){
+          const bottom=h-3.51*(j+1)
+          b(u,bottom+1.74,v,width,3.5,1.58,cream)
+          b(u,bottom+.15,v,width+.31,.26,1.83,stone)
+          for(let k=0;k<count;k++){
+            const x=u+width*((k+.5)/count-.5)
+            inlay(x,bottom+1.93,v+.81,width/count-.096,2.51,glass)
+            for(let dy of [1.42,2.79])b(x,bottom+dy,v+.84,width/count,.075,.079,cream)
+          }
+        }
+        add(H,u,h+.31,v,2.06,1.12,width+.39,roof,pi/2)
+      }
+      for(const s of [-1,1])mirador(s*7.49,8.28,3.74,3)
+      // An open vaulted passage beneath the wing leads out to the Caminillo.
+      const u=-12.72
+      for(const side of [-1,1]){
+        b(u+side*2.65,2.69,3.15,1.71,5.38,9.22,stone)
+        for(let i=0;i<10;i++){
+          const theta=(i+.5)*pi/20
+          const inner=1.8*Math.sin(theta),top=2.59+1.8*Math.cos(theta)
+          b(u+side*inner,(top+5.5)/2,3.15,.302,5.5-top,9.2,stone)
+          b(u+side*2.02*Math.sin(theta),2.59+2.02*Math.cos(theta),7.89,.34,.49,.43,i===0?cream:sun,0,-side*theta)
+        }
+        b(u+side*2.02,1.3,7.88,.44,2.6,.46,sun)
+        b(u+side*2.02,2.57,7.9,.68,.18,.65,cream)
+        b(u+side*1.69,1.77,6.38,.13,3.55,2.78,wood)
+      }
+      add(wall,u,8.24,3.15,7,5.98,9.23,stucco)
+      b(u,5.33,3.16,7.24,.33,9.58,cream)
+      b(u,h+.1,3.15,7.52,.43,9.8,cream)
+      add(H,u,h+.32,3.15,7.83,2.27,10.16,roof)
+      for(let i=-1;i<=1;i++)opening(u+i*1.58,5.71,7.81,1.17,1.56,arch)
+      mirador(u,8.45,5.23,1)
+      b(u,.082,6.73,3.53,.15,17.42,0xcab79e)
+      for(let j=-2;j<=2;j++)b(u+.71*j,.164,6.73,.073,.036,17.42,shade)
+      for(let k=-1;k<=1;k++)opening(k*1.61,8.11,7.72,1.18,2.45,arch)
+      for(let j=-13;j<=13;j++)b(.39*j,8.04,8.21,.051,1,.06,iron)
+      b(0,8.54,8.21,10.21,.084,.09,iron)
+      b(0,7.61,7.95,10.36,.17,.77,cream)
+      obstacle(x+3.2,z-u,9.6,7.2,y+h+2.69)
     }else if(kind==='turret'){
       const tx=.39*w,tz=d*.41;
       cylinder(tx,h*.54+.96,tz,4.65,h*1.08+1.8,stucco);
@@ -502,6 +548,20 @@ export function landmarks(scene,ground,obstacle){
     obstacle(x+left*Math.cos(angle)+centre*Math.sin(angle),z-left*Math.sin(angle)+centre*Math.cos(angle),span,depth,y+(getxo?3.6:1),angle);
   }
   villa(-186,241,'Salazar',true);
+  // Luis Burgos photograph of the gateway and 1935 port panorama. A dogleg
+  // staircase descends the retaining wall to the public path on the slope.
+  for(let i=0;i<32;i++){
+    const x=-170.54+i*.258, y=ground(-193,241)+.31-i*.277
+    place(x,y,253.72)
+    add(rock(1,4,4),0,-3,0,.31,6,3.65,0x9e836b)
+    b(0,0,0,.32,.12,3.65,sun)
+    for(const s of [-1,1])b(0,.31,s*1.8,.33,.76,.29,stone)
+    if(i%4===0)obstacle(x,253.72,1.09,3.88,y+.75)
+  }
+  for(const [x,z,h] of [[-167,261,7],[-171,266,8.6],[-161,244,6.4],[-156,239,5.2],[-149,263,7],[-153,267,6],[-139,248,5.1],[-155,223,7],[-195,262,7.1],[-202,268,8.7],[-166,227,5.7],[-164,232,4.6],[-165,221,7.8],[-156,256,4.2],[-151,254,4.6],[-174,262,7.3],[-176,265,6.9]]){
+    place(x,ground(x,z),z);tree(0,0,0,h)
+  }
+  finish()
   abaro({place,offset,b,add,wall,H,P,rock,tree,cylinder,inlay,glass,ground,obstacle});
   // Timber beach pavilion on the town side of the bathing cabins.
   const deck=4.12

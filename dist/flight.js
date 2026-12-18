@@ -36,7 +36,7 @@ const points=[
   'Promenade photographs, 1893 and 1902','https://mareometro.blogspot.com/2015/07/portugalete-en-los-ultimos-anos-del.html'],
  ['Plaza del Solar',-108,126,46,'The square opens to the river in front of the town hall. The iron bandstand shown here was a predecessor of today’s kiosk. Its roof may have been added around 1890.',[-39,31,105,-1.89],
   'Photographs of the old bandstand','https://mareometro.blogspot.com/2013/03/el-segundo-kiosko-de-la-plaza-antecesor.html'],
- ['Santa María',-184,306,66,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-73,54,225,-2.15],
+ ['Santa María',-184,306,45,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-73,54,225,-2.15],
   'Church precinct on the harbour chart',harbourChart],
  ['Playa del Salto',-142,-321,81,'Skim over the swimmers towards the striped cabins. Above them, El Salto has an octagonal lantern and an arched porch. Look to the right for the three-sided bay of El Saltillo.',[-89,8,-357,-2.04],
   'Beach photograph, 1900 · AL0014/0130',shorePhotos],
@@ -46,10 +46,12 @@ const points=[
   'Gustavo Gillman’s photograph, 1902','https://mareometro.blogspot.com/2013/11/ria-y-estacion-del-ferrocarril-1902-de.html'],
  ['Palacio de Epalza',-108,-84,49,'The chapel sits between two wings of the palace in the fourth waterfront block. Fly over the roof to see the footbridge to the garden across the lane.',[-19,24,-69,-1.41],
   'Photographs of the five blocks','https://mareometro.blogspot.com/2014/01/el-primer-ensanche-del-muelle-nuevo.html'],
- ['Casco Viejo',-197,195,55,'Three narrow streets climb inland at an angle to the quays. Look down between the tiled roofs to spot the short passages linking them.',[-135,36,160,-2.073],
+ ['Casco Viejo',-197,195,39,'Three narrow streets climb inland at an angle to the quays. Look down between the tiled roofs to spot the short passages linking them.',[-135,36,160,-2.073],
   'Harbour chart, late 19th century',harbourChart],
  ['Las Arenas',133,-94,55,'Amado de Lázaro’s 1863 plan divided most blocks into two or four lots. Follow the tree-lined avenues past the villas and orchards, then turn towards the beach for Villa ABCD and the former baths.',[48,51,-150,2.12],
-  'Getxo’s historic villas · illustrated guide (PDF)','https://turismo.euskadi.eus/contenidos/d_destinos_turisticos/0000208826_d6_rec_turismo/es_208826/adjuntos/GrandesvillasdesdeMonumentoaChurruca3.pdf#page=6']
+  'Getxo’s historic villas · illustrated guide (PDF)','https://turismo.euskadi.eus/contenidos/d_destinos_turisticos/0000208826_d6_rec_turismo/es_208826/adjuntos/GrandesvillasdesdeMonumentoaChurruca3.pdf#page=6'],
+ ['Torre de Salazar',-186,241,31,'Find the arches and glazed galleries beside Santa María. By 1900 a mansion enclosed the medieval tower. The Caminillo wound down from the arch beneath the house to Muelle Viejo.',[-122,39,219,-1.93],
+  'The arch photographed by Luis Burgos, 1930','https://mareometro.blogspot.com/2024/12/portugalete-anos-30-fotos-de-luis-burgos.html','salazar']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -71,7 +73,10 @@ function spawn([x,y,z,a]){
  setCamera(false)
  pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=14;turnHome=false;viewPitch=y<9?.015:-.165
 }
-spawn(preview)
+// Start at the requested landmark while preserving the normal restart point.
+const requested=new URLSearchParams(location.search).get('view')
+const destination=requested&&points.find(p=>p[8]===requested)
+spawn(destination?destination[5]:preview)
 function message(str){
  $('#toast').textContent=str;$('#toast').classList.add('show');clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3100)
