@@ -10,6 +10,27 @@ fishing(scene,ground,()=>{})
 const boats=scene.children.filter(m=>m.name==='Arrantzaleak')
 assert.equal(boats.length,5)
 const crew=boats.map(o=>o.geometry.attributes.position.array.slice())
+// In boat space the stern hand rises above the cap, sweeps sideways,
+// then returns to the line. Seeking back must restore the lighting too.
+const {position,normal}=boats[0].geometry.attributes
+const originalNormals=normal.array.slice()
+function raisedHand(t){
+  animate(scene,t)
+  const [{start,count}]=position.updateRanges
+  const hand=new Vector3()
+  for(let i=start;i<start+count;i+=3){
+    const x=position.array[i],y=position.array[i+1],z=position.array[i+2]
+    if(z<0&&y>hand.y)hand.set(x,y,z)
+  }
+  return hand
+}
+const out=raisedHand(1.56),back=raisedHand(1.92)
+assert.ok(out.y>2.3&&back.y>2.3&&out.distanceTo(back)>.2)
+assert.ok(raisedHand(4.2).y<2.25)
+assert.notDeepEqual(normal.array,originalNormals)
+assert.deepEqual(raisedHand(1.56),out)
+animate(scene,0)
+assert.deepEqual(normal.array,originalNormals)
 const ships=scene.children.filter(m=>m.name==='El Abra • vapor')
 const sails=scene.children.filter(m=>m.name==='El Abra • velero')
 const skiffs=scene.children.filter(m=>m.name==='El Abra • bote')

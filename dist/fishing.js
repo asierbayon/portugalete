@@ -214,6 +214,7 @@ export function fishing(scene,ground,obstacle){
      const head=part(neck,[0,h+.59,.13])
      const hip=vec([X,Y+h,Z]),heading=new T.Quaternion().setFromAxisAngle(vec([0,1,0]),yaw)
      const angles=new T.Euler(),body=new T.Quaternion(),look=new T.Quaternion(),chin=new T.Vector3()
+     const {lerp,smoothstep}=T.MathUtils
      function arm(side){
        const shoulder=[side*.216,h+.53,.1],elbow=[side*.216,h+.21,.1],hand=[side*.216,h+.21,.41]
        const start=p.length
@@ -222,36 +223,68 @@ export function fishing(scene,ground,obstacle){
        const upper=part(start,shoulder),joint=p.length
        limb(coat,elbow,hand,.085,.061)
        limb(wool,at(elbow,hand,.72),at(elbow,hand,.9),.072,.069)
-       ball(skin,hand,.067,.062,.084)
+       const waves=!seated&&side<0
+       ball(skin,hand,.067,waves?.047:.062,waves?.068:.084)
        ball(skin,[hand[0]-side*.048,hand[1]+.035,hand[2]],.033,.033,.041)
        const lower=part(joint,elbow)
+       let fingers
+       if(waves){
+         const start=p.length
+         for(let i=0;i<4;i++){
+           const x=hand[0]+(i-1.5)*.029
+           const tip=[x+(i-1.5)*.004,hand[1],hand[2]+(i===0?.109:i===2?.142:.131)]
+           limb(skin,[x,hand[1],hand[2]+.025],tip,.019,.014)
+           ball(skin,tip,.014,.014,.014)
+         }
+         fingers=part(start,[hand[0],hand[1],hand[2]+.025])
+       }
        const base=new T.Vector3(),bend=new T.Vector3(),grip=new T.Vector3(),q=new T.Quaternion()
-       return pull=>{
+       return (pull,lift=0,swing=0,open=0)=>{
          base.set(side*.216,.53,.1).applyQuaternion(body).add(hip)
-         q.setFromEuler(angles.set(-.88+.99*pull,0,side*(.23+.18*pull),'ZXY')).premultiply(body)
+         const reach=lerp(-.88+.99*pull,-.26,lift)
+         const raise=lerp(.23+.18*pull,2.07,lift)
+         q.setFromEuler(angles.set(reach,0,side*raise,'ZXY')).premultiply(body)
          upper(base,q)
          bend.set(0,-.32,0).applyQuaternion(q).add(base)
-         q.setFromEuler(angles.set(.42-1.45*pull,-side*.51,0,'YXZ')).premultiply(body)
+         const curl=lerp(.42-1.45*pull,-1.43,lift)
+         q.setFromEuler(angles.set(curl,-side*.51*(1-lift),swing,'ZYX')).premultiply(body)
          lower(bend,q)
-         return grip.set(0,0,.31).applyQuaternion(q).add(bend)
+         grip.set(0,0,.31).applyQuaternion(q).add(bend)
+         if(fingers){
+           base.set(0,0,.025).applyQuaternion(q).add(grip)
+           q.setFromEuler(angles.set(curl+1.74*(1-open),-side*.51*(1-lift),1.42*swing,'ZYX')).premultiply(body)
+           fingers(base,q)
+         }
+         return grip
        }
      }
      const left=arm(1),right=arm(-1),lead=cord(),span=cord()
      const rail=vec(seated?side(1,2.09/4.85,1):knot(2,.08))
+     const basketRim=vec([.64,1.46,-3.1])
      if(seated)line(rope,rail.toArray(),[1.61,-.38,2.42],.015,.015,5)
      crew.push((_,t)=>{
        // Stagger the grips. Take the weight with the back, then recover
        // more slowly while the other hand reaches down for the line.
        const phase=seated?2.52*t+1.7+.35*sin(.8*t):2.04*t+.28*sin(1.17*t)
        const haul=.5+.5*sin(phase-.31*cos(phase))
-       const lean=(seated?.19:.31)*(1-haul)-.07
-       body.setFromEuler(angles.set(lean,.14*sin(phase-.7),.043*cos(phase),'YXZ')).premultiply(heading)
+       // The fisherman at the stern spots the gull, drops the line into
+       // the creel and gives two waves before going back to work.
+       const attention=seated?0:smoothstep(t,.18,.8)*(1-smoothstep(t,3.16,3.87))
+       const release=seated?0:smoothstep(t,.47,.83)*(1-smoothstep(t,3.14,3.54))
+       const lift=seated?0:smoothstep(t,.82,1.42)*(1-smoothstep(t,2.6,3.15))
+       const swing=.47*sin((t-1.38)*9.1)*lift
+       const lean=lerp((seated?.19:.31)*(1-haul)-.07,-.14,attention)
+       body.setFromEuler(angles.set(lean,.14*sin(phase-.7)*(1-attention),.043*cos(phase),'YXZ')).premultiply(heading)
        torso(hip,body)
        chin.set(0,.59,.13).applyQuaternion(body).add(hip)
-       look.setFromEuler(angles.set(.24-.13*haul,.23*sin(phase+.6),0,'YXZ')).premultiply(body)
+       const glance=seated?smoothstep(t,1,1.8)*(1-smoothstep(t,2.45,3.26)):0
+       const nod=lerp(.24-.13*haul,-.12,attention+glance)
+       const turn=.23*sin(phase+.6)*(1-attention-glance)+.8*glance
+       look.setFromEuler(angles.set(nod,turn,-.08*attention,'YXZ')).premultiply(body)
        head(chin,look)
-       const a=left(haul),b=right(.5+.45*sin(phase-2.35))
-       lead(rail,a);span(a,b)
+       const a=left(lerp(haul,.31,attention))
+       const b=right(.5+.45*sin(phase-2.35),lift,swing,release)
+       lead(rail,a);span(a,b.lerp(basketRim,release))
      })
    }
    const knot=(i,j)=>{
