@@ -307,14 +307,13 @@ function explore(dt){
  if(Z!==z&&boundaryDistance(pos.x,Z)<=limit&&floorAt(pos.x,Z,y)+gap<=y)pos.z=Z
  const top=abs(pos.x)<76&&abs(pos.z)<10&&y<=42?41:165
  pos.y=clamp(y+rise*step,floorAt(pos.x,pos.z,y)+gap,top)
- // Pose the gull from its actual travel. It flaps to hold position or
- // climb, leans into a strafe and spreads its wings at cruising speed.
+ // Use actual travel so pushing against a wall still looks like hovering.
  const vx=(pos.x-x)/dt,vy=(pos.y-y)/dt,vz=(pos.z-z)/dt
  speed=hypot(vx,vy,vz)
  const ahead=vx*sin(yaw)-vz*cos(yaw),across=vx*cos(yaw)+vz*sin(yaw)
  bank=steer(bank,clamp(across*.039,-.48,.48),9,dt)
  pitch=steer(pitch,clamp(.13+vy*.047-ahead*.014,-.48,.6),8,dt)
- const effort=clamp(.54-.054*ahead+.05*vy+.018*abs(across),.04,.92)
+ const effort=clamp(.54+.015*speed+.04*vy,.04,.92)
  wing=steer(wing,effort,6,dt)
 }
 function fly(dt){
