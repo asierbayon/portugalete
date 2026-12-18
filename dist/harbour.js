@@ -1,3 +1,4 @@
+import {makeSails} from './sails.js'
 import {circuit,vessel} from './vessels.js'
 import {movable} from './motion.js'
 import {smoke} from './smoke.js'
@@ -143,6 +144,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
   steam([-3,114,358,25,3.1,144],.78)
   steam([81,-616,-466,38,4.2,68],1.25)
 
+  const sails=makeSails()
   function sail(route,s,i){
     origin()
     const body=[sea,red,navy,blue,wood,ivory][i%6],cloth=[ivory,0xe7ba86,0xb85c37,white][i%4]
@@ -155,19 +157,9 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     box(teak,0,1.48,2.18,1.63,.49,1.83)
     box(ivory,0,1.77,2.18,1.78,.13,1.98)
     pennant(0,13,-1.65)
-    // Wind-filled mainsail and jib, cut into curved cloth panels.
-    function sheet(col,A,B,C){
-      const sample=(u,v)=>A.map((a,k)=>a+(B[k]-a)*u+(C[k]-a)*v+(k===0?11*u*v*(1-u-v):0))
-      for(let j=0;j<7;j++)for(let k=0;k<7-j;k++){
-        let u=j/7,v=k/7,a=sample(u,v),b=sample(u+1/7,v),c=sample(u,v+1/7)
-        quad(col,a,b,c)
-        if(j+k<6)quad(col,b,sample(u+1/7,v+1/7),c)
-      }
-    }
-    sheet(cloth,[.08,2.5,-1.5],[.08,12.38,-1.5],[.95,2.5,4.7])
-    sheet(ivory,[0,2.68,-6.92],[0,11.68,-2.06],[.48,3.03,-2])
     const mesh=commit(),navigate=circuit(route)
     mesh.name='El Abra • velero'
+    mesh.add(sails(cloth,ivory))
     mesh.scale.setScalar(s)
     const boat=vessel(mesh,obstacle,3.38*s,12*s,2.1*s)
     boat.mast(-1.65,3*s,5*s,13)
