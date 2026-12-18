@@ -546,6 +546,9 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
     }
     for(let j=0;j<m;j++){
       const u=(j+.5)/m,v=(u-.5)*len
+      // Cross beams tie the girders together below the sleepers.
+      b(0,-.65,v,4.02,.46,.24,iron)
+      for(const s of [-1,1])b(s*1.94,-1.06,v,.47,1.21,.12,iron)
       for(let k=-2;k<=2;k++)b(0,-.021,v+k*bay/5,2.4,.09,.22,0x382d28)
       if(i>=8&&j%5===1){
         pier(u)

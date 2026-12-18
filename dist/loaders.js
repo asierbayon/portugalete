@@ -71,12 +71,15 @@ function opening(t){
 function chute({place,b,obstacle},{x,z,a,reach,mid},active){
   place(x,0,z,a)
   b(-mid,14.44,0,reach,.48,2.63,wood,0,angle)
-  b(-1.94,8.47,0,.61,.54,2.79,wood)
-  const rise=14.44+(mid-13.1)*s/c-.29-8.47,run=13.1-1.94
+  // A projecting corbel seats both struts against the battered river face.
+  const seat=2.83
+  b(-2.66,8.47,0,.86,.54,2.88,iron)
+  const rise=14.44+(mid-13.1)*s/c-.29-8.47,run=13.1-seat
   for(const side of [-1,1]){
     b(-mid,15.03,side*1.31,reach,1.11,.21,iron,0,angle)
     // Braced timber underneath the projecting trough.
-    b(-1.94-run/2,8.47+rise/2,side*1.09,Math.hypot(run,rise),.31,.28,wood,0,-Math.atan2(rise,run))
+    b(-seat,8.47,side*1.09,.49,.82,.47,iron)
+    b(-seat-run/2,8.47+rise/2,side*1.09,Math.hypot(run,rise),.31,.28,wood,0,-Math.atan2(rise,run))
     if(active)b(-gate,17.97,side*1.19,.28,2.54,.26,iron)
   }
   obstacle(x-mid*cos(a),z+mid*sin(a),reach,3,17.6,a)

@@ -29,7 +29,7 @@ for(const sign of [-1,1]){
   check(platformX-4.02+sign*.824,340)
 }
 assert.equal(stops.filter(([,z])=>z<170).length,2)
-// Measure the gap below the trestle and check the mouth in the hillside.
+// Measure the gap below the ore bridge and check the mouth in the hillside.
 const district=new Scene()
 const barges=[]
 const {oreLoader}=landmarks(district,ground,(x,z,w,d,y,a)=>{
@@ -40,6 +40,21 @@ for(const offset of [-1.7,0,1.7]){
   ray.ray.origin.set(trackX(920)+offset,grade(920)+.56,920-offset)
   const span=ray.intersectObjects(district.children)[0]
   assert.ok(span&&span.distance>8&&span.distance<14,'Gálibo del paso inferior')
+}
+// Probe along the track at the bridge and the first chute. Both piers
+// should be solid across the deck, wider at the foot, with open spans.
+for(const [x,z,dx,dz] of [[-47,911,19,-28],[-27.21,782.75,-30,-77]]){
+  ray.ray.direction.set(dx,0,dz).normalize()
+  const {x:s,z:c}=ray.ray.direction
+  for(const offset of [-1.9,0,1.9]){
+    function face(y){
+      ray.ray.origin.set(x-7*s+offset*c,y,z-7*c-offset*s)
+      const hit=ray.intersectObjects(district.children)[0]
+      assert.ok(hit&&hit.distance>5&&hit.distance<6,'Sección de la pila de piedra')
+      return hit.distance
+    }
+    assert.ok(face(6)<face(15),'La base de la pila debe ser más ancha')
+  }
 }
 ray.ray.origin.set(-104,21,954)
 ray.ray.direction.set(-25,0,9).normalize()
