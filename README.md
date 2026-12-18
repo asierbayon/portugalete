@@ -20,6 +20,8 @@ Para cargar el [vapor de La Benedicta](https://portugalete-zeta.vercel.app/?view
 
 ## Controles de vuelo
 
+En el móvil, toca **?** antes de empezar o durante la pausa para consultar los controles del modo elegido. Toca la velocidad para abrir la barra de ajuste.
+
 ### Vuelo libre
 
 Es el modo inicial. Al soltar los controles, la gaviota se detiene. Puedes mirar en cualquier dirección sin cambiar de altura. Para pasar por encima de un tejado, sube antes de avanzar.
@@ -28,8 +30,8 @@ Para aterrizar, mantén pulsada Mayús o la flecha de bajada sobre una calle, la
 
 | Acción | Teclado y ratón | Pantalla táctil |
 | --- | --- | --- |
-| Avanzar, retroceder o desplazarse de lado | W / S y A / D | Desliza el dedo en la mitad izquierda |
-| Mirar alrededor | Arrastra el ratón o usa las flechas | Desliza el dedo en la mitad derecha |
+| Avanzar, retroceder o desplazarse de lado | W / S y A / D | Usa la palanca izquierda o arrastra en la mitad izquierda |
+| Mirar alrededor | Arrastra el ratón o usa las flechas | Usa la palanca del ojo para girar sin soltar o arrastra en la mitad derecha |
 | Subir o bajar | Espacio / Mayús | Mantén pulsada la flecha correspondiente |
 
 ### Planeo
@@ -38,8 +40,8 @@ La gaviota avanza sola y gana altura para esquivar obstáculos.
 
 | Acción | Teclado | Pantalla táctil |
 | --- | --- | --- |
-| Girar a la izquierda o a la derecha | ← / → o A / D | Desliza el dedo hacia un lado |
-| Subir o bajar | ↑ / ↓ o W / S | Desliza el dedo hacia arriba o hacia abajo |
+| Girar a la izquierda o a la derecha | ← / → o A / D | Mueve la palanca izquierda hacia un lado |
+| Subir o bajar | ↑ / ↓ o W / S | Mueve la palanca izquierda hacia arriba o abajo |
 | Aletear para ganar velocidad | Mantén pulsada la barra espaciadora | Mantén pulsado el botón de las alas |
 
 ### Controles comunes
@@ -54,7 +56,7 @@ Cuando estés en reposo, centra la vista en el edificio y usa la rueda del rató
 | --- | --- | --- |
 | Ajustar la velocidad | Teclas − y + (1 km/h por pulsación) o rueda del ratón en movimiento | Arrastra la barra o toca − y + |
 | Acercar o alejar la vista en reposo | Rueda del ratón o Z y X | Separa o junta dos dedos, o toca las lupas |
-| Detenerse y recuperar la velocidad anterior | 0 | Lleva la barra a cero y toca «Seguir» |
+| Detenerse y recuperar la velocidad anterior | 0 | Toca la velocidad y pulsa ■ para parar. Toca «Seguir» para reanudar |
 | Alternar entre vuelo libre y planeo | F | Toca «Planear» o «Frenar» |
 | Pausar el vuelo | Esc o P | Toca el botón de pausa |
 | Reiniciar el vuelo | R | Pausa el vuelo y toca el botón de reinicio |

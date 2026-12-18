@@ -162,7 +162,7 @@ nav{gap:6px}.circle,.glass{height:42px}.circle{width:42px}#guide{padding:0 11px;
  .telemetry #adjust[aria-expanded=true] svg{transform:rotate(180deg)}
  .throttle{display:none;height:50px;width:min(356px,100vw - var(--left) - var(--right));padding:0 9px 0 2px;z-index:1;background:#092c39ed}
  .instruments.open .throttle,#stop{display:flex}
- .hovering #stop{visibility:hidden}
+ .hovering #stop,.hud:has(.instruments.open) #loadOre{visibility:hidden}
  .throttle button{width:44px;flex:none}
  #pace{flex:1;min-width:0}
  #zoom:not([hidden]){right:var(--right);top:calc(var(--top) + 104px)}
@@ -195,7 +195,6 @@ nav{gap:6px}.circle,.glass{height:42px}.circle{width:42px}#guide{padding:0 11px;
  #toast{top:calc(var(--top) + 56px);max-width:42%}
  body:has(.instruments.open,#loadOre:not([hidden])) #toast{top:calc(var(--top) + 110px)}
  #loadOre:not([hidden]){bottom:auto;top:calc(var(--top) + 52px);left:calc(var(--left) + 106px)}
- .hud:has(.instruments.open) #loadOre{visibility:hidden}
 }
 
 @media(pointer:coarse) and (min-width:550px) and (max-width:655px){

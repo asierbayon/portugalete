@@ -97,12 +97,12 @@ function entries(){
  $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visitado':'Sin visitar')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Volar desde aquí</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a></section>').join('')
 }
 entries()
-let mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
+let mode='start', keys={}, finger=null, dx=0,dy=0
 let zoom=1,pinch=null,panX=0,panY=0
 // Keep the settings in the same units as the controls. Zero holds position
 // without overwriting the last moving speed of either flight mode.
 const cruising={free:36,glide:50}
-let freeFlight=true,look=null,riseId=null,sinkId=null,pace=cruising.free,lastMode,wheelDelta=0
+let freeFlight=true,look=null,pace=cruising.free,lastMode,wheelDelta=0
 let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
 let swimming=false,perch=null
 const standingHeight=.32
@@ -145,7 +145,7 @@ const flightKeys=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA',
 function flightKey(code){
  return flightKeys.has(code)||freeFlight&&(code==='ShiftLeft'||code==='ShiftRight')
 }
-const keyChanges=[]
+const keyChanges=[],heldButtons=new Map()
 function resetPad(point){
  if(point?.pad)point.pad.lastElementChild.style.transform=''
 }
@@ -153,7 +153,7 @@ function clear(){
  resetPad(finger);resetPad(look)
  panX=panY=0
  pinch=null
- keyChanges.length=0;keys={};dx=dy=wheelDelta=0;finger=flapId=look=riseId=sinkId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
+ keyChanges.length=0;keys={};dx=dy=wheelDelta=0;finger=look=null;heldButtons.clear();stick.style.display='none';stick.firstElementChild.style.transform=''
 }
 function setMode(m){
  showThrottle(false)
@@ -397,16 +397,24 @@ canvas.onwheel=e=>{
  const steps=Math.trunc(wheelDelta)
  if(steps){wheelDelta-=steps;setPace(pace+steps)}
 }
-$('#flap').onpointerdown=e=>{flapId=e.pointerId;e.currentTarget.setPointerCapture(flapId)}
-$('#rise').onpointerdown=e=>{riseId=e.pointerId;e.currentTarget.setPointerCapture(riseId)}
-$('#sink').onpointerdown=e=>{sinkId=e.pointerId;e.currentTarget.setPointerCapture(sinkId)}
+// Share the keyboard timeline so a short tap between frames still counts.
+for(const code of ['flap','rise','sink']){
+ $('#'+code).onpointerdown=e=>{
+  if(heldButtons.has(code))return
+  heldButtons.set(code,e.pointerId)
+  e.currentTarget.setPointerCapture(e.pointerId)
+  keyChanges.push({at:e.timeStamp,code,down:true})
+ }
+}
 function release(e){
  if(e.pointerId===pinch?.first.id||e.pointerId===pinch?.second.id)pinch=null
  if(e.pointerId===finger?.id){resetPad(finger);finger=null;dx=dy=0;stick.style.display='none';stick.firstElementChild.style.transform=''}
- if(e.pointerId===flapId)flapId=null
  if(e.pointerId===look?.id){resetPad(look);look=null;panX=panY=0}
- if(e.pointerId===riseId)riseId=null
- if(e.pointerId===sinkId)sinkId=null
+ for(const [code,id] of heldButtons){
+  if(e.pointerId!==id)continue
+  heldButtons.delete(code)
+  keyChanges.push({at:e.timeStamp,code,down:false})
+ }
 }
 addEventListener('pointerup',release);addEventListener('pointercancel',release)
 addEventListener('lostpointercapture',release)
@@ -530,7 +538,7 @@ function explore(dt){
  }
  const forward=dy+Number(!!keys.KeyW)-Number(!!keys.KeyS)
  const side=dx+Number(!!keys.KeyD)-Number(!!keys.KeyA)
- const rise=Number(keys.Space||riseId!==null)-Number(!!(keys.ShiftLeft||keys.ShiftRight)||sinkId!==null)
+ const rise=Number(!!(keys.Space||keys.rise))-Number(!!(keys.ShiftLeft||keys.ShiftRight||keys.sink))
  if(grounded){
   if(rise<=0)return walk(dt,forward,side)
   grounded=false;swimming=false;perch=null
@@ -578,7 +586,7 @@ function fly(dt){
  if(freeFlight||!pace)return explore(dt)
  const turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
  const rise=clamp(dy+Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS)),-1,1)
- const boost=keys.Space||flapId!==null
+ const boost=keys.Space||keys.flap
  bank=steer(bank,boundaryTurn(turn)*.93,7.5,dt)
  yaw+=bank*dt*(1.11-speed*.011)
  // Scale the climb penalty at low speeds so a steep ascent can't reverse flight.

@@ -152,6 +152,18 @@ for(const pad of ['#lookPad','#movePad'])assert.equal(controls[pad].lastElementC
 setFreeFlight(false)
 console.log('Movimiento y vista simultáneos, cancelación y reinicio verificados.')
 
+for(const [button,direction] of [['#rise',1],['#sink',-1]]){
+ setFreeFlight(true)
+ clear()
+ spawn(cruise)
+ controls[button].onpointerdown({currentTarget:{setPointerCapture(){}},pointerId:8,timeStamp:20})
+ events.pointerup({pointerId:8,timeStamp:80})
+ frame(0,100)
+ frame(100,200)
+ assert.ok(Math.abs(advance(0).y-(60+direction*.6))<1e-6,'toque de altura entre fotogramas')
+}
+setFreeFlight(false)
+
 function tap(frames){
  clear()
  spawn(cruise)
