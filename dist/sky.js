@@ -147,18 +147,46 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  const frame=new T.WebGLRenderTarget(2,2,{depthTexture:new T.DepthTexture(2,2),samples:Math.min(4,renderer.capabilities.maxSamples)})
  const gradeScene=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2)
  ortho.position.z=1
- const projected=new T.Vector3()
+ const projected=new T.Vector3(), raysToWorld=new T.Matrix4()
+ // Repeatable wind field shared by all six samples along a sight line.
+ let seed=1893
+ const field=new T.DataTexture(Uint8Array.from({length:128*128},()=>(
+   seed=Math.imul(seed,1664525)+1013904223>>>0)>>>24),128,128,T.RedFormat)
+ field.wrapS=field.wrapT=T.RepeatWrapping
+ field.magFilter=field.minFilter=T.LinearFilter
+ field.needsUpdate=true
  // Match the aerial perspective and ray occlusion ranges to the lens.
  const {near,far}=camera
  const finish=new T.ShaderMaterial({
-  uniforms:{colorImage:{value:frame.texture},depthImage:{value:frame.depthTexture},source:{value:projected},asp:{value:innerWidth/innerHeight}},
+  uniforms:{time:u.time,eye:{value:camera.position},raysToWorld:{value:raysToWorld},field:{value:field},
+    colorImage:{value:frame.texture},depthImage:{value:frame.depthTexture},source:{value:projected},asp:{value:innerWidth/innerHeight}},
   vertexShader:vtx,
   fragmentShader:`
    varying vec3 wp;
    uniform sampler2D colorImage;
    uniform sampler2D depthImage;
    uniform vec3 source;
-   uniform float asp;
+   uniform float asp,time;
+   uniform vec3 eye;
+   uniform mat4 raysToWorld;
+   uniform sampler2D field;
+   // Integrate only as far as the visible surface. The shallow, uneven
+   // marine layer thins above rooftops and moves with the funnel smoke.
+   float riverFog(vec3 ray,float depth){
+    float span=min(540.,length(ray)*depth);
+    vec3 stepRay=normalize(ray)*span/6.;
+    if(span<6.||min(eye.y,eye.y+6.*stepRay.y)>33.)return 0.;
+    vec3 p=eye+stepRay*.5;
+    float density=0.;
+    for(int i=0;i<6;i++,p+=stepRay){
+     vec2 q=p.xz-time*vec2(1.6,.48);
+     float bank=texture2D(field,q/9216.).r;
+     float wisp=texture2D(field,q/2816.+.37).r;
+     float level=3.+15.*bank+5.*wisp;
+     density+=(.25+bank*wisp*2.)*(1.-smoothstep(0.,level+10.,abs(p.y)));
+    }
+    return 1.-exp(-density*span*.00033);
+   }
    void main(){
     vec2 uv=wp.xy*.5+.5;
     vec3 col=pow(max(texture2D(colorImage,uv).rgb,vec3(.00001)),vec3(.454545));
@@ -184,8 +212,10 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
     }
     float rays=(.06+.94*scattering)*(.56/(1.+8.*r)+.5/(1.+125.*r))*k;
     float haze=smoothstep(2.,345.,distanceToEye)*.28*(1.-smoothstep(800.,1600.,distanceToEye));
-    float mist=(1.-smoothstep(.016,.108,abs(wp.y+.012)))*smoothstep(8.,42.,distanceToEye)*k*.09;
-    float factor=clamp(mist+rays*(.11+.83*smoothstep(3.,26.,distanceToEye))+haze*max(.2,source.z),0.,.88);
+    vec3 ray=(raysToWorld*vec4(wp.xy,0.,1.)).xyz;
+    float fog=riverFog(ray,distanceToEye);
+    col=mix(col,mix(vec3(.75,.81,.84),vec3(1.,.91,.78),k/(1.+3.*r)),fog);
+    float factor=clamp(rays*(.11+.83*smoothstep(3.,26.,distanceToEye))+haze*max(.2,source.z),0.,.88);
     col=mix(col,vec3(1.13,.968,.79),factor);
     col*=.997-.075*pow(dot(wp.xy,wp.xy)*.55,1.3);
     gl_FragColor=vec4(col,1.);
@@ -233,6 +263,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    renderer.setRenderTarget(null);water.visible=true
   }
   tick++
+  raysToWorld.extractRotation(camera.matrixWorld).multiply(camera.projectionMatrixInverse)
   relative.copy(sunlight).transformDirection(camera.matrixWorldInverse)
   projected.copy(sunlight).add(camera.position).project(camera)
   projected.set(.5+.5*projected.x,.5+.5*projected.y,-relative.z)

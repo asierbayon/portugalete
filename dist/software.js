@@ -455,11 +455,11 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
  // Integrate scattered sunlight through a downsampled, depth-occluded view.
  function scatter(t){
    const z=-(V[2]*sunX+V[6]+V[10]*sunZ)*invSun;
-   if(z<.32)return
+   const sunlit=z>=.32
    const X=cx+fx*(V[0]*sunX+V[4]+V[8]*sunZ)*invSun/z
    const Y=cy-fy*(V[1]*sunX+V[5]+V[9]*sunZ)*invSun/z
    const m=5,w=ceil(W/m),h=ceil(H/m),light=new Float32Array(w*h)
-   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+   if(sunlit)for(let j=0;j<h;j++)for(let i=0;i<w;i++){
      const x=i*m,y=j*m,rx=(X-x)/24,ry=(Y-y)/24
      let amp=0
      for(let l=1;l<=24;l++){
@@ -478,13 +478,25 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
        const scatter=(light[row+a]*(1-du)+light[row+c]*du)*(1-dv)+(light[row2+a]*(1-du)+light[row2+c]*du)*dv
        const d=depth[k],q=d>0?min(1,.0052/d):0
        const height=(cy-j)/fy*M[5]-M[9]+(i-cx)/fx*M[1]
-       const mist=sy<22&&height<.07&&height>-.14?(1-sy/22)*max(0,1-abs(height+.016)*11)*(.08+.16*n(i*4/W+t*.025,j*7/H))*(1-min(1,d*14)):0
-       const air=min(.84,scatter*(d>.14?.09:d>.002?.8:.83)+q*.23*z+mist)
-       
+       // One midpoint sample of the river layer. Depth is reciprocal and
+       // the water has no depth entry, so clip descending rays at sea level.
+       const span=1/max(1/540,d,-height/sy)
+       let mist=0
+       if(span>6&&min(sy,sy+height*span)<30){
+         const mid=span*.5,level=sy+height*mid
+         const x=sx+mid*((i-cx)/fx*M[0]+(cy-j)/fy*M[4]-M[8])-1.6*t
+         const z=sz+mid*((i-cx)/fx*M[2]+(cy-j)/fy*M[6]-M[10])-.48*t
+         const bank=n(x/72,z/72)
+         const amount=max(0,1-level/(12+19*bank))*span*(.0006+.0016*bank)
+         mist=amount/(1+amount)
+       }
+       const air=sunlit?min(.84,scatter*(d>.14?.09:d>.002?.8:.83)+q*.23*z):0
+       if(!air&&!mist)continue
        const col=pixels[k]
        let edge=0
-       if(d>.15&&j>1&&depth[k-W]<.135)edge=85*z
-       pixels[k]=pack((col&255)*(1-air)+292*air+edge,(col>>8&255)*(1-air)+246*air+edge*.72,(col>>16&255)*(1-air)+208*air+edge*.36)
+       if(sunlit&&d>.15&&j>1&&depth[k-W]<.135)edge=85*z
+       const keep=(1-air)*(1-mist),fog=mist*(1-air)
+       pixels[k]=pack((col&255)*keep+202*fog+292*air+edge,(col>>8&255)*keep+214*fog+246*air+edge*.72,(col>>16&255)*keep+218*fog+208*air+edge*.36)
      }
    }
  }
