@@ -102,6 +102,8 @@ La [descripción del polvorín de El Mazo](https://santurtzihistorianzehar.net/p
 
 Para comprobar el emplazamiento usamos también las plantas del [polvorín](https://www.openstreetmap.org/way/277916864), de su [dependencia cercana](https://www.openstreetmap.org/way/277916876), del [fuerte](https://www.openstreetmap.org/way/141000433) y del [torreón](https://www.openstreetmap.org/way/109836561) (© [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright)). El torreón se levanta al sureste del vértice geodésico de la cumbre. Ajustamos el relieve alrededor de los edificios para representar las explanadas y el foso.
 
+El camino de Mamariga al fuerte sigue las cotas de la ladera y pasa por el collado de [El Llano](https://portugalete-zeta.vercel.app/?view=llano). La [descripción de las baterías de 1898](https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/) permite reconocer las bases circulares y los dos recintos abiertos por la parte de atrás. Las curvas del camino, el emplazamiento de los muros de El Llano y el pastoreo son aproximaciones. Hemos representado las bases vacías porque se desconoce qué piezas llegaron a instalarse.
+
 ## Vida en la villa y álbum de fotografías
 
 La [fotografía R.170 del Archivo de Bizkaia](https://mareometro.blogspot.com/2010/05/portugalete-hace-un-siglo.html), anterior a 1912, muestra a las aldeanas con sus cestos y tenderetes junto al antiguo quiosco. El número de puestos, los toldos de rayas, los productos, la fuente y las escenas de compraventa son interpretaciones. Las [cuentas municipales de 1886 y los comentarios sobre las partidas posteriores](https://mareometro.blogspot.com/2021/04/placas-de-calles-1886.html) dan cuenta de la rotulación con placas de zinc. Hemos recreado la tipografía, la numeración, los nombres de los comercios y las mercancías. Las pistas de la guía combinan elementos de la arquitectura con objetos imaginados.
@@ -116,7 +118,7 @@ Para hacer visible la marea durante una partida, el nivel de la ría recorre 36 
 
 Ejecuta `node tools/check-tramway.mjs` para comprobar el ancho de vía, el gálibo y el cruce de los coches a lo largo de una ida y vuelta completa.
 
-Ejecuta `node tools/check-santurce.mjs` para verificar las parcelas y el paso entre la rampa y el agua en ambas mareas. Usa `node tools/check-serantes.mjs` para comparar las alturas de aterrizaje con la malla de la montaña y comprobar los posaderos de los tres recintos.
+Ejecuta `node tools/check-santurce.mjs` para verificar las parcelas y el paso entre la rampa y el agua en ambas mareas. Usa `node tools/check-serantes.mjs` para comparar las alturas de aterrizaje con la malla de la montaña y comprobar los posaderos de los cuatro recintos y recorrer todos los ramales del camino.
 
 Ejecuta `node tools/check-quay.mjs` para comprobar el paso de los cabos por el pretil, los accesos al puente y al muelle y los puntos donde se posa la gaviota.
 

@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-import {fortPoint,magazinePoint,towerPoint} from '../dist/serantes.js'
+import {tracks} from '../dist/serantes-paths.js'
+import {animate} from '../dist/motion.js'
+import {llanoPoint,fortPoint,magazinePoint,towerPoint} from '../dist/serantes-plan.js'
 import {walkingSurface} from '../dist/walking.js'
 import {Raycaster,Scene,Vector3} from '../dist/three.js'
 import {terrain,ground} from '../dist/terrain.js'
@@ -16,9 +18,9 @@ function check(x,z){
   const hit=ray.intersectObjects(patches)[0]
   assert.ok(hit&&Math.abs(hit.point.y-ground(x,z))<.001,'desnivel en '+[x,z])
 }
-for(const [x,z,y] of [[-2335,-3121,451],[-2143,-2850,358],[-1509,-2071,245]]){
+for(const [x,z,y] of [[-2335,-3121,451],[-2143,-2850,358],[-1509,-2071,245],[-1624,-2282,218]]){
   assert.equal(ground(x,z),y)
-  for(let a=0;a<6.28;a+=.42)for(const r of [4,11,28,52,72,85])
+  for(let a=0;a<6.28;a+=.42)for(const r of y===218?[4,11,28,41]:[4,11,28,52,72,85])
     check(x+r*Math.cos(a),z+r*Math.sin(a))
 }
 // Spot checks in bridge metres, independent of the local rotations.
@@ -32,7 +34,7 @@ assert.ok(Math.abs(ground(...fortPoint(1,50))-358)<.001)
 assert.ok(Math.abs(ground(...fortPoint(1,67))-358)<.001)
 landmarks(scene,ground,(...box)=>{bodies.push(box);return ()=>{}})
 const perches=scene.userData.perches
-for(const [x,z,y] of [[-2335,-3121,459],[-2143,-2850,364],[-1509,-2071,250.9]]){
+for(const [x,z,y] of [[-2335,-3121,459],[-2143,-2850,364],[-1509,-2071,250.9],[-1624,-2282,218.2]]){
   const nearby=perches.filter(p=>Math.hypot(p.x-x,p.z-z)<37&&p.y>=y)
   assert.ok(nearby.length>=3,'posaderos en '+[x,z])
   for(const p of nearby){
@@ -47,6 +49,42 @@ console.log('Cotas, foso, colisiones y posaderos del Serantes verificados.')
 // Walk over the ditch, under the gatehouse and into the courtyard.
 const surfaceAt=scene.children.filter(m=>m.userData.walkway)
   .reduce((height,m)=>walkingSurface(m,height),ground)
+// Walk down the middle of every switchback and every branch, using the
+// same 1.1 m of wing clearance and 18 cm step as the flight controller.
+const obstacles=bodies.filter(([x,z])=>x< -900&&z< -1670)
+let distance=0
+for(const {points} of tracks){
+  let previous=surfaceAt(points[0].x,points[0].z)
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i]
+    distance+=a.distanceTo(b)
+    for(let j=1;j<=7;j++){
+      const x=a.x+(b.x-a.x)*j/7,z=a.z+(b.z-a.z)*j/7
+      const top=surfaceAt(x,z)
+      assert.ok(Math.abs(top-previous)<.18,'escalón en '+[x,z])
+      assert.ok(top>40&&top-ground(x,z)<.17,'apoyo del sendero en '+[x,z])
+      previous=top
+    }
+    assert.ok(!obstacles.some(([x,z,w,d,y,a=0])=>{
+      const dx=b.x-x,dz=b.z-z
+      return y>previous+.01&&Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<w/2+1.1&&
+        Math.abs(dx*Math.sin(a)+dz*Math.cos(a))<d/2+1.1
+    }),'camino obstruido en '+[b.x,b.z])
+  }
+}
+assert.ok(distance>3400)
+for(const [x,z] of [magazinePoint(0,7),llanoPoint(-9,7.5),fortPoint(-46,12.6),towerPoint(0,8)]){
+  assert.ok(surfaceAt(x,z)>ground(x,z)+.01,'ramal sin conectar en '+[x,z])
+}
+console.log(Math.round(distance),'metros de camino sin obstáculos entre Mamariga y la cumbre.')
+const herd=scene.children.filter(m=>m.name==='El Mazo • Caballos en el pasto')
+const pose=()=>herd.map(m=>m.instanceMatrix.array.slice())
+const first=pose()
+assert.ok(herd.length>0)
+animate(scene,9)
+assert.notDeepEqual(pose(),first)
+animate(scene,0)
+assert.deepEqual(pose(),first)
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
 const pos=new Vector3(),origin=fortPoint(-46,12.6),target=fortPoint(4,12.6)

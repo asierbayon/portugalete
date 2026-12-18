@@ -14,6 +14,7 @@ export const mayor=[[-672,-1242],[-684,-1261],[-692,-1281],[-694,-1316],[-689,-1
   [-779,-1588],[-785,-1634],[-799,-1679],[-805,-1701],[-807,-1747]]
 export const virgen=[[-749,-1530],[-731,-1564],[-736,-1612],[-749,-1667],
   [-764,-1709],[-796,-1745],[-807,-1747]]
+export const climb=[[-807,-1747],[-847,-1744],[-877,-1729],[-892,-1710],[-919,-1706]]
 export const waterfront=coast.filter(([z])=>z<=-1132&&z>=-1360).map(([z,x])=>[x,z])
 export function santurceStreets({house,route,path,patch,tile,squares,quay,track,boundary}){
   route(8.4,...murrieta)
@@ -159,7 +160,7 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   row([-818,-1717],[-818,-1691],[9,9,8],[3,2,2],10.2,1,'RISQUERA')
   row([-790,-1719],[-790,-1696],[11,10],[3,2],10,-1)
   track([[-805,-1702],[-795,-1729],[-769,-1717]],2.5)
-  route(4.4,[-807,-1747],[-847,-1744],[-877,-1729],[-892,-1710],[-919,-1706])
+  route(4.4,...climb)
   path(-838,-1763,-794,-1740,0xe3ceaa,squares)
   path(-817,-1749,-799,-1738,0xe3ceaa,squares)
   track([[-827,-1749],[-827,-1736.42]],3.81)

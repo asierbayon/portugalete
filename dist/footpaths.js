@@ -1,7 +1,7 @@
 import {tramRoad} from './santurce-streets.js'
 import {tramX} from './azeta.js'
 import {farmPoint} from './hoyos.js'
-import {fortPoint,magazinePoint,towerPoint} from './serantes.js'
+import {fortPoint,magazinePoint,towerPoint,llanoPoint} from './serantes-plan.js'
 import {townPoint} from './town.js'
 
 // Each pair shares a pace and a turnaround, but keeps separate footfalls.
@@ -248,6 +248,9 @@ export const districts={
     walk(magazinePoint(0,19),magazinePoint(0,6.38),'guard'),
     walk(magazinePoint(14,11),magazinePoint(14,-10),'guard'),
     talk(magazinePoint(20,13),magazinePoint(21.5,13),'guard','guard')
+  ].map(path=>({...path,lift:0})),
+  'El Llano':[
+    walk(llanoPoint(-9,-8.5),llanoPoint(-9,8.5),'guard')
   ].map(path=>({...path,lift:0})),
   'Fuerte':[
     walk(fortPoint(-24,12.6),fortPoint(19,12.6),'guard','guard'),

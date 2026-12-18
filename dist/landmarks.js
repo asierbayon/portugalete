@@ -4,6 +4,7 @@ import {mamariga} from './mamariga.js'
 import {santurceQuay} from './santurce-quay.js'
 import {sanJorge} from './san-jorge.js'
 import {serantes} from './serantes.js'
+import {ridgePaths} from './serantes-paths.js'
 import {movingParts} from './motion.js'
 import {minutes} from './weather.js'
 import {threshold} from './threshold.js'
@@ -901,5 +902,6 @@ export function landmarks(scene,ground,obstacle){
   casaTorre(kit)
   mamariga(kit)
   campoGrande(kit)
+  ridgePaths(kit)
   return {oreLoader}
 }

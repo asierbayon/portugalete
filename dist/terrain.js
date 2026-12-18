@@ -1,5 +1,5 @@
 import {coast,shoreline,shoreHeight} from './santurce-plan.js'
-import {serantesHeight,paradeGround} from './serantes.js'
+import {serantesHeight,paradeGround} from './serantes-plan.js'
 import {threshold} from './threshold.js'
 import {trackX,grade} from './railway.js'
 import {leafClusters} from './foliage.js'
@@ -116,6 +116,8 @@ const districts=[
     axis(-3264,[[-3145,8],[-3097,2],[-3008,8]]),serantesHeight),
   detail('Serantes • Nueve Cruces',axis(-2304,[[-2220,12],[-2066,1.5],[-1984,12]]),
     axis(-3008,[[-2927,12],[-2773,1.5],[-2688,12]]),serantesHeight),
+  detail('Serantes • El Llano',axis(-1728,[[-1652,8],[-1596,3],[-1536,8]]),
+    axis(-2432,[[-2312,8],[-2258,3],[-2240,6]]),serantesHeight),
   detail('Serantes • El Mazo',axis(-1664,[[-1560,12],[-1458,4],[-1344,12]]),
     axis(-2240,[[-2122,12],[-2020,4],[-1920,12]]),serantesHeight)
 ]

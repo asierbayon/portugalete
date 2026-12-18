@@ -1,12 +1,13 @@
 // A walkable mesh and its contact surface share the same triangles.
 // Supply the corners in world coordinates, in order round the quad.
+// Paths that turn can specify [x,y,z,u,v] to bend the grain with them.
 import * as T from './three.js'
 export function walkway(scene,name,material){
   const vertices=[],uv=[]
   function quad(a,b,c,d){
-    for(const [x,y,z] of [a,b,c,a,c,d]){
+    for(const [x,y,z,u=x/5,v=z/5] of [a,b,c,a,c,d]){
       vertices.push(x,y,z)
-      uv.push(x/5,z/5)
+      uv.push(u,v)
     }
   }
   function finish(){

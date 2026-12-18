@@ -1,69 +1,14 @@
-// The posts on the eastern ridge use the bridge axes in tools/relief.py.
-// Project the traces in the PNOA orthophoto into each site's own frame.
-// At Nueve Cruces the barracks, not the outer ditch, define the axes.
 import * as T from './three.js'
 import {walkway} from './walkway.js'
-const {abs,cos,sin,hypot,atan2,PI,max,min}=Math
-const tower={x:-2335,z:-3121,y:451,a:.31}
-const fort={x:-2143,z:-2850,y:358,a:-.922}
-const magazine={x:-1509,z:-2071,y:245,a:.774}
-const circuit=[[-27,-50],[42,-46],[58,16],[1,57],[-34,44]]
-const alley=12.6
-const edges=circuit.map(([x,z],i)=>{
-  const [u,v]=circuit[(i+1)%circuit.length],dx=u-x,dz=v-z,length=hypot(dx,dz)
-  return (p,q)=>((p-x)*dz-(q-z)*dx)/length
-})
-function world(site,u,v){
-  return [site.x+u*cos(site.a)+v*sin(site.a),site.z-u*sin(site.a)+v*cos(site.a)]
-}
-export const fortPoint=(u,v)=>world(fort,u,v)
-export const magazinePoint=(u,v)=>world(magazine,u,v)
-export const towerPoint=(u,v)=>world(tower,u,v)
-function ease(x){
-  x=max(0,min(1,x))
-  return x*x*(3-2*x)
-}
-// The 64 m DEM cannot resolve the cut of the ditch or the level parade
-// ground. Grade the aprons directly into the same mesh used for landing.
-export function serantesHeight(x,z,h){
-  let d=hypot(x-tower.x,z-tower.z)
-  if(d<60)return h+(tower.y-h)*(1-ease((d-10)/50))
-  d=hypot(x-magazine.x,z-magazine.z)
-  if(d<112)return h+(magazine.y-h)*(1-ease((d-62)/50))
-  const dx=x-fort.x,dz=z-fort.z
-  if(abs(dx)>145||abs(dz)>145)return h
-  const u=dx*cos(fort.a)-dz*sin(fort.a),v=dx*sin(fort.a)+dz*cos(fort.a)
-  d=max(...edges.map(edge=>edge(u,v)))
-  const cut=ease((d+1.4)/2)*(1-ease((d-5.3)/2.6))
-  return h+(fort.y-h)*(1-ease((d-11)/56))-3.6*cut
-}
-
-// Trodden gravel around the barracks and the summit. The grass comes
-// through again beyond the parapet and in the corners of the enclosure.
-export function paradeGround(x,z){
-  const d=hypot(x-tower.x,z-tower.z)
-  if(d<18)return .89*(1-ease((d-5)/12))
-  for(const site of [fort,magazine]){
-    const dx=x-site.x,dz=z-site.z
-    if(abs(dx)>77||abs(dz)>77)continue
-    const u=dx*cos(site.a)-dz*sin(site.a),v=dx*sin(site.a)+dz*cos(site.a)
-    if(site===magazine){
-      const yard=max(abs(u)-10,abs(v+1)-12)
-      const annexe=max(abs(u-32)-7,abs(v-9)-6)
-      const battery=max(abs(u-48)-6,abs(v-1)-16)
-      return .82*(1-ease(min(yard,annexe,battery)/6))
-    }
-    const apron=max(abs(u)-21,abs(v)-22)
-    const entry=max(abs(v-alley)-1.75,abs(u+28)-21)
-    const ditch=max(...edges.map(edge=>edge(u,v)))
-    return max(.79*(1-ease((apron-1)/11)),.94*(1-ease(entry/3)),.42*(1-ease(abs(ditch-3)/4)))
-  }
-  return 0
-}
+import {tower,fort,magazine,llano,circuit,alley,world,fortPoint,paradeGround} from './serantes-plan.js'
+import {nearTrail} from './serantes-paths.js'
+import {pasture} from './serantes-pasture.js'
+const {cos,sin,hypot,atan2,PI}=Math
 
 // Local +Z looks out through the door. Build in the same limestone,
 // weathered brick and fired tile as the churches and houses below.
-export function serantes({scene,ground,obstacle,place,offset,add,b,rock,G,cylinder,inlay,glass,finish,S,coat,cutStone}){
+export function serantes(kit){
+  const {scene,ground,obstacle,place,offset,add,b,rock,G,cylinder,inlay,glass,finish,S,coat,cutStone}=kit
   const lime=0xc7baa0,grey=0x9d9787,pale=0xe1d2b6,brick=0xa45b42,oak=0x684831,
     dark=0x302b29,iron=0x36393a,tile=0x9c553e,lead=0x525957
   const stone=(x,y,z,w,h,d,c=lime,a=0)=>add(rock(w,h,d),x,y,z,w,h,d,c,a)
@@ -174,7 +119,7 @@ export function serantes({scene,ground,obstacle,place,offset,add,b,rock,G,cylind
     for(let i=0;i<count;i++){
       const a=random()*PI*2,d=inner+random()*65
       const x=site.x+d*cos(a),z=site.z+d*sin(a)
-      if(paradeGround(x,z)>.15)continue
+      if(paradeGround(x,z)>.15||nearTrail(x,z,2.6))continue
       place(x,ground(x,z),z,a)
       const w=1+random()*4
       if(i%4===0)add(crag,0,-.3,0,w,w*.71,w*.72,0x988f7b,a,random(),random())
@@ -369,4 +314,10 @@ export function serantes({scene,ground,obstacle,place,offset,add,b,rock,G,cylind
   platform(magazine,48.9,8.82,14.34)
   scrub(magazine,37,102)
   finish('Serantes • Polvorín de El Mazo')
+  pasture(kit)
+
+  // The paired platforms above the saddle survive only in part.
+  for(const v of [-7.5,7.5])platform(llano,0,v,12)
+  scrub(llano,17,47)
+  finish('Serantes • El Llano')
 }

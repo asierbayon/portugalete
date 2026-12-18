@@ -2,8 +2,9 @@ import {tramway} from './tramway.js'
 import {sardineras} from './sardineras.js'
 import {launches} from './lanchas.js'
 import {pedestrians} from './pedestrians.js'
-import {murrieta,mayor,virgen} from './santurce-streets.js'
+import {murrieta,mayor,virgen,climb} from './santurce-streets.js'
 import {mole} from './santurce-quay.js'
+import {ridgeTrails} from './serantes-plan.js'
 import {album,keepsakes} from './album.js'
 import {neighbours} from './neighbours.js'
 import {lamps} from './lamps.js'
@@ -139,7 +140,9 @@ const points=[
  ['La figura del jardín',-705.77,-1363.8,4.9,'Mira la proa bajo la rodilla de la figura y la pequeña cruz que sujeta entre las manos. La escultura aparece en una fotografía de 1904. Desconocemos la fecha exacta en que llegó al jardín.',[-702.1,6.73,-1357.8,-.55,-.16],
   'La escultura y la antigua entrada de Casa Torre','https://santurtzihistorianzehar.net/fortuna-suerte-azar-o-fe-esperanza-y-caridad/','fortuna'],
  ['La pasarela del fuerte',-2172.2,-2867.65,12,'Mira por el arco del cuerpo de guardia. Al otro lado hay una calle entre los cuarteles. Puedes recorrerla a pie o pasar volando muy bajo sobre la pasarela de madera.',[-2188.33,360.05,-2888.92,2.493,-.026],
-  'El acceso al fuerte y la disposición de los pabellones (PDF)','https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=5','pasarela']
+  'El acceso al fuerte y la disposición de los pabellones (PDF)','https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=5','pasarela'],
+ ['Batería de El Llano',-1624,-2282,17,'Entre El Mazo y el fuerte, el sendero se bifurca en el collado. Un corto ramal lleva a las dos plataformas de la batería proyectada en 1898. La disposición de los muros y el trazado del camino son aproximados.',[-1662,237,-2254,.936,-.36],
+  'Los restos de las baterías del Serantes','https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/','llano']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -669,10 +672,18 @@ function chart(){
   for(const [x,z,u,v] of mole)ctx.lineTo((x+u)/2,(z+v)/2)
   ctx.strokeStyle='#f5e3c1';ctx.lineWidth=8;ctx.stroke()
   ctx.beginPath()
-  for(const [x,z] of [...murrieta,...mayor])ctx.lineTo(x,z)
+  for(const [x,z] of [...murrieta,...mayor,...climb])ctx.lineTo(x,z)
   ctx.moveTo(...virgen[0])
   for(const [x,z] of virgen)ctx.lineTo(x,z)
   ctx.strokeStyle='#dcd4a5';ctx.lineWidth=6;ctx.stroke()
+ }
+ if(pos.z< -1080){
+  ctx.beginPath()
+  for(const [,path] of ridgeTrails){
+   ctx.moveTo(...path[0])
+   for(const [x,z] of path)ctx.lineTo(x,z)
+  }
+  ctx.strokeStyle='#ffe3a8';ctx.lineWidth=5;ctx.stroke()
  }
  ctx.fillStyle='#637f67'
  for(const [x,z,w,d,,c,s] of bodies)if(w>4&&d>4&&abs(x)>99&&abs(pos.x-x)<650&&abs(pos.z-z)<650){
