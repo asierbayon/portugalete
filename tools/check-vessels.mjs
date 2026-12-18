@@ -58,7 +58,7 @@ const skiffs=scene.children.filter(m=>m.name==='El Abra • bote')
 assert.deepEqual([ships.length,sails.length,skiffs.length],[3,15,30])
 const fleet=[...ships,...sails,...skiffs,...boats]
 // Check actual boot soles in the hull frame, including roll, scale and tide.
-function checkCrew(name,hulls,inside){
+function checkCrew(name,hulls,count,inside){
   const boxes=scene.children.find(m=>m.name===name&&m.geometry.type==='BoxGeometry')
   assert.ok(boxes?.userData.moving)
   for(const hull of hulls){
@@ -67,7 +67,7 @@ function checkCrew(name,hulls,inside){
       const point=new Vector3().fromArray(boxes.instanceMatrix.array,16*i+12)
       if(inside(hull.worldToLocal(point)))feet++
     }
-    assert.ok(feet>=2,'Falta tripulación en '+hull.name+' '+hull.position.toArray())
+    assert.equal(feet,2*count,'Falta tripulación en '+hull.name+' '+hull.position.toArray())
   }
 }
 const initial=fleet.map(o=>o.position.clone())
@@ -77,8 +77,12 @@ for(let t=1;t<=500;t++){
   update(t)
   animate(scene,t)
   if([1,37,120,237,500].includes(t)){
-    checkCrew('El Abra • boteros',skiffs,({x,y,z})=>
+    checkCrew('El Abra • boteros',skiffs,1,({x,y,z})=>
       Math.abs(x)<.4&&Math.abs(y-.385)<.001&&Math.abs(z)<.65)
+    checkCrew('El Abra • marineros',sails,2,({x,y,z})=>
+      Math.abs(x)<1.4&&Math.abs(y-1.334)<.001&&Math.abs(z)<4.5)
+    checkCrew('El Abra • marineros',ships,5,({x,y,z})=>
+      Math.abs(x)<3.8&&Math.min(Math.abs(y-3.434),Math.abs(y-5.994))<.001&&Math.abs(z)<12)
   }
   for(const [i,o] of fleet.entries()){
     const {x,z}=o.position

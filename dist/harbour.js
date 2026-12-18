@@ -4,7 +4,7 @@ import {waterside} from './tides.js'
 import {makeSails,sailPoint,hanks,robands,jibSheet} from './sails.js'
 import {circuit,vessel} from './vessels.js'
 import {movingParts} from './motion.js'
-import {outfit,passenger} from './people.js'
+import {outfit,passenger,walker} from './people.js'
 import {smoke} from './smoke.js'
 import {bathers} from './bathers.js'
 import * as T from './three.js'
@@ -101,7 +101,23 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
       }
     }
   }
-  const sources=[...chimneys]
+  const sources=[...chimneys],crew=[]
+  function station(mesh,x,y,z,yaw,helm=false){
+    crew.push({mesh,x,y,z,yaw,helm,p:sailor(crew.length)})
+  }
+  // The helmsman faces across the stern. In his frame the rudder head
+  // is aft (-X) and inboard (+Z). Run the tiller through his moving hand.
+  function tiller(phase){
+    return {
+      reach:.45+.32*Math.sin(phase),bend:1.58,
+      hold({b},x,y,z){
+        const dx=x+1.55,dy=y-.61,dz=z-.68
+        const length=Math.hypot(dx,dy,dz)
+        b(x-.47*dx,y-.47*dy,z-.47*dz,length*1.06,.068,.068,wood,
+          Math.atan2(-dz,dx),Math.asin(dy/length))
+      }
+    }
+  }
   function steam(route,scale){
     origin()
     const funnel={scale,ship:true,phase:route[0]*.73+route[1]*.39}
@@ -158,6 +174,11 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     const mesh=commit(),navigate=circuit(route)
     mesh.name='El Abra • vapor'
     mesh.scale.setScalar(scale)
+    for(const side of [-1,1]){
+      station(mesh,side*3.31,5.96,-4.94,Math.PI-side*.39)
+      station(mesh,side*2.45,3.4,side*11.4,side*1.98)
+    }
+    station(mesh,-3.26,5.96,1.86,-1.54)
     const ship=vessel(mesh,obstacle,13*scale,46*scale,8*scale)
     ship.mast(1,4*scale,5*scale,13)
     ship.mast(-13.5,2.5*scale,3*scale,18)
@@ -206,12 +227,16 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     for(let a of [-1,1])rod(iron,.028,0,12.15,-1.65,a*1.6,1.32,.64)
     box(teak,0,1.48,2.18,1.63,.49,1.83)
     box(ivory,0,1.77,2.18,1.78,.13,1.98)
+    cyl(teak,0,1.64,5.49,.11,.55,7)
+    cyl(brass,0,1.88,5.49,.12,.064,7)
     pennant(0,13,-1.65)
     const mesh=commit(),navigate=circuit(route)
     mesh.name='El Abra • velero'
     mesh.add(sails(cloth,ivory))
     mesh.scale.setScalar(s)
-    const boat=vessel(mesh,obstacle,3.38*s,12*s,2.1*s)
+    station(mesh,-.68,1.3,3.94,Math.PI/2,true)
+    station(mesh,1.04,1.3,-2.77,Math.PI-.26)
+    const boat=vessel(mesh,obstacle,3.38*s,12*s,3.25*s)
     boat.mast(-1.65,3*s,5*s,13)
     fleet.push(t=>{navigate(mesh,t);boat.sync()})
   }
@@ -465,6 +490,14 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     for(const [i,{skiff,p,seat}] of skiffs.entries()){
       const phase=t*(.89+.07*(i%5))+i*2.3
       passenger(parts,p,.08,.9,seat,seat>0?Math.PI:0,phase,skiff)
+    }
+  })
+  movingParts(scene,'El Abra • marineros',(t,parts)=>{
+    for(const [i,{mesh,x,y,z,yaw,helm,p}] of crew.entries()){
+      const phase=t*(.68+.061*(i%7))+i*1.84
+      parts.place(x,y,z,yaw,0,1,mesh)
+      const glance=helm?.84+.36*Math.sin(phase):.65*Math.sin(phase)
+      walker(parts,p,0,0,0,glance,.16*Math.cos(phase*1.41),helm?tiller(phase):undefined)
     }
   })
   return animateHarbour
