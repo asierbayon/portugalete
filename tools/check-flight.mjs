@@ -8,7 +8,7 @@ const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
 const events={},bodies=[]
 const {spawn,advance,frame,clear,setFreeFlight}=runInNewContext(
  section('const {sin,cos','const skyPhoto')+
- section('let eye=','const pos=')+
+ section('let mode=','const pos=')+
  section('function spawn','const requested=')+
  section('const flightKeys','function setMode')+
  section('function setFreeFlight',"$('#free').onclick")+
@@ -27,7 +27,7 @@ const {spawn,advance,frame,clear,setFreeFlight}=runInNewContext(
    addEventListener:(name,fn)=>events[name]=fn,go:{},journal:{},document:{body:{dataset:{}}},
    $:()=>({setAttribute(){}}),
    stick:{style:{},firstElementChild:{style:{}}},
-   bodies,ground:()=>0,message(){},setCamera(){}
+   bodies,ground:()=>0,message(){}
  })
 
 const cruise=[0,60,200,0]

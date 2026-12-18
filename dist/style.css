@@ -91,7 +91,6 @@ nav{gap:6px}.circle,.glass{height:42px}.circle{width:42px}#guide{padding:0 11px;
 @media(max-width:370px){[data-mode=fly] #count{display:none}[data-mode=fly] h1{font-size:23px}}
 @media(max-height:500px){#ready{bottom:5%}.touchHelp,.keys{margin-top:8px}#go{height:42px}#paused{font-size:25px!important;margin-bottom:7px!important}header{top:15px}#chart{top:70px}h1{font-size:35px}}
 
-#eye[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 @media(max-width:435px){[data-mode=fly] #count{display:none}[data-mode=fly] h1{font-size:24px}}
 @media(max-width:354px){[data-mode=fly] .word{display:none} [data-mode=fly] header{justify-content:flex-end}}
 

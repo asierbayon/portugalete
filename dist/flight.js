@@ -88,17 +88,11 @@ function entries(){
  $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visitado':'Sin visitar')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Volar desde aquí</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a></section>').join('')
 }
 entries()
-let eye=false,mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
+let mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
 let freeFlight=true,look=null,riseId=null,sinkId=null,pace=10,lastMode
 let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
 const pos=new T.Vector3(), stick=$('#stick')
-function setCamera(on){
- eye=on;$('#eye').setAttribute('aria-pressed',String(on))
- $('#eye').setAttribute('aria-label',on?'Cambiar a tercera persona':'Cambiar a primera persona')
-}
-$('#eye').onclick=e=>{e.currentTarget.blur();setCamera(!eye)}
 function spawn([x,y,z,a]){
- setCamera(false)
  pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:14;turnHome=0;viewPitch=y<9?.015:-.165
 }
 // Start at the requested landmark while preserving the normal restart point.
@@ -170,7 +164,6 @@ addEventListener('keydown',e=>{
   return
  }
  if((e.key==='Enter'||e.key===' ')&&document.activeElement?.tagName==='BUTTON')return
- if(e.code==='KeyC'&&mode==='fly'&&!e.repeat){setCamera(!eye);return}
  if(e.code==='Escape'||e.code==='KeyP'){if(mode!=='start'&&!e.repeat)setMode(mode==='fly'?'pause':'fly');return}
  if(e.code==='KeyR'&&!e.repeat){restart();return}
  if(!flightKey(e.code))return
@@ -381,14 +374,8 @@ function view(t){
  // Looking up from water level or backing against a wall can put the
  // chase camera underground. Use the bird's viewpoint until it clears.
  const behind=camera.position
- const close=eye||freeFlight&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
- if(close){
-  camera.position.copy(pos)
-  if(!freeFlight){
-   camera.position.y+=.12+sin(t*15.9)*wing*.025
-   camera.rotation.set(p+pitch*.26,-a,-bank*.53,'YXZ')
-  }
- }
+ const close=freeFlight&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
+ if(close)camera.position.copy(pos)
  camera.updateMatrixWorld()
  gull.model.visible=!close
  if(close)return

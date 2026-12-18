@@ -46,7 +46,6 @@ La gaviota avanza sola y gana altura para esquivar obstáculos.
 | Acción | Teclado | Pantalla táctil |
 | --- | --- | --- |
 | Alternar entre vuelo libre y planeo | F | Toca «Planear» o «Frenar» |
-| Cambiar de cámara | C | Toca el ojo |
 | Pausar el vuelo | Esc o P | Toca el botón de pausa |
 | Reiniciar el vuelo | R | Pausa el vuelo y toca el botón de reinicio |
 

@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
-const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let eye='))
+const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let mode='))
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
 assert.match(html,/<html lang="es">/)
