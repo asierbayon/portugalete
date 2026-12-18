@@ -51,7 +51,15 @@ const points=[
  ['Las Arenas',133,-94,55,'Amado de Lázaro’s 1863 plan divided most blocks into two or four lots. Follow the tree-lined avenues past the villas and orchards, then turn towards the beach for Villa ABCD and the former baths.',[48,51,-150,2.12],
   'Getxo’s historic villas · illustrated guide (PDF)','https://turismo.euskadi.eus/contenidos/d_destinos_turisticos/0000208826_d6_rec_turismo/es_208826/adjuntos/GrandesvillasdesdeMonumentoaChurruca3.pdf#page=6'],
  ['Torre de Salazar',-186,241,31,'Find the arches and glazed galleries beside Santa María. By 1900 a mansion enclosed the medieval tower. The Caminillo wound down from the arch beneath the house to Muelle Viejo.',[-122,39,219,-1.93],
-  'The arch photographed by Luis Burgos, 1930','https://mareometro.blogspot.com/2024/12/portugalete-anos-30-fotos-de-luis-burgos.html','salazar']
+  'The arch photographed by Luis Burgos, 1930','https://mareometro.blogspot.com/2024/12/portugalete-anos-30-fotos-de-luis-burgos.html','salazar'],
+ ['Convento de Santa Clara',-266,53,44,'Look for the double bell gable and cloister above the gardens of Muelle Nuevo. The Poor Clares lived here from 1614. Orchard trees and vegetable beds fill the walled grounds.',[-196,37,48,-1.8],
+  'Municipal heritage guide, page 26 (PDF)','https://portugalete700.eus/wp-content/uploads/2021/03/PATRIMONIO-DE-PORTUGALETE-ayuntamiento.pdf#page=26','santa-clara'],
+ ['Plazuela del Cristo',-310,256,34,'The chapel is on the left and Palacio de Mier on the right. Beyond the square, look for El Cuartelón on the road to Santurce and Casa Vicuña up the Ojillo. The chapel façade is conjectural.',[-326,57,309,.36],
+  'Four buildings on the 1891 municipal plan','https://mareometro.blogspot.com/2013/07/la-plaza-del-cristo-en-la-entrada-del_9.html','cristo'],
+ ['Torre del Piloto Mayor',-90,-188,24,'The round pilot station and its wooden gallery stand beside the green Mareómetro at the start of the iron pier. The dial showed the tide. Look out to La Punta for the later signal mast.',[-60,13,-159,-.806],
+  'Pilot tower photographed in 1882','https://mareometro.blogspot.com/2013/03/la-torre-del-piloto-mayor-de-la-barra.html','piloto'],
+ ['Faro de la Punta',-80,-838,26,'At the seaward end of the pier, four lamps and a disc signalled conditions at the sandbar. The game shortens the pier and shows the signals in a fixed position.',[-46,15,-815,-.98],
+  'Beacon and signal diagrams, 1900','https://mareometro.blogspot.com/2011/05/el-faro-de-la-punta-y-las-senales-del.html','punta']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -77,6 +85,12 @@ function spawn([x,y,z,a]){
 const requested=new URLSearchParams(location.search).get('view')
 const destination=requested&&points.find(p=>p[8]===requested)
 spawn(destination?destination[5]:preview)
+if(destination)$('#placeName').textContent=destination[0]
+function restart(){
+ $('#placeName').textContent=''
+ spawn(preview)
+ setMode('start')
+}
 function message(str){
  $('#toast').textContent=str;$('#toast').classList.add('show');clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3100)
@@ -91,7 +105,7 @@ function setMode(m){
  last=performance.now()
 }
 go.onclick=()=>{go.blur();setMode('fly')}
-$('#home').onclick=()=>{spawn(preview);setMode('start')}
+$('#home').onclick=restart
 $('#pauseBtn').onclick=()=>setMode('pause')
 $('#guide').onclick=()=>{clear();journal.showModal();if(sound)sound.level(0)}
 $('#close').onclick=()=>journal.close()
@@ -106,7 +120,7 @@ addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&document.activeElement?.tagName==='BUTTON')return
  if(e.code==='KeyC'&&mode==='fly'&&!e.repeat){setCamera(!eye);return}
  if(e.code==='Escape'||e.code==='KeyP'){if(mode!=='start'&&!e.repeat)setMode(mode==='fly'?'pause':'fly');return}
- if(e.code==='KeyR'){spawn(preview);setMode('start');return}
+ if(e.code==='KeyR'){restart();return}
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space','Enter'].includes(e.code)){
   e.preventDefault();if(mode!=='fly'&&!go.disabled)setMode('fly')
   keys[e.code]=true

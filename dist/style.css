@@ -68,3 +68,6 @@ nav{gap:6px}.circle,.glass{height:42px}.circle{width:42px}#guide{padding:0 11px;
 #eye[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 @media(max-width:435px){[data-mode=fly] #count{display:none}[data-mode=fly] h1{font-size:24px}}
 @media(max-width:354px){[data-mode=fly] .word{display:none} [data-mode=fly] header{justify-content:flex-end}}
+
+#placeName{display:none}
+[data-mode=start] #placeName:not(:empty){display:table;margin:0 auto 12px;padding:7px 15px;background:#15393bd9;color:var(--paper);font:normal clamp(18px,2vw,25px)/1.1 Serif,Georgia;border-radius:7px}
