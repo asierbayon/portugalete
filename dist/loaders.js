@@ -36,11 +36,11 @@ function loadingCrew(scene,obstacle,posts,walkways){
     obstacle(x-1.91*cos(a),z+1.91*sin(a),.85,1.1,deck+2.9,a)
 
   movingParts(scene,'La Benedicta • cargadores',(t,parts)=>{
-    for(const [i,{x,z,a,deck,p}] of posts.entries()){
-      const phase=shiftTime(t,i)
+    for(const {x,z,a,deck,p,phaseAt} of posts){
+      const phase=phaseAt(t)
       const lift=.12+.76*opening(phase)+.11*sin(phase*3.77)
       parts.place(x-1.91*cos(a),deck,z+1.91*sin(a),a-PI/2)
-      walker(parts,p,.015*lift,.08,0,.67*sin(phase*.93),.12*sin(phase),signal(phase,lift))
+      walker(parts,p,.015*lift,.08,0,.67*sin(phase*.93),.12*sin(phase),signal(t,lift))
     }
     // The inland side has an uninterrupted walkway past the chutes.
     for(const [i,{x,z,a,deck,len,p,move}] of patrols.entries()){
@@ -130,7 +130,7 @@ function lighter({place,b,add,S,cylinder,obstacle},{x,z,a,lip},index){
 
 // Release each batch through a rising gate. Integrate downhill acceleration
 // along the boards, then carry the exit velocity into the free fall.
-function unload({place,add,b},stone,{x,z,a,mid,lip},t){
+function unload({place,add,b},stone,{x,z,a,mid,lip},t,level=2){
   place(x,0,z,a)
   const lift=opening(t)
   b(-gate,17.72+lift*.99,0,.18,1.28,2.24,0x954229)
@@ -147,7 +147,7 @@ function unload({place,add,b},stone,{x,z,a,mid,lip},t){
     const r=gate+c*run
     const y=14.44+(mid-r)*s/c+.26+size*.42-4.905*fall*fall
     // Stow inactive instances inside the hopper to keep the batch size fixed.
-    if(age<0||y<2){
+    if(age<0||y<level){
       add(stone,-2.83,17.68,0,.1,.1,.1,ore[i%5])
     }else{
       add(stone,-r,y,lane*(.83+fall*.78),size,size*.86,size*1.24,ore[i%5],i+age*3,run/size)
@@ -155,21 +155,58 @@ function unload({place,add,b},stone,{x,z,a,mid,lip},t){
   }
 }
 
+// The first stones reach the tank top 4.3 s after the signal. The last
+// ones hit the raised heap a little sooner in their flight.
+const firstImpact=4.3,lastImpact=8.3
+function cargoHold({place,add},stone,hold,a,fill){
+  place(hold.x,0,hold.z,a)
+  // Spread from the impact zone, with the centre heaped above the rim.
+  for(let j=-3;j<=3;j++)for(let k=-2;k<=2;k++){
+    const distance=Math.hypot(j,k)
+    const rise=Math.max(0,(fill-.1*distance)/(1-.1*distance))
+    const h=(3.49-.52*distance)*rise
+    const x=k*1.21+.12*sin(8*j+k),z=j*1.23+.14*cos(5*k-j)
+    add(stone,x,1.21+h*.45,z,1.87,.01+h*1.22,2.03,ore[(j+2*k+10)%5],k*.3+j)
+    add(stone,x+.26,1.21+h*.92,z+.19,.92,.01+.59*rise,1.07,ore[(j+3*k+10)%5],k-j)
+  }
+}
+
 export function loaders(kit,chutes,walkways){
   const {scene,obstacle,S}=kit,posts=[]
+  let steamer,hold,start=null
+  const elapsed=t=>start===null?0:Math.min(lastImpact,Math.max(0,t-start))
+  const fraction=phase=>Math.max(0,(phase-firstImpact)/(lastImpact-firstImpact))
   for(const station of chutes){
     const mid=1.76+station.reach*c*.5
     const site={...station,mid,lip:mid+station.reach*c*.5}
-    const active=station===chutes[0]||station===chutes[3]
-    chute(kit,site,active)
-    if(station===chutes[1])collier(kit,site)
-    if(active){
-      lighter(kit,site,posts.length)
-      posts.push({...site,p:worker(posts.length)})
+    const barge=station===chutes[0]||station===chutes[3]
+    chute(kit,site,barge||station===chutes[1])
+    if(station===chutes[1]){
+      hold=collier(kit,site)
+      steamer={...site,p:worker(5),phaseAt:elapsed}
+    }else if(barge){
+      const i=posts.length
+      lighter(kit,site,i)
+      posts.push({...site,p:worker(i),phaseAt:t=>shiftTime(t,i)})
     }
   }
-  loadingCrew(scene,obstacle,posts,walkways)
+  loadingCrew(scene,obstacle,[...posts,steamer],walkways)
   movingParts(scene,'La Benedicta • descarga',(t,parts)=>{
-    posts.forEach((post,i)=>unload(parts,S,post,shiftTime(t,i)))
+    for(const post of posts)unload(parts,S,post,post.phaseAt(t))
   })
+  movingParts(scene,'La Benedicta • embarque',(t,parts)=>{
+    const phase=elapsed(t)
+    const fill=fraction(phase)
+    unload(parts,S,steamer,phase,1.22+3.18*fill)
+    cargoHold(parts,S,hold,steamer.a,fill)
+  })
+  return {
+    nearby:pos=>Math.hypot(pos.x-hold.x,pos.y-4,pos.z-hold.z)<60,
+    progress:t=>start===null?null:fraction(elapsed(t)),
+    load(t){
+      if(start!==null&&elapsed(t)<lastImpact)return
+      start=t
+    },
+    reset(){start=null}
+  }
 }

@@ -10,7 +10,7 @@ export function collier({scene,place,b,cylinder,obstacle},{x,z,a,lip}){
   function clearance(v,w,d,y){
     obstacle(X+v*Math.sin(a),Z+v*Math.cos(a),w,d,y,a)
   }
-  clearance(5.5,9.6,41,4.52)
+  clearance(5.5,9.6,41,4.85)
   clearance(-9.32,7.8,6.84,8.23)
   clearance(-11,1.9,1.9,12.44)
   clearance(8,.48,.48,15.3)
@@ -94,4 +94,5 @@ export function collier({scene,place,b,cylinder,obstacle},{x,z,a,lip}){
   for(let j=0;j<12;j++)b(0,4.14,9.7+j*.6,6.63,.14,.56,j%2?teak:deck)
   b(0,4.02,21,2.83,.77,.88,iron)
   for(const k of [-1,1])cylinder(k*.94,4.58,21,.68,.49,coal)
+  return hull.position
 }

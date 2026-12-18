@@ -29,7 +29,7 @@ function obstacle(x,z,w,d,y,a=0){
 terrain(scene,obstacle)
 const chimneys=town(scene,ground,obstacle)
 const surfaceAt=walkingSurface(scene.getObjectByName('Town paving'),ground)
-landmarks(scene,ground,obstacle)
+const {oreLoader}=landmarks(scene,ground,obstacle)
 const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
 scene.add(gull.model)
@@ -81,7 +81,9 @@ const points=[
  ['La Benedicta',-57,920,57,'Aquí se cruzan dos ferrocarriles. Por abajo circulaban los trenes de viajeros hacia Bilbao. Por arriba llegaban las vagonetas de Galdames. Sigue la vía elevada desde el túnel hasta los cargaderos de mineral de la ría.',[-87,35,806,2.89],
   'La formación de la dársena y el plano de 1873','https://mareometro.blogspot.com/2014/11/el-origen-del-actual-paseo-de-la.html','benedicta'],
  ['Capilla anglicana',-97,898,16,'En 1878 se construyó esta capilla de madera en los terrenos de la compañía del ferrocarril de Galdames. Sigue el sendero cuesta arriba hasta la casa de su director, John Browne.',[-75,22,863,-2.58],
-  'British Church Portugalete · Félix Velasco','https://mareometro.blogspot.com/2023/05/british-church-portugalete.html','capilla']
+  'British Church Portugalete · Félix Velasco','https://mareometro.blogspot.com/2023/05/british-church-portugalete.html','capilla'],
+ ['Vapor de La Benedicta',-14,746,23,'El ferrocarril de Galdames traía el mineral de hierro hasta la ría. Acércate al vapor y pulsa «Cargar mineral» o la tecla E. Sigue la bandera del operario y mira cómo se llena la bodega.',[12,19,756,-1.2,-.46],
+  'Rialia · La Benedicta','https://rialia.eus/museo/exposicion-permanente/hierro/la-benedicta/','vapor']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -101,10 +103,10 @@ let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, turnHome=0
 const standingHeight=.32
 let grounded=false,walkBlend=0,walkYaw=0,stride=0
 const pos=new T.Vector3(), stick=$('#stick')
-function spawn([x,y,z,a]){
+function spawn([x,y,z,a,tilt]){
  grounded=false;walkBlend=stride=0;walkYaw=a
  setZoom(1)
- pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:pace/3.6;turnHome=0;viewPitch=y<9?.015:-.165
+ pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:pace/3.6;turnHome=0;viewPitch=tilt??(y<9?.015:-.165)
 }
 // Start at the requested landmark while preserving the normal restart point.
 const requested=new URLSearchParams(location.search).get('view')
@@ -118,6 +120,7 @@ if(requested==='cargaderos'){
  if(destination)$('#placeName').textContent=destination[0]
 }
 function restart(){
+ oreLoader.reset()
  $('#placeName').textContent=''
  spawn(preview)
  setMode('start')
@@ -200,6 +203,32 @@ $('#pace').oninput=e=>setPace(e.currentTarget.valueAsNumber,false)
 $('#pace').onchange=e=>setPace(e.currentTarget.valueAsNumber)
 $('#pace').onpointerup=e=>e.currentTarget.blur()
 $('#home').onclick=restart
+const loadButton=$('#loadOre')
+function loadOre(){
+ if(mode!=='fly'||journal.open||!oreLoader.nearby(pos))return
+ loadButton.blur()
+ oreLoader.load(time)
+}
+loadButton.onclick=loadOre
+function showLoader(){
+ const nearby=oreLoader.nearby(pos)
+ if(!nearby){
+  loadButton.hidden=true
+  loadButton.disabled=false
+  return
+ }
+ loadButton.hidden=false
+ const progress=oreLoader.progress(time)
+ const busy=progress!==null&&progress<1
+ if(loadButton.disabled&&progress===1){
+  message('Bodega del vapor llena')
+  sound?.chime()
+ }
+ loadButton.disabled=busy
+ const label=progress===null?'Cargar mineral':progress===0?'En la rampa…':
+  progress===1?'Repetir carga':'Cargando… '+Math.floor(progress*100)+' %'
+ if(loadButton.lastElementChild.textContent!==label)loadButton.lastElementChild.textContent=label
+}
 $('#pauseBtn').onclick=()=>setMode('pause')
 $('#guide').onclick=()=>{clear();journal.showModal();if(sound)sound.level(0)}
 $('#close').onclick=()=>journal.close()
@@ -215,6 +244,7 @@ addEventListener('keydown',e=>{
   stepZoom(e.code==='KeyZ'?1:-1)
   return
  }
+ if(e.code==='KeyE'&&!e.repeat){loadOre();return}
  if(e.code==='KeyF'&&mode==='fly'&&!e.repeat){setFreeFlight(!freeFlight);return}
  if(mode==='fly'&&e.key==='0'){
   if(!e.repeat){
@@ -608,7 +638,7 @@ function loop(now){
  time+=dt
  ferryX=ferry(time);animate(scene,time);ships(time)
  if(mode==='fly'){
-  flyFrame(start,now,dt);discover()
+  flyFrame(start,now,dt);discover();showLoader()
   document.body.classList.toggle('walking',grounded)
   $('#zoom').hidden=!stationary()
   $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)

@@ -78,6 +78,14 @@ body:not(.walking) .onFoot,.walking #controls .airborne,
 #zoom button{width:44px;height:100%;border-radius:50%}
 #zoom button:hover{background:#ffffff24}
 #zoomReset{color:#ffdf99;font-variant-numeric:tabular-nums}
+#loadOre[hidden]{display:none}
+#loadOre{position:absolute;bottom:calc(max(env(safe-area-inset-bottom),var(--pad)) + 58px);left:var(--pad);background:#ffefca;color:var(--ink);font-weight:600;pointer-events:auto;padding:0 17px;gap:4px}
+#loadOre:disabled{cursor:default;background:#092c39de;color:var(--paper);font-variant-numeric:tabular-nums}
+#loadOre:disabled kbd{display:none}
+#loadOre kbd{background:#fff7e2;border-color:#12383a55}
+@media(max-width:810px),(pointer:coarse){#loadOre:not([hidden]){bottom:calc(max(env(safe-area-inset-bottom),var(--pad)) + 110px)}}
+@media(pointer:coarse){#loadOre kbd{display:none}}
+@media(pointer:coarse) and (min-height:661px){#loadOre:not([hidden]){bottom:calc(max(env(safe-area-inset-bottom),var(--pad)) + 176px)}}
 .instruments,.telemetry,.throttle{display:flex;gap:10px;align-items:center}
 .telemetry button,.throttle{pointer-events:auto}
 .telemetry button{width:118px;gap:3px}

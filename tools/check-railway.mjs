@@ -32,7 +32,7 @@ assert.equal(stops.filter(([,z])=>z<170).length,2)
 // Measure the gap below the trestle and check the mouth in the hillside.
 const district=new Scene()
 const barges=[]
-landmarks(district,ground,(x,z,w,d,y,a)=>{
+const {oreLoader}=landmarks(district,ground,(x,z,w,d,y,a)=>{
   if(w===8.35&&d===23.5)barges.push({x,z,a})
 })
 ray.ray.direction.set(0,1,0)
@@ -67,3 +67,52 @@ for(let step=0;step<=250;step++){
 }
 assert.equal(landed.size,batch.count)
 console.log('Descarga de mineral en las dos gabarras verificada.')
+
+// The steamer waits for a signal. Track the stream in hatch coordinates
+// and make sure the cargo stays aboard once the gate closes.
+const ship=district.getObjectByName('La Benedicta • vapor')
+const cargo=district.children.find(m=>m.name==='La Benedicta • embarque'&&m.geometry.type==='IcosahedronGeometry')
+assert.ok(oreLoader.nearby(new Vector3(12,19,756)))
+assert.ok(!oreLoader.nearby(new Vector3(-64,2,-177)))
+const snapshot=()=>cargo.instanceMatrix.array.slice()
+const empty=snapshot()
+animate(district,20)
+assert.deepEqual(snapshot(),empty)
+oreLoader.load(20)
+const received=new Set(),local=new Vector3()
+let peak=0
+for(let step=0;step<=225;step++){
+  const t=20+step/25
+  animate(district,t)
+  if(step===50)oreLoader.load(t) // Ignore a second signal mid-discharge.
+  const data=cargo.instanceMatrix.array
+  let top=0
+  for(let i=0;i<cargo.count;i++){
+    local.fromArray(data,16*i+12)
+    ship.worldToLocal(local)
+    assert.ok(Number.isFinite(local.x+local.y+local.z))
+    if(i>=108)top=Math.max(top,local.y)
+    else if(local.y>5)continue
+    else received.add(i)
+    assert.ok(Math.abs(local.x)<3.26&&Math.abs(local.z)<4.91&&local.y>=1.2,'Mineral fuera del vapor')
+  }
+  assert.ok(top>=peak)
+  if(step<=105)assert.ok(top<1.22,'Bodega vacía antes de la caída del mineral')
+  peak=top
+}
+assert.equal(received.size,108)
+assert.ok(peak>4.3)
+assert.equal(oreLoader.progress(29),1)
+const full=snapshot()
+animate(district,55)
+assert.deepEqual(snapshot(),full)
+oreLoader.load(55)
+animate(district,55)
+assert.deepEqual(snapshot(),empty)
+animate(district,64)
+assert.deepEqual(snapshot(),full)
+oreLoader.reset()
+animate(district,65)
+assert.equal(oreLoader.progress(65),null)
+assert.deepEqual(snapshot(),empty)
+console.log('Señal, embarque del mineral, carga a bordo y reinicio del vapor verificados.')

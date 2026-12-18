@@ -546,7 +546,8 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
       }
     }
   }
-  loaders({scene,obstacle,place,b,add,S,cylinder},chutes,walkways)
+  const oreLoader=loaders({scene,obstacle,place,b,add,S,cylinder},chutes,walkways)
   oreTrain(scene,obstacle,ore.map(([x,z])=>[x,18.785,z]))
   finish()
+  return oreLoader
 }
