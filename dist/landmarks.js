@@ -897,7 +897,7 @@ export function landmarks(scene,ground,obstacle){
   hoyos(kit)
   const oreLoader=azeta(kit,scene.getObjectByName('Portugalete and the western hills')?.material)
   estates(kit)
-  serantes(kit)
+  const showPasture=serantes(kit)
   sanJorge(kit)
   santurceQuay(kit)
   casaTorre(kit)
@@ -905,5 +905,5 @@ export function landmarks(scene,ground,obstacle){
   mamariga(kit)
   campoGrande(kit)
   ridgePaths(kit)
-  return {oreLoader}
+  return {oreLoader,showPasture}
 }

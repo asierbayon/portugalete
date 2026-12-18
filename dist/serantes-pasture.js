@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {movingParts} from './motion.js'
+import {viewParts} from './motion.js'
 import {magazinePoint,llanoPoint,fortPoint} from './serantes-plan.js'
 const {sin,cos,atan2,hypot}=Math
 
@@ -18,13 +18,17 @@ export function pasture({scene,ground,place,add,finish}){
         const a=stride*(t+s*(t>0?.19:.09)),b=s*width
         legs.push([t,s,a,b,height(a,b)])
       }
-      return {x,y,z,yaw,coat,size,legs}
+      return {x,y,z,yaw,coat,size,legs,rise:height(1.33,0)}
     })
   }
   const ponies=herd(magazinePoint,[
     [-16,10.5,.37,0xa95630],[-18,7.1,2.26,0x77422f,.84],
     [-22,.2,2.02,0x984527],[-14,-3.7,1.35,0x64392a,.99],
     [-22.1,12.8,-.75,0xb46a39,.98]
+  ],.56,.205)
+  const highPonies=herd(fortPoint,[
+    [-54,6,-2.23,0xa45e39],[-50,3,.53,0xe2cbaa,1.04],
+    [-51,-1,-2.78,0x653a29],[-45.8,6.5,.96,0x8d4826,.78]
   ],.56,.205)
   const cattle=herd(llanoPoint,[
     [-18,-2,-.83,0xad6037],[-15,1,2.02,0x543328,1.04],
@@ -59,8 +63,10 @@ export function pasture({scene,ground,place,add,finish}){
   grass('El Mazo',magazinePoint,-20,4,8,10,310)
   grass('El Llano',llanoPoint,-16,5,4,9,220)
   grass('Nueve Cruces',fortPoint,-48,24,3.5,6,185)
+  grass('Nueve Cruces',fortPoint,-51,2,5,5,175)
+  const groups=[]
   function graze(name,animals,draw){
-    movingParts(scene,name,(time,{add,place,b})=>{
+    const pose=viewParts(scene,name,(time,{add,place,b})=>{
       function oval(...args){add(round,...args)}
       function link(x,y,u,v,z,w,d,color){
         oval((x+u)/2,(y+v)/2,z,hypot(x-u,y-v)+.07,w,d,color,0,atan2(v-y,u-x))
@@ -73,6 +79,8 @@ export function pasture({scene,ground,place,add,finish}){
         draw(animal,i,phase,lift,oval,link,b)
       }
     })
+    const area=new T.Sphere().setFromPoints(animals.map(({x,y,z})=>new T.Vector3(x,y,z)))
+    groups.push({area,pose})
   }
   graze('El Llano • Vacas',cattle,({coat,legs,size},i,phase,lift,oval,link,b)=>{
     const cream=0xf0e3c8,dark=0x30231e
@@ -136,7 +144,7 @@ export function pasture({scene,ground,place,add,finish}){
       oval(hx-.034,hy+.045,s*.164,.112,.069,.204,coat,0,0,s*(.31+.21*cos(4*phase+s)))
     }
   })
-  graze('El Mazo • Caballos en el pasto',ponies,({coat,legs},i,phase,lift,oval,link,b)=>{
+  function horse({coat,legs,rise},i,phase,lift,oval,link,b){
     const dark=0x382722,tail=i===4?0x704129:dark
     const forward=.036*sin(phase*1.1)
     oval(forward,1,0,1.68,.755,.65,coat)
@@ -152,7 +160,7 @@ export function pasture({scene,ground,place,add,finish}){
       b(a+.016,foot+.046,d,.158,.105,.133,0x271e1b,0,-.05)
     }
     // Lift the muzzle periodically and flick both ears independently.
-    const angle=-.87+1.56*lift+.022*sin(6*phase)
+    const angle=-.87+1.56*lift+1.8*rise*(1-lift)+.022*sin(6*phase)
     const nx=.58+forward,ny=1.245,hx=nx+.83*cos(angle),hy=ny+.83*sin(angle)
     link(nx,ny,hx,hy,0,.46,.45,coat)
     link(nx-.11*sin(angle),ny+.186,hx-.16*sin(angle),hy+.13,0,.128,.16,tail)
@@ -168,5 +176,14 @@ export function pasture({scene,ground,place,add,finish}){
     }
     const swing=.43*sin(3*phase+.54*sin(phase))*(.7+.26*cos(phase))
     oval(-.92+forward,.836,-.42*sin(swing),.174,1.006,.156,tail,0,-.19,swing)
-  })
+  }
+  graze('El Mazo • Caballos en el pasto',ponies,horse)
+  graze('Nueve Cruces • Caballos',highPonies,horse)
+
+  // Skip the instance updates while flying over town. Use absolute flight
+  // time so the first frame back in the hills matches a continuous visit.
+  return (time,camera)=>{
+    for(const {area,pose} of groups)
+      pose(time,area.distanceToPoint(camera.position)<300*camera.zoom)
+  }
 }

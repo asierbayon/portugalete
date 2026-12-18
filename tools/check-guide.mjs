@@ -9,7 +9,7 @@ const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let 
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
 assert.match(html,/<html lang="es">/)
-for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','pretil','barandilla','santurce','san-jorge','murrieta','sardineras','coscojales','andenes','casa-torre','calle-mayor','mamariga','virgen-del-mar','tranvia','arana','sangines','bellamar','fortuna','pasarela','llano','isabelon','lo-liso','unknown','']){
+for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','pretil','barandilla','santurce','san-jorge','murrieta','sardineras','coscojales','andenes','casa-torre','calle-mayor','mamariga','virgen-del-mar','tranvia','arana','sangines','bellamar','fortuna','pasarela','llano','isabelon','lo-liso','caballos','vacas','ovejas','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
   const state={localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
@@ -38,6 +38,13 @@ for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','az
     continue
   }
   if(view==='unknown'){assert.equal(start,state.preview);continue}
+  if(['caballos','vacas','ovejas'].includes(view)){
+    const [x,y,z,yaw]=start
+    const [u,v]=view==='vacas'?[-1636,-2270]:view==='ovejas'?[-2190,-2874]:[-2176,-2888]
+    assert.ok(Math.hypot(x+8*Math.sin(yaw)-u,z-8*Math.cos(yaw)-v)<3)
+    assert.ok(y>200&&dom['#placeName'].textContent.toLowerCase().includes(view))
+    continue
+  }
   if(view==='coscojales'||view==='andenes'){
     const [x,y,z,yaw]=start
     const [u,v]=view==='coscojales'?[-185,157]:[-87,173]

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {tracks,nearTrail} from '../dist/serantes-paths.js'
-import {animate} from '../dist/motion.js'
 import {llanoPoint,fortPoint,magazinePoint,towerPoint} from '../dist/serantes-plan.js'
 import {walkingSurface} from '../dist/walking.js'
 import {Raycaster,Scene,Vector3} from '../dist/three.js'
@@ -32,7 +31,7 @@ for(const [[x,z],u,v] of [[towerPoint(0,4.2),-2333.72,-3117],
 assert.ok(ground(...fortPoint(1,61))<355,'foso excavado en la ladera')
 assert.ok(Math.abs(ground(...fortPoint(1,50))-358)<.001)
 assert.ok(Math.abs(ground(...fortPoint(1,67))-358)<.001)
-landmarks(scene,ground,(...box)=>{bodies.push(box);return ()=>{}})
+const {showPasture}=landmarks(scene,ground,(...box)=>{bodies.push(box);return ()=>{}})
 const perches=scene.userData.perches
 for(const [x,z,y] of [[-2335,-3121,459],[-2143,-2850,364],[-1509,-2071,250.9],[-1624,-2282,218.2]]){
   const nearby=perches.filter(p=>Math.hypot(p.x-x,p.z-z)<37&&p.y>=y)
@@ -80,7 +79,8 @@ console.log(Math.round(distance),'metros de camino sin obstáculos entre Mamarig
 // One box per hoof. Check the actual instance transforms against the
 // rendered slope and keep a wing's clearance from the edges of the trails.
 for(const [name,count] of [
-  ['El Mazo • Caballos en el pasto',5],['El Llano • Vacas',6],['Nueve Cruces • Ovejas',12]
+  ['El Mazo • Caballos en el pasto',5],['El Llano • Vacas',6],
+  ['Nueve Cruces • Ovejas',12],['Nueve Cruces • Caballos',4]
 ]){
   const herd=scene.children.filter(m=>m.name===name)
   const feet=herd.find(m=>m.geometry.type==='BoxGeometry')
@@ -94,10 +94,16 @@ for(const [name,count] of [
     assert.ok(!nearTrail(x,z,1.1),'ganado en el sendero en '+[x,z])
   }
   const planted=a.slice()
-  animate(scene,9)
+  const camera={position:new Vector3(),zoom:1}
+  showPasture(9,camera)
+  assert.ok(herd.every(m=>!m.visible))
+  assert.deepEqual(pose(),first)
+  camera.position.fromArray(a,12)
+  showPasture(9,camera)
+  assert.ok(herd.every(m=>m.visible))
   assert.notDeepEqual(pose(),first)
   assert.deepEqual(a,planted)
-  animate(scene,0)
+  showPasture(0,camera)
   assert.deepEqual(pose(),first)
 }
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')

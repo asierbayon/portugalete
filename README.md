@@ -30,6 +30,8 @@ Desde la iglesia sube hacia [Casa Torre](https://portugalete-zeta.vercel.app/?vi
 
 Para subir al Serantes, sigue desde Mamariga el camino de tierra que aparece en el mapa de vuelo. Una desviación lleva al [polvorín de El Mazo](https://portugalete-zeta.vercel.app/?view=polvorin), con los caballos junto a la tapia, y otra a la [batería de El Llano](https://portugalete-zeta.vercel.app/?view=llano). Reconocerás el [fuerte](https://portugalete-zeta.vercel.app/?view=fuerte) por el foso de cinco lados. Puedes cruzar la [pasarela de madera](https://portugalete-zeta.vercel.app/?view=pasarela) y entrar por el arco del cuerpo de guardia. Desde allí puedes seguir la cresta hasta el [torreón de la cima](https://portugalete-zeta.vercel.app/?view=serantes) y posarte en su parapeto.
 
+Para ver el ganado de cerca, empieza junto a las [vacas de El Llano](https://portugalete.asierbayon.com/?view=vacas). Más arriba, a ambos lados del camino de entrada al fuerte, pastan los [caballos de Nueve Cruces](https://portugalete.asierbayon.com/?view=caballos) y un [rebaño de ovejas con sus corderos](https://portugalete.asierbayon.com/?view=ovejas).
+
 ## Un paseo por la villa
 
 Para ver a los vecinos de cerca, sube por [Coscojales](https://portugalete-zeta.vercel.app/?view=coscojales) entre los escaparates o acércate a los [andenes](https://portugalete-zeta.vercel.app/?view=andenes) mientras los viajeros esperan con sus maletas. También hay familias junto al tranvía de Azeta, trabajadores en los caminos de Los Hoyos y centinelas en el Serantes.

@@ -314,10 +314,10 @@ export function serantes(kit){
   platform(magazine,48.9,8.82,14.34)
   scrub(magazine,37,102)
   finish('Serantes • Polvorín de El Mazo')
-  pasture(kit)
 
   // The paired platforms above the saddle survive only in part.
   for(const v of [-7.5,7.5])platform(llano,0,v,12)
   scrub(llano,17,47)
   finish('Serantes • El Llano')
+  return pasture(kit)
 }

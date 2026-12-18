@@ -42,7 +42,7 @@ function obstacle(x,z,w,d,y,a=0,underside=0){
 }
 terrain(scene,obstacle)
 const chimneys=town(scene,ground,obstacle)
-const {oreLoader}=landmarks(scene,ground,obstacle)
+const {oreLoader,showPasture}=landmarks(scene,ground,obstacle)
 const surfaceAt=scene.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
  .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
 const {trams}=tramway(scene,obstacle,surfaceAt)
@@ -184,6 +184,9 @@ if(requested==='mercado'){
 }else if(requested==='andenes'){
  spawn([-94,6.7,159,2.72,-.135])
  $('#placeName').textContent='Andenes de Portugalete'
+}else if(requested==='caballos'){
+ spawn([-2181.65,361.4,-2896,2.49,-.35])
+ $('#placeName').textContent='Caballos en Nueve Cruces'
 }else if(requested==='vacas'){
  spawn([-1642.3,220.6,-2265.5,.94,-.41])
  $('#placeName').textContent='Vacas en El Llano'
@@ -736,6 +739,7 @@ if(gpu){
 }else drawScene=(await import('./software.js')).software(canvas,scene,camera,gull.model,skyPhoto)
 function render(t,flying){
  showPedestrians(t,camera)
+ showPasture(t,camera)
  drawScene(t,flying)
 }
 // Read the canvas synchronously after rendering. WebGL may discard its
