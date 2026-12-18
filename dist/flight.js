@@ -191,6 +191,11 @@ function flightLimit(x,z){
  const u=Math.abs((x+268)/870),v=Math.abs((z-100)/1023)
  return Math.pow(u**12+v**12,1/12)
 }
+// Ease into a bank or climb, but level promptly on release or reversal.
+function steer(current,target,response,dt){
+ const rate=current*target<0||abs(target)<abs(current)?12:response
+ return current+(target-current)*(1-exp(-rate*dt))
+}
 function fly(dt){
  let turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
  const rise=clamp(dy+Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS)),-1,1)
@@ -204,7 +209,7 @@ function fly(dt){
   turn=clamp(atan2(sin(angle),cos(angle))*2,-1,1)
   if(dist<.91)turnHome=false
  }
- bank+=(turn*.93-bank)*(1-exp(-5.6*dt))
+ bank=steer(bank,turn*.93,7.5,dt)
  yaw+=bank*dt*(1.11-speed*.011)
  speed+=((boost?23:14)-pitch*9-speed)*(1-exp(-1.4*dt))
  const vx=sin(yaw),vz=-cos(yaw)
@@ -214,7 +219,7 @@ function fly(dt){
   needed=max(needed,(floorAt(x,z,pos.y)+2.6-pos.y)/(2.5*k))
  }
  const climb=max(rise*.77,min(1.55,needed))
- pitch+=(clamp(climb,-.8,.88)-pitch)*(1-exp(-4*dt))
+ pitch=steer(pitch,clamp(climb,-.8,.88),6,dt)
  const step=dt*speed*cos(pitch)
  pos.x+=vx*step;pos.z+=vz*step
  let top=165
