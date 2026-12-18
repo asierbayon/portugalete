@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#1a4249"><title>Portugalete 1900 · A gull’s flight</title>
+<meta name="theme-color" content="#1a4249"><title>Portugalete 1900 · El vuelo de una gaviota</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230d5861' d='M0 8Q10 6 16 14Q24 4 32 8L21 15L16 22L12 16Z'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="flight.jpg"><link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="start">
-<img id="loading" alt="" src="flight.jpg" fetchpriority="high"><canvas id="world" aria-label="Portugalete and the Nervión estuary in 1900"></canvas>
+<img id="loading" alt="" src="flight.jpg" fetchpriority="high"><canvas id="world" aria-label="Portugalete y la ría del Nervión en 1900"></canvas>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3 2 4v15q6-1 10 1 4-2 10-1V4q-5-1-10 2Zm0 0v14"/></symbol>
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
@@ -19,36 +19,36 @@
 <div class="veil"></div>
 <header><div class="word"><h1>Portugalete</h1><div class="year"><i></i>1900<i></i></div></div>
 <nav>
-<button class="glass" id="guide" aria-label="Open field guide"><svg><use href="#book"/></svg><span>Field guide</span><small id="count">0/20</small></button>
-<button class="glass circle" id="sound" aria-label="Turn sound on" title="Sound"><svg><use href="#speaker"/><path id="mute" stroke-width="2.2" d="m3 3 18 18"/></svg></button>
-<button class="glass circle play" id="eye" aria-label="Switch to first person" title="Change camera (C)"><svg viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
-<button class="glass circle play" id="pauseBtn" aria-label="Pause" title="Pause (Esc)"><svg><use href="#pause"/></svg></button>
+<button class="glass" id="guide" aria-label="Abrir la guía de campo"><svg><use href="#book"/></svg><span>Guía de campo</span><small id="count">0/20</small></button>
+<button class="glass circle" id="sound" aria-label="Activar el sonido" title="Sonido"><svg><use href="#speaker"/><path id="mute" stroke-width="2.2" d="m3 3 18 18"/></svg></button>
+<button class="glass circle play" id="eye" aria-label="Cambiar a primera persona" title="Cambiar de cámara (C)"><svg viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
+<button class="glass circle play" id="pauseBtn" aria-label="Pausar" title="Pausar (Esc)"><svg><use href="#pause"/></svg></button>
 </nav></header>
 <section id="ready">
 <div id="placeName"></div>
-<div id="paused">Flight paused</div>
-<div class="launch"><button id="go" disabled><svg><use href="#wing"/></svg><span>Preparing flight…</span></button>
-<button class="glass circle" id="home" aria-label="Restart flight" title="Restart flight"><svg><use href="#reset"/></svg></button></div>
-<div class="keys"><div><kbd>←</kbd><kbd>→</kbd> Steer</div><div><kbd>↑</kbd><kbd>↓</kbd> Climb &amp; dive</div><div><kbd>Space</kbd> Flap</div></div>
-<div class="touchHelp">Drag to steer, climb or dive · Hold the wing to flap</div>
+<div id="paused">Vuelo en pausa</div>
+<div class="launch"><button id="go" disabled><svg><use href="#wing"/></svg><span>Preparando el vuelo…</span></button>
+<button class="glass circle" id="home" aria-label="Reiniciar el vuelo" title="Reiniciar el vuelo"><svg><use href="#reset"/></svg></button></div>
+<div class="keys"><div><kbd>←</kbd><kbd>→</kbd> Girar</div><div><kbd>↑</kbd><kbd>↓</kbd> Subir y bajar</div><div><kbd>Espacio</kbd> Aletear</div></div>
+<div class="touchHelp">Desliza el dedo para girar, subir o bajar.<br>Mantén pulsada el ala para aletear.</div>
 </section>
 <div id="toast" role="status"></div>
 <div class="play hud"><div class="readings"><span id="alt">2</span> m <i></i> <span id="speed">50</span> km/h</div>
-<canvas id="chart" width="300" height="300" aria-label="Flight map with landmarks"></canvas>
-<button id="flap" class="glass circle" aria-label="Flap wings"><svg><use href="#wing"/></svg></button>
+<canvas id="chart" width="300" height="300" aria-label="Mapa de vuelo con puntos de interés"></canvas>
+<button id="flap" class="glass circle" aria-label="Aletear"><svg><use href="#wing"/></svg></button>
 <div id="stick"><div></div></div></div>
-<dialog id="journal"><div class="sheethead"><div><div class="kicker">PORTUGALETE &nbsp; / &nbsp; 1900</div><h2>Field guide</h2></div>
-<button class="circle" id="close" aria-label="Close field guide"><svg><use href="#cross"/></svg></button></div>
+<dialog id="journal"><div class="sheethead"><div><div class="kicker">PORTUGALETE &nbsp; / &nbsp; 1900</div><h2>Guía de campo</h2></div>
+<button class="circle" id="close" aria-label="Cerrar la guía de campo"><svg><use href="#cross"/></svg></button></div>
 <div class="pages"><p id="progress"></p><div id="entries"></div>
-<details><summary>Historical notes &amp; sources</summary>
-<p>This scene imagines a summer morning around 1900. A late 19th-century harbour chart guided the old town layout. Photographs from before and after 1900 informed the waterfront buildings. Each stop links to a source. Street grades, individual plots and the shoreline are approximate. The hills beyond town use modern elevation data. Mining, port works and vegetation have changed since 1900. The pier is shortened, and many houses, boats, colours and trees are illustrative.</p>
+<details><summary>Notas históricas y fuentes</summary>
+<p>La escena recrea una mañana de verano hacia 1900. Para trazar el Casco Viejo nos basamos en un plano del puerto de finales del siglo XIX. Para reconstruir los edificios de la ribera usamos fotografías anteriores y posteriores a 1900. Cada ficha incluye un enlace a su fuente. Las pendientes de las calles, los límites de las parcelas y el perfil de la costa son aproximados. El relieve de los montes que rodean la villa se basa en datos actuales. Desde 1900 han cambiado las explotaciones mineras, las obras del puerto y la vegetación. Hemos acortado el Muelle de Hierro y recreado con cierta libertad muchas de las casas y embarcaciones, los colores y el arbolado.</p>
 <a target="_blank" rel="noopener" href="https://bibliotecadigitalportugaluja.blogspot.com/2014/12/portugalete-en-la-fotografia-1864-1930.html">Portugalete en la fotografía, 1864–1930</a>
-<a target="_blank" rel="noopener" href="https://www.enkarterrimuseoa.eus/EnkarterrietakoMuseoa/ficherospublicaciones/archivos/portugalete.%20arquitectura%20contemporanea%20%281870-1975%29.pdf">Architecture and urban expansion, 1852–1960</a>
-<a target="_blank" rel="noopener" href="https://puente-colgante.com/aspectos-tecnicos-e-innovacion/">Puente Bizkaia technical history</a>
-<a target="_blank" rel="noopener" href="https://www.eusko-ikaskuntza.eus/PDFAnlt/arte/15/15247261.pdf">The medieval town and its buildings</a>
-<a target="_blank" rel="noopener" href="https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html">Beach and port photographs, 1891–1906</a>
-<a target="_blank" rel="noopener" href="https://polyhaven.com/a/evening_road_01_puresky">Sky photograph · Evening Road 01, Poly Haven</a><a target="_blank" rel="noopener" href="https://registry.opendata.aws/copernicus-dem/">Copernicus elevation data · GLO-30</a>
-<p>Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p></details></div></dialog>
+<a target="_blank" rel="noopener" href="https://www.enkarterrimuseoa.eus/EnkarterrietakoMuseoa/ficherospublicaciones/archivos/portugalete.%20arquitectura%20contemporanea%20%281870-1975%29.pdf">Arquitectura y ensanche, 1852–1960</a>
+<a target="_blank" rel="noopener" href="https://puente-colgante.com/aspectos-tecnicos-e-innovacion/">Historia técnica del Puente Bizkaia</a>
+<a target="_blank" rel="noopener" href="https://www.eusko-ikaskuntza.eus/PDFAnlt/arte/15/15247261.pdf">La villa medieval y sus edificios</a>
+<a target="_blank" rel="noopener" href="https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html">Fotografías de la playa y del puerto, 1891–1906</a>
+<a target="_blank" rel="noopener" href="https://polyhaven.com/a/evening_road_01_puresky">Fotografía del cielo · Evening Road 01, Poly Haven</a><a target="_blank" rel="noopener" href="https://registry.opendata.aws/copernicus-dem/">Datos de elevación de Copernicus · GLO-30</a>
+<p>Relieve elaborado con datos de Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, facilitados por la Unión Europea y la ESA en el marco del programa COPERNICUS. Todos los derechos reservados.</p></details></div></dialog>
 <script type="module">
-import('./flight.js').catch(e=>{console.error(e);document.querySelector('#go span').textContent="Reload flight";let b=document.getElementById('go');b.disabled=false;b.onclick=()=>location.reload(); document.querySelector('#toast').textContent='The scene could not load. '+e.message; document.querySelector('#toast').classList.add('show')})
+import('./flight.js').catch(e=>{console.error(e);document.querySelector('#go span').textContent="Volver a cargar";let b=document.getElementById('go');b.disabled=false;b.onclick=()=>location.reload(); document.querySelector('#toast').textContent='No se ha podido cargar la escena. Vuelve a intentarlo.'; document.querySelector('#toast').classList.add('show')})
 </script></body></html>

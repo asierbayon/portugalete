@@ -32,48 +32,48 @@ const preview=[-64,2.4,-177,Math.PI-.255]
 const shorePhotos='https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html'
 const harbourChart='https://monografiashistoricasdeportugalete.blogspot.com/2010/12/plano-de-portugalete-del-ultimo-cuarto.html'
 const points=[
- ['Puente Bizkaia',-23,0,66,'A steam engine pulled the gondola across the river. The high span left room for ships’ masts when the bridge opened in 1893.',[55,38,193,-.433],
-  'Bridge photograph, 1896',shorePhotos],
- ['Muelle Nuevo',-105,32,52,'Follow the five waterfront blocks from the square towards the beach. Just before the bridge, look for the projecting windows and roof terrace of the Urigüen houses, remodelled in 1899.',[8,28,106,-1.06],
-  'Promenade photographs, 1893 and 1902','https://mareometro.blogspot.com/2015/07/portugalete-en-los-ultimos-anos-del.html'],
- ['Plaza del Solar',-108,126,46,'The square opens to the river in front of the town hall. The iron bandstand shown here was a predecessor of today’s kiosk. Its roof may have been added around 1890.',[-39,31,105,-1.89],
-  'Photographs of the old bandstand','https://mareometro.blogspot.com/2013/03/el-segundo-kiosko-de-la-plaza-antecesor.html'],
- ['Santa María',-184,306,45,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-73,54,225,-2.15],
-  'Church precinct on the harbour chart',harbourChart],
- ['Playa del Salto',-142,-321,81,'Skim over the swimmers towards the striped cabins. Above them, El Salto has an octagonal lantern and an arched porch. Look to the right for the three-sided bay of El Saltillo.',[-89,8,-357,-2.04],
-  'Beach photograph, 1900 · AL0014/0130',shorePhotos],
- ['Muelle de Hierro',-80,-655,105,'Evaristo de Churruca’s long pier helped ships cross the shifting sandbar at the mouth of the Nervión. Follow it out to the beacon.',[-16,38,-500,-.38],
-  'Pier photograph, 1900 · AL0014/0131',shorePhotos],
- ['Estación de Portugalete',-86,198,45,'Look for the clock above the station roof. In 1900 the line from Bilbao ended beside the square. Follow the tracks upriver along Muelle Viejo.',[-52,20,144,-2.57],
-  'Gustavo Gillman’s photograph, 1902','https://mareometro.blogspot.com/2013/11/ria-y-estacion-del-ferrocarril-1902-de.html'],
- ['Palacio de Epalza',-108,-84,49,'The chapel sits between two wings of the palace in the fourth waterfront block. Fly over the roof to see the footbridge to the garden across the lane.',[-19,24,-69,-1.41],
-  'Photographs of the five blocks','https://mareometro.blogspot.com/2014/01/el-primer-ensanche-del-muelle-nuevo.html'],
- ['Casco Viejo',-197,195,39,'Three narrow streets climb inland at an angle to the quays. Look down between the tiled roofs to spot the short passages linking them.',[-135,36,160,-2.073],
-  'Harbour chart, late 19th century',harbourChart],
- ['Las Arenas',133,-94,55,'Amado de Lázaro’s 1863 plan divided most blocks into two or four lots. Follow the tree-lined avenues past the villas and orchards, then turn towards the beach for Villa ABCD and the former baths.',[48,51,-150,2.12],
-  'Getxo’s historic villas · illustrated guide (PDF)','https://turismo.euskadi.eus/contenidos/d_destinos_turisticos/0000208826_d6_rec_turismo/es_208826/adjuntos/GrandesvillasdesdeMonumentoaChurruca3.pdf#page=6'],
- ['Torre de Salazar',-186,241,31,'Find the arches and glazed galleries beside Santa María. By 1900 a mansion enclosed the medieval tower. The Caminillo wound down from the arch beneath the house to Muelle Viejo.',[-122,39,219,-1.93],
-  'The arch photographed by Luis Burgos, 1930','https://mareometro.blogspot.com/2024/12/portugalete-anos-30-fotos-de-luis-burgos.html','salazar'],
- ['Convento de Santa Clara',-266,53,44,'Look for the double bell gable and cloister above the gardens of Muelle Nuevo. The Poor Clares lived here from 1614. Orchard trees and vegetable beds fill the walled grounds.',[-196,37,48,-1.8],
-  'Municipal heritage guide, page 26 (PDF)','https://portugalete700.eus/wp-content/uploads/2021/03/PATRIMONIO-DE-PORTUGALETE-ayuntamiento.pdf#page=26','santa-clara'],
- ['Plazuela del Cristo',-310,256,34,'The chapel is on the left and Palacio de Mier on the right. Beyond the square, look for El Cuartelón on the road to Santurce and Casa Vicuña up the Ojillo. The chapel façade is conjectural.',[-326,57,309,.36],
-  'Four buildings on the 1891 municipal plan','https://mareometro.blogspot.com/2013/07/la-plaza-del-cristo-en-la-entrada-del_9.html','cristo'],
- ['Torre del Piloto Mayor',-90,-188,24,'The round pilot station and its wooden gallery stand beside the green Mareómetro at the start of the iron pier. The dial showed the tide. Look out to La Punta for the later signal mast.',[-60,13,-159,-.806],
-  'Pilot tower photographed in 1882','https://mareometro.blogspot.com/2013/03/la-torre-del-piloto-mayor-de-la-barra.html','piloto'],
- ['Faro de la Punta',-80,-838,26,'At the seaward end of the pier, four lamps and a disc signalled conditions at the sandbar. The game shortens the pier and shows the signals in a fixed position.',[-46,15,-815,-.98],
-  'Beacon and signal diagrams, 1900','https://mareometro.blogspot.com/2011/05/el-faro-de-la-punta-y-las-senales-del.html','punta'],
- ['Los Hoyos',-1055,-561,54,'Eight caseríos made up this cattle farming district. Look for three farmhouses at the head of the meadow and milk churns by the gate. The farm locations are approximate.',[-1022,107,-484,-.404],'Farms of Los Hoyos · photographs and 1897 record','https://mareometro.blogspot.com/2013/07/el-barrio-de-los-hoyos-hace-un-siglo.html','hoyos'],
- ['Azeta',-246,868,95,'Follow the tram road past the workers’ houses, school and washhouse. Downhill, look for John Browne’s villa above the Galdames ore railway.',[-75,72,952,-1.12],'Azeta in 1891 · Hauser and Menet','https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html','azeta'],
- ['Lexarza · Palacio de los Perros',-244,-332,38,'Fly past the chapel and the hexagonal tea house. Two stone dogs guard the uphill entrance to the Martínez de las Rivas estate.',[-186,43,-298,-1.04],'Lexarza · palace photographs and history','https://mareometro.blogspot.com/2013/12/el-palacio-de-los-perros-de-martinez.html','lexarza'],
- ['Miraflores · Peñota',-399,-556,33,'Look for the mansard roof and two projecting bays of Juan Bailey’s estate, later called Mugakoa. The design dates to about 1895. Its completion by 1900 is uncertain.',[-351,54,-537,-1.18],'Miraflores · later photographs and estate history','https://mareometro.blogspot.com/2026/09/el-desaparecido-palacio-de-mugakoa-en.html','miraflores'],
- ['Chalet de Mazas',-302,-667,27,'The red tower stands just across the Peñota boundary in Santurtzi. Follow the old cliff walk back towards El Saltillo and the beach.',[-262,32,-642,-1.04],'Shoreline plan and photographs · El Salto','https://mareometro.blogspot.com/2010/02/la-playa-del-salto-en-1900.html','mazas']
+ ['Puente Bizkaia',-23,0,66,'Una máquina de vapor movía la barquilla de una orilla a otra. Cuando se inauguró el puente en 1893, el tablero quedaba por encima de los mástiles de los barcos.',[55,38,193,-.433],
+  'Fotografía del puente, 1896',shorePhotos],
+ ['Muelle Nuevo',-105,32,52,'Sigue las cinco manzanas del paseo desde la plaza hacia la playa. Justo antes del puente, fíjate en los miradores y la terraza de las casas de Urigüen, reformadas en 1899.',[8,28,106,-1.06],
+  'Fotografías del paseo, 1893 y 1902','https://mareometro.blogspot.com/2015/07/portugalete-en-los-ultimos-anos-del.html'],
+ ['Plaza del Solar',-108,126,46,'Frente al ayuntamiento, la plaza se abre a la ría. El quiosco de hierro que ves aquí precedió al actual quiosco de música. Es posible que se le añadiera la cubierta hacia 1890.',[-39,31,105,-1.89],
+  'Fotografías del antiguo quiosco de música','https://mareometro.blogspot.com/2013/03/el-segundo-kiosko-de-la-plaza-antecesor.html'],
+ ['Santa María',-184,306,45,'La iglesia se alza sobre las calles medievales. A su lado está la torre de Salazar, que en 1900 ya se había transformado en vivienda.',[-73,54,225,-2.15],
+  'El entorno de la iglesia en el plano del puerto',harbourChart],
+ ['Playa del Salto',-142,-321,81,'Vuela a ras del agua entre los bañistas hacia las casetas de rayas. Por encima de ellas verás la linterna octogonal y el pórtico de arcos de El Salto. A la derecha se distingue el mirador de tres caras de El Saltillo.',[-89,8,-357,-2.04],
+  'Fotografía de la playa, 1900 · AL0014/0130',shorePhotos],
+ ['Muelle de Hierro',-80,-655,105,'El largo muelle de Evaristo de Churruca facilitó a los barcos el paso por la cambiante barra de arena de la desembocadura del Nervión. Síguelo hasta el faro.',[-16,38,-500,-.38],
+  'Fotografía del muelle, 1900 · AL0014/0131',shorePhotos],
+ ['Estación de Portugalete',-86,198,45,'Busca el reloj que sobresale del tejado de la estación. En 1900, los trenes de Bilbao terminaban el recorrido junto a la plaza. Sigue las vías ría arriba por el Muelle Viejo.',[-52,20,144,-2.57],
+  'Fotografía de Gustavo Gillman, 1902','https://mareometro.blogspot.com/2013/11/ria-y-estacion-del-ferrocarril-1902-de.html'],
+ ['Palacio de Epalza',-108,-84,49,'En la cuarta manzana del Muelle Nuevo, la capilla ocupa el espacio entre las dos alas del palacio. Sobrevuela el tejado para ver la pasarela que lleva al jardín al otro lado de la calleja.',[-19,24,-69,-1.41],
+  'Fotografías de las cinco manzanas','https://mareometro.blogspot.com/2014/01/el-primer-ensanche-del-muelle-nuevo.html'],
+ ['Casco Viejo',-197,195,39,'Tres calles estrechas suben en diagonal desde los muelles hacia el interior. Mira entre los tejados para descubrir los cantones que las comunican.',[-135,36,160,-2.073],
+  'Plano del puerto de finales del siglo XIX',harbourChart],
+ ['Las Arenas',133,-94,55,'El plan de Amado de Lázaro de 1863 dividía la mayoría de las manzanas en dos o cuatro solares. Sigue las avenidas arboladas entre villas y huertas. Gira hacia la playa para ver Villa ABCD y el antiguo balneario.',[48,51,-150,2.12],
+  'Grandes villas de Getxo · Guía ilustrada (PDF)','https://turismo.euskadi.eus/contenidos/d_destinos_turisticos/0000208826_d6_rec_turismo/es_208826/adjuntos/GrandesvillasdesdeMonumentoaChurruca3.pdf#page=6'],
+ ['Torre de Salazar',-186,241,31,'Busca los arcos y las galerías acristaladas junto a Santa María. En 1900, una casa señorial ya envolvía la torre medieval. Desde el arco bajo la casa, el Caminillo bajaba serpenteando hasta el Muelle Viejo.',[-122,39,219,-1.93],
+  'El arco en una fotografía de Luis Burgos, 1930','https://mareometro.blogspot.com/2024/12/portugalete-anos-30-fotos-de-luis-burgos.html','salazar'],
+ ['Convento de Santa Clara',-266,53,44,'Sobre los jardines del Muelle Nuevo, busca la espadaña de dos vanos y el claustro. Las clarisas vivían aquí desde 1614. Dentro de la cerca se extienden las huertas y los frutales.',[-196,37,48,-1.8],
+  'Guía municipal del patrimonio, pág. 26 (PDF)','https://portugalete700.eus/wp-content/uploads/2021/03/PATRIMONIO-DE-PORTUGALETE-ayuntamiento.pdf#page=26','santa-clara'],
+ ['Plazuela del Cristo',-310,256,34,'A la izquierda está la ermita y a la derecha, el palacio de Mier. Pasada la plazuela, busca El Cuartelón en el camino de Santurce y la Casa Vicuña subiendo por El Ojillo. La fachada de la ermita es una recreación hipotética.',[-326,57,309,.36],
+  'Cuatro edificios en el plano municipal de 1891','https://mareometro.blogspot.com/2013/07/la-plaza-del-cristo-en-la-entrada-del_9.html','cristo'],
+ ['Torre del Piloto Mayor',-90,-188,24,'Al principio del Muelle de Hierro, junto al Mareómetro verde, se alza la torre circular del piloto con su galería de madera. La esfera del Mareómetro indicaba la altura de la marea. Mira hacia La Punta para ver el mástil de señales que se instaló más tarde.',[-60,13,-159,-.806],
+  'Fotografía de la torre del piloto, 1882','https://mareometro.blogspot.com/2013/03/la-torre-del-piloto-mayor-de-la-barra.html','piloto'],
+ ['Faro de la Punta',-80,-838,26,'En el extremo del muelle, cuatro luces y un disco indicaban las condiciones de paso por la barra. En el juego, el muelle es más corto y las señales permanecen fijas.',[-46,15,-815,-.98],
+  'El faro y los esquemas de señales, 1900','https://mareometro.blogspot.com/2011/05/el-faro-de-la-punta-y-las-senales-del.html','punta'],
+ ['Los Hoyos',-1055,-561,54,'Ocho caseríos formaban este barrio ganadero. Busca el grupo de tres al fondo del prado y las lecheras junto a la cancela. La ubicación de los caseríos es aproximada.',[-1022,107,-484,-.404],'Caseríos de Los Hoyos · Fotografías y nomenclátor de 1897','https://mareometro.blogspot.com/2013/07/el-barrio-de-los-hoyos-hace-un-siglo.html','hoyos'],
+ ['Azeta',-246,868,95,'Sigue la carretera del tranvía junto a las casas obreras, la escuela y el lavadero. Ladera abajo, busca la villa de John Browne sobre las vías del ferrocarril minero de Galdames.',[-75,72,952,-1.12],'Azeta en 1891 · Hauser y Menet','https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html','azeta'],
+ ['Lexarza · Palacio de los Perros',-244,-332,38,'Pasa junto a la capilla y el pabellón hexagonal del té. Dos perros de piedra guardan la entrada de la parte alta de la finca de los Martínez de las Rivas.',[-186,43,-298,-1.04],'Lexarza · Fotografías e historia del palacio','https://mareometro.blogspot.com/2013/12/el-palacio-de-los-perros-de-martinez.html','lexarza'],
+ ['Miraflores · Peñota',-399,-556,33,'Fíjate en la cubierta abuhardillada y los dos miradores de la casa de Juan Bailey, conocida más tarde como Mugakoa. El proyecto se remonta a 1895 aproximadamente. Se desconoce si las obras habían terminado en 1900.',[-351,54,-537,-1.18],'Miraflores · Historia de la finca y fotografías posteriores','https://mareometro.blogspot.com/2026/09/el-desaparecido-palacio-de-mugakoa-en.html','miraflores'],
+ ['Chalet de Mazas',-302,-667,27,'La torre roja se alza en Santurtzi, al otro lado del límite de Peñota. Vuelve por el antiguo paseo del acantilado hacia El Saltillo y la playa.',[-262,32,-642,-1.04],'El Salto · Plano de la costa y fotografías','https://mareometro.blogspot.com/2010/02/la-playa-del-salto-en-1900.html','mazas']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
 function entries(){
  $('#count').textContent=found.size+'/'+points.length
- $('#progress').textContent=found.size===points.length?'You’ve visited all the landmarks. Return to any of them for another flight.':found.size+' of '+points.length+' landmarks visited. Fly near each one to record it here, or choose a starting point below.'
- $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visited':'Unvisited')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Fly here</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a></section>').join('')
+ $('#progress').textContent=found.size===points.length?'Ya has visitado todos los lugares. Elige uno para volver a volar desde allí.':'Has visitado '+found.size+' de '+points.length+' lugares. Vuela cerca de cada uno para marcarlo en la guía o elige dónde empezar el vuelo.'
+ $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visitado':'Sin visitar')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Volar desde aquí</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a></section>').join('')
 }
 entries()
 let eye=false,mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
@@ -81,7 +81,7 @@ let time=0, last=0, yaw=0, bank=0,pitch=0, speed=14, wing=0, ferryX=0, turnHome=
 const pos=new T.Vector3(), stick=$('#stick')
 function setCamera(on){
  eye=on;$('#eye').setAttribute('aria-pressed',String(on))
- $('#eye').setAttribute('aria-label',on?'Switch to chase camera':'Switch to first person')
+ $('#eye').setAttribute('aria-label',on?'Cambiar a tercera persona':'Cambiar a primera persona')
 }
 $('#eye').onclick=e=>{e.currentTarget.blur();setCamera(!eye)}
 function spawn([x,y,z,a]){
@@ -107,7 +107,7 @@ function clear(){
 }
 function setMode(m){
  mode=m;document.body.dataset.mode=m;clear();document.activeElement?.blur()
- $('#go span').textContent=m==='pause'?'Resume flight':'Take flight'
+ $('#go span').textContent=m==='pause'?'Reanudar el vuelo':'Alzar el vuelo'
  $('#toast').classList.remove('show');if(sound)sound.level(m==='fly'?speed:0)
  last=performance.now()
 }
@@ -172,7 +172,7 @@ $('#sound').onclick=e=>{
  }
  sound.enabled=!sound.enabled;sound.level(mode==='fly'?speed:0)
  $('#mute').style.display=sound.enabled?'none':''
- $('#sound').setAttribute('aria-label',sound.enabled?'Turn sound off':'Turn sound on')
+ $('#sound').setAttribute('aria-label',sound.enabled?'Desactivar el sonido':'Activar el sonido')
 }
 function floorAt(x,z,y){
  let h=max(ground(x,z),0)
@@ -198,7 +198,7 @@ function fly(dt){
  // Include the entire approach to Los Hoyos and the Burceña road to Azeta.
  // The rounded corners turn the gull back before it leaves detailed terrain.
  const dist=flightLimit(pos.x,pos.z)
- if(!turnHome && dist>1){turnHome=true;message('Turning back towards the estuary')}
+ if(!turnHome && dist>1){turnHome=true;message('De vuelta a la ría')}
  if(turnHome){
   const angle=atan2(-pos.x,pos.z+112)-yaw
   turn=clamp(atan2(sin(angle),cos(angle))*2,-1,1)
@@ -276,7 +276,7 @@ function discover(){
   // The long, narrow beach ends below the Abaro gardens.
   const westScale=name==='Playa del Salto'&&pos.x<x?1.95:1
   if(found.has(i)||hypot((pos.x-x)*westScale,pos.z-z)>r)continue
-  found.add(i);entries();message(name+'  ·  '+(found.size===points.length?'All landmarks visited':found.size+' of '+points.length+' visited'))
+  found.add(i);entries();message(name+'  ·  '+(found.size===points.length?'¡Has visitado todos los lugares!':found.size+' de '+points.length))
   sound?.chime();try{localStorage.pt1900=JSON.stringify([...found])}catch{}
  }
 }
