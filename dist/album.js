@@ -65,6 +65,7 @@ export function album(points,capture){
   const get=id=>document.getElementById(id)
   const dialog=get('album'),select=get('plate'),card=get('postcard'),photo=get('original')
   const g=card.getContext('2d')
+  const hasFilters='filter' in g
   for(const [i,[name]] of archive.entries())select.add(new Option(name,String(i)))
   function compose(){
     const item=archive[Number(select.value)]
@@ -84,6 +85,15 @@ export function album(points,capture){
     g.strokeRect(pad-6,pad-6,frame.width+12,frame.height+12)
     g.filter='grayscale(1) sepia(.64) contrast(.94) brightness(1.09)'
     g.drawImage(frame,pad,pad)
+    // Older mobile canvases lack the 2D filter property.
+    if(!hasFilters){
+      const pixels=g.getImageData(pad,pad,frame.width,frame.height)
+      for(let i=0;i<pixels.data.length;i+=4){
+        const data=pixels.data,y=.299*data[i]+.587*data[i+1]+.114*data[i+2]
+        data[i]=y*1.2+6;data[i+1]=y*1.1+5;data[i+2]=y*.93+3
+      }
+      g.putImageData(pixels,pad,pad)
+    }
     g.filter='none'
     g.fillStyle='#503623';g.font='italic 38px Georgia, serif'
     g.fillText('Portugalete · '+name,pad,card.height-36,card.width-244)

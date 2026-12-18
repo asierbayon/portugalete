@@ -64,13 +64,14 @@ export function neighbours(scene,surface,obstacle){
       b(-side*.245,1.415,.83*side,.1,.18,.1,brass)
     }
   })
+  const women=[villager(4,true),villager(5,true)]
   movingParts(scene,'Solar • agua y juegos',painter)
   function painter(t,p){
     const {place,add,disk,b}=p
     for(let j=0;j<2;j++){
       const s=j?1:-1,q=t*1.15+j*PI
       place(fx,fy,fz+1.39*s,j?PI:0)
-      walker(p,villager(4+j,true),0,0,0,.3*sin(q),0,{
+      walker(p,women[j],0,0,0,.3*sin(q),0,{
         reach:.88+.16*cos(q),bend:1.78,
         hold({add,disk},u,h,v){
           add(round,u,h-.114,v+.057,.319,.362,.31,0xab582e)

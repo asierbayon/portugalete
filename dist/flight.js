@@ -395,7 +395,7 @@ addEventListener('resize',()=>{if(finger||look||flapId!==null||pinch)clear()})
 $('#sound').onclick=e=>{
  e.currentTarget.blur()
  sound??=soundscape(chimneys.filter(c=>c.train))
- sound.enabled=!sound.enabled;sound.level(mode==='fly'?speed:0)
+ sound.enabled=!sound.enabled;sound.level(mode==='fly'?speed:null)
  $('#mute').style.display=sound.enabled?'none':''
  $('#sound').setAttribute('aria-label',sound.enabled?'Desactivar el sonido':'Activar el sonido')
 }
@@ -420,8 +420,8 @@ function steer(current,target,response,dt){
  const rate=current*target<0||abs(target)<abs(current)?12:response
  return current+(target-current)*(1-exp(-rate*dt))
 }
-// A flight obstacle gives clearance over a roof or a ship. Only actual land
-// and street paving support the gull's feet.
+// Regular walking needs solid terrain. Masts, ridge lines and rails have
+// their own contact points, separate from the padded flight obstacles.
 function landingHeight(x,z,y){
  const surface=surfaceAt(x,z)
  return surface>tide(time)+.04&&floorAt(x,z,y)<=surface+.01?surface+standingHeight:null
@@ -433,7 +433,10 @@ function walk(dt,forward,side){
   return
  }
  const sea=tide(time)
- if(surfaceAt(pos.x,pos.z)<=sea+.04)swimming=true
+ const dry=landingHeight(pos.x,pos.z,pos.y)
+ if(swimming&&dry!==null){
+  swimming=false;pos.y=dry
+ }else if(surfaceAt(pos.x,pos.z)<=sea+.04)swimming=true
  if(swimming)pos.y=sea+.041+.013*sin(time*3)
  const {x,y,z}=pos
  const amount=hypot(forward,side)
@@ -501,7 +504,7 @@ function fly(dt){
  const top=abs(pos.x)<76&&abs(pos.z)<10&&y<=42?41:165
  const floor=floorAt(pos.x,pos.z,y)
  const target=rise<0&&y<max(7,floor+2.7)?perchAt(perches,pos.x,y,pos.z):null
- if(target&&y+rise*step<=max(floor+.91,target.y+standingHeight)){
+ if(target&&floor<=target.y+.55&&y+rise*step<=max(floor+.91,target.y+standingHeight)){
   perch=target;grounded=true;walkYaw=yaw;stride=0
   pos.set(target.x,target.y+standingHeight,target.z)
   speed=bank=pitch=wing=0
@@ -568,7 +571,8 @@ function view(t){
  // chase camera underground. Use the bird's viewpoint until it clears.
  const behind=camera.position
  if(grounded)behind.y=max(behind.y,surfaceAt(behind.x,behind.z)+.4,tide(t)+.33)
- const close=behind.y<floorAt(behind.x,behind.z,pos.y)+.35
+ if(!grounded&&behind.y<tide(t)+.15)behind.y=tide(t)+.15
+ const close=behind.y<floorAt(behind.x,behind.z,pos.y)+(swimming?.15:.35)
  if(close)camera.position.copy(pos)
  camera.updateMatrixWorld()
  gull.model.visible=!close&&zoom===1
@@ -668,7 +672,7 @@ function loop(now){
   document.body.classList.toggle('walking',grounded)
   $('#zoom').hidden=!stationary()
   $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)
-  if(sound&&frame%3===0){
+  if(sound&&frame%3===0&&!journal.open){
    sound.level(speed)
    sound.update(time,pos,yaw,speed,riverBank(pos.z,pos.x<0?-1:1))
   }

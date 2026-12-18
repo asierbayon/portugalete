@@ -62,7 +62,9 @@ export function market(scene,surface,obstacle){
           reach:reach*.84+.42,bend:1.66,
           hold({add,disk},u,h,v){
             // The handoff occurs at full extension.
-            if(customer===(sin(phase)>0))add(disk,u,h+.082,v+.032,.061,.011,.061,gold)
+            // Keep one instance per hand so the colour slots stay fixed.
+            const diameter=customer===(sin(phase)>0)?.061:.0001
+            add(disk,u,h+.082,v+.032,diameter,.011,diameter,gold)
           }
         })
       }
