@@ -207,7 +207,7 @@ export function bridge(scene) {
   movingParts(scene,'Puente Bizkaia • viajeros',(t,parts)=>{
     for(const p of passengers){
       const phase=t*(1.2+.08*p.seat)+p.seat+2*p.side
-      passenger(parts,p,ferry.position.x+p.seat*.91,p.side*1.68,p.side>0?0:Math.PI,phase)
+      passenger(parts,p,ferry.position.x+p.seat*.91,3.835,p.side*1.68,p.side>0?0:Math.PI,phase)
     }
   })
   // The centre aisle takes one traveller each way. At each stop the

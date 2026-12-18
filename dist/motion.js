@@ -32,9 +32,10 @@ function batch(scene,name,draw,moving){
   const groups=new Map(),pose=new T.Object3D(),base=new T.Matrix4()
   const cube=new T.BoxGeometry(),disk=new T.CylinderGeometry(.5,.5,1,10)
   const color=new T.Color(),material=new T.MeshLambertMaterial({flatShading:true})
-  function place(x,y,z,yaw=0,pitch=0,scale=1){
+  function place(x,y,z,yaw=0,pitch=0,scale=1,parent){
     pose.rotation.set(pitch,yaw,0,'YXZ')
     base.makeRotationFromEuler(pose.rotation).scale(pose.scale.setScalar(scale)).setPosition(x,y,z)
+    if(parent)base.premultiply(parent.matrix)
   }
   function add(g,x,y,z,w,h,d,c,yaw=0,roll=0,pitch=0){
     pose.position.set(x,y,z);pose.rotation.set(pitch,yaw,roll,'YXZ')

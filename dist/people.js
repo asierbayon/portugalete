@@ -89,10 +89,10 @@ export function walker(parts,p,bounce,swing,lift,glance,sway,rightArm){
   }
 }
 
-export function passenger(parts,p,x,z,yaw,phase){
+export function passenger(parts,p,x,y,z,yaw,phase,parent){
   const {place,add,b}=parts
-  // Bench top 3.835 m, deck 3.29 m. Tilt only from the waist up.
-  place(x,3.93,z,yaw)
+  // Seat the hips just above the bench. Tilt only from the waist up.
+  place(x,y+.095,z,yaw,0,1,parent)
   if(p.dress){
     add(round,0,-.041,.177,.532,.302,.741,p.frock)
     add(taper,0,-.31,.369,.597,.551,.428,p.frock)
@@ -107,7 +107,7 @@ export function passenger(parts,p,x,z,yaw,phase){
     add(round,side,-.561,.491,.203,.158,.373,leather)
     b(side,-.61,.49,.144,.048,.274,ink)
   }
-  place(x,3.93,z,yaw,.073*Math.sin(phase))
+  place(x,y+.095,z,yaw,.073*Math.sin(phase),1,parent)
   upperBody(parts,p,0,.51*Math.sin(.83*phase),0,0,phase)
 }
 

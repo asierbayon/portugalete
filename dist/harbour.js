@@ -3,10 +3,18 @@ import {tide} from './weather.js'
 import {waterside} from './tides.js'
 import {makeSails,sailPoint,hanks,robands,jibSheet} from './sails.js'
 import {circuit,vessel} from './vessels.js'
-import {movable} from './motion.js'
+import {movingParts} from './motion.js'
+import {outfit,passenger} from './people.js'
 import {smoke} from './smoke.js'
 import {bathers} from './bathers.js'
 import * as T from './three.js'
+
+function sailor(i){
+  return {...outfit(i),workshirt:true,style:i%4?1:2,
+    hat:i%4?0x262936:0xdfb977,
+    coat:[0xf5e6c6,0x406280,0xb95332,0xe1a141,0x497979][i%5],
+    skin:[0xd89865,0xb87752,0xe4ae82][i%3]}
+}
 
 // The ferry channel, the iron training wall and summer bathing on El Salto.
 // Coordinates are in metres. Static details are baked by neighbourhood.
@@ -72,13 +80,15 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     flags.push({start:positions.length,x,z})
     quad(c,[x,y,z],[x,y-.54,z],[x+.38,y-.46,z+1.75],[x+.28,y-.13,z+1.05])
   }
-  function hull(l,w,h,c,deck,detail=false){
+  function hull(l,w,h,c,deck,detail=false,floor=h){
     // Stations run from the stem to the transom; raised gunwales flare at the bow.
     let sections=[[-.5,.01,1.18],[-.42,.56,1.04],[-.29,.91,1],[-.13,1,1],[.18,1,1],[.35,.9,1],[.45,.65,1.06],[.49,.38,1.09],[.5,.01,1.09]]
     for(let i=1;i<sections.length;i++){
       let [z,r,a]=sections[i-1],[zz,rr,b]=sections[i];z*=l;zz*=l;r*=w*.5;rr*=w*.5
       let y=a*h,yy=b*h
-      quad(deck,[-r,y,z],[r,y,z],[rr,yy,zz],[-rr,yy,zz])
+      // Match the flare of the side planks at the height of the floor.
+      const level=floor/h,span=1-(1-level)*.15/.9
+      quad(deck,[-r*span,y*level,z],[r*span,y*level,z],[rr*span,yy*level,zz],[-rr*span,yy*level,zz])
       for(let side of [-1,1]){
         let u=r*side,t=rr*side
         const strake=(col,hi,lo,r1,r2)=>quad(col,[u*r1,y*hi,z],[t*r1,yy*hi,zz],[t*r2,yy*lo,zz],[u*r2,y*lo,z])
@@ -217,7 +227,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     [-49,410,464,11,1.72,48,.83]
   ]
   courses.forEach((route,i)=>sail(route,route[6],i))
-  const lines=[]
+  const lines=[],skiffs=[]
   for(let sign of [-1,1]){
     for(let i=0;i<21;i++){
       let z=58+i*17.8+Math.cos(i*8)*5
@@ -227,10 +237,19 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
       let x=sign*(72+Math.sin(12.3*i)*2)
       commit()
       origin()
-      hull(5.43,1.64,.71,[sea,blue,wood,red,ivory][i%5],teak)
-      for(let f of [-1,0,1])box(wood,0,.83,f,1.49,.14,.29)
-      rod(wood,.047,-.7,.9,-2,.5,.9,1.83)
-      const skiff=movable(commit()),s=.86+.14*Math.cos(i)
+      // Recess the sole below the thwarts for the seated boatman's feet.
+      hull(5.43,1.64,.71,[sea,blue,wood,red,ivory][i%5],teak,false,.36)
+      for(let f of [-1,0,1]){
+        box(wood,0,.83,f,1.49,.14,.29)
+        for(const side of [-1,1])box(teak,side*.64,.56,f,.09,.4,.25)
+      }
+      cyl(teak,0,.61,-2,.08,.5,6)
+      cyl(brass,0,.85,-2,.12,.046,6)
+      rod(wood,.047,-.5,.95,-1.86,-.51,.95,1.83)
+      box(wood,-.51,.95,1.63,.17,.052,.61)
+      const skiff=commit(),s=.86+.14*Math.cos(i)
+      const boat=vessel(skiff,obstacle,1.64*s,5.43*s,2.1*s)
+      skiffs.push({skiff,p:sailor(skiffs.length),seat:i%3-1})
       skiff.name='El Abra • bote'
       skiff.scale.setScalar(s)
       // Swing about the bow eye, keeping the other end of the line on land.
@@ -241,6 +260,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
         const q=t*1.72+z*.43
         skiff.rotation.set(.043*Math.sin(q),.25*Math.sin(i*4.7)+.118*Math.sin(q*.4),.072*Math.cos(q*.85),'YXZ')
         skiff.position.copy(eye).multiplyScalar(-s).applyQuaternion(skiff.quaternion).add(anchor)
+        boat.sync()
       })
     }
     commit()
@@ -441,5 +461,11 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     drift(t)
   }
   animateHarbour(0)
+  movingParts(scene,'El Abra • boteros',(t,parts)=>{
+    for(const [i,{skiff,p,seat}] of skiffs.entries()){
+      const phase=t*(.89+.07*(i%5))+i*2.3
+      passenger(parts,p,.08,.9,seat,seat>0?Math.PI:0,phase,skiff)
+    }
+  })
   return animateHarbour
 }
