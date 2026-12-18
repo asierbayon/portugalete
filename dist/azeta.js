@@ -1,3 +1,4 @@
+import {trackX} from './railway.js'
 import * as T from './three.js'
 
 // Road bends, relative levels, industrial sidings and original waterside.
@@ -350,10 +351,17 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
     }
     obstacle((x+X)/2,(z+Z)/2,5.31,len,y+(i===8?2.64:.22),a)
     for(const s of [-1,1])b(s*.68,.1,0,.15,.17,len+.17,iron)
+    // A longer girder span over the lower passenger railway. Keep both
+    // legs of each bent outside its loading gauge, including on the skew.
+    if(i===3)for(const s of [-1,1]){
+      b(s*1.94,-1.96,0,.38,1.53,len,iron)
+      for(const h of [-2.69,-1.24])b(s*1.94,h,0,.62,.13,len,iron)
+    }
     for(let j=0;j<m;j++){
       const u=(j+.5)/m,v=(u-.5)*len
       const h=Math.max(3,y-ground(x+(X-x)*u,z+(Z-z)*u)+2)
       for(let k=-2;k<=2;k++)b(0,-.021,v+k*bay/5,2.4,.09,.22,0x382d28)
+      if(Math.abs(x+(X-x)*u-trackX(z+(Z-z)*u))<5)continue
       b(0,-1.4,v,5.36,.65,.66,wood)
       for(const s of [-1,1]){
         b(s*1.94,-h*.5-.6,v,.49,h,.6,wood)

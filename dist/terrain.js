@@ -1,3 +1,4 @@
+import {trackX,grade} from './railway.js'
 import {leafClusters} from './foliage.js'
 // Local waterfront reconstruction. Coordinates in metres, scene +z points up river.
 // The local quay and beach blend into modern relief sampled in the same axes.
@@ -60,7 +61,14 @@ function height(x,z,side,d){
   // a beach that already slopes to zero by a second smoothstep flattened
   // the first two metres to within 2 cm of the sea, causing depth shimmer.
   const wet = coast-soft*(1-s(0,7.5,d))*max(0,coast-.047*d)
-  const y = mix(wet,elevation(x,z),s(915,1140,edge))
+  let y = mix(wet,elevation(x,z),s(915,1140,edge))
+  // A level shelf for the passenger line. Leave room for interpolation
+  // between the increasingly widely spaced terrain rows at La Benedicta.
+  if(w&&z>480&&z<1180){
+    const offset=abs(x-trackX(z)),width=8+8*s(650,850,z)
+    const shelf=(1-s(width,width+18,offset))*s(480,520,z)*(1-s(1090,1180,z))
+    y=mix(y,grade(z),shelf)
+  }
   // Overlap the two meshes below the surface to avoid cracks at different LODs.
   return y-55*s(1152,1340,edge)
 }
