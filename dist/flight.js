@@ -1,3 +1,4 @@
+import {flock,perchAt} from './flock.js'
 import {tide} from './weather.js'
 import {market} from './market.js'
 import * as T from './three.js'
@@ -103,10 +104,15 @@ let zoom=1,pinch=null,panX=0,panY=0
 const cruising={free:36,glide:50}
 let freeFlight=true,look=null,riseId=null,sinkId=null,pace=cruising.free,lastMode,wheelDelta=0
 let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
+let swimming=false,perch=null
 const standingHeight=.32
 let grounded=false,walkBlend=0,walkYaw=0,stride=0
+const perches=scene.userData.perches
+for(let z=-197;z>=-684;z--)perches.push({x:-77.42,y:4.19,z})
 const pos=new T.Vector3(), stick=$('#stick')
+flock(scene,()=>({pos,walking:grounded&&!swimming&&!perch,stride,yaw:walkYaw,swimming}),surfaceAt)
 function spawn([x,y,z,a,tilt]){
+ swimming=false;perch=null
  grounded=false;walkBlend=stride=0;walkYaw=a
  setZoom(1)
  pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:pace/3.6;turnHome=0;viewPitch=tilt??(y<9?.015:-.165)
@@ -159,7 +165,7 @@ function setMode(m){
 go.onclick=()=>{go.blur();setMode('fly')}
 function setFreeFlight(free){
  if(freeFlight===free)return
- grounded=false
+ grounded=false;swimming=false;perch=null
  freeFlight=free
  document.body.dataset.flight=free?'free':'glide'
  $('#free').setAttribute('aria-pressed',String(free))
@@ -473,6 +479,14 @@ function landingHeight(x,z,y){
  return surface>tide(time)+.04&&floorAt(x,z,y)<=surface+.01?surface+standingHeight:null
 }
 function walk(dt,forward,side){
+ if(perch){
+  pos.set(perch.x,perch.y+standingHeight,perch.z)
+  speed=0
+  return
+ }
+ const sea=tide(time)
+ if(surfaceAt(pos.x,pos.z)<=sea+.04)swimming=true
+ if(swimming)pos.y=sea+.041+.013*sin(time*3)
  const {x,y,z}=pos
  const amount=hypot(forward,side)
  const step=dt*min(1.45,pace/3.6)/max(1,amount)
@@ -481,9 +495,15 @@ function walk(dt,forward,side){
  // Follow gentle slopes and low kerbs but stop at a drop or a wall.
  const limit=max(1,boundaryDistance(x,z))
  function stepTo(u,v){
+  if(boundaryDistance(u,v)>limit)return false
+  if(surfaceAt(u,v)<=sea+.04&&floorAt(u,v,y)<=sea+.05){
+   if(y>sea+.56)return false
+   swimming=true;pos.set(u,sea+.041,v)
+   return true
+  }
   const height=landingHeight(u,v,y)
-  if(height===null||abs(height-y)>.18||boundaryDistance(u,v)>limit)return false
-  pos.x=u;pos.z=v;pos.y=height
+  if(height===null||abs(height-y)>(swimming?.46:.18))return false
+  swimming=false;pos.x=u;pos.z=v;pos.y=height
   return true
  }
  if(amount&&!stepTo(X,Z)){
@@ -504,6 +524,7 @@ function explore(dt){
  yaw+=(panX+Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85/zoom
  viewPitch=clamp(viewPitch+(panY+Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5/zoom,-1.5,1.5)
  if(!pace){
+  if(grounded)walk(dt,0,0)
   if(!grounded)wing=steer(wing,.54,6,dt)
   return
  }
@@ -512,7 +533,7 @@ function explore(dt){
  const rise=Number(keys.Space||riseId!==null)-Number(!!(keys.ShiftLeft||keys.ShiftRight)||sinkId!==null)
  if(grounded){
   if(rise<=0)return walk(dt,forward,side)
-  grounded=false
+  grounded=false;swimming=false;perch=null
   wing=.88
  }
  const length=max(1,hypot(forward,side,rise)),step=pace/3.6*dt/length
@@ -527,9 +548,18 @@ function explore(dt){
  if(Z!==z&&boundaryDistance(pos.x,Z)<=limit&&floorAt(pos.x,Z,y)+gap<=y)pos.z=Z
  const top=abs(pos.x)<76&&abs(pos.z)<10&&y<=42?41:165
  const floor=floorAt(pos.x,pos.z,y)
- const land=y<floor+1.3?landingHeight(pos.x,pos.z,y):null
+ const target=rise<0&&y<max(7,floor+2.7)?perchAt(perches,pos.x,y,pos.z):null
+ if(target&&y+rise*step<=max(floor+.91,target.y+standingHeight)){
+  perch=target;grounded=true;walkYaw=yaw;stride=0
+  pos.set(target.x,target.y+standingHeight,target.z)
+  speed=bank=pitch=wing=0
+  return
+ }
+ const wet=floor<=tide(time)+.04&&surfaceAt(pos.x,pos.z)<=tide(time)+.04
+ const land=y<floor+1.3?(wet?tide(time)+.041:landingHeight(pos.x,pos.z,y)):null
  pos.y=clamp(y+rise*step,land??(floor+gap),top)
  if(land!==null&&pos.y===land&&rise<0){
+  swimming=wet
   grounded=true;walkYaw=yaw;stride=0
   speed=bank=pitch=wing=0
   return
@@ -617,7 +647,7 @@ function view(t){
  // Looking up from water level or backing against a wall can put the
  // chase camera underground. Use the bird's viewpoint until it clears.
  const behind=camera.position
- if(grounded)behind.y=max(behind.y,surfaceAt(behind.x,behind.z)+.4)
+ if(grounded)behind.y=max(behind.y,surfaceAt(behind.x,behind.z)+.4,tide(t)+.33)
  const close=hovering&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
  if(close)camera.position.copy(pos)
  camera.updateMatrixWorld()
@@ -626,7 +656,7 @@ function view(t){
  gull.model.position.copy(pos);gull.model.position.y+=h
  const heading=a+blend*atan2(sin(walkYaw-a),cos(walkYaw-a))
  gull.model.rotation.set(pitch*.83,-heading,-bank+(mode==='start'?sin(t*.84)*.07:0),'YXZ')
- gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch,blend,stride,grounded?speed:0)
+ gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch,blend,stride,grounded?speed:0,swimming)
 }
 const map=$('#chart'),ctx=map.getContext('2d')
 function chart(){
@@ -691,7 +721,8 @@ function loop(now){
  time+=dt
  ferryX=ferry(time);ships(time);animate(scene,time)
  if(mode==='fly'){
-  flyFrame(start,now,dt);discover();showLoader()
+  flyFrame(start,now,dt);discover()
+  scene.userData.landed=grounded?pos:null;showLoader()
   document.body.classList.toggle('walking',grounded)
   $('#zoom').hidden=!stationary()
   $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)

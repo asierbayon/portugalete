@@ -333,6 +333,9 @@ export function fishing(scene,ground,obstacle){
    scene.add(mesh)
    const ship=vessel(mesh,obstacle,2.56*s,9.7*s,2.28*s)
    ship.mast(mz,.5,.5,6.94)
+   const perch=new T.Vector3()
+   ;(scene.userData.perches??=[]).push(perch)
+   ship.attach(6.94,mz,(x,z,y)=>perch.set(x,y,z))
    const {position,normal}=geo.attributes
    if(hero)normal.setUsage(T.DynamicDrawUsage)
    position.setUsage(T.DynamicDrawUsage)

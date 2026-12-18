@@ -388,10 +388,15 @@ export function createGull(){
     }
     p.needsUpdate=q.needsUpdate=true;
   }
-  function update(t,flapStrength=0,bank=0,pitch=0,fold=0,stride=0,speed=0){
+  function update(t,flapStrength=0,bank=0,pitch=0,fold=0,stride=0,speed=0,swimming=false){
     const f=sat(flapStrength), phase=t*15.9;
     const motion=sat(speed/.72);
     walkPose(fold,stride,motion);
+    if(swimming){
+      shade.visible=false
+      for(const {leg} of legs)leg.visible=false
+      torso.rotation.x=.02
+    }
     right.visible=left.visible=fold<1;
     right.scale.x=1-.93*fold;left.scale.x=-right.scale.x;
     right.rotation.y=-1.12*fold;left.rotation.y=-right.rotation.y;
@@ -402,6 +407,17 @@ export function createGull(){
     face.rotation.x=-pitch*.081+.009*sin(phase)*f-.12*fold;
     face.position.y=fold*(.119+.009*motion*sin(4*pi*stride));
     face.position.z=fold*(.053+.017*motion*cos(4*pi*stride));
+    // Rotate about the base of the neck, keeping the head on the body.
+    const rest=fold*(1-motion),cycle=t%15
+    const peck=rest*Math.max(0,1-Math.abs(cycle-3)*2.4)**2
+    const preen=rest*Math.max(0,1-Math.abs(cycle-8)*.61)
+    const shake=rest*Math.max(0,1-Math.abs(cycle-12)*1.6)*sin(t*34)
+    face.rotation.x-=peck*1.07+.36*preen
+    face.rotation.y+=preen*2.48
+    face.position.x=.205*sin(face.rotation.y)*preen
+    face.position.z-=.205*(1-cos(face.rotation.y))*preen
+    torso.rotation.x-=.185*peck
+    torso.rotation.z+=.2*shake
     fan.rotation.x=-pitch*.21+.027*sin(t*2.6)+f*.048*cos(phase)-.036*fold;
     fan.rotation.y=.18*bank;
     fan.scale.x=(1+.19*Math.abs(bank)+.18*pitch)*(1-.48*fold);

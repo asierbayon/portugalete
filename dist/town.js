@@ -8,6 +8,7 @@ import {heritage} from './heritage.js'
 
 // See docs/portugalete-1900.md for references, dimensions and estimates.
 export function town(scene,ground,obstacle){
+ const perches=scene.userData.perches??=[]
  const fronts=[]
  let plot
  let seed=1878;
@@ -361,6 +362,7 @@ export function town(scene,ground,obstacle){
      }
    }
    box(x,h-.12,z,d+t*2,.24,w+2*t,grand?limestone:wood);
+   for(let k=-ridge+.4;k<ridge;k+=1.4)perches.push({x:x+S*k,y:h+peak+.085,z:z+cr*k})
    if(ridge>0.2)box(x,h+peak,z,.21,.17,ridge*2+.07,roofColor);
    if(grand)box(x,h-.5,z,d+.21,.4,w+.21,ashlar);
    const chim=named?1:grand?4:rand()<.35?2:1;
@@ -371,6 +373,7 @@ export function town(scene,ground,obstacle){
      box(cx,top,cz,.96,.24,1.2,wood);
      box(cx,top+.11,cz,1.04,.09,1.27,grand?ashlar:0xa2654b);
      if(grand||k===0){
+       perches.push({x:x+cr*(cx-x)+S*(cz-z),y:top+.675,z:z-S*(cx-x)+cr*(cz-z)})
        box(cx,top+.17,cz,.63,.13,.8,0x473530);
        box(cx,top+.4,cz,.47,.44,.58,0x87513e);
        box(cx,top+.61,cz,.55,.105,.68,0x744432)
@@ -999,7 +1002,9 @@ export function town(scene,ground,obstacle){
    const step=distance*5.48/s+phase
    const swing=.33*Math.sin(step)*pace
    const bounce=.036*pace*Math.cos(step)**2
-   const glance=.35*Math.sin(time*1.32+phase)
+   const gull=scene.userData.landed
+   const glance=gull&&Math.hypot(gull.x-x,gull.z-z)<3.5?
+     Math.max(-1,Math.min(1,Math.atan2(gull.x-x,gull.z-z)-turn)):.35*Math.sin(time*1.32+phase)
    parts.place(x,streetLevel(x,z),z,turn,0,s)
    const lift=.116*pace*Math.cos(step)*Math.cos(turn)
    walker(parts,p,bounce,swing,lift,glance,.09*Math.sin(time*2+phase))

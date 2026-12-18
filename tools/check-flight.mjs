@@ -1,3 +1,4 @@
+import {perchAt} from '../dist/flock.js'
 import {tide} from "../dist/weather.js"
 // Exercise the shipped physics at fixed time steps, without a renderer.
 import assert from 'node:assert/strict'
@@ -17,7 +18,7 @@ const surfaceAt=walkingSurface({geometry:{attributes:{position:{array:paving}}}}
 const camera=new PerspectiveCamera(),gull={model:new Object3D(),update(){}}
 const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
  section('const {sin,cos','const skyPhoto')+
- section('let mode=','const pos=')+
+ section('let mode=','const perches=')+
  section('function spawn','const requested=')+
  section('const flightKeys','function setMode')+
  section('function setFreeFlight',"$('#home').onclick")+
@@ -31,14 +32,14 @@ const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
  },advance(seconds,input={},dt=.01){
    keys=input
    for(let i=0;i<Math.round(seconds/dt);i++){time+=dt;fly(dt)}
-   return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch,wing,freeFlight,pace,grounded,walkBlend,stride,walkYaw}
+   return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch,wing,freeFlight,pace,grounded,swimming,perch,walkBlend,stride,walkYaw}
  }})`,{
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
    addEventListener:(name,fn)=>events[name]=fn,go:{},tips:{},journal:{},canvas,
    document:{body:{dataset:{},classList:{toggle(){}}}},
    $:key=>controls[key]??={setAttribute(){}},
    stick:{style:{},firstElementChild:{style:{}}},
-   bodies,tide,ground,surfaceAt,message(){},
+   perches:[{x:312,y:6,z:108}],perchAt,bodies,tide,ground,surfaceAt,message(){},
    camera,gull,innerWidth:1080,innerHeight:680
  })
 
@@ -317,7 +318,12 @@ assert.ok(quay.x>=300&&quay.x<300.02&&quay.grounded&&quay.speed===0)
 const takeoff=advance(.25,{Space:true})
 assert.ok(!takeoff.grounded&&takeoff.y>5&&takeoff.walkBlend===0)
 spawn([290,5,102,0])
-assert.ok(!advance(2,{ShiftRight:true}).grounded,'no caminar sobre el agua')
+assert.ok(advance(2,{ShiftRight:true}).swimming)
+assert.ok(advance(.5,{KeyW:true}).z<102)
+assert.ok(!advance(.5,{Space:true}).swimming)
+spawn([312,7,108,0])
+assert.equal(advance(1,{ShiftLeft:true}).perch.y,6)
+assert.equal(advance(.2,{Space:true}).perch,null)
 spawn([305,12,102,0])
 assert.ok(!advance(2,{ShiftLeft:true}).grounded,'no aterrizar en el volumen de un obstáculo')
 spawn([312,6,102,0])
