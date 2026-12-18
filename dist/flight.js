@@ -337,7 +337,10 @@ function fly(dt){
  let top=165
  if(abs(pos.x)<76&&abs(pos.z)<10&&pos.y<=42)top=41
  pos.y=max(floorAt(pos.x,pos.z,pos.y)+1.65,min(top,pos.y+dt*speed*max(sin(pitch),min(1.9,needed))))
- wing+=((boost?.95:climb>.1?.74:0)-wing)*(1-exp(-5*dt))
+ // A few strokes between level glides, without applying the manual speed boost.
+ const cruiseBeat=climb<0?0:max(0,sin(time*1.6)-.5)*1.2
+ const effort=boost?.95:climb>.1?.74:cruiseBeat
+ wing+=(effort-wing)*(1-exp(-5*dt))
  viewPitch+=(.015-.18*clamp((pos.y-3)/28,0,1)+pitch*.57-viewPitch)*(1-exp(-3.8*dt))
 }
 function flyFor(dt){

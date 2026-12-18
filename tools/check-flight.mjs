@@ -20,7 +20,7 @@ const {spawn,advance,frame,clear,setFreeFlight}=runInNewContext(
    return {yaw,bank}
  },advance(seconds,input={},dt=.01){
    keys=input
-   for(let i=0;i<Math.round(seconds/dt);i++)fly(dt)
+   for(let i=0;i<Math.round(seconds/dt);i++){time+=dt;fly(dt)}
    return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch,wing,freeFlight,pace}
  }})`,{
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
@@ -42,6 +42,11 @@ assert.ok(advance(1,{ShiftLeft:true}).wing<resting.wing,'suavizar el aleteo al d
 assert.ok(advance(1,{KeyA:true}).bank<-.3,'inclinarse al desplazarse de lado')
 setFreeFlight(false)
 for(const dt of [.008,.01,.016]){
+ spawn(cruise)
+ const strokes=Array.from({length:50},()=>advance(.1,{},dt).wing)
+ assert.ok(Math.max(...strokes)>.4&&Math.min(...strokes)<.05,'alternar aleteos y planeo')
+ assert.equal(advance(0).speed,14,'aletear sin acelerar durante el planeo')
+ assert.ok(advance(1,{Space:true},dt).wing>.9,'aleteo sostenido al acelerar')
  spawn(cruise)
  const turn=advance(1,{ArrowRight:true},dt)
  assert.ok(turn.yaw>.73 && turn.yaw<.84)
