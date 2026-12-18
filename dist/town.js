@@ -48,7 +48,9 @@ export function town(scene,ground,obstacle){
    }
    g.putImageData(pix,0,0)
  }
- function glass(g,x,y,w,h){
+ const panes=[];
+ function glass(g,i,j,x,y,w,h){
+   panes.push([i*128+x,j*128+y,w,h]);
    const shade=g.createLinearGradient(x,y,x+w*.15,y+h);
    const pale=wet()<.28;
    shade.addColorStop(0,'#273539');shade.addColorStop(.09,pale?'#8c9d9d':'#627780');
@@ -88,11 +90,16 @@ export function town(scene,ground,obstacle){
          r(2,56,16,5,trim);r(110,56,16,5,trim);r(59,4,10,15,trim);
        }else if(j===0){
          arch(26,10,76,118,trim);arch(31,15,66,113,dark);r(34,44,60,84,sash);
+         arch(36,19,56,27,'#5e7072');r(34,44,60,4,dark);
+         for(let dx of [-1,0,1]){
+           g.save();g.translate(64,45);g.rotate(dx*.81);r(-1,-26,2,26,trim);g.restore();
+         }
          for(let x of [37,66])for(let y of [48,88]){r(x,y,25,36,dark);r(x+2,y+2,21,32,sash)}
          r(58,70,4,5,'#d7b36d');r(67,70,4,5,'#d7b36d');
        }else{
          r(8,17,112,111,sash);r(14,45,100,80,dark);
-         for(let x=19;x<110;x+=32){glass(g,x,49,26,55);r(x,49,26,6,'#182b2d');r(x,108,26,13,sash)}
+         for(let x=19;x<110;x+=32){glass(g,i,j,x,49,26,55);r(x,49,26,6,'#182b2d');r(x,108,26,13,sash)}
+         r(10,18,108,2,'#ffffff58');r(10,39,108,2,'#1e151b66');
          g.font='bold 12px Georgia';g.fillStyle=trim;g.textAlign='center';g.fillText(['CAFÉ','VINOS','FONDA','SASTRE','TELAS','PAN','TABERNA','FARMACIA'][i],64,35);
        }
        shade(0,trim,5);
@@ -100,7 +107,7 @@ export function town(scene,ground,obstacle){
        // Enclosed timber gallery
        r(0,0,128,128,'#f9e8c9');
        for(let x=4;x<120;x+=30){
-         r(x,8,27,85,'#393630');glass(g,x+2,11,23,78);
+         r(x,8,27,85,'#393630');glass(g,i,j,x+2,11,23,78);
          r(x+12,9,2,81,trim);
          r(x,28,28,3,trim);r(x,57,28,3,trim);
          r(x,100,27,20,'#c3aa8b');r(x+2,102,23,16,trim);
@@ -112,7 +119,7 @@ export function town(scene,ground,obstacle){
        r(a-5,b-5,w+10,h+10,trim);
        r(a,b,w,h,dark);r(a+3,b+4,w-6,h-8,sash);
        for(let k=0;k<2;k++){
-         const x=a+5+k*(w/2-3);glass(g,x,b+6,w/2-7,h-13);
+         const x=a+5+k*(w/2-3);glass(g,i,j,x,b+6,w/2-7,h-13);
          r(x,b+h*.34,w/2-7,2,'#d9c8ac');r(x,b+h*.67,w/2-7,2,'#bca081');
        }
        if(j===4)for(const x of [5,94]){
@@ -125,16 +132,11 @@ export function town(scene,ground,obstacle){
    }
    grit(g,1024,1024,85000);stain(g,1024,1024,true)
  });
- // The shaded cool panes receive the specular reflection. Plaster, stone and
- // wood stay matte. The six faces represent the two banks, hills and sky.
+ // Mask the reflection by glazing position. Cool paint and worn plaster
+ // can have the same colour as the sky, but must stay matte.
  const specular=texture(1024,1024,g=>{
-   const pix=façades.image.getContext('2d').getImageData(0,0,1024,1024);
-   const p=pix.data;
-   for(let k=0;k<p.length;k+=4){
-     const glass=p[k+2]>=p[k]+4&&p[k+1]>=p[k]+6&&p[k+2]<196;
-     p[k]=p[k+1]=p[k+2]=glass?245:0;
-   }
-   g.putImageData(pix,0,0)
+   rect(g,0,0,1024,1024,'#000');
+   for(const [x,y,w,h] of panes)rect(g,x+1,y+1,w-2,h-2,'#c5c5c5');
  });
  specular.colorSpace=THREE.NoColorSpace;
  const env=new THREE.CubeTexture(Array.from({length:6},(_,face)=>{
@@ -184,7 +186,7 @@ export function town(scene,ground,obstacle){
  });
  // Store static geometry directly, including baked low-frequency occlusion.
  const batch=(map,shadow=true)=>({p:[],uv:[],c:[],map,shadow});
- const faces=batch(façades), roof=batch(tiles), paving=batch(setts,false), ornament=batch(null);
+ const faces=batch(façades), roof=batch(tiles), paving=batch(setts,false), masonry=batch(setts), ornament=batch(null);
  const color=new THREE.Color();
  function quad(b,a,d,e,f,col=0xffffff,u=0,v=0,U=1,V=1,shadow=1){
    color.set(col);
@@ -273,7 +275,7 @@ export function town(scene,ground,obstacle){
    }
  }
  function house(x,z,d,w,floors,style='urban',tone=Math.floor(rand()*8),roofColor=pick(roofs),rotation=0){
-   const startBox=boxes.length, parts=[faces,roof,ornament].map(b=>[b,b.p.length]);
+   const startBox=boxes.length, parts=[faces,roof,masonry,ornament].map(b=>[b,b.p.length]);
    const cr=Math.cos(rotation), S=Math.sin(rotation);
    const named=['uriguen','dome','mansard','pediment','epalza','chapel','urizar'].includes(style);
    let front=x+d/2,back=x-d/2,left=z-w/2,right=z+w/2;
@@ -348,6 +350,9 @@ export function town(scene,ground,obstacle){
        const p=at(q,y,extra);
        box(...p,side<2?dep:l,ht,side<2?l:dep,col);
      }
+     // Stone courses remain visible below the downhill side of a sloping plot.
+     quad(masonry,at(0,base-5),at(length,base-5),at(length,base),at(0,base),
+       0xc8b39b,0,0,length/5,1,.51);
      const primary=side===0||calvo&&side===3;
      if(primary||grand){
        trim(length/2,h-.27,.1,length+.35,.18,.34,grand?0xd7c1a1:0x66422c);
@@ -394,14 +399,28 @@ export function town(scene,ground,obstacle){
        for(let j=0;j<floors;j++){
          if(civic&&primary&&j===0)continue;
          const y=base+j*floorH;
-         const styleId=j===0?(civic?1:shops&&primary?6:i===Math.floor(n/2)?0:2)
+         const styleId=j===0?(civic?1:i===Math.floor(n/2)?0:shops&&primary?6:2)
             :grand?(calvo&&j===floors-1?5:3):bayStyle;
          const covered=primary&&gallery&&(i===0||i===n-1)&&j>0;
          const inset=!covered&&styleId>=2&&styleId<=5;
          // The open shutter leaves use their own section of the atlas.
          // Underneath them expose plain plaster, even at oblique angles.
          const shutters=inset&&styleId===4&&side<2;
-         const u=tone/8+.001,v=(7-(shutters?2:styleId))/8+.001;
+         const column=styleId===6?(tone+3*i)%8:tone;
+         const u=column/8+.001,v=(7-(shutters?2:styleId))/8+.001;
+         if(styleId===0&&!grand){
+           const mid=q+bay/2;
+           // Sample each rotated doorstep, stopping where the lane meets
+           // the tread. Limit the run to keep the narrow streets passable.
+           for(let k=0;k<6;k++){
+             const out=.16+.28*k,level=base-.17*k;
+             const [px,,pz]=at(mid,level,out);
+             const below=ground(x+cr*(px-x)+S*(pz-z),z-S*(px-x)+cr*(pz-z));
+             if(below+.065>=level)break;
+             trim(mid,(level+below)/2-.22,out,bay*.68,level-below+.32,.28,0x907e6b);
+             trim(mid,level-.032,out+.016,bay*.68+.05,.066,.306,k%2?0xbbaa94:0xc6b298);
+           }
+         }
     
          // Match the texture across extra vertices just below the cornice
          // and along the plinth. Shared baked lighting for GPU and Canvas.
@@ -516,7 +535,7 @@ export function town(scene,ground,obstacle){
      }
    }
    for(let s=0;s<4;s++)elevation(s,s<2?w:d);
-   box(x,base-2.45,z,d-.03,4.94,w-.03,ashlar);
+   if(civic)box(x,base-.1,z,d-.03,.2,w-.03,ashlar);
    // Rotate all façade batches, joinery and roof together around the plot.
    if(rotation){
      function rotate(a,i){
@@ -849,7 +868,7 @@ export function town(scene,ground,obstacle){
  pave()
  heritage(scene,ground,obstacle);
  terminus(scene,obstacle);
- for(const b of [faces,roof,paving,ornament]){
+ for(const b of [faces,roof,paving,masonry,ornament]){
    if(!b.p.length)continue;
    const geo=new THREE.BufferGeometry();
    for(let [key,array,size] of [['position',b.p,3],['color',b.c,3],['uv',b.uv,2]])geo.setAttribute(key,new THREE.Float32BufferAttribute(array,size));
