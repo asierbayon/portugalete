@@ -242,6 +242,35 @@ export const districts={
     walk(fortPoint(27,-16),fortPoint(27,17),'guard'),
     talk(fortPoint(-12,21),fortPoint(-13.5,21),'guard','guard')
   ].map(path=>({...path,lift:0})),
+  'Calle Mayor y La Portalada':[
+    walk([-711,-1383],[-720,-1421],'parasol','man'),
+    walk([-722,-1429],[-729,-1469],'woman','basket'),
+    walk([-735,-1474.4],[-756,-1471.6],'worker'),
+    walk([-732,-1480],[-748,-1527],'worker','man'),
+    walk([-708,-1465],[-715,-1465],'child'),
+    walk([-689,-1358],[-674,-1369],'basket'),
+    walk([-667,-1371.5],[-644,-1374.5],'woman','child'),
+    walk([-751,-1536],[-756,-1552],'worker'),
+    walk([-760,-1560],[-774,-1581],'woman','child'),
+    walk([-782,-1580],[-794,-1572],'basket')
+  ],
+  'Mamariga':[
+    walk([-780,-1594],[-784,-1629],'man','woman'),
+    walk([-787,-1640],[-798,-1676],'worker'),
+    talk([-812,-1706],[-813,-1707],'worker','basket'),
+    walk([-803,-1694],[-806,-1734],'woman','child'),
+    walk([-809,-1747],[-842,-1744],'parasol','man'),
+    walk([-851,-1742],[-872,-1731],'basket'),
+    walk([-833,-1752],[-802,-1752],'man','child'),
+    talk([-820,-1760],[-818.6,-1760],'woman','woman'),
+    walk([-848,-1759],[-850,-1775],'worker'),
+    walk([-746,-1536],[-733,-1560],'woman'),
+    walk([-738,-1621],[-747,-1657],'basket'),
+    walk([-752,-1675],[-762,-1704],'worker','child'),
+    walk([-770,-1716],[-790,-1738],'woman'),
+    walk([-788,-1770],[-767,-1774],'man','worker'),
+    walk([-806,-1797],[-780,-1803],'basket')
+  ],
   'Torreón':[
     walk(towerPoint(-6.4,-5),towerPoint(-6.4,5),'guard')
   ].map(path=>({...path,lift:0}))

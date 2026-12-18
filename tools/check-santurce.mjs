@@ -12,6 +12,7 @@ import {animate} from '../dist/motion.js'
 import {tide} from '../dist/weather.js'
 import {shoreline,quayLevel} from '../dist/santurce-plan.js'
 import {santurceStreets} from '../dist/santurce-streets.js'
+import {torre,marqueses,mac,ermita} from '../dist/mamariga.js'
 import {slipHeight} from '../dist/santurce-quay.js'
 const {sin,cos,abs,hypot,atan2}=Math
 const roads=[],houses=[]
@@ -34,7 +35,9 @@ santurceStreets({route,track:(points,w=1.74)=>route(w,...points),
   patch:skip,tile:skip,path:skip,boundary:skip,
   house(x,z,d,w,floors,style,tone,color,a=0){houses.push(rect(x,z,d,w,a))}
 })
-assert.ok(houses.length>=55)
+assert.ok(houses.length>=100)
+const gardens=[torre,marqueses,mac,ermita]
+for(const {x,z,w,d,a} of gardens)houses.push(rect(x,z,w,d,a))
 houses.push(rect(-663,-1293,22.7,35.4,.69),rect(-690,-1250,10,15,.25))
 for(const [i,a] of houses.entries()){
   for(const b of [...houses.slice(i+1),...roads])
@@ -51,6 +54,12 @@ function obstacle(x,z,w,d,y,a=0){
   return skip
 }
 landmarks(scene,ground,obstacle)
+for(const {x,z,w,d,a} of gardens){
+  const height=ground(x,z)
+  assert.ok(scene.userData.perches.some(p=>hypot(p.x-x,p.z-z)<1&&p.y>height+8))
+  for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
+    assert.ok(abs(height-ground(x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v))<.23)
+}
 const land=scene.getObjectByName('Portugalete and the western hills')
 const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
 for(const {x,z} of houses){

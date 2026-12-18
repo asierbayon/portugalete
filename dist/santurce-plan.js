@@ -44,5 +44,13 @@ export function shoreHeight(x,z,d,dem){
   // Inland grades stay independent of the sharp dogleg at the dock.
   const hills=mix(smooth(174,349,d),smooth(804,1030,-x),smooth(965,1110,t))
   const fade=max(hills,smooth(1820,1998,t))
-  return mix(local,dem,fade)
+  // The narrow road from the harbour rises in stages. Let the small
+  // gardens and the two squares sit on shelves in the hillside. Leave
+  // the sloping meadow above the village and the cliff below it intact.
+  const apron=smooth(1358,1380,t)*(1-smooth(1818,1938,t))
+    *smooth(41,80,d)*(1-smooth(865,989,-x))
+  const hill=quayLevel+1.2*smooth(1355,1371,t)+7*smooth(1403,1449,t)
+    +12.5*smooth(1483,1556,t)+17*smooth(1559,1678,t)
+  const back=smooth(772,863,-x)*(1-smooth(1530,1660,t))
+  return mix(mix(local,dem,fade),hill+9*back,apron)
 }

@@ -80,6 +80,12 @@ Para [San Jorge](https://portugalete-zeta.vercel.app/?view=san-jorge) consultamo
 
 En la [rampa de las sardineras](https://portugalete-zeta.vercel.app/?view=sardineras) hemos recreado la venta de pescado, las redes tendidas sobre el muro y las lanchas con remos. La [ficha de la cesta de sardinera de Museotik](https://museotik.euskadi.eus/titulo-cesta-de-sardinera/objeto-cesta/museotik-ca-177767/webmus00-contenedor/es/) describe cómo se llevaba en equilibrio sobre un rodete de tela. La cantidad de lanchas, su distribución y el recorrido de los bogadores son ilustrativos.
 
+## De Casa Torre a Mamariga
+
+Para la subida desde San Jorge tomamos como referencia el [recorrido a pie de finales del siglo XIX](https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/). La casa de los marqueses de Santurce mira a La Portalada y da la espalda a un bosque sobre el mar. La fuente Cristina marca la bifurcación entre El Lugar y el camino de la Virgen. Los árboles, el surtidor, los caminos interiores y los parterres son interpretaciones.
+
+La [historia de Casa Torre publicada por Serantes Kultur Aretoa](https://www.serantes.com/espacio/casa-torre-jauregia/) describe la distribución de las plantas y las reformas de la familia Lizana. El escudo es un relieve simplificado. En Mamariga, el [plano y la maqueta del chalet Mac Lennan](https://santurtzihistorianzehar.net/el-chalet-mac-lennan-en-mamariga-1899-1962/) inspiraron los miradores poligonales, la terraza, la escalinata y la balaustrada. Al otro lado de la plaza recreamos [la ermita de la Virgen del Mar anterior a la obra de 1902](https://santurtzihistorianzehar.net/cuatro-siglos-de-historia-de-la-iglesia-de-la-virgen-del-mar/). Las dimensiones de las fachadas y la posición de las casas en el relieve son aproximadas.
+
 ## Las defensas de Santurce
 
 El [inventario del Gobierno Vasco, págs. 4 y 5](https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=4) recoge la planta pentagonal del fuerte del Serantes, el foso, la caponera, los pabellones y la casa de oficiales. Para reconstruir el torreón de la cumbre a 451 m usamos [el proyecto de 1879 y la fotografía de 1934, págs. 7 a 10](https://www.contratacion.euskadi.eus/webkpe00-kpeperfi/es/contenidos/anuncio_contratacion/expjaso11298/es_doc/adjuntos/otros1.pdf#page=7). Busca las esquinas achaflanadas, las aspilleras, los matacanes y la escala de acceso al primer piso.

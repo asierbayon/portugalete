@@ -1,3 +1,4 @@
+import {mamariga} from './mamariga.js'
 import {santurceQuay} from './santurce-quay.js'
 import {sanJorge} from './san-jorge.js'
 import {serantes} from './serantes.js'
@@ -895,5 +896,6 @@ export function landmarks(scene,ground,obstacle){
   serantes(kit)
   sanJorge(kit)
   santurceQuay(kit)
+  mamariga(kit)
   return {oreLoader}
 }

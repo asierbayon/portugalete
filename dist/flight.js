@@ -1,7 +1,7 @@
 import {sardineras} from './sardineras.js'
 import {launches} from './lanchas.js'
 import {pedestrians} from './pedestrians.js'
-import {murrieta,mayor} from './santurce-streets.js'
+import {murrieta,mayor,virgen} from './santurce-streets.js'
 import {mole} from './santurce-quay.js'
 import {album,keepsakes} from './album.js'
 import {neighbours} from './neighbours.js'
@@ -117,7 +117,15 @@ const points=[
  ['Avenida de Cristóbal Murrieta',-668,-1185,25,'La calle del Barrio Nuevo tomó el nombre de Cristóbal Murrieta en 1899. Desde la fonda de León puedes seguir el camino de la costa hacia Peñota o adentrarte en las callejas de La Chicharra.',[-622,18,-1228,-2.324,-.36],
   'Un paseo por el Santurce de fines del siglo XIX','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','murrieta'],
  ['Las sardineras',-639,-1226,12,'Las lanchas desembarcaban la pesca junto a la rampa del puerto. Fíjate en el rodete de tela sobre el que las sardineras apoyan la cesta. Tras la venta, sigue los paños de red tendidos en el muro del muelle.',[-627,5.1,-1210,-.645,-.245],
-  'Cesta de sardinera · Museotik, Gobierno Vasco','https://museotik.euskadi.eus/titulo-cesta-de-sardinera/objeto-cesta/museotik-ca-177767/webmus00-contenedor/es/','sardineras']
+  'Cesta de sardinera · Museotik, Gobierno Vasco','https://museotik.euskadi.eus/titulo-cesta-de-sardinera/objeto-cesta/museotik-ca-177767/webmus00-contenedor/es/','sardineras'],
+ ['Palacio de Casa Torre',-740,-1384,18,'Tras la verja, busca la escultura del jardín y los dos escudos en la fachada de piedra. Si vuelas sobre el tejado de cuatro aguas encontrarás un pequeño mirador acristalado.',[-700,19,-1403,-2.014,-.265],
+  'El palacio y la familia Lizana · Serantes Kultur Aretoa','https://www.serantes.com/espacio/casa-torre-jauregia/','casa-torre'],
+ ['Los jardines de la calle Mayor',-690,-1465,21,'El palacio de los marqueses de Santurce se abre hacia la calle. Detrás crece el bosque sobre los acantilados. Al otro lado de la carretera se ven los tejados de La Portalada.',[-746,31,-1448,1.276,-.28],
+  'El camino de San Jorge a Mamariga','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','calle-mayor'],
+ ['Mamariga y el chalet Mac Lennan',-827.5,-1729,17,'Busca el mirador de dos pisos frente a la ermita. En el costado del chalet, una escalera baja desde la terraza al jardín. El estanquillo está calle abajo, pasada la plazuela de la Risquera.',[-792,59,-1761,-2.304,-.31],
+  'Plano y maqueta del chalet Mac Lennan de 1899','https://santurtzihistorianzehar.net/el-chalet-mac-lennan-en-mamariga-1899-1962/','mamariga'],
+ ['Ermita de la Virgen del Mar',-820,-1776,15,'La antigua ermita de Mamariga tiene una sola campana en la espadaña. Desde el tejado, mira hacia el Abra. Al otro lado del muro empieza el camino de la Atalaya.',[-801,54,-1739,-.474,-.28],
+  'Historia e imágenes de la ermita de Mamariga','https://santurtzihistorianzehar.net/cuatro-siglos-de-historia-de-la-iglesia-de-la-virgen-del-mar/','virgen-del-mar']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -644,6 +652,8 @@ function chart(){
   ctx.strokeStyle='#f5e3c1';ctx.lineWidth=8;ctx.stroke()
   ctx.beginPath()
   for(const [x,z] of [...murrieta,...mayor])ctx.lineTo(x,z)
+  ctx.moveTo(...virgen[0])
+  for(const [x,z] of virgen)ctx.lineTo(x,z)
   ctx.strokeStyle='#dcd4a5';ctx.lineWidth=6;ctx.stroke()
  }
  ctx.fillStyle='#637f67'

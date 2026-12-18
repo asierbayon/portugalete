@@ -12,7 +12,13 @@ const lanes=['COSCOJALES','DEL MEDIO','SANTA MARÍA']
 // follows the order of the bays. Numbers are illustrative.
 export function streets(scene,fronts,district='Casco Viejo'){
   const atlas=document.createElement('canvas')
-  atlas.width=1024;atlas.height=1024
+  // Two legends fit per row. Count the actual shops, doors and lane
+  // names before allocating so adding a street cannot wrap a label.
+  const legends=fronts.map(({lane,number,shop,index})=>[
+    shop??shops[index%4],String(number),...(number<=2?[lanes[lane]??lane]:[])
+  ])
+  const rows=Math.ceil(new Set(legends.flat()).size/2)
+  atlas.width=1024;atlas.height=128*Math.max(1,rows)
   const g=atlas.getContext('2d'),labels=new Map(),positions=[],uv=[]
   function label({x,y,z,a},u,h,d,w,l,text,tile=false){
     if(!labels.has(text)){
@@ -28,17 +34,18 @@ export function streets(scene,fronts,district='Casco Viejo'){
     for(const [r,s] of [[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]){
       const q=u+(r-.5)*w
       positions.push(x+q*Math.cos(a)+d*Math.sin(a),y+h+(s-.5)*l,z-q*Math.sin(a)+d*Math.cos(a))
-      uv.push((px+2+508*r)/1024,1-(py+126-124*s)/1024)
+      uv.push((px+2+508*r)/1024,1-(py+126-124*s)/atlas.height)
     }
   }
   fixedParts(scene,district+' • escaparates',({place,b,add,disk})=>{
-    for(const f of fronts){
-      const {x,y,z,a,bay,index,lane,number,balcony}=f
+    for(const [i,f] of fronts.entries()){
+      const {x,y,z,a,bay,index,balcony}=f
+      const [shop,door,lane]=legends[i]
       place(x,y,z,a)
       const type=index%4,w=Math.min(bay*.84,2.46)
-      label(f,0,2.29,.49,w,.39,f.shop??shops[type])
-      label(f,f.door,2.36,.04,.43,.24,String(number),true)
-      if(number<=2)label(f,0,2.77,.085,1.47,.34,lanes[lane]??lane)
+      label(f,0,2.29,.49,w,.39,shop)
+      label(f,f.door,2.36,.04,.43,.24,door,true)
+      if(lane)label(f,0,2.77,.085,1.47,.34,lane)
       // Recessed display with two rows of merchandise and narrow glazing bars.
       b(0,1.23,.06,w,2.43,.1,ink)
       for(const side of [-1,1]){
