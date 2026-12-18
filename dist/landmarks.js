@@ -746,7 +746,7 @@ export function landmarks(scene,ground,obstacle){
     }
   }
   finish();
-  const kit={ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox}
+  const kit={ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox,paint,coat}
   hill(kit)
   hoyos(kit)
   azeta(kit)

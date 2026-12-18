@@ -3,7 +3,7 @@ import * as T from './three.js'
 // Lexarza, the former Martínez de las Rivas gardens and the Peñota road.
 // Coordinates anchor surviving structures. Private paths and elevations are
 // approximations. See docs/portugalete-1900.md for the maps and photographs.
-export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,cylinder,opening,inlay,glass,finish}){
+export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,cylinder,opening,inlay,glass,finish,paint,coat}){
   const {PI,sin,cos,hypot,atan2}=Math, east=PI/2
   const cream=0xffedcd, stone=0xd1b48a, base=0xa38b6e, plaster=0xe8d5b3,
     wood=0x5d4131, iron=0x383735, green=0x3d5647, tile=0x9b4931, slate=0x50505c
@@ -237,95 +237,176 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
   const bevel=new T.CylinderGeometry(.5412,.5412,1,8).rotateY(PI/8)
   const cap=new T.CylinderGeometry(.333,.5412,1,8).rotateY(PI/8)
   const mansard=new T.CylinderGeometry(.548,.7071,1,4).rotateY(PI/4)
-  const white=0xf6e9d1, lead=0x4e535d
-  const home=terrace(-399,-556,22,20,east,1.94)
+  const white=0xf8efde, trim=0xfff6e5, lead=0x666573, zinc=0x958f83
+  const scales=paint(256,(r,g)=>{
+    for(let i=0;i<16;i++)for(let j=-1;j<12;j++){
+      const x=j*22+(i%2)*11
+      r(x,i*16,22,16,g(132))
+      r(x+1,i*16,21,14,g(187+random()*60))
+      r(x+1,i*16+13,21,1,g(248))
+    }
+  },22)
+  const lower=coat(mansard.clone(),scales,19,1.21)
+  const hood=coat(cap,scales,7,1.26)
+  const upper=coat(new T.CylinderGeometry(.316,.7071,1,4).rotateY(PI/4),scales,17,1.63)
+  const turret=coat(pyramid.clone(),scales,6,1.28)
+  // The lower floor follows the slope. Its windows face the garden.
+  // No terraced podium or monumental front stair appears in either view.
+  const home=ground(-390,-556)-.46
+  place(-399,home,-556,east)
+  function finial(x,y,z){
+    cylinder(x,y+.75,z,.056,1.55,iron)
+    for(const [v,d] of [[.07,.24],[.36,.16],[.76,.14],[1.2,.086]])
+      add(ball,x,y+v,z,d,d*1.5,d,iron)
+    b(x,y+.65,z,.54,.039,.045,iron)
+  }
   function dormer(x,z){
-    b(x,12.63,z,1.65,2.19,1.81,cream)
-    add(G,x,13.67,z,2.21,.77,2.19,lead)
-    inlay(x,12.68,z+.93,1.12,1.74,glass)
-    for(const s of [-1,1])b(x+s*.47,14.03,z+1.08,1.21,.16,.18,white,0,-s*.59)
+    // A shallow pediment on a full-height stone surround, proud of the slate.
+    b(x,12.59,z-.75,1.46,2.17,1.53,white)
+    b(x,12.64,z+.052,1.13,1.91,.088,wood)
+    inlay(x,12.64,z+.112,.95,1.78,glass)
+    b(x,12.64,z+.16,.063,1.84,.079,white)
+    for(const s of [-1,1]){
+      b(x+s*.66,12.65,z+.14,.17,1.98,.23,trim)
+      b(x+s*.48,13.98,z+.12,1.17,.16,.34,trim,0,-s*.59)
+    }
+    add(G,x,13.61,z-.58,1.98,.68,1.35,white)
+    b(x,13.63,z+.15,1.83,.16,.28,trim)
+    b(x,11.64,z+.1,1.82,.17,.41,trim)
   }
-  add(rock(17,3,13),0,1.41,0,17,2.82,13,base)
-  add(rock(17,8.5,13),0,7.05,0,17,8.46,13,white)
-  for(const h of [2.81,7.03,11.21]){
-    b(0,h,0,17.42,.33,13.46,cream)
-    b(0,h+.25,0,17.71,.17,13.65,stone)
+  function french(x,h,z,shut=false,tall=false){
+    const y=h-(tall?.27:0),height=tall?3.23:2.69
+    b(x,y,z,1.93,height+.45,.23,trim)
+    b(x,y,z+.12,1.56,height,.071,0x392b28)
+    if(shut){
+      for(const s of [-1,1]){
+        b(x+s*.37,y,z+.181,.69,height-.086,.079,0x533831)
+        for(let i=-1;i<=1;i++)b(x+s*.37,y+i*.83,z+.228,.52,.69,.036,0x6c4c41)
+      }
+    }else{
+      inlay(x,y,z+.18,1.37,height-.15,glass)
+      b(x,y,z+.23,.078,height,.062,wood)
+      b(x,y+.73,z+.22,1.46,.094,.081,wood)
+    }
+    b(x,h+1.49,z+.094,2.08,.16,.31,trim)
+    b(x,h+1.57,z+.17,.34,.28,.22,white)
+    b(x,y-height*.5-.11,z+.11,2.03,.18,.44,trim)
   }
-  add(mansard,0,13.05,0,18.13,3.24,14.27,slate)
-  add(H,0,14.64,0,11.25,1.75,14.09,lead,east)
+  function cellar(x,z){
+    b(x,1.36,z,.83,1.16,.15,0x392c26)
+    inlay(x,1.36,z+.095,.64,1,glass)
+    b(x,1.36,z+.14,.07,1.11,.052,wood)
+  }
+  function course(h,w,d){
+    b(0,h,0,w+.24,.35,d+.24,white)
+    b(0,h+.18,0,w+.51,.13,d+.51,trim)
+    b(0,h-.26,0,w+.32,.11,d+.32,trim)
+  }
+  add(rock(17,5,13),0,.24,0,17,5,13,0xded2bd)
+  add(wall,0,7,0,17,8.67,13,white)
+  for(const h of [2.75,7,11.25])course(h,17,13)
   for(let i=0;i<4;i++){
     offset(0,0,0,i*east)
-    const z=i%2?8.55:6.55
+    const z=i%2?8.53:6.53
     for(let j=-1;j<=1;j++){
-      const x=j*(i%2?3.88:5.92)
+      const x=j*(i%2?3.82:5.45)
       if(!i&&j)continue
-      for(const h of [1.52,5.03,9.05]){
-        if(!i&&h===5.03)opening(0,3.01,z,1.99,3.57,wood)
-        else sash(x,h,z,h<2?.85:1.53,h<2?1:2.63)
-      }
-      dormer(x,z-1.09)
+      if(i===2&&j===0)opening(x,2.88,z,2.04,3.38,wood)
+      else french(x,4.99,z,!i||j===-1)
+      french(x,9.16,z,!i||j===1)
+      cellar(x,z)
+      if(i||!j)dormer(x,z+.13)
     }
-    for(let j=-7;j<=7;j++)b(j*(i%2?.86:1.13),10.89,z+.12,.16,.51,.46,stone)
+    for(let j=-8;j<=8;j++)b(j*(i%2?.75:1),10.93,z+.12,.17,.44,.42,trim)
   }
+  offset(0,0,0)
+  add(lower,0,13.05,0,18.12,3.24,14.27,lead)
+  add(upper,0,15.57,0,14.19,1.84,11.25,lead)
+  b(0,14.69,0,14.32,.11,11.36,zinc)
+  b(0,16.51,0,6.46,.13,5.09,zinc)
+  for(const s of [-1,1]){
+    for(const k of [-1,1]){
+      finial(s*3.16,16.55,k*2.5)
+      for(const [y,x,z,u,v,rise] of [[13.05,8.98,7.07,7.02,5.55,3.21],[15.6,7.04,5.57,3.15,2.5,1.87]]){
+        const run=hypot(x-u,z-v)
+        b(s*(x+u)/2,y,k*(z+v)/2,.1,.105,hypot(run,rise),zinc,atan2(s*(x-u),k*(z-v)),0,atan2(rise,run))
+      }
+    }
+    b(s*4.76,15.67,-1.81,.83,2.27,.98,white)
+    b(s*4.76,16.83,-1.81,1.14,.19,1.23,zinc)
+    b(s*4.76,17.06,-1.81,.87,.25,.97,iron)
+  }
+  // The left bay has a flat roof terrace. Only the other bay has a
+  // mansard and small balcony above an enclosed oriel on twin piers.
   for(const sign of [-1,1]){
-    const x=sign*5.92
-    offset(x,0,6)
-    add(bevel,0,1.4,0,5.57,2.8,5.57,base)
-    add(bevel,0,7.02,0,5.57,8.44,5.57,white)
-    for(const h of [2.88,6.98,11.27]){
-      add(bevel,0,h,0,5.96,.38,5.96,stone)
-      add(bevel,0,h+.24,0,6.23,.15,6.23,cream)
+    const x=sign*5.76
+    offset(x,0,6.05)
+    add(bevel,0,.2,0,5.78,5.04,5.78,0xded2bd)
+    add(bevel,0,7,0,5.78,8.51,5.78,white)
+    for(const h of [2.75,7,11.25]){
+      add(bevel,0,h,0,6.04,.42,6.04,white)
+      add(bevel,0,h+.22,0,6.29,.16,6.29,trim)
     }
     if(sign===1){
-      add(cap,0,13.03,0,6.31,3.29,6.31,slate)
-      add(bevel,0,14.7,0,3.93,.14,3.93,lead)
-      dormer(0,1.63)
+      add(hood,0,13.05,0,6.41,3.23,6.41,lead)
+      add(bevel,0,14.69,0,4,.14,4,zinc)
+      add(spire,0,15.28,0,4.47,1.12,4.47,lead)
+      finial(0,15.8,0)
+      dormer(0,2.79)
     }
     for(let j=-2;j<=2;j++){
       const a=j*PI/4
-      offset(x+2.82*sin(a),0,6+2.82*cos(a),a)
-      sash(0,1.54,0,.64,.9)
-      for(const h of [5.02,9.05])sash(0,h,0,1.39,2.55)
-      if(sign===-1)rail(0,11.56,.06,2.27)
-      if(j===0&&sign===1){
-        b(0,7.02,.46,2.62,.23,1.14,cream)
-        rail(0,7.14,.94,2.51)
+      offset(x+2.916*sin(a),0,6.05+2.916*cos(a),a)
+      cellar(0,0)
+      const oriel=!j&&sign===1
+      french(0,9.16,0,!oriel,oriel)
+      if(!oriel)french(0,4.99,0,sign<0||j<0)
+      if(sign<0)b(0,11.72,0,2.51,.47,.36,white)
+      for(const i of [-1,0,1])b(i*.77,10.88,.13,.18,.44,.45,trim)
+      if(j!==-2){
+        for(let i=0;i<16;i++)b(1.09,3.16+i*.49,.034,.19,.45,.17,trim)
+      }
+      if(oriel){
+        for(const s of [-1,1]){
+          b(s*1.04,1.05,1.28,.45,3.42,.48,white)
+          b(s*1.04,.59,1.28,.61,1.31,.64,0xcabda5)
+          b(s*1.04,2.61,1.28,.63,.29,.67,trim)
+          b(s*1.04,4.98,.75,.16,4.01,1.61,white)
+          b(s*1.14,4.98,.88,.1,2.67,1.22,glass)
+          b(s*1.23,7.68,.84,.065,1,1.68,iron)
+        }
+        b(0,2.88,.83,2.64,.36,1.8,trim)
+        b(0,4.93,1.51,2.32,3.85,.22,white)
+        inlay(0,5.12,1.66,1.95,2.65,glass)
+        b(0,5.82,1.74,2.03,.1,.11,wood)
+        b(0,6.99,.91,2.74,.26,1.99,trim)
+        rail(0,7.14,1.82,2.52)
       }
     }
   }
-  offset(0,0,0)
+  offset(7.71,0,-6.27)
+  add(wall,0,5.4,0,4.54,14.28,4.84,white)
+  course(12.32,4.61,4.91)
+  add(turret,0,15.18,0,5.55,5.35,5.71,lead)
+  finial(0,17.87,0)
+  offset(10,0,-6.27,east)
+  for(const h of [5,9.09])french(0,h,0,true)
+  obstacle(-398,-556,19.7,21,home+11.84)
+  obstacle(-399,-556,17.1,18.3,home+17.5)
+  obstacle(-405.27,-563.71,5.55,5.71,home+19.44)
   for(const s of [-1,1]){
-    cylinder(1.96*s,1.53,9,.43,3,cream)
-    b(1.96*s,3.08,9,.81,.37,.76,stone)
-    b(5.93*s,14.86,-1.81,.82,3.94,.93,white)
-    b(5.93*s,16.84,-1.81,1.09,.31,1.16,base)
-    cylinder(6.89*s,15.51,4.8,.089,2.76,iron)
-    add(ball,6.89*s,16.49,4.8,.31,.31,.31,iron)
+    border([[-381,-556+s*3],[-376,-556+s*4],[-374,-556+s*13]],true)
+    grove(-396,-556+13*s,3.18,1.47,7,2.14)
   }
-  b(0,3,8.28,4.47,.31,3.65,stone)
-  for(const sign of [-1,1])b(1.96*sign,3.62,8.31,.15,.9,3.45,white)
-  // Small rear turret and its steep roof.
-  add(wall,6,6.3,-6.77,5.11,12.6,5.18,white)
-  add(pyramid,6,14.99,-6.77,5.9,4.89,5.93,slate)
-  cylinder(6,17.73,-6.77,.12,1.39,iron)
-  obstacle(-399,-556,20,22,home+11.6)
-  obstacle(-400,-556,17.1,18.3,home+17.27)
-  steps(-388.9,home+3.16,-556,3.92)
-  // Trimmed shrubs, a palm, and masonry flanking the front steps.
-  for(const s of [-1,1]){
-    grove(-386,-556+7*s,2.23,4.05,9,3.96)
-    grove(-392,-556+12.6*s,5,1.56,7,3.61)
-    const end=ground(-380.4,-556)+.14
-    for(let i=0;i<25;i++){
-      const x=-388.9+.34*i,h=home+3.16+(end-home-3.16)*i/25
-      place(x,h,-556+s*2.06)
-      b(0,.28,0,.36,.89,.41,cream)
-      if(i%6===0){
-        b(0,.47,0,.48,1.1,.57,stone)
-        add(ball,0,1.24,0,.52,.52,.52,white)
-      }
-    }
-    border([[-382,-556+3*s],[-376,-556+5*s],[-376,-556+13*s]],true)
+  // Gravel approach and specimen trees in the garden photograph.
+  for(const [x,z,h] of [[-385,-553,4.25],[-378,-540,4.8],[-386,-568,5.7]]){
+    place(x,ground(x,z),z)
+    tree(0,0,0,h)
+  }
+  for(const s of [-1,1])for(let i=0;i<8;i++){
+    const u=-381-i*1.13,v=-556-i*.79+s*2.24
+    place(u,ground(u,v),v)
+    add(S,0,.42,0,1.74,1.33+random()*.23,1.45,0x63793e,i)
   }
   place(-378,ground(-378,-572),-572)
   cylinder(0,3.21,0,.65,6.72,wood)
