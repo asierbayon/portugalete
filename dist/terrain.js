@@ -34,7 +34,7 @@ function height(x,z,side,d){
   const outer=s(515,1100,r), shoulder=w?max(0,-127-x)*.18: max(0,x-303)*.067
   // Retain the level seafront, the lower rear lane, and a steeper old town.
   const rear=w?s(-144,-109,z)*(1-s(90,119,z))*s(120,129,-x)*(1-s(139,165,-x)):0
-  const town=3+shoulder-1.48*rear+(w?s(100,210,z)*s(127,208,-x)*6.5:0)
+  const town=3+shoulder*(1-s(390,475,z)*(1-s(147,177,-x)))-1.48*rear+(w?s(100,210,z)*s(127,208,-x)*6.5:0)
   const soft=s(0,27,max(a,z-500)), terrace=w?25+max(0,-x-215)*.103:town
   const hBack=w?max(0,-x-215):max(0,x-320)
   const dune=w?-beachEnd(z)-abs(x):260-abs(x)

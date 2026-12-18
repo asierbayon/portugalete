@@ -1,3 +1,4 @@
+import {terminus} from './terminus.js'
 import * as THREE from './three.js';
 import {heritage} from './heritage.js'
 
@@ -465,10 +466,10 @@ export function town(scene,ground,obstacle){
  // Narrow riverfront plots on Muelle Viejo, broken up at the landings.
  for(const [from,to,n] of [[166,203,5],[210,238,4],[245,273,4],[282,312,4],[320,343,3]]){
    const width=(to-from)/n;
-   for(let j=0;j<n;j++)house(-114-rand(),from+width*(j+.5),14+rand(),width-.12,pick([2,3,3,4]),'old');
+   for(let j=0;j<n;j++)house(-117-rand(),from+width*(j+.5),14+rand(),width-.12,pick([2,3,3,4]),'old');
  }
  road([-127,167],[-131,347],5.8);
- for(const z of [206,241.5,277,316])road([-91,z],[-135,z],4.85);
+ for(const z of [206,241.5,277,316])road([-104,z],[-135,z],4.85);
  // Walled plots behind María Díaz de Haro. Keep the gardens unbuilt.
  const groves=[];
  for(const [z0,z1] of [[-157,-114],[-110,-56],[-52,-9],[10,49],[55,91]]){
@@ -534,21 +535,14 @@ export function town(scene,ground,obstacle){
    }
  }
  for(let z of [175,196,218,232,253,267,289,306,329,340]){
-   const x=-98.8,y=streetLevel(x,z),s=1.78+rand()*.54;
+   const x=-104.62,y=streetLevel(x,z),s=1.78+rand()*.54;
    box(x,y+.1,z,2,.22,2,ashlar);
    box(x,y+.295,z,2.12,.18,2.12,limestone);
    box(x,y+.38,z,1.8,.09,1.8,wood);
    cylinder(x,y+2.2,z,.32,4.32,wood);
    for(let j=-1;j<=1;j++)leaves.push([x+(rand()-.5)*1.5,y+(j?3.82:4.98),z+j*1.02,s*(.83+rand()*.22),pick([0x57763b,0x89993f,0x6f8d42,0x5f7834])]);
-   const bx=-86.5;
-   box(bx,y+.5,z,.61,.13,2.28,wood);
-   box(bx-.31,y+.91,z,.078,.28,2.28,wood);
-   for(let j of [-1,1]){
-      box(bx,y+.25,z+.9*j,.42,.51,.09,metal);
-      box(bx-.29,y+.73,z+.9*j,.08,.65,.08,metal);
-   }
  }
- for(let j=-9;j<20;j++){
+ for(let j=-9;j<7;j++){
    const x=-82.23,z=14+j*22.93,y=3.07;
    cylinder(x,y+.51,z,.32,1.07,metal);
    cylinder(x,y+2.51,z,.133,3.21,metal);
@@ -559,12 +553,13 @@ export function town(scene,ground,obstacle){
    cylinder(x,y+5.19,z,.11,.25,metal);
  }
  for(let i=0;i<28;i++){
-   const x=pick([-84,-89,-95])+rand()*1.1,z=-186+rand()*600,dir=rand()>.5?1:-1;
+   const z=-186+rand()*526,x=z>158?-106.35:pick([-84,-89,-95])+rand()*1.1,dir=rand()>.5?1:-1;
    person(x,z,dir);
    if(rand()<.54)person(x-1.02,z+.25,dir)
  }
  for(let i=0;i<14;i++)person(-105+rand()*8,(i%2?99:135)+rand()*16);
  heritage(scene,ground,obstacle);
+ terminus(scene,obstacle);
  for(const b of [faces,roof,paving,ornament]){
    if(!b.p.length)continue;
    const geo=new THREE.BufferGeometry();
