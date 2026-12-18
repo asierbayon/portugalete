@@ -79,7 +79,9 @@ for(const [x,z] of [magazinePoint(0,7),llanoPoint(-9,7.5),fortPoint(-46,12.6),to
 console.log(Math.round(distance),'metros de camino sin obstáculos entre Mamariga y la cumbre.')
 // One box per hoof. Check the actual instance transforms against the
 // rendered slope and keep a wing's clearance from the edges of the trails.
-for(const [name,count] of [['El Mazo • Caballos en el pasto',5],['El Llano • Vacas',6]]){
+for(const [name,count] of [
+  ['El Mazo • Caballos en el pasto',5],['El Llano • Vacas',6],['Nueve Cruces • Ovejas',12]
+]){
   const herd=scene.children.filter(m=>m.name===name)
   const feet=herd.find(m=>m.geometry.type==='BoxGeometry')
   assert.equal(feet.count,4*count,name)

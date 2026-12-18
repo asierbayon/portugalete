@@ -181,8 +181,11 @@ if(requested==='mercado'){
  spawn([-94,6.7,159,2.72,-.135])
  $('#placeName').textContent='Andenes de Portugalete'
 }else if(requested==='vacas'){
- spawn([-1641.5,220.6,-2266.1,.94,-.33])
+ spawn([-1642.3,220.6,-2265.5,.94,-.41])
  $('#placeName').textContent='Vacas en El Llano'
+}else if(requested==='ovejas'){
+ spawn([-2195.6,360.7,-2879.4,2.39,-.405])
+ $('#placeName').textContent='Ovejas junto al fuerte del Serantes'
 }else if(requested==='pretil'){
  spawn([-81.12,4.16,73.75,.33,-.19])
  $('#placeName').textContent='Pretil del Muelle Nuevo'

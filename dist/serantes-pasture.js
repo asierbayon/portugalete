@@ -1,6 +1,6 @@
 import * as T from './three.js'
 import {movingParts} from './motion.js'
-import {magazinePoint,llanoPoint} from './serantes-plan.js'
+import {magazinePoint,llanoPoint,fortPoint} from './serantes-plan.js'
 const {sin,cos,atan2,hypot}=Math
 
 // Each animal keeps four fixed footholds while it shifts its weight.
@@ -31,6 +31,14 @@ export function pasture({scene,ground,place,add,finish}){
     [-18.5,2.2,-.46,0x974530],[-16,5.9,-.67,0xb66840,.64],
     [-14,9,-2.77,0x422e28],[-11,12,1.24,0xb16c40,.95]
   ],.59,.23)
+  const sheep=herd(fortPoint,[
+    [-49,18.5,1.21,0x543a2c],[-47,19.3,-.69,0x352a26,.96],
+    [-49.7,20.6,.33,0x392a25],[-48.1,21.3,.07,0x684732,.64],
+    [-46,22.5,2.21,0x694433],[-50.2,23.4,1.05,0x382922],
+    [-47.9,23.6,-1.57,0x42342b],[-48.6,24.4,-1.1,0x815c40,.62],
+    [-45,25.4,-.23,0x332721],[-47.2,26.5,2.62,0x60412c],
+    [-50.5,26.4,-2.31,0x402b25],[-49.6,28.3,2.04,0x563626]
+  ],.29,.135)
   // Low tufts in the grazed sward. Each clump is one small instanced fan.
   const blades=[],tuft=new T.BufferGeometry()
   for(let i=0;i<7;i++){
@@ -40,12 +48,17 @@ export function pasture({scene,ground,place,add,finish}){
   }
   tuft.setAttribute('position',new T.Float32BufferAttribute(blades,3))
   tuft.computeVertexNormals()
-  for(let j=0;j<310;j++){
-    const [x,z]=magazinePoint(-20+8*sin(3.16*j),4+10*cos(7*j))
-    place(x,ground(x,z),z,j*.38)
-    add(tuft,0,0,0,1,j%7?.68:1.12,1,j%5?0x84913e:0xb2a45e)
+  function grass(name,point,u,v,w,d,count){
+    for(let j=0;j<count;j++){
+      const [x,z]=point(u+w*sin(3.16*j),v+d*cos(7*j))
+      place(x,ground(x,z),z,j*.38)
+      add(tuft,0,0,0,1,j%7?.68:1.12,1,j%5?0x84913e:0xb2a45e)
+    }
+    finish(name+' • Hierba')
   }
-  finish('El Mazo • Hierba')
+  grass('El Mazo',magazinePoint,-20,4,8,10,310)
+  grass('El Llano',llanoPoint,-16,5,4,9,220)
+  grass('Nueve Cruces',fortPoint,-48,24,3.5,6,185)
   function graze(name,animals,draw){
     movingParts(scene,name,(time,{add,place,b})=>{
       function oval(...args){add(round,...args)}
@@ -95,6 +108,33 @@ export function pasture({scene,ground,place,add,finish}){
     const flick=.62*sin(3*phase)*(.61+.38*cos(phase))
     oval(-.99+shift,1.22-.42*cos(flick),-.42*sin(flick),.076,.91,.075,coat,0,-.12,flick)
     oval(-1.04+shift,1.22-.85*cos(flick),-.85*sin(flick),.131,.32,.126,dark,0,-.12,flick)
+  })
+  graze('Nueve Cruces • Ovejas',sheep,({coat,legs},i,phase,lift,oval,link,b)=>{
+    const fleece=i%3===1?0xe0cda8:0xf6ebd1
+    const dark=0x251d1a,breath=.009*cos(phase*4)
+    for(const [t,s,a,d,foot] of legs){
+      link(a,foot+.045,a,.46,d,.083,.076,coat)
+      oval(a,.4,d,.165,.32,.153,fleece)
+      b(a+.01,foot+.03,d,.09,.067,.082,dark)
+    }
+    // Overlapping locks give the fleece a scalloped outline.
+    oval(0,.55+breath,0,1.08,.61,.53,fleece)
+    for(const s of [-1,1])for(let j=-1;j<=1;j++){
+      oval(j*.28,.56+breath+.025*cos(5*j+i),s*.114,.5,.555,.39,fleece)
+    }
+    oval(-.51,.535,0,.135,.26,.119,fleece,0,-.24,.25*sin(6*phase))
+    const angle=-.96+1.77*lift+.046*cos(phase*5)
+    const hx=.33+.407*cos(angle),hy=.635+.407*sin(angle)
+    link(.3,.56,hx,hy,0,.305,.317,fleece)
+    const jaw=-1.21+.59*lift,mx=hx+.234*cos(jaw),my=hy+.234*sin(jaw)
+    oval(hx,hy,0,.234,.247,.229,coat)
+    link(hx,hy,mx,my,0,.18,.178,coat)
+    oval(mx,my,0,.112,.103,.137,dark)
+    oval(hx-.032,hy+.091,0,.202,.133,.234,fleece)
+    for(const s of [-1,1]){
+      oval(hx+.061,hy-.022,s*.1,.042,.041,.029,0x100e0c)
+      oval(hx-.034,hy+.045,s*.164,.112,.069,.204,coat,0,0,s*(.31+.21*cos(4*phase+s)))
+    }
   })
   graze('El Mazo • Caballos en el pasto',ponies,({coat,legs},i,phase,lift,oval,link,b)=>{
     const dark=0x382722,tail=i===4?0x704129:dark
