@@ -73,7 +73,7 @@ export function town(scene,ground,obstacle){
    g.moveTo(x,y+h*.56);g.lineTo(x+w,y+h*.19);g.lineTo(x+w,y+h*.29);g.lineTo(x,y+h*.63);g.fill();
    rect(g,x,y,w,3,'#1a272980');rect(g,x,y,2,h,'#121a1b77');g.restore();
  }
- // A single atlas of ground floor, sash, shutter, arcade, and mirador bays.
+ // A single atlas of ground floor, sash, shutter, ashlar, and mirador bays.
  const façades=texture(1024,1024,g=>{
    const r=(...a)=>rect(g,...a);
    for(let i=0;i<8;i++)for(let j=0;j<8;j++){
@@ -87,10 +87,7 @@ export function town(scene,ground,obstacle){
      if(j===0||j===1||j===6){
        r(0,0,128,128,j===1?'#cfb79a':'#ccb395');
        for(let k=0;k<8;k++){shade(k*16,'#674b3e50',2);r(k%2?8:94,k*16,2,16,'#5b3a2545')}
-       if(j===1){
-         arch(9,6,110,122,trim); arch(16,13,96,115,'#634834'); arch(21,17,86,111,'#312e29');
-         r(2,56,16,5,trim);r(110,56,16,5,trim);r(59,4,10,15,trim);
-       }else if(j===0){
+       if(j===0){
          arch(26,10,76,118,trim);arch(31,15,66,113,dark);r(34,44,60,84,sash);
          arch(36,19,56,27,'#5e7072');r(34,44,60,4,dark);
          for(let dx of [-1,0,1]){
@@ -98,7 +95,7 @@ export function town(scene,ground,obstacle){
          }
          for(let x of [37,66])for(let y of [48,88]){r(x,y,25,36,dark);r(x+2,y+2,21,32,sash)}
          r(58,70,4,5,'#d7b36d');r(67,70,4,5,'#d7b36d');
-       }else{
+       }else if(j===6){
          r(8,17,112,111,sash);r(14,45,100,80,dark);
          for(let x=19;x<110;x+=32){glass(g,i,j,x,49,26,55);r(x,49,26,6,'#182b2d');r(x,108,26,13,sash)}
          r(10,18,108,2,'#ffffff58');r(10,39,108,2,'#1e151b66');
@@ -317,7 +314,7 @@ export function town(scene,ground,obstacle){
      return {side,length,n,bay,at,threshold,entry,sill:threshold(entry,.34)};
    }
    const walls=[0,1,2,3].map(wall);
-   const arcadeDepth=d/4;
+   const sideBays=4,arcadeDepth=d/sideBays;
    // Keep the upper floors level. Allow for a full-height door even
    // where the back of the house is nearly a storey above the street.
    let base=ground(x+cr*d*.5,z-S*d*.5);
@@ -387,8 +384,8 @@ export function town(scene,ground,obstacle){
        const p=at(q,y,extra);
        box(...p,side<2?dep:l,ht,side<2?l:dep,col);
      }
-     function stone(q,width,lo,hi){
-       quad(masonry,at(q,lo),at(q+width,lo),at(q+width,hi),at(q,hi),
+     function stone(q,width,lo,hi,depth=0){
+       quad(masonry,at(q,lo,depth),at(q+width,lo,depth),at(q+width,hi,depth),at(q,hi,depth),
          0xc8b39b,q/5,(lo-base)/5,(q+width)/5,(hi-base)/5,.51);
      }
      const primary=side===0||calvo&&side===3;
@@ -408,7 +405,7 @@ export function town(scene,ground,obstacle){
        const radius=span/2-.31,spring=base+1.84;
        function ring(k,r,depth){
          const a=k*Math.PI/14;
-         return at(q+span/2+Math.cos(a)*r,spring+Math.sin(a)*r*4.12/span,depth);
+         return at(q+span/2+Math.cos(a)*r,spring+Math.sin(a)*r*(floorH-1.92)/(span/2),depth);
        }
        for(let k=0;k<14;k++){
          const a=ring(k,radius,.17),b=ring(k+1,radius,.17);
@@ -421,9 +418,15 @@ export function town(scene,ground,obstacle){
          quad(ornament,c,d,cap(d),cap(c),0x92745b);
        }
      }
-     function pier(q){
-       trim(q,base+.95,-.14,.62,1.9,.74,ashlar);
-       trim(q,base+.28,-.14,.79,.56,.9,metal);
+     function arcadeDoor(q,span,level){
+       const u=tone/8+.001;
+       quad(faces,at(q,level,-arcadeDepth),at(q+span,level,-arcadeDepth),
+         at(q+span,top,-arcadeDepth),at(q,top,-arcadeDepth),0x998776,u,.876,u+.123,.999,.65);
+     }
+     function pier(q,level=base){
+       const height=base+1.9-level;
+       trim(q,level+height/2,-.14,.62,height,.74,ashlar);
+       trim(q,level+.28,-.14,.79,.56,.9,metal);
        trim(q,base+1.85,-.14,.83,.22,.91,limestone);
      }
      // Eight ground arches beneath nine upper bays.
@@ -437,16 +440,16 @@ export function town(scene,ground,obstacle){
        }
        trim(length/2,top-.04,-arcadeDepth/2,length,.12,arcadeDepth,0x907560);
        for(let i=0;i<8;i++){
-         const q=i*span,u=tone/8+.001;
+         const q=i*span;
          arcadeBay(q,span);
          pier(q);
-         // Panelled doors at the back replace the painted second arcade.
-         quad(faces,at(q,base,-arcadeDepth),at(q+span,base,-arcadeDepth),
-           at(q+span,top,-arcadeDepth),at(q,top,-arcadeDepth),0x998776,u,.876,u+.123,.999,.65);
          quad(masonry,at(q,base),at(q+span,base),at(q+span,base,-arcadeDepth),
            at(q,base,-arcadeDepth),0xbda48a,0,0,span/4,arcadeDepth/4,1.65);
        }
        pier(length);
+       // Leave both ends open for the galleries up the side streets.
+       const panel=(length-2*arcadeDepth)/6;
+       for(let i=0;i<6;i++)arcadeDoor(arcadeDepth+i*panel,panel,base);
        for(let i=0;i<9;i++){
          const q=(i+.5)*bay, y=base+floorH*2;
          trim(q,y,.31,2.5,.2,.75,limestone);
@@ -454,23 +457,69 @@ export function town(scene,ground,obstacle){
          for(let j=-4;j<=4;j++)trim(q+j*.3,y+.5,.67,.079,.92,.09,metal)
        }
      }
+     if(civic&&side>=2){
+       // Walk uphill on both sides. The first opening shares its floor,
+       // ceiling and corner pier with the gallery facing the square.
+       const span=arcadeDepth,up=side===2?1:-1;
+       let level=base,stop=up>0?0:length;
+       // Tie the two projecting faces together above the corner capital.
+       trim(stop+up*.03,top-1,-.03,.42,2,.42,ashlar);
+       trim(stop+up*.23,base-1,.19,.52,2,.46,ashlar);
+       for(let i=0;i<sideBays;i++){
+         const q=up>0?i*span:length-(i+1)*span;
+         const start=up>0?q:q+span,end=start+up*span;
+         const prev=level;
+         let landing=prev;
+         if(i)for(const depth of [0,-span/2,-span]){
+           landing=Math.max(landing,surface(at(end,0,depth),streetLevel)+.08);
+         }
+         if(top-landing<2.5){
+           stone(up>0?q:0,length-i*span,base-5,top);
+           break;
+         }
+         level=landing;
+         stop=end;
+         arcadeBay(q,span);
+         pier(end,level);
+         trim(end,level-1,-.04,.8,2,.84,ashlar);
+         stone(q,span,base-5,level);
+         if(i){
+           trim(q+span/2,top-.04,-span/2,span,.12,span,0x907560);
+           arcadeDoor(q,span,level);
+           if(level>prev)stone(q,span,prev,level,-span);
+           // Climb to the next landing inside the gallery.
+           const count=Math.ceil((level-prev)/.17);
+           for(let k=0;k<count;k++){
+             trim(start+up*(k+.5)*.28,prev+(level-prev)*(k+1)/count-1,-span/2-.01,
+               .28,2,span-.02,k%2?ashlar:0xcab498);
+           }
+           const run=span-count*.28;
+           trim(end-up*run/2,level-1,-span/2-.01,run,2,span-.02,0xbfa78c);
+         }
+         // Wide entrance steps die into the rising pavement.
+         const rise=level-surface(at(start,0,.3),streetLevel);
+         for(let k=0;k<Math.ceil(rise/.16);k++){
+           trim(q+span/2,level-.16*k-1,.16+.32*k,span-.62,2,.32,k%2?ashlar:0xcab498);
+         }
+       }
+       trim(stop,(level+top)/2,-span/2,.16,top-level,span,0x907560);
+       trim(stop,top-1,-.18,.18,2,.72,ashlar);
+     }
      for(let i=0;i<n;i++){
        const q=i*bay;
        const shop=shops&&primary&&i!==entry;
-       // The uphill returns become a retaining wall where there is
-       // too little headroom for an arch beneath the first floor.
-       const arch=civic&&!primary;
-       const bottom=arch?Math.max(base,threshold(i,.46)):civic?base:i===entry?sill:shop?threshold(i,.46):base;
-       const retaining=arch&&base+floorH-bottom<2.5;
-       stone(q,bay,base-5,retaining?base+floorH:bottom);
+       const bottom=civic?base:i===entry?sill:shop?threshold(i,.46):base;
+       if(!civic||side<2)stone(q,bay,base-5,civic&&side===1?top:bottom);
        // Fill above downhill openings instead of stretching the joinery.
        const lintel=Math.min(base+floorH,bottom+floorH+.28);
        if(lintel<base+floorH)stone(q,bay,lintel,base+floorH);
        for(let j=0;j<floors;j++){
-         if(civic&&primary&&j===0)continue;
-         if(retaining&&j===0){wet();continue} // Preserve the patina sequence.
+         if(civic&&j===0){
+           if(!primary)wet(); // Preserve the patina sequence.
+           continue;
+         }
          const y=j?base+j*floorH:bottom, height=j?floorH:lintel-bottom;
-         const styleId=j===0?(civic?1:i===entry?0:shop?6:2)
+         const styleId=j===0?(i===entry?0:shop?6:2)
             :grand?(calvo&&j===floors-1?5:3):bayStyle;
          const covered=primary&&gallery&&(i===0||i===n-1)&&j>0;
          const inset=!covered&&styleId>=2&&styleId<=5;

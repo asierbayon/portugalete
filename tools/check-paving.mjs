@@ -85,13 +85,12 @@ function pavingHeight(x,z){
   }
   return 0
 }
-let doors=0,shops=0,arches=0
+let doors=0,shops=0
 for(let i=0;i<wall.count;i+=6){
   const row=7-Math.floor(uv.getY(i)*8)
-  if((row!==0&&row!==1&&row!==6)||Math.abs(uv.getY(i)%.125-.001)>1e-5)continue
+  if((row!==0&&row!==6)||Math.abs(uv.getY(i)%.125-.001)>1e-5)continue
   const half=row===0?.3:.44
   if(row===0)doors++
-  else if(row===1)arches++
   else shops++
   const y=wall.getY(i)
   for(const t of [.5-half,.5,.5+half]){
@@ -99,8 +98,8 @@ for(let i=0;i<wall.count;i+=6){
     assert.ok(y>Math.max(ground(x,z),pavingHeight(x,z)),`umbral enterrado en (${x}, ${z})`)
   }
 }
-assert.ok(doors>500&&shops>100&&arches>=8)
-console.log(`Comprobados ${doors} portales, ${arches} arcos y ${shops} escaparates.`)
+assert.ok(doors>500&&shops>100)
+console.log(`Comprobados ${doors} portales y ${shops} escaparates.`)
 
 // Look through each arch from the square in the town hall's rotated axes.
 const cos=Math.cos(.237),sin=Math.sin(.237)
@@ -111,8 +110,25 @@ const inward=new Vector3(-cos,0,sin)
 for(let i=0;i<8;i++){
   const origin=hallPoint(-1,(i-3.5)*4.75,6.4)
   const [back]=new Raycaster(origin,inward,0,6).intersectObjects(scene.children)
-  assert.ok(back?.object===facade&&Math.abs(back.distance-5.2)<.01,`fondo del soportal frontal ${i+1}`)
+  if(i===0||i===7)assert.ok(!back,'paso cerrado en la esquina del ayuntamiento')
+  else assert.ok(back?.object===facade&&Math.abs(back.distance-5.2)<.01,`fondo del soportal frontal ${i+1}`)
 }
+// Both corner openings must see all the way along the gallery. Further
+// uphill the side arches open onto landings in front of recessed doors.
+for(const sign of [-1,1]){
+  const along=new Vector3(-sin*sign,0,-cos*sign)
+  const bays=sign>0?4:2
+  for(let i=0;i<bays;i++){
+    const origin=hallPoint((i+.5)*4.2,20*sign,7.1)
+    const [back]=new Raycaster(origin,along,0,i?6:40).intersectObjects(scene.children)
+    const [crown]=new Raycaster(hallPoint((i+.5)*4.2,20*sign,8.65),along,0,1).intersectObjects(scene.children)
+    assert.ok(crown,'falta la clave del arco lateral')
+    if(!i)assert.ok(!back,'galería frontal interrumpida')
+    else assert.ok(back?.object===facade&&Math.abs(back.distance-5.2)<.01,`soportal lateral ${sign}, tramo ${i+1}`)
+  }
+}
+
+console.log('Comprobados los ocho arcos frontales y los seis laterales del ayuntamiento.')
 
 // Probe the actual mesh across junctions, including the outside of turns.
 // A continuous kerb across the mouth of a side street is also a break.
