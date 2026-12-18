@@ -1,6 +1,7 @@
 import * as T from './three.js'
 import {animate} from './motion.js'
 import {createGull} from './gull.js'
+import {walkingSurface} from './walking.js'
 import {bridge} from './bridge.js'
 import {town} from './town.js'
 import {harbour} from './harbour.js'
@@ -27,6 +28,7 @@ function obstacle(x,z,w,d,y,a=0){
 }
 terrain(scene,obstacle)
 const chimneys=town(scene,ground,obstacle)
+const surfaceAt=walkingSurface(scene.getObjectByName('Town paving'),ground)
 landmarks(scene,ground,obstacle)
 const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
@@ -96,8 +98,11 @@ let zoom=1,pinch=null
 const cruising={free:36,glide:50}
 let freeFlight=true,look=null,riseId=null,sinkId=null,pace=cruising.free,lastMode,wheelDelta=0
 let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
+const standingHeight=.32
+let grounded=false,walkBlend=0,walkYaw=0,stride=0
 const pos=new T.Vector3(), stick=$('#stick')
 function spawn([x,y,z,a]){
+ grounded=false;walkBlend=stride=0;walkYaw=a
  setZoom(1)
  pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:pace/3.6;turnHome=0;viewPitch=y<9?.015:-.165
 }
@@ -139,6 +144,7 @@ function setMode(m){
 go.onclick=()=>{go.blur();setMode('fly')}
 function setFreeFlight(free){
  if(freeFlight===free)return
+ grounded=false
  freeFlight=free
  document.body.dataset.flight=free?'free':'glide'
  $('#free').setAttribute('aria-pressed',String(free))
@@ -377,29 +383,74 @@ function steer(current,target,response,dt){
  const rate=current*target<0||abs(target)<abs(current)?12:response
  return current+(target-current)*(1-exp(-rate*dt))
 }
+// A flight obstacle gives clearance over a roof or a ship. Only actual land
+// and street paving support the gull's feet.
+function landingHeight(x,z,y){
+ const surface=surfaceAt(x,z)
+ return surface>.04&&floorAt(x,z,y)<=surface+.01?surface+standingHeight:null
+}
+function walk(dt,forward,side){
+ const {x,y,z}=pos
+ const amount=hypot(forward,side)
+ const step=dt*min(1.45,pace/3.6)/max(1,amount)
+ const X=x+step*(forward*sin(yaw)+side*cos(yaw))
+ const Z=z+step*(side*sin(yaw)-forward*cos(yaw))
+ // Follow gentle slopes and low kerbs but stop at a drop or a wall.
+ const limit=max(1,boundaryDistance(x,z))
+ function stepTo(u,v){
+  const height=landingHeight(u,v,y)
+  if(height===null||abs(height-y)>.18||boundaryDistance(u,v)>limit)return false
+  pos.x=u;pos.z=v;pos.y=height
+  return true
+ }
+ if(amount&&!stepTo(X,Z)){
+  if(X!==x)stepTo(X,z)
+  if(Z!==z)stepTo(pos.x,Z)
+ }
+ const distance=hypot(pos.x-x,pos.z-z)
+ speed=distance/dt
+ if(distance){
+  const angle=atan2(pos.x-x,z-pos.z)-walkYaw
+  walkYaw+=clamp(atan2(sin(angle),cos(angle)),-12*dt,12*dt)
+  stride+=distance/.42
+ }
+}
 // Translate in the horizontal plane independently of the viewing angle.
 // Test each axis separately to slide along walls without climbing over them.
 function explore(dt){
  yaw+=(Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85/zoom
  viewPitch=clamp(viewPitch+(Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5/zoom,-1.5,1.5)
  if(!pace){
-  wing=steer(wing,.54,6,dt)
+  if(!grounded)wing=steer(wing,.54,6,dt)
   return
  }
  const forward=dy+Number(!!keys.KeyW)-Number(!!keys.KeyS)
  const side=dx+Number(!!keys.KeyD)-Number(!!keys.KeyA)
  const rise=Number(keys.Space||riseId!==null)-Number(!!(keys.ShiftLeft||keys.ShiftRight)||sinkId!==null)
+ if(grounded){
+  if(rise<=0)return walk(dt,forward,side)
+  grounded=false
+  wing=.88
+ }
  const length=max(1,hypot(forward,side,rise)),step=pace/3.6*dt/length
  const {x,y,z}=pos
  const X=x+step*(forward*sin(yaw)+side*cos(yaw))
  const Z=z+step*(side*sin(yaw)-forward*cos(yaw))
  // A gull may already be banking just outside the map when switching.
  const limit=max(1,boundaryDistance(x,z))
- const gap=.9
+ // Just after takeoff keep low lateral movement available over level land.
+ const gap=clamp(y-floorAt(x,z,y),standingHeight,.9)
  if(X!==x&&boundaryDistance(X,z)<=limit&&floorAt(X,z,y)+gap<=y)pos.x=X
  if(Z!==z&&boundaryDistance(pos.x,Z)<=limit&&floorAt(pos.x,Z,y)+gap<=y)pos.z=Z
  const top=abs(pos.x)<76&&abs(pos.z)<10&&y<=42?41:165
- pos.y=clamp(y+rise*step,floorAt(pos.x,pos.z,y)+gap,top)
+ const floor=floorAt(pos.x,pos.z,y)
+ const land=y<floor+1.3?landingHeight(pos.x,pos.z,y):null
+ pos.y=clamp(y+rise*step,land??(floor+gap),top)
+ if(land!==null&&pos.y===land&&rise<0){
+  grounded=true;walkYaw=yaw;stride=0
+  speed=bank=pitch=wing=0
+  return
+ }
  // Use actual travel so pushing against a wall still looks like hovering.
  const vx=(pos.x-x)/dt,vy=(pos.y-y)/dt,vz=(pos.z-z)/dt
  speed=hypot(vx,vy,vz)
@@ -410,6 +461,7 @@ function explore(dt){
  wing=steer(wing,effort,6,dt)
 }
 function fly(dt){
+ walkBlend=clamp(walkBlend+(grounded?4:-6)*dt,0,1)
  if(freeFlight||!pace)return explore(dt)
  const turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
  const rise=clamp(dy+Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS)),-1,1)
@@ -462,7 +514,8 @@ function flyFrame(start,end,dt){
 }
 function view(t){
  const a=yaw+(mode==='start'?sin(t*.115)*.008:0)
- const p=viewPitch, ratio=innerWidth/innerHeight
+ const blend=walkBlend*walkBlend*(3-2*walkBlend)
+ const p=viewPitch+blend*(clamp(viewPitch-.115,-1.2,.02)-viewPitch),ratio=innerWidth/innerHeight
  const hovering=freeFlight||!pace
  camera.aspect=ratio;camera.fov=clamp(55+max(0,1.32-ratio)*31+(hovering?0:(speed-14)*.43),47,86)
  // Change the projection only. The chase camera keeps its unzoomed framing
@@ -470,9 +523,10 @@ function view(t){
  camera.zoom=zoom
  camera.updateProjectionMatrix()
  const f=Math.tan(camera.fov*Math.PI/360)
- const dist=max(freeFlight&&mode==='fly'?5.5:4.45,2.32/(2*f*ratio*.43))
+ const airborne=max(freeFlight&&mode==='fly'?5.5:4.45,2.32/(2*f*ratio*.43))
+ const dist=airborne+(2.28-airborne)*blend
  const framing=mode==='fly'?.276:innerHeight<650?-.085:.225
- const tilt=p-Math.atan(f*framing)
+ const tilt=p-Math.atan(f*(framing+(.13-framing)*blend))
  const h=mode==='start'?sin(t*1.2)*.09:0
  const v=dist*cos(tilt)
  camera.position.set(pos.x-sin(a)*v,pos.y-dist*sin(tilt)+h,pos.z+cos(a)*v)
@@ -480,14 +534,16 @@ function view(t){
  // Looking up from water level or backing against a wall can put the
  // chase camera underground. Use the bird's viewpoint until it clears.
  const behind=camera.position
+ if(grounded)behind.y=max(behind.y,surfaceAt(behind.x,behind.z)+.4)
  const close=hovering&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
  if(close)camera.position.copy(pos)
  camera.updateMatrixWorld()
  gull.model.visible=!close&&zoom===1
  if(!gull.model.visible)return
  gull.model.position.copy(pos);gull.model.position.y+=h
- gull.model.rotation.set(pitch*.83,-a,-bank+(mode==='start'?sin(t*.84)*.07:0),'YXZ')
- gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch)
+ const heading=a+blend*atan2(sin(walkYaw-a),cos(walkYaw-a))
+ gull.model.rotation.set(pitch*.83,-heading,-bank+(mode==='start'?sin(t*.84)*.07:0),'YXZ')
+ gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch,blend,stride,grounded?speed:0)
 }
 const map=$('#chart'),ctx=map.getContext('2d')
 function chart(){

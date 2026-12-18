@@ -2,12 +2,17 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-
+import {walkingSurface} from '../dist/walking.js'
+import {createGull} from '../dist/gull.js'
 import {PerspectiveCamera,Object3D} from '../dist/three.js'
 
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
 const events={},bodies=[],canvas={},controls={}
+// A sloping pavement on a flat bank. The water starts at x=300.
+const ground=x=>x>=300&&x<320?3:0
+const paving=[300,3.08,100, 300,3.08,110, 310,3.18,100]
+const surfaceAt=walkingSurface({geometry:{attributes:{position:{array:paving}}}},ground)
 const camera=new PerspectiveCamera(),gull={model:new Object3D(),update(){}}
 const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
  section('const {sin,cos','const skyPhoto')+
@@ -25,14 +30,14 @@ const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
  },advance(seconds,input={},dt=.01){
    keys=input
    for(let i=0;i<Math.round(seconds/dt);i++){time+=dt;fly(dt)}
-   return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch,wing,freeFlight,pace}
+   return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch,wing,freeFlight,pace,grounded,walkBlend,stride,walkYaw}
  }})`,{
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
    addEventListener:(name,fn)=>events[name]=fn,go:{},journal:{},canvas,
    document:{body:{dataset:{},classList:{toggle(){}}}},
    $:key=>controls[key]??={setAttribute(){}},
    stick:{style:{},firstElementChild:{style:{}}},
-   bodies,ground:()=>0,message(){},
+   bodies,ground,surfaceAt,message(){},
    camera,gull,innerWidth:1080,innerHeight:680
  })
 
@@ -257,3 +262,45 @@ for(const free of [true,false]){
  clear()
 }
 console.log('Zoom sin desplazamiento ni cambios de velocidad verificado en ambos modos.')
+
+setFreeFlight(true)
+slider.onchange({currentTarget:{valueAsNumber:36}})
+spawn([302,6,102,0])
+const landed=advance(1,{ShiftLeft:true})
+assert.ok(landed.grounded&&landed.walkBlend===1&&landed.wing===0)
+assert.deepEqual(locationOf(landed),[302,3.42,102])
+const walking=advance(1,{KeyD:true,ShiftLeft:true})
+assert.deepEqual(locationOf(walking),[303.45,3.4345,102])
+assert.ok(walking.stride>3&&Math.abs(walking.walkYaw-halfPi)<.01)
+const standing=advance(1)
+assert.equal(standing.stride,walking.stride)
+assert.equal(standing.speed,0)
+assert.equal(standing.grounded,true)
+bodies.push([305,102,1,2,8,1,0])
+const blocked=advance(1,{KeyD:true})
+assert.ok(blocked.x<304&&blocked.speed===0&&blocked.grounded)
+const quay=advance(4,{KeyA:true})
+assert.ok(quay.x>=300&&quay.x<300.02&&quay.grounded&&quay.speed===0)
+const takeoff=advance(.25,{Space:true})
+assert.ok(!takeoff.grounded&&takeoff.y>5&&takeoff.walkBlend===0)
+spawn([290,5,102,0])
+assert.ok(!advance(2,{ShiftRight:true}).grounded,'no caminar sobre el agua')
+spawn([305,12,102,0])
+assert.ok(!advance(2,{ShiftLeft:true}).grounded,'no aterrizar en el volumen de un obstáculo')
+spawn([312,6,102,0])
+assert.ok(advance(1,{ShiftLeft:true}).grounded)
+setFreeFlight(false)
+assert.ok(!advance(.5).grounded,'despegar al cambiar a planeo')
+
+const bird=createGull(),feet=bird.model.getObjectsByProperty('name','Webbed foot')
+assert.equal(feet.length,2)
+bird.update(1,0,0,0,1,.25,1)
+assert.ok(!bird.model.getObjectByName('Left wing').visible)
+assert.ok(feet[0].position.y<feet[1].position.y)
+bird.update(2,0,0,0,1,.75,1)
+assert.ok(feet[1].position.y<feet[0].position.y)
+bird.update(3,0,0,0,1,.75,0)
+assert.equal(feet[0].position.y,feet[1].position.y)
+bird.update(4)
+assert.ok(bird.model.getObjectByName('Left wing').visible&&!feet[0].parent.visible)
+console.log('Aterrizaje, pasos alternos, pendientes, bordes y despegue verificados.')

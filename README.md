@@ -20,7 +20,9 @@ Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https:
 
 ### Vuelo libre
 
-Es el modo inicial. Al soltar los controles, la gaviota se queda en el aire sin avanzar. Puedes mirar en cualquier dirección sin cambiar de altura. Para pasar por encima de un tejado, sube antes de avanzar.
+Es el modo inicial. Al soltar los controles, la gaviota se detiene. Puedes mirar en cualquier dirección sin cambiar de altura. Para pasar por encima de un tejado, sube antes de avanzar.
+
+Para aterrizar, mantén pulsada Mayús o la flecha de bajada sobre una calle, la playa o el paseo. La gaviota pliega las alas y camina con los mismos controles de movimiento. Pulsa Espacio o la flecha de subida para despegar. Sobre el agua se queda en el aire.
 
 | Acción | Teclado y ratón | Pantalla táctil |
 | --- | --- | --- |
