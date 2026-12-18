@@ -10,11 +10,13 @@ import {launches} from '../dist/lanchas.js'
 import {sardineras} from '../dist/sardineras.js'
 import {animate} from '../dist/motion.js'
 import {tide} from '../dist/weather.js'
+import {bathers} from '../dist/bathers.js'
 import {shoreline,quayLevel,villas,torre,torrePoint,isabelon} from '../dist/santurce-plan.js'
 import {santurceStreets} from '../dist/santurce-streets.js'
 import {marqueses,mac,ermita} from '../dist/mamariga.js'
 import {parish} from '../dist/san-jorge.js'
 import {slipHeight} from '../dist/santurce-quay.js'
+import {huts,lisoHeight,pierEnd} from '../dist/lo-liso.js'
 const {sin,cos,abs,hypot,atan2}=Math
 const roads=[],houses=[]
 function rect(x,z,d,w,a){
@@ -51,7 +53,11 @@ for(const [i,a] of houses.entries()){
 const scene=new Scene(),bodies=[]
 terrain(scene)
 function obstacle(x,z,w,d,y,a=0){
-  bodies.push([x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)])
+  // Bound the three walking tests by the shore and the estate, while
+  // retaining every rotated box that reaches across the boundary.
+  const r=hypot(w/2+1.1,d/2+1.1)
+  if(x+r>=-730&&x-r<=-499&&z+r>=-1390&&z-r<=-1200)
+    bodies.push([x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)])
   return skip
 }
 landmarks(scene,ground,obstacle)
@@ -140,6 +146,39 @@ for(const t of [0,120]){
   assert.ok(abs(pos.z+1274)<.01)
 }
 console.log('Calles, solares, desniveles y acceso a la rampa de Santurce en ambas mareas verificados.')
+
+// From the cabin square out over the bathing rocks, then ashore again.
+assert.equal(huts.length,6)
+for(const [x,z] of huts){
+  assert.ok(x<shoreline(z))
+  assert.ok(scene.userData.perches.some(p=>hypot(p.x-x,p.z-z)<.02&&p.y>6.7))
+}
+const [X,Z]=pierEnd
+assert.ok(abs(hypot(X+566.8,Z+1342)-50)<.01)
+for(let i=0;i<=50;i++){
+  const x=-566.8+(X+566.8)*i/50-1,z=-1342+(Z+1342)*i/50
+  assert.ok(abs(surfaceAt(x,z)-3.544)<.002,'paso del muelle en '+i)
+}
+for(let x=-559;x<=-524;x+=.5)
+  assert.ok(abs(surfaceAt(x,-1330)-lisoHeight(x))<.002,'acceso a Lo Liso en '+x)
+for(const t of [0,120]){
+  pos.set(-579,surfaceAt(-579,-1330)+.32,-1330)
+  const steps=Math.round(67/(.016*1.45))
+  assert.equal(advance(t,1,Math.PI/2,steps),true,'baño en Lo Liso')
+  assert.ok(abs(pos.x+512)<.02)
+  assert.equal(advance(t,-1,Math.PI/2,steps),false,'regreso a las casetas')
+  assert.ok(abs(pos.x+579)<.02)
+}
+// Follow each swimmer through a tide cycle against the actual rock mesh.
+const cove=new Scene(),swim=bathers(cove,ground,surfaceAt)
+const spray=cove.children.find(m=>m.name.startsWith('Lo Liso')&&m.geometry.type==='OctahedronGeometry')
+for(let t=0;t<=240;t+=.5){
+  swim(t)
+  const p=spray.instanceMatrix.array
+  for(let i=12;i<p.length;i+=16)
+    assert.ok(surfaceAt(p[i],p[i+2])<tide(t)+.01,'nadador en un escollo')
+}
+console.log('Casetas, acceso por el brazo de muelle y baños de Lo Liso en ambas mareas verificados.')
 
 // Check the full rowing circuit and both extremes of the tide. Even the
 // blades outside the hull should clear the moorings and the curve of the mole.

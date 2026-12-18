@@ -86,6 +86,8 @@ La [historia del tranvía eléctrico](https://santurtzihistorianzehar.net/santur
 
 En la Portalada de la Ribera, la [historia de la casa de Isabelón](https://santurtzihistorianzehar.net/la-casa-isabelon/) muestra la esquina acristalada y el lucernario. Las vistas de 1880 a 1905 corresponden al edificio anterior al soportal y la terraza norte. Usamos como referencias la manzana de San Jorge y la [traza de la antigua plaza de la Constitución](https://www.openstreetmap.org/way/635711149) (© [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright)). La forma del patio, los alzados laterales, las contraventanas y los bancos son aproximaciones.
 
+El [plano de Berriozabal de 1877 y las fotografías de Lo Liso](https://elbolintxies.wordpress.com/2022/11/02/las-casetas-de-banos-de-lo-liso/) muestran el pequeño muelle de 50 m por 2 m, la plazuela y las seis casetas visibles desde el puerto. El reglamento de 1881 mencionaba las ruedas de madera y la altura de las ventanas. El proyecto deja abierta la posición exacta de la rampa. La pendiente, los ramales entre las peñas, la pintura de las casetas y las escenas de baño son interpretaciones.
+
 ## De Casa Torre a Mamariga
 
 Para la subida desde San Jorge tomamos como referencia el [recorrido a pie de finales del siglo XIX](https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/). La casa de los marqueses de Santurce mira a La Portalada y da la espalda a un bosque sobre el mar. La fuente Cristina marca la bifurcación entre El Lugar y el camino de la Virgen. Los árboles, el surtidor, los caminos interiores y los parterres son interpretaciones.

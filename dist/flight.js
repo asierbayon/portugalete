@@ -50,7 +50,7 @@ market(scene,surfaceAt,obstacle)
 neighbours(scene,surfaceAt,obstacle)
 const showPedestrians=pedestrians(scene,surfaceAt)
 const findObject=keepsakes(scene,surfaceAt)
-const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
+const ships=harbour(scene,ground,obstacle,chimneys,surfaceAt), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
 launches(scene,obstacle)
 sardineras(scene,surfaceAt,obstacle)
@@ -144,7 +144,9 @@ const points=[
  ['Batería de El Llano',-1624,-2282,17,'Entre El Mazo y el fuerte, el sendero se bifurca en el collado. Un corto ramal lleva a las dos plataformas de la batería proyectada en 1898. La disposición de los muros y el trazado del camino son aproximados.',[-1662,237,-2254,.936,-.36],
   'Los restos de las baterías del Serantes','https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/','llano'],
  ['Casa de Isabelón',-602.6,-1347.1,15,'El mirador de madera ocupa tres plantas en la esquina de la casa de Juan de la Quintana. Desde sus cristales se ven el puerto y el paseo de Lo Liso. Por detrás se entra en la plaza de la Constitución.',[-562,13.61,-1313,-.872,-.082],
-  'La casa de la Portalada de la Ribera en las primeras fotografías','https://santurtzihistorianzehar.net/la-casa-isabelon/','isabelon']
+  'La casa de la Portalada de la Ribera en las primeras fotografías','https://santurtzihistorianzehar.net/la-casa-isabelon/','isabelon'],
+ ['Los baños de Lo Liso',-575,-1339,20,'Las seis casetas tienen ruedas de madera para retirarlas con la marea. Al pie del paseo, varios pasos de piedra atraviesan las peñas. Sigue la rampa hasta entrar en el agua junto a los bañistas.',[-540,9.45,-1322,-1.124,-.234],
+  'El plano de 1877 y las casetas de baño de Lo Liso','https://elbolintxies.wordpress.com/2022/11/02/las-casetas-de-banos-de-lo-liso/','lo-liso']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}

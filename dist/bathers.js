@@ -5,7 +5,7 @@ import {beachStart} from './terrain.js'
 
 // Small groups along the waterline in AHFB AL0014/0130. Movement, pastimes,
 // textiles and colour are interpretive. All joint coordinates are in metres.
-export function bathers(scene,ground){
+export function bathers(scene,ground,bathingSurface=ground){
   const {sin,cos,PI,hypot}=Math
   let seed=1900
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -18,7 +18,7 @@ export function bathers(scene,ground){
   const ball=new T.IcosahedronGeometry(.5), rod=new T.CylinderGeometry(.45,.5,1,7)
   const skirt=new T.CylinderGeometry(.31,.5,1,8), fabric=new T.BoxGeometry()
   const spray=new T.OctahedronGeometry(.5)
-  function group(name,animated){
+  function group(name,animated,bounds=[-110,1,-318,72]){
     const batches=new Map()
     let ready=false
     function part(geo,color){
@@ -38,7 +38,8 @@ export function bathers(scene,ground){
           if(animated){
             movable(mesh).userData.bathers=true
             mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-            mesh.boundingSphere=new T.Sphere(new T.Vector3(-110,1,-318),72)
+            const [x,y,z,r]=bounds
+            mesh.boundingSphere=new T.Sphere(new T.Vector3(x,y,z),r)
           }
           batch.list.forEach(([matrix,c],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,tint.setHex(c))})
           scene.add(mesh);batch.list=[]
@@ -180,6 +181,18 @@ export function bathers(scene,ground){
       }
     }
   }
+  // Reuse the bathing costumes and strokes, but give Lo Liso its own
+  // bounding sphere. The two shores are more than a kilometre apart.
+  const partiesLiso=group('Lo Liso • Baños de ola',true,[-543,2,-1349,66])
+  const walkers=[
+    [-575,-1334.4,-2.58,true],[-575.7,-1335.65,.36,false],
+    [-578.4,-1346.2,1.91,true],[-569,-1345,.4,true],[-568.38,-1343.9,-2.5,false],
+    [-560.8,-1328.9,.48,true],[-556.24,-1310.7,.91,true],
+    [-552,-1328.66,1.32,false],[-546.84,-1341,-2.57,false],
+    [-535,-1331.18,1.42,false],[-534,-1328.88,-.09,false]
+  ].map(([x,z,angle,dressed])=>({x,z,y:bathingSurface(x,z),angle,dressed,p:visitor()}))
+  const offshore=[[-512,-1323],[-517,-1336],[-509,-1353],[-511,-1364],
+    [-504,-1340],[-519,-1351]].map(([x,z])=>({...visitor(),x,z,pace:.12+.08*rand()}))
   function update(t){
     batch=shore
     for(const {p,x,y,z,angle,sit,dressed,gesture} of guests){
@@ -203,6 +216,14 @@ export function bathers(scene,ground){
     form(ball,0xb64127,0,0,0,.335,.335,.335)
     form(rod,linen,0,0,0,.314,.077,.314,t*3)
     active.end()
+    batch=partiesLiso
+    for(const {x,z,y,angle,dressed,p} of walkers){
+      const a=p.phase+t
+      origin(x,y,z,angle+.13*sin(.87*a),p.scale)
+      person(p,false,dressed,p.phase>4?'wave':'chat',a)
+    }
+    for(const p of offshore)swim(p,t)
+    batch.end()
   }
   update(0)
   return update

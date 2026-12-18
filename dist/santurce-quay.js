@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {bathingDeck,loLiso} from './lo-liso.js'
 import {quayLevel,shoreline} from './santurce-plan.js'
 import {waterfront} from './santurce-streets.js'
 const {hypot,atan2,cos,sin,PI}=Math
@@ -12,7 +13,8 @@ export const mole=[
   [-575,-1267,-569,-1273],[-572,-1261,-564,-1264],
   [-571,-1252,-563,-1252],[-572,-1230,-564,-1230],[-573,-1213,-565,-1213]
 ]
-export function santurceQuay({scene,ground,obstacle,place,add,b,rock,cylinder,finish,cutStone,coat,tree}){
+export function santurceQuay(kit){
+  const {scene,ground,obstacle,place,add,b,rock,cylinder,finish,cutStone,coat,tree}=kit
   const buff=0xdac5a2,stone=0xab9271,wet=0x605c42,wood=0x69412b,iron=0x343537
   const perches=scene.userData.perches
   const stoneBox=(x,y,z,w,h,d,c)=>add(rock(w,h,d),x,y,z,w,h,d,c)
@@ -82,6 +84,7 @@ export function santurceQuay({scene,ground,obstacle,place,add,b,rock,cylinder,fi
     face(a,b,down(b),down(a),true)
   }
   strip(mole.map(row=>[...row,lip]))
+  bathingDeck(strip)
   strip(waterfront.filter(([,z])=>z>=-1274&&z<=-1212).reverse()
     .map(([x,z])=>[x,z,-603-(1274+z)*.45,z,slipHeight(z)]))
   // Individual treads let the gull walk down to the water at low tide.
@@ -175,10 +178,13 @@ export function santurceQuay({scene,ground,obstacle,place,add,b,rock,cylinder,fi
       const x=x0+i*2.7,z=z0-i*1.95+random()*2
       if(x<shoreline(z)-3||z< -1144&&z> -1305)continue
       const w=1.26+random()*4.7,h=w*(.23+random()*.39)
+      const color=random()>.54?0x78624e:0x695c4e,angle=random()*.28
+      if(z< -1305&&z> -1398)continue
       place(x,-.5,z,.66)
-      add(reef,0,0,0,w,h,w*.54,random()>.54?0x78624e:0x695c4e,.04,.33,random()*.28)
+      add(reef,0,0,0,w,h,w*.54,color,.04,.33,angle)
       if(h>1.64)obstacle(x,z,w*.69,w*.4,h*.46-.36,.66)
     }
   }
   finish('Santurce • Arrecifes')
+  loLiso(kit)
 }

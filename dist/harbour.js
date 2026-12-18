@@ -19,7 +19,7 @@ function sailor(i){
 
 // The ferry channel, the iron training wall and summer bathing on El Salto.
 // Coordinates are in metres. Static details are baked by neighbourhood.
-export function harbour(scene,ground,obstacle,chimneys=[]) {
+export function harbour(scene,ground,obstacle,chimneys=[],surface=ground) {
   const sea=0x1f464b,navy=0x223444,coal=0x2a2a30,iron=0x543f3b,red=0xb73c28,
         wood=0xb17544,teak=0x82492d,brass=0xe7b452,ivory=0xfff0ca,white=0xfff9ec,
         blue=0x28607a,tile=0xad4227
@@ -480,7 +480,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
   }
   commit()
   const drift=smoke(scene,sources)
-  const swim=bathers(scene,ground)
+  const swim=bathers(scene,ground,surface)
   function animateHarbour(t){
     for(const move of fleet)move(t)
     swim(t)

@@ -22,6 +22,8 @@ En la carretera de Campo Grande quedan a un lado [Bellamar](https://portugalete-
 
 Desde Peñota, sigue la [avenida de Cristóbal Murrieta](https://portugalete-zeta.vercel.app/?view=murrieta) hasta el [puerto de Santurce](https://portugalete-zeta.vercel.app/?view=santurce). Busca a [las sardineras](https://portugalete-zeta.vercel.app/?view=sardineras) en la rampa de las lanchas. Puedes caminar hasta entrar en el agua. Frente al muelle verás la [iglesia de San Jorge](https://portugalete-zeta.vercel.app/?view=san-jorge) y el antiguo ayuntamiento. Desde la plaza de la Constitución puedes rodear el mirador de madera de la [casa de Isabelón](https://portugalete-zeta.vercel.app/?view=isabelon).
 
+En [Lo Liso](https://portugalete-zeta.vercel.app/?view=lo-liso) verás las seis casetas de baño sobre ruedas. Pasa entre ellas y el borde del muelle, baja por la rampa para nadar o sigue el paseo arbolado de La Llana.
+
 Los dos coches del [tranvía de Santurce](https://portugalete-zeta.vercel.app/?view=tranvia) se cruzan en el apartadero de Murrieta. Sigue uno de ellos junto a la línea aérea hasta la plaza o, en sentido contrario, hacia Peñota, El Cristo y Azeta.
 
 Desde la iglesia sube hacia [Casa Torre](https://portugalete-zeta.vercel.app/?view=casa-torre). Entre los dos leones se sube a [la escultura del jardín](https://portugalete-zeta.vercel.app/?view=fortuna). La carretera bordea el palacio y sube a [los jardines de la calle Mayor](https://portugalete-zeta.vercel.app/?view=calle-mayor). Los dos caminos que se separan junto a la fuente vuelven a encontrarse en [Mamariga](https://portugalete-zeta.vercel.app/?view=mamariga). Busca el mirador del chalet Mac Lennan frente a [la ermita de la Virgen del Mar](https://portugalete-zeta.vercel.app/?view=virgen-del-mar).
