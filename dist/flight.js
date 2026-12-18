@@ -103,8 +103,14 @@ function spawn([x,y,z,a]){
 // Start at the requested landmark while preserving the normal restart point.
 const requested=new URLSearchParams(location.search).get('view')
 const destination=requested&&points.find(p=>p[8]===requested)
-spawn(destination?destination[5]:preview)
-if(destination)$('#placeName').textContent=destination[0]
+if(requested==='cargaderos'){
+ // A second angle on La Benedicta, sharing its existing guide entry.
+ spawn([10,15,795,-1.02])
+ $('#placeName').textContent='Cargaderos de La Benedicta'
+}else{
+ spawn(destination?destination[5]:preview)
+ if(destination)$('#placeName').textContent=destination[0]
+}
 function restart(){
  $('#placeName').textContent=''
  spawn(preview)

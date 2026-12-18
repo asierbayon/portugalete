@@ -14,7 +14,7 @@ python3 -m http.server 8000 --directory dist
 
 Abre [localhost:8000](http://localhost:8000). En `dist/` están los módulos del juego, las fuentes, las texturas y la biblioteca Three.js. Puedes jugar sin instalar paquetes ni compilar el código. Para publicar el juego en otro servidor, usa ese directorio como raíz del sitio.
 
-Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https://portugalete-zeta.vercel.app/?view=estacion). También puedes volar directamente a [La Benedicta](https://portugalete-zeta.vercel.app/?view=benedicta), donde el ferrocarril minero cruza sobre la vía de viajeros.
+Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https://portugalete-zeta.vercel.app/?view=estacion). También puedes volar directamente a [La Benedicta](https://portugalete-zeta.vercel.app/?view=benedicta), donde el ferrocarril minero cruza sobre la vía de viajeros. Para ver la descarga, vuela a los [cargaderos de mineral](https://portugalete-zeta.vercel.app/?view=cargaderos). Cuando el operario levanta la bandera, se abre la compuerta y el mineral baja por la rampa hasta la gabarra.
 
 ## Controles de vuelo
 

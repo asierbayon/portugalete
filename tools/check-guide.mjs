@@ -9,7 +9,7 @@ const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let 
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
 assert.match(html,/<html lang="es">/)
-for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','unknown','']){
+for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','cargaderos','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
   const state={localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
@@ -38,6 +38,12 @@ for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','az
     continue
   }
   if(view==='unknown'){assert.equal(start,state.preview);continue}
+  if(view==='cargaderos'){
+    assert.equal(dom['#placeName'].textContent,'Cargaderos de La Benedicta')
+    const [x,y,z,yaw]=start
+    assert.ok(y>10&&Math.hypot(x+30*Math.sin(yaw)+13,z-30*Math.cos(yaw)-777)<5)
+    continue
+  }
   const matches=points.filter(item=>item[8]===view)
   assert.equal(matches.length,1)
   const [name,x,z,r]=matches[0]
