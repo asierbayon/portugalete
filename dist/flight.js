@@ -26,20 +26,35 @@ for(const s of [-1,1]){
 }
 obstacle(84,0,8,8,35)
 const preview=[-64,2.4,-177,Math.PI-.255]
+// The index is a saved discovery ID. Append new stops to preserve earlier flights.
+const shorePhotos='https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html'
+const harbourChart='https://monografiashistoricasdeportugalete.blogspot.com/2010/12/plano-de-portugalete-del-ultimo-cuarto.html'
 const points=[
- ['Puente Bizkaia',-23,0,66,'A steam engine pulled the gondola across the river. The high span left room for ships’ masts when the bridge opened in 1893.',[55,38,193,-.433]],
- ['Muelle Nuevo',-105,32,52,'The first five blocks of the waterfront extension rose in the 1870s. Look for enclosed balconies overlooking the river.',[8,28,106,-1.06]],
- ['Plaza del Solar',-108,126,46,'The town hall faces the water. Boats arriving at the old harbour once had a clear view of the square from the opposite bank.',[-39,31,105,-1.89]],
- ['Santa María',-184,306,66,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-73,54,225,-2.15]],
- ['Playa del Salto',-142,-321,81,'Bathing cabins lined the sand beneath the villas of Abaro. The beach later disappeared as the waterfront expanded.',[-44,34,-241,-1.12]],
- ['Muelle de Hierro',-80,-655,105,'Evaristo de Churruca’s long pier helped ships cross the shifting sandbar at the mouth of the Nervión. Follow it out to the beacon.',[-16,38,-500,-.38]]
+ ['Puente Bizkaia',-23,0,66,'A steam engine pulled the gondola across the river. The high span left room for ships’ masts when the bridge opened in 1893.',[55,38,193,-.433],
+  'Bridge photograph, 1896',shorePhotos],
+ ['Muelle Nuevo',-105,32,52,'Follow the five waterfront blocks from the square towards the beach. Just before the bridge, look for the projecting windows and roof terrace of the Urigüen houses, remodelled in 1899.',[8,28,106,-1.06],
+  'Promenade photographs, 1893 and 1902','https://mareometro.blogspot.com/2015/07/portugalete-en-los-ultimos-anos-del.html'],
+ ['Plaza del Solar',-108,126,46,'The square opens to the river in front of the town hall. The iron bandstand shown here was a predecessor of today’s kiosk. Its roof may have been added around 1890.',[-39,31,105,-1.89],
+  'Photographs of the old bandstand','https://mareometro.blogspot.com/2013/03/el-segundo-kiosko-de-la-plaza-antecesor.html'],
+ ['Santa María',-184,306,66,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-73,54,225,-2.15],
+  'Church precinct on the harbour chart',harbourChart],
+ ['Playa del Salto',-142,-321,81,'Above the bathing cabins, look for the spire of El Salto on the left and the many-sided bay of El Saltillo on the right. The beach later disappeared as the waterfront expanded.',[-44,34,-241,-1.12],
+  'Beach photograph, 1900 · AL0014/0130',shorePhotos],
+ ['Muelle de Hierro',-80,-655,105,'Evaristo de Churruca’s long pier helped ships cross the shifting sandbar at the mouth of the Nervión. Follow it out to the beacon.',[-16,38,-500,-.38],
+  'Pier photograph, 1900 · AL0014/0131',shorePhotos],
+ ['Estación de Portugalete',-86,198,45,'Look for the clock above the station roof. In 1900 the line from Bilbao ended beside the square. Follow the tracks upriver along Muelle Viejo.',[-52,20,144,-2.57],
+  'Gustavo Gillman’s photograph, 1902','https://mareometro.blogspot.com/2013/11/ria-y-estacion-del-ferrocarril-1902-de.html'],
+ ['Palacio de Epalza',-108,-84,49,'The chapel sits between two wings of the palace in the fourth waterfront block. Fly over the roof to see the footbridge to the garden across the lane.',[-19,24,-69,-1.41],
+  'Photographs of the five blocks','https://mareometro.blogspot.com/2014/01/el-primer-ensanche-del-muelle-nuevo.html'],
+ ['Casco Viejo',-197,195,55,'Three narrow streets climb inland at an angle to the quays. Look down between the tiled roofs to spot the short passages linking them.',[-135,36,160,-2.073],
+  'Harbour chart, late 19th century',harbourChart]
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
 function entries(){
- $('#count').textContent=found.size+'/6'
- $('#progress').textContent=found.size===6?'You’ve visited all six landmarks. Return to any of them for another flight.':found.size+' of 6 landmarks visited. Fly near each one to record it here, or choose a starting point below.'
- $('#entries').innerHTML=points.map(([name,x,z,r,text],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visited':'Unvisited')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Fly here</button></div><p>'+text+'</p></section>').join('')
+ $('#count').textContent=found.size+'/'+points.length
+ $('#progress').textContent=found.size===points.length?'You’ve visited all the landmarks. Return to any of them for another flight.':found.size+' of '+points.length+' landmarks visited. Fly near each one to record it here, or choose a starting point below.'
+ $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visited':'Unvisited')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Fly here</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a></section>').join('')
 }
 entries()
 let eye=false,mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
@@ -225,7 +240,7 @@ function discover(){
  for(let i=0;i<points.length;i++){
   let [name,x,z,r]=points[i]
   if(found.has(i)||hypot(pos.x-x,pos.z-z)>r)continue
-  found.add(i);entries();message(name+'  ·  '+(found.size===6?'All six landmarks visited':found.size+' of 6 visited'))
+  found.add(i);entries();message(name+'  ·  '+(found.size===points.length?'All landmarks visited':found.size+' of '+points.length+' visited'))
   sound?.chime();try{localStorage.pt1900=JSON.stringify([...found])}catch{}
  }
 }

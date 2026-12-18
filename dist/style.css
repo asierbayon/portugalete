@@ -45,6 +45,8 @@ h2{font-size:40px}.pages{padding:0 26px 40px}.pages p{font-size:16px;line-height
 .entry>div{display:flex;align-items:center;gap:9px}
 .entry svg{color:#a45a33;flex:none}.entry.seen svg{fill:#147061;color:#147061}
 .entry h3{font:22px/1.05 Serif;letter-spacing:-.035em;flex:1;margin:0}.entry p{margin:5px 0;color:#465c5b}
+.entry a{display:inline-block;margin:0;padding:5px 0;font-size:14px;line-height:1.4;text-underline-offset:3px}
+.entry a:hover,.entry a:focus-visible{color:#843d1b}
 details{border-top:1px solid #16383829;padding:20px 0}summary{cursor:pointer}a{display:block;color:#156a66;margin:15px 0}
 #stick{position:fixed;width:108px;height:108px;background:#04283447;border-radius:50%;border:1px solid #fffb;transform:translate(-50%,-50%);align-items:center;justify-content:center}
 #stick div{width:45px;height:45px;background:var(--paper);border-radius:100%;opacity:.85}
