@@ -119,12 +119,22 @@ export function landmarks(scene,ground,obstacle){
   const roads=coat(B.clone(),street,1,8),crossRoad=coat(B.clone(),street,1,14);
   const gardenPath=coat(B.clone(),street),glazing=coat(new THREE.PlaneGeometry(),windowMap);
   const roofSheet=coat(B.clone(),tile,1,5),churchStone=new Map();
-  function rock(w,h,d){
+  function rock(w,h,d,battered=false){
     const scale=t=>t<3?.32:t<8?.9:t<14?1.5:t<23?2.4:t<40?4.4:6;
-    const key=[scale(w),scale(h),scale(d)].join();
+    const key=[scale(w),scale(h),scale(d),battered].join();
     if(!churchStone.has(key)){
       const geo=B.clone(),uv=geo.attributes.uv;
       for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*scale(i<8?d:w),uv.getY(i)*scale(i>=8&&i<16?d:h));
+      // Bridge piers flare towards the footing. Keep the block courses
+      // level and share the same tapered mesh across similar spans.
+      if(battered){
+        const pos=geo.attributes.position;
+        for(let i=0;i<pos.count;i++)if(pos.getY(i)<0){
+          pos.setX(i,pos.getX(i)*1.1);
+          pos.setZ(i,pos.getZ(i)*1.32);
+        }
+        geo.computeVertexNormals();
+      }
       churchStone.set(key,coat(geo,cutStone));
     }
     return churchStone.get(key);

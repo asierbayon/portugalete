@@ -1,6 +1,5 @@
 import {loaders} from './loaders.js'
 import {tram,oreTrain} from './traffic.js'
-import {trackX} from './railway.js'
 import * as T from './three.js'
 
 // Road bends, relative levels, industrial sidings and original waterside.
@@ -444,7 +443,7 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
 
   // The 1873 plan shows the mineral railway emerging below the ridge,
   // bending back downriver onto the long narrow quay. Adapt its shape to
-  // the game's bank. Trestle members, chute spacing and wagons inferred.
+  // the game's bank. Pier dimensions, chute spacing and wagons inferred.
   // La Benedicta tunnel. The mine track emerges from beneath the ridge,
   // then crosses the passenger line. Model the mouth and a short dark bore.
   const a=Math.atan2(25,-9),px=-129+10*Math.sin(a),pz=963+10*Math.cos(a)
@@ -515,32 +514,41 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
     const a=Math.atan2(X-x,Z-z),m=Math.ceil(len/6.3),bay=len/m
     const y=18.6
     place((x+X)/2,y,(z+Z)/2,a)
-    b(0,-.65+(i%2)*.024,0,5.11,1.16,len+.11,wood)
     const deck=y-.07+(i%2)*.024
+    b(0,deck-y-.19,0,5.11,.38,len+.72,wood)
     if(i>=7)walkways.push({x,z,a,deck,len})
-    if(i===ore.length-1){
-      masonry(0,-9.52,len*.5-1.22,5.52,17.22,3.16,shade)
-      b(0,.55,len*.5-.58,3.16,1.34,.56,wood)
-    }
     obstacle((x+X)/2,(z+Z)/2,5.31,len,y+.22,a)
-    for(const s of [-1,1])b(s*.68,.1,0,.15,.17,len+.17,iron)
-    // A longer girder span over the lower passenger railway. Keep both
-    // legs of each bent outside its loading gauge, including on the skew.
-    if(i===3)for(const s of [-1,1]){
-      b(s*1.94,-1.96,0,.38,1.53,len,iron)
-      for(const h of [-2.69,-1.24])b(s*1.94,h,0,.62,.13,len,iron)
+    for(const s of [-1,1]){
+      b(s*.68,.1,0,.15,.17,len+.17,iron)
+      b(s*1.94,-1.05,0,.23,1.31,len+.42,0x464342)
+      for(const h of [-1.69,-.44])b(s*1.94,h,0,.54,.13,len+.54,iron)
+    }
+    // The surviving stone supports and the long spans in Foto Thomas
+    // (1909) are shown in docs/portugalete-1900.md.
+    function pier(u){
+      const cx=x+(X-x)*u,cz=z+(Z-z)*u,v=(u-.5)*len
+      let low=ground(cx,cz)
+      for(const dx of [-2.6,2.6])for(const dz of [-1.7,1.7]){
+        low=Math.min(low,ground(cx+dx*Math.cos(a)+dz*Math.sin(a),cz-dx*Math.sin(a)+dz*Math.cos(a)))
+      }
+      const h=Math.max(1,y-2.4-low+.7)
+      add(rock(4.76,h,2.56,true),0,-2.4-h/2,v,4.76,h,2.56,0xb39c80)
+      masonry(0,-2.19,v,5.23,.44,2.98,0xceb798)
+      for(const s of [-1,1])b(s*1.94,-1.86,v,.8,.23,1.93,iron)
+    }
+    // Each bend bears on a single pier. Set the uphill support back
+    // from midspan at the skew crossing to clear the passenger train.
+    if(i>1&&i<=8)pier(0)
+    if(i>1&&i<8)pier(i===3?.38:.5)
+    if(i===ore.length-1){
+      pier(1-1.52/len)
+      b(0,.55,len*.5-.58,3.16,1.34,.56,wood)
     }
     for(let j=0;j<m;j++){
       const u=(j+.5)/m,v=(u-.5)*len
-      const h=Math.max(3,y-ground(x+(X-x)*u,z+(Z-z)*u)+2)
       for(let k=-2;k<=2;k++)b(0,-.021,v+k*bay/5,2.4,.09,.22,0x382d28)
-      if(Math.abs(x+(X-x)*u-trackX(z+(Z-z)*u))<5)continue
-      b(0,-1.4,v,5.36,.65,.66,wood)
-      for(const s of [-1,1]){
-        b(s*1.94,-h*.5-.6,v,.49,h,.6,wood)
-        if(h>6)b(0,-h*.5,v+.27*s,.21,Math.hypot(h-3,3.84),.26,wood,0,s*Math.atan2(3.84,h-3))
-      }
       if(i>=8&&j%5===1){
+        pier(u)
         const reach=i===8?16.7:17.5
         chutes.push({x:x+(X-x)*u,z:z+(Z-z)*u,a,deck,reach})
       }
