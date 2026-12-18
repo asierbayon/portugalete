@@ -10,6 +10,7 @@ function resident(role,index){
   p.scale=role==='child' ? .68:.9+.04*(index%4)
   p.phase=index*2.4
   p.coat=[0x564641,0x314044,0x774734,0x373343][index%4]
+  if(role==='guard')Object.assign(p,{style:2,coat:0x28364a,hat:0x24334a,trim:0xa24234,trousers:0x484d58})
   if(role==='worker')Object.assign(p,{workshirt:true,style:1,coat:0xead8b9,hat:0x36353a})
   if(role==='child')Object.assign(p,{moustache:false,style:1,coat:0x43627c})
   if(role==='parasol')p.parasol=[0xad5542,0xecc98c,0x6b7680][index%3]
@@ -31,13 +32,13 @@ export function pedestrians(scene,surface){
   let index=0
   for(const [district,paths] of Object.entries(districts)){
     const bounds=new Box3()
-    const groups=paths.map(({from:[x,z],to:[u,v],roles,talking,level})=>{
+    const groups=paths.map(({from:[x,z],to:[u,v],roles,talking,level,lift=0})=>{
       const length=hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length
       const yaw=atan2(dx,dz),speed=.87+.09*(index%5),offset=(index*17.31)%(2*length)
       const people=roles.map(role=>resident(role,index++))
       for(let i=0;i<=4;i++){
         const a=x+(u-x)*i/4,b=z+(v-z)*i/4
-        bounds.expandByPoint(new Vector3(a,level??surface(a,b),b))
+        bounds.expandByPoint(new Vector3(a,level??surface(a,b)+lift,b))
       }
       return (t,parts)=>{
         const trip=talking?null:shuttle(t+offset,length,speed,2.4,.56)
@@ -48,7 +49,7 @@ export function pedestrians(scene,surface){
           const turn=trip?trip.turn:i*Math.PI
           const step=(trip?.travelled??0)*5.48/p.scale+p.phase,pace=trip?.pace??0
           const wave=sin(t*1.42+p.phase)
-          parts.place(X,level??surface(X,Z),Z,yaw+turn,0,p.scale)
+          parts.place(X,level??surface(X,Z)+lift,Z,yaw+turn,0,p.scale)
           walker(parts,p,.034*pace*cos(step)**2,.33*pace*sin(step),.114*pace*cos(step),
             .32*wave,(talking ? .34:.08)*wave,p.arm)
         }

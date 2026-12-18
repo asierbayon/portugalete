@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {Scene,PerspectiveCamera,Matrix4,Vector3} from '../dist/three.js'
+import {tramX} from '../dist/azeta.js'
 import {ground,terrain} from '../dist/terrain.js'
 import {town} from '../dist/town.js'
 import {landmarks} from '../dist/landmarks.js'
@@ -45,27 +46,42 @@ function supported(x,y,z){
 const scene=new Scene(),camera=new PerspectiveCamera(55,1,.36,24000)
 const show=pedestrians(scene,surface)
 let total=0
-const errors=[]
+const errors=[],tracks=[]
 for(const [name,paths] of Object.entries(districts)){
-  for(const {from:[x,z],to:[u,v],roles,talking,level} of paths){
+  for(const {from:[x,z],to:[u,v],roles,talking,level,lift} of paths){
     const length=Math.hypot(u-x,v-z),n=Math.ceil(length/.35)
     for(const i of roles.keys()){
       total++
       const side=talking?0:(i-(roles.length-1)/2)*1.16
+      // Compare complete paths, including both lanes of a pair. This
+      // stays valid regardless of the phase of either return journey.
+      const a=x+side*(v-z)/length,b=z-side*(u-x)/length
       let last
       for(let j=0;j<=n;j++){
-        const X=x+(u-x)*j/n+side*(v-z)/length,Z=z+(v-z)*j/n-side*(u-x)/length
-        const y=level??surface(X,Z)
+        const X=a+(u-x)*j/n,Z=b+(v-z)*j/n
+        if(lift===.14){
+          const slope=(tramX(Z+1)-tramX(Z-1))/2
+          const clearance=Math.abs(X-tramX(Z))/Math.hypot(1,slope)
+          assert.ok(clearance>1.7&&clearance<4.2,'margen del tranvía en '+[X,Z])
+        }
+        for(const p of tracks){
+          const dx=X-p.a,dz=Z-p.b
+          if(Math.abs(dx)>Math.abs(p.u)+1||Math.abs(dz)>Math.abs(p.v)+1)continue
+          const t=Math.max(0,Math.min(1,(dx*p.u+dz*p.v)/(p.u*p.u+p.v*p.v)))
+          assert.ok(Math.hypot(dx-t*p.u,dz-t*p.v)>.85,'rutas superpuestas en '+[X,Z])
+        }
+        const y=level??surface(X,Z)+(lift??0)
         const hit=bodies.find(b=>b.y>y+.24&&
           Math.abs((X-b.x)*b.c-(Z-b.z)*b.s)<b.w/2+.35&&
           Math.abs((X-b.x)*b.s+(Z-b.z)*b.c)<b.d/2+.35)
         if(level)assert.ok(supported(X,y,Z),name+' fuera de la plataforma en '+[X,y,Z])
-        if(hit||y<1||y-ground(X,Z)<.015||Math.abs(last-y)>.175){
+        if(hit||y<1||(lift!==0&&y-ground(X,Z)<.015)||Math.abs(last-y)>.175){
           errors.push({name,from:[x,z],i,point:[X,y,Z],lift:y-ground(X,Z),step:last-y,hit})
           break
         }
         last=y
       }
+      if(!talking||i===1)tracks.push({a,b,u:u-x,v:v-z})
     }
   }
   const meshes=scene.children.filter(m=>m.name===name+' • peatones')

@@ -2,6 +2,16 @@ import {loaders} from './loaders.js'
 import {tram,oreTrain} from './traffic.js'
 import * as T from './three.js'
 
+const spine=[[-284,388],[-269,406],[-227,447],[-229,462],[-252,512],
+  [-258,529],[-251,554],[-225,593],[-216,631],[-218,680],[-228,728],
+  [-239,796],[-241,838],[-248,915],[-268,953],[-292,990],[-310,1055],[-314,1090]]
+export function tramX(z){
+  let i=1
+  while(i<spine.length-1&&z>spine[i][1])i++
+  const [x0,z0]=spine[i-1],[x1,z1]=spine[i]
+  return x0+(x1-x0)*(z-z0)/(z1-z0)
+}
+
 // Road bends, relative levels, industrial sidings and original waterside.
 // https://mareometro.blogspot.com/2014/11/el-origen-del-actual-paseo-de-la.html (1873 map)
 // https://mareometro.blogspot.com/2011/04/plano-del-muelle-viejo-y-su-proyecto-de.html (AMP C92/8, 1889)
@@ -94,15 +104,6 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
   // The electric Bilbao–Santurce tram followed the Bilbao road by 1896.
   // Fit continuous triangulated strips across slope changes. The track is
   // flush with the road except for the railheads.
-  const spine=[[-284,388],[-269,406],[-227,447],[-229,462],[-252,512],
-    [-258,529],[-251,554],[-225,593],[-216,631],[-218,680],[-228,728],
-    [-239,796],[-241,838],[-248,915],[-268,953],[-292,990],[-310,1055],[-314,1090]]
-  function route(z){
-    let i=1
-    while(i<spine.length-1&&z>spine[i][1])i++
-    const [x0,z0]=spine[i-1],[x1,z1]=spine[i]
-    return x0+(x1-x0)*(z-z0)/(z1-z0)
-  }
   const samples=[]
   for(let i=1;i<spine.length;i++){
     const [x,z]=spine[i-1],[X,Z]=spine[i],n=Math.ceil(Math.hypot(X-x,Z-z)/2.86)
@@ -231,7 +232,7 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
     plant(-247+3*i+Math.sin(i)*2,749+Math.cos(i)*2+s*(13+i*.63),8+Math.sin(i)*2,i%3===0)
   for(let i=0;i<12;i++)plant(-276+4*Math.sin(i),724+i*5.1,9+Math.cos(i)*2,true)
   // Covered communal washhouse facing the school across the road, 1893.
-  const wx=route(sz)+10
+  const wx=tramX(sz)+10
   slab(wx,sz,14,6,sa,5.35)
   b(0,.46,0,11.92,.92,2.81,buff)
   b(0,.935,0,11.24,.06,2.23,0x588888)
@@ -248,7 +249,7 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
   endWall.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,0,1,0],3))
   endWall.computeVertexNormals()
   for(const [i,[z,w,floors]] of rows.entries()){
-    const x=route(z)-[14.7,17,15.5,14.3,16.4,15,19,15,17.6][i],a=half-Math.atan2(route(z+4)-route(z-4),8)
+    const x=tramX(z)-[14.7,17,15.5,14.3,16.4,15,19,15,17.6][i],a=half-Math.atan2(tramX(z+4)-tramX(z-4),8)
     const d=12+i%3,h=floors*3.1
     slab(x,z,w,d,a,h+3.44)
     const tint=[0xe7d9c1,0xceab84,0xc38a68,0xe6d7b9,0xf8edda,0xe1d3b7,0xf0d7ab,0xb17e61,0xd2b496][i]
@@ -280,10 +281,10 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
     }
   }
   for(const z of [798,801,817.9,855,858,895,919,924,931,955,978,999,1004])
-    plant(route(z)-8,z,6+1.68*Math.cos(z),z%2===0)
+    plant(tramX(z)-8,z,6+1.68*Math.cos(z),z%2===0)
   for(let i=0;i<14;i++){
     const z=785+i*15+Math.sin(i)*4
-    plant(route(z)+12+Math.cos(i)*3,z,6.77+1.45*Math.sin(i))
+    plant(tramX(z)+12+Math.cos(i)*3,z,6.77+1.45*Math.sin(i))
   }
   // A broken screen of tall trees runs behind Browne's roof in the
   // Hauser and Menet panorama. Keep gaps at the school and tram stops.

@@ -1,3 +1,6 @@
+import {tramX} from './azeta.js'
+import {farmPoint} from './hoyos.js'
+import {fortPoint,magazinePoint,towerPoint} from './serantes.js'
 import {townPoint} from './town.js'
 
 // Each pair shares a pace and a turnaround, but keeps separate footfalls.
@@ -5,6 +8,13 @@ import {townPoint} from './town.js'
 function walk(from,to,...roles){return {from,to,roles}}
 function talk(from,to,...roles){return {from,to,roles,talking:true}}
 const lane=(v,u,end,...roles)=>walk(townPoint(u,v),townPoint(end,v),...roles)
+
+// Each stretch stays on one straight section of the tram road. Keep
+// clear of the trolley in the centre and the line poles at +3.68 m.
+function roadside(z,end,side,...roles){
+  const at=v=>[tramX(v)+side,v]
+  return {...walk(at(z),at(end),...roles),lift:.14}
+}
 
 export const districts={
   'Casco Viejo':[
@@ -183,5 +193,56 @@ export const districts={
     walk([-616,-1278],[-590,-1277],'worker','worker'),
     walk([-566,-1251],[-567,-1220],'man'),
     talk([-605,-1281],[-606.5,-1281],'worker','man')
-  ]
+  ],
+  'Carretera de Bilbao':[
+    roadside(412,442,-3.7,'worker','man'),
+    roadside(469,506,-3.1,'basket'),
+    roadside(534,550,2.45,'worker'),
+    roadside(558,588,-3.2,'woman','child'),
+    roadside(597,628,-2.8,'worker'),
+    roadside(636,676,2.4,'basket'),
+    roadside(685,723,-2.9,'man','worker')
+  ],
+  'Azeta':[
+    roadside(732,753,-2.9,'woman','child'),
+    roadside(761,791,-2.9,'worker'),
+    roadside(740,776,2.4,'basket'),
+    roadside(800,833,-2.9,'worker','worker'),
+    roadside(843,873,-2.9,'basket','woman'),
+    roadside(878,910,-2.9,'man','child'),
+    roadside(848,903,2.4,'worker'),
+    roadside(922,948,-3.1,'woman','worker'),
+    roadside(959,985,-3.3,'basket'),
+    roadside(995,1050,-3,'worker','man')
+  ],
+  'La Benedicta · capilla':[
+    walk([-142,908],[-142,891],'worker'),
+    walk([-155,880],[-171,882],'woman'),
+    walk([-181,891],[-183,912],'man'),
+    walk([-137,897],[-129,888],'woman'),
+    walk([-125,886],[-112,880],'worker')
+  ].map(path=>({...path,lift:.12})),
+  'Los Hoyos':[
+    walk(farmPoint(3,17),farmPoint(16,24),'basket','child'),
+    walk(farmPoint(18,26),farmPoint(36,39),'worker'),
+    walk(farmPoint(40,42),farmPoint(58,44),'woman'),
+    walk(farmPoint(64,45),farmPoint(85,49),'worker','man'),
+    walk(farmPoint(39,37),farmPoint(40,19),'worker'),
+    walk(farmPoint(-14,16),farmPoint(-1,16),'basket'),
+    walk(farmPoint(17,-31),farmPoint(-32,-41),'worker')
+  ].map(path=>({...path,lift:.12})),
+  'El Mazo':[
+    walk(magazinePoint(0,21),magazinePoint(0,12),'guard'),
+    walk(magazinePoint(5,8),magazinePoint(5,-16),'guard'),
+    talk(magazinePoint(-7,20),magazinePoint(-8.5,20),'guard','guard')
+  ].map(path=>({...path,lift:0})),
+  'Fuerte':[
+    walk(fortPoint(-24,5),fortPoint(19,5),'guard','guard'),
+    walk(fortPoint(-44,5),fortPoint(-36,5),'guard'),
+    walk(fortPoint(27,-16),fortPoint(27,17),'guard'),
+    talk(fortPoint(-12,21),fortPoint(-13.5,21),'guard','guard')
+  ].map(path=>({...path,lift:0})),
+  'Torreón':[
+    walk(towerPoint(-6.4,-5),towerPoint(-6.4,5),'guard')
+  ].map(path=>({...path,lift:0}))
 }

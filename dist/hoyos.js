@@ -2,6 +2,9 @@ import {threshold} from './threshold.js'
 import {movingParts} from './motion.js'
 import * as T from './three.js'
 
+const angle=.38
+export const farmPoint=(u,v)=>[-1055+u*Math.cos(angle)+v*Math.sin(angle),-561-u*Math.sin(angle)+v*Math.cos(angle)]
+
 // Los Hoyos, by the former boundary with Santurce. Eight caseríos from the
 // account of the 1897 nomenclátor and Garaizabal's photographs of the crest:
 // https://mareometro.blogspot.com/2013/07/el-barrio-de-los-hoyos-hace-un-siglo.html
@@ -16,8 +19,7 @@ import * as T from './three.js'
 export function hoyos({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,inlay,glass,finish,S,gardenPath,coat,paint}){
   const {sin,cos,atan2,hypot,PI}=Math
   const lime=0xf0e1bf, lintel=0xc3aa81,oak=0x5a3926,timber=0x815032,iron=0x383630
-  const a=.38
-  const world=(u,v)=>[-1055+u*cos(a)+v*sin(a),-561-u*sin(a)+v*cos(a)]
+  const a=angle,world=farmPoint
   let seed=1897
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const stone=(x,y,z,w,h,d,c)=>add(rock(w,h,d),x,y,z,w,h,d,c)

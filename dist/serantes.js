@@ -13,6 +13,9 @@ const edges=circuit.map(([x,z],i)=>{
 function world(site,u,v){
   return [site.x+u*cos(site.a)+v*sin(site.a),site.z-u*sin(site.a)+v*cos(site.a)]
 }
+export const fortPoint=(u,v)=>world(fort,u,v)
+export const magazinePoint=(u,v)=>world(magazine,u,v)
+export const towerPoint=(u,v)=>world(tower,u,v)
 function ease(x){
   x=max(0,min(1,x))
   return x*x*(3-2*x)
