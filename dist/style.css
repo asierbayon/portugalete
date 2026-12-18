@@ -191,3 +191,22 @@ nav{gap:6px}.circle,.glass{height:42px}.circle{width:42px}#guide{padding:0 11px;
 @media(pointer:coarse) and (min-width:550px) and (max-width:655px){
  [data-mode=fly] #count{display:none}
 }
+
+#openAlbum,#saveCard{background:var(--ink);color:var(--paper);border-radius:12px;padding:13px 17px;font:600 16px Sans}
+#openAlbum{width:100%;justify-content:space-between}
+#hunt{margin:18px 0;color:var(--ink)}
+#clues{padding-left:22px;line-height:1.6}
+#album{margin:auto;width:min(1100px,96vw);height:fit-content;max-height:94dvh;border-radius:19px}
+#album .sheethead{padding:18px 22px}
+#album h2{font-size:clamp(27px,5vw,38px)}
+#album .circle{background:#e4ebe1}
+.albumBody{padding:20px 22px}
+.albumBody select{font:inherit;color:inherit;border:1px solid #b5beb3;background:#fffaf0;border-radius:8px;padding:10px;max-width:82%;margin-left:8px}
+.pair{display:flex;align-items:center;justify-content:center;gap:18px;margin:20px 0}
+.pair figure{margin:0;min-width:0;flex:1;text-align:center}
+.pair img,.pair canvas{max-width:100%;max-height:52dvh;height:auto;width:auto}
+.pair figcaption,.albumBody p{font:14px/1.45 Sans;color:#465c5b}
+.pair a{color:var(--ink);text-underline-offset:3px}
+#saveCard{margin:auto}
+.albumBody p{text-align:center;margin-bottom:0}
+@media(max-width:700px){.pair{flex-direction:column}.albumBody{padding:12px}.pair img,.pair canvas{max-height:35dvh}#album .sheethead{padding:10px 14px}}

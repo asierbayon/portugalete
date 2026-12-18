@@ -1,3 +1,4 @@
+import {album,keepsakes} from './album.js'
 import {neighbours} from './neighbours.js'
 import {lamps} from './lamps.js'
 import {soundscape} from './sound.js'
@@ -38,6 +39,7 @@ const surfaceAt=walkingSurface(scene.getObjectByName('Town paving'),ground)
 const {oreLoader}=landmarks(scene,ground,obstacle)
 market(scene,surfaceAt,obstacle)
 neighbours(scene,surfaceAt,obstacle)
+const findObject=keepsakes(scene,surfaceAt)
 const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
 lamps(scene,camera)
@@ -636,6 +638,28 @@ if(gpu){
  canvas.addEventListener('webglcontextlost',fallback,{once:true})
  try{const draw=sky(scene,camera,canvas,skyPhoto,fallback);render=(t,b)=>{try{draw(t,b)}catch(e){console.warn(e);fallback()}}}catch(e){console.warn(e);fallback()}
 }else render=(await import('./software.js')).software(canvas,scene,camera,gull.model,skyPhoto)
+// Read the canvas synchronously after rendering. WebGL may discard its
+// back buffer on return to the browser. Keep the player's flight unchanged.
+album(points,angle=>{
+ const before=camera.clone(),visible=gull.model.visible
+ const image=document.createElement('canvas')
+ try{
+  if(angle){
+   const [x,y,z,a,p,fov]=angle
+   camera.position.set(x,y,z);camera.rotation.set(p,-a,0,'YXZ')
+   camera.aspect=1.6;camera.zoom=1;camera.fov=fov;camera.updateProjectionMatrix()
+  }
+  gull.model.visible=false
+  camera.updateMatrixWorld()
+  render(time,false)
+  image.width=Math.round(1440*min(1,camera.aspect))
+  image.height=Math.round(image.width/camera.aspect)
+  image.getContext('2d').drawImage(canvas,0,0,image.width,image.height)
+ }finally{
+  camera.copy(before);gull.model.visible=visible;render(time,false)
+ }
+ return image
+})
 const moving=trackMotion(camera)
 let frame=0,oldH=0,oldW=0
 function loop(now){
@@ -647,7 +671,7 @@ function loop(now){
  time+=dt
  ferryX=ferry(time);ships(time);animate(scene,time)
  if(mode==='fly'){
-  flyFrame(start,now,dt);discover()
+  flyFrame(start,now,dt);discover();findObject(pos,message)
   scene.userData.landed=grounded?pos:null;showLoader()
   document.body.classList.toggle('walking',grounded)
   $('#zoom').hidden=!stationary()
