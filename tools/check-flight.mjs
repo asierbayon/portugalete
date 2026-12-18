@@ -5,27 +5,29 @@ import {runInNewContext} from 'node:vm'
 
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
-const events={}
-const {spawn,advance,frame,clear}=runInNewContext(
+const events={},bodies=[]
+const {spawn,advance,frame,clear,selectBird}=runInNewContext(
  section('const {sin,cos','const skyPhoto')+
  section('let eye=','const pos=')+
  section('function spawn','const requested=')+
  section('const flightKeys','function setMode')+
+ section('function selectBird',"$('#gull').onclick")+
  section("addEventListener('keydown'","addEventListener('blur'")+
  section('function floorAt','function view(')+`
  mode='fly'
- ;({spawn,clear,frame(start,end){
+ ;({spawn,clear,selectBird,frame(start,end){
    flyFrame(start,end,Math.min(.125,(end-start)/1000))
    return {yaw,bank}
  },advance(seconds,input={},dt=.01){
    keys=input
    for(let i=0;i<Math.round(seconds/dt);i++)fly(dt)
-   return {...pos,yaw,bank,pitch,speed,turnHome}
+   return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch}
  }})`,{
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
-   addEventListener:(name,fn)=>events[name]=fn,go:{},journal:{},document:{},
+   addEventListener:(name,fn)=>events[name]=fn,go:{},journal:{},document:{body:{dataset:{}}},
+   $:()=>({setAttribute(){}}),
    stick:{style:{},firstElementChild:{style:{}}},
-   bodies:[],ground:()=>0,message(){},setCamera(){}
+   bodies,ground:()=>0,message(){},setCamera(){}
  })
 
 const cruise=[0,60,200,0]
@@ -108,3 +110,41 @@ clear()
 spawn(cruise)
 assert.equal(frame(200,300).bank,0,'descartar las pulsaciones pendientes al pausar')
 console.log('Pulsaciones breves entre fotogramas y reinicio de los controles verificados.')
+
+const locationOf=({x,y,z})=>[x,y,z].map(n=>Math.round(n*1e6)/1e6)
+spawn(cruise)
+selectBird(true)
+const still=advance(2)
+assert.equal(still.speed,0)
+assert.deepEqual(locationOf(still),[0,60,200])
+for(const [key,expected] of [
+ ['KeyW',[0,60,190]],['KeyS',[0,60,210]],['KeyD',[10,60,200]],['KeyA',[-10,60,200]],
+ ['Space',[0,70,200]],['ShiftLeft',[0,50,200]],['ShiftRight',[0,50,200]]
+]){
+ spawn(cruise)
+ assert.deepEqual(locationOf(advance(1,{[key]:true})),expected,key)
+ assert.deepEqual(locationOf(advance(1)),expected,'sin deriva al soltar '+key)
+}
+spawn(cruise)
+const look=advance(1,{ArrowRight:true,ArrowDown:true})
+assert.deepEqual(locationOf(look),[0,60,200])
+assert.ok(look.yaw>1.5&&look.viewPitch<-1)
+const diagonal=advance(1,{KeyW:true,KeyA:true,Space:true})
+assert.ok(Math.abs(Math.hypot(diagonal.x,diagonal.y-60,diagonal.z-200)-10)<1e-6)
+spawn([0,2,200,halfPi])
+assert.deepEqual(locationOf(advance(1,{KeyW:true})),[10,2,200])
+assert.ok(advance(1,{ShiftLeft:true}).y>0)
+spawn([0,40,0,0])
+assert.equal(advance(1,{Space:true}).y,41,'bajo el tablero')
+spawn([601,60,100,halfPi])
+const edge=advance(1,{KeyW:true})
+assert.ok(edge.x<=602&&edge.yaw===halfPi&&edge.speed===0)
+assert.ok(advance(.5,{KeyS:true}).x<600)
+bodies.push([0,195,20,2,80,1,0])
+spawn(cruise)
+const wall=advance(1,{KeyW:true,KeyD:true})
+assert.ok(wall.z>=197&&wall.x>7&&wall.y===60,'deslizarse junto a una fachada')
+selectBird(false)
+assert.deepEqual(locationOf(advance(0)),locationOf(wall))
+assert.equal(advance(0).speed,14)
+console.log('Colibrí, vuelo estacionario, movimiento libre, límites y cambio de ave verificados.')

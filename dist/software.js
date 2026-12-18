@@ -2,7 +2,7 @@ import * as THREE from './three.js';
 
 // Canvas fallback for clients without WebGL. Bake the shared Three.js scene
 // into spatially clustered triangles and sample the original texture atlases.
-export function software(canvas,scene,camera,gullModel,skyPhoto){
+export function software(canvas,scene,camera,birds,skyPhoto){
  const ctx=canvas.getContext('2d',{alpha:false});
  const {min,max,floor,ceil,sqrt,abs}=Math;
  const clamp=x=>x>255?255:x<0?0:x|0;
@@ -170,8 +170,8 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
  }
  scene.updateMatrixWorld(true);
  function collect(o,hero=false){
-   if(!o.visible||o.userData.gpu)return;
-   hero=hero||o===gullModel||o.userData.moving;
+   if(!o.visible||o.userData.gpu||o===birds)return;
+   hero=hero||o.userData.moving;
    if(o.isMesh){if(hero)moving.push(o);else bake(o)}
    for(const child of o.children)collect(child,hero);
  }
@@ -550,6 +550,7 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
      if(o.userData.bathers&&Math.hypot(sx+110,sz+296)>=245)continue;
      for(const b of bake(o,true))draw(b);
    }
+   birds.traverseVisible(o=>{if(o.isMesh&&!o.userData.gpu)for(let b of bake(o,true))draw(b)});
    reflect();
    finish(time,flying);
    wiresAA();
