@@ -1,0 +1,462 @@
+// Local waterfront reconstruction. Coordinates in metres, scene +z points up river.
+// Topography beyond the historic centre is interpreted relief, not surveyed elevation.
+import * as THREE from './three.js'
+const {min,max,abs,sin,cos,floor,hypot} = Math
+const mix=(a,b,t)=>a+(b-a)*t
+const clamp=t=>min(1,max(0,t))
+function s(a,b,t){ t=clamp((t-a)/(b-a)); return t*t*(3-2*t) }
+function rng(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296}
+const random=rng(53071), grain=Array.from({length:65536},()=>random()*2-1)
+function noise(x,z){
+  const a=floor(x),b=floor(z)
+  const u=s(0,1,x-a),v=s(0,1,z-b)
+  const p=(a,b)=>grain[(a&255)+((b&255)<<8)]
+  return mix(mix(p(a,b),p(a+1,b),u),mix(p(a,b+1),p(a+1,b+1),u),v)
+}
+const bend=z=>z<550?0:(z-550)*.102+100*(1-cos((z-550)*.004))+680*s(940,2700,z)
+function bank(z,side){
+  if(z>500)return bend(z)+side*(80+9*s(530,960,z)*sin(.011*z))
+  if(side<0) {
+    const a=max(0,-60-z),b=max(0,a-300)
+    return -80-91*s(-15,330,a)*s(0,40,a)-b*(.25+.09*sin(b*.003))-
+      s(260,610,a)*(55*noise(z/390,1.4)+22*noise(z/119,2.1))
+  }
+  const a=max(0,-300-z)
+  return 80+a*(.41+.095*sin(a*.003))+s(260,700,a)*(90*noise(z/510,4.4)+39*noise(z/155,7.2))
+}
+export const beachStart=z=>bank(z,-1)
+export const beachEnd=z=> -mix(127,189,s(60,232,-z))
+function height(x,z,side,d){
+  if(d<0)return 0
+  const w=side<0, q=w?-60:-300, a=q-z
+  const r=hypot(x,z*.82)
+  const outer=s(515,1100,r), shoulder=w?max(0,-127-x)*.18: max(0,x-303)*.067
+  const town=3+shoulder
+  const soft=s(0,27,max(a,z-500)), terrace=w?25+max(0,-x-215)*.103:town
+  const hBack=w?max(0,-x-215):max(0,x-320)
+  const dune=w?-beachEnd(z)-abs(x):260-abs(x)
+  const sandh=d*.058+.17*sin(.115*d)+.31*noise(x/16,z/29)*s(0,20,d)
+  const cliff=s(0,w?24:80,-dune+noise(x/47,z/27)*3)
+  const local=mix(town,mix(sandh,terrace+(w?5:1)*noise(x/64,z/88)*s(15,170,hBack)
+    +2.65*noise(x/13,z/22)*4*cliff*(1-cliff),cliff),s(0,55,a))
+  const close=w?mix(1,.45,s(0,1850,z)):0.53
+  const hills=(
+    82+55*noise(x/410,z/340)+30*noise(x/225,z/245)+7*noise(x/96,z/114)
+    +s(650,1780,r)*(151+101*noise(x/613,z/420)+61*noise(x/286,z/303))
+    +s(1680,2750,r)*(183+156*noise(x/830,z/790))
+    +s(2570,4500,r)*225)*mix(close,1,s(1850,3000,r))
+  const shore=s(-22,(w?385:468)+69*sin(z*.008)+45*noise(z/157,5)+1250*s(950,2700,z),d)
+  const natural=mix( min(d*.138,21)*(1+.19*noise(x/23,z/49)),max(24,hills)*(1-.36*s(805,1720,z)),shore)
+  return max(0,mix(mix(local,natural,max(outer,s(290,578,a),s(493,807,z))),0,soft*(1-s(0,7.5,d))))
+}
+// Resolve the very same triangle the gull can see on the slopes, including along the sinuous beach.
+// Signal land as soon as the mesh starts. The vertical quay edge is not a gradual ramp.
+let grid
+function lower(array,x){
+  let lo=0,hi=array.length-1
+  while(hi-lo>1){
+    const m=(hi+lo)>>1
+    if(array[m]<=x) lo=m
+    else hi=m
+  }
+  return lo
+}
+export function ground(x,z){
+  const side=x<bend(z)?-1:1
+  if(!grid)return height(x,z,side,side*(x-bank(z,side)))
+  const {ds,zs}=grid, row=grid[side],i=lower(zs,z)
+  const fracZ=clamp((z-zs[i])/(zs[i+1]-zs[i]))
+  const d=side*(x-mix(row.x[i],row.x[i+1],fracZ))
+  if(d<0)return 0
+  const j=lower(ds,d),fracX=clamp((d-ds[j])/(ds[j+1]-ds[j]))
+  const k=i*ds.length+j,l=k+ds.length,h=row.h
+  if(fracX>=fracZ)return (1-fracX)*h[k]+(fracX-fracZ)*h[k+1]+fracZ*h[l+1]
+  return (1-fracZ)*h[k]+(fracZ-fracX)*h[l]+fracX*h[l+1]
+}
+function tex2D(kind){
+  if(typeof document==='undefined')return null
+  const w=kind==='field'?2048:256, h=kind==='wall'?128:w
+  const c=document.createElement('canvas'); c.width=w;c.height=h
+  const p=c.getContext('2d'),rand=rng(817), n=()=>rand()-.5
+  const rect=(color,...a)=>{p.fillStyle=color;p.fillRect(...a)}
+  rect('#f9f7ee',0,0,w,h)
+  if(kind==='field'){
+    // A quilt of overlapping hedges, crofts and contours. Edge knots coincide on tile seams.
+    const size=14,step=w/size
+    let dots=Array.from({length:size*size},()=>[n()*117,n()*101])
+    function knot(i,j){
+      const offset=dots[((i+size)%size)+((j+size)%size)*size]
+      return [i*step+offset[0],j*step+offset[1]]
+    }
+    for(let j=-1;j<=size;j++)for(let i=-1;i<=size;i++){
+      const k=(i+size)%size,l=(j+size)%size
+      const r=rng(((k+33*l)*173285)^71927)
+      const corners=[knot(i,j),knot(i+1,j),knot(i+1,j+1),knot(i,j+1)]
+      p.save(); p.beginPath();corners.forEach(([x,y])=>p.lineTo(x,y));p.closePath()
+      p.fillStyle=['#d9e4dd','#fcf3dc','#c8d7c7','#c8cda6','#f2d99f','#e4edce','#e5e7d3','#fff5cb','#e3dfb7'][floor(9*r())]
+      p.fill();p.clip();p.save();p.translate(i*step,j*step);p.rotate(.18+r()*2.2)
+      const f=4+r()*8
+      for(let t=-240;t<240;t+=f)rect('rgba(51,70,45,.075)',t,-240,1.6,480)
+      p.restore();p.strokeStyle='rgba(22,61,48,.29)';p.lineWidth=2+r()*4;p.stroke()
+      p.restore()
+    }
+    for(let i=0;i<3;i++){
+      p.beginPath()
+      for(let t=0;t<=w;t+=4){
+        const a=195+608*i+82*sin(t*Math.PI/512)+49*sin(t*Math.PI/256)
+        p.lineTo(i===2?t:a,i===2?a:t)
+      }
+      p.lineWidth=8;p.strokeStyle='#909766';p.stroke()
+      p.lineWidth=4.5;p.strokeStyle='#fff1ce';p.stroke()
+    }
+    // Fade the crofts into the rolling parkland behind the villas. Several
+    // octaves of small grass clumps and light patches remain at gliding height.
+    p.save()
+    p.translate(w*.5,h*.5)
+    p.scale(1,1.53)
+    const meadow=p.createRadialGradient(0,0,217,0,0,554)
+    meadow.addColorStop(0,'#fbfbf7');meadow.addColorStop(.28,'#fafaf1')
+    meadow.addColorStop(.7,'rgba(244,241,221,.47)');meadow.addColorStop(1,'rgba(244,241,221,0)')
+    rect(meadow,-600,-600,1200,1200)
+    p.restore()
+    const stamp=document.createElement('canvas')
+    stamp.width=48;stamp.height=48
+    const brush=stamp.getContext('2d')
+    const grad=brush.createRadialGradient(24,24,0,24,24,24)
+    grad.addColorStop(0,'#4b583a');grad.addColorStop(.54,'#616b4a6b');grad.addColorStop(1,'#5a644400')
+    brush.fillStyle=grad;brush.fillRect(0,0,48,48)
+    for(let k=0;k<3;k++){
+      const d=[77,26,8][k], amount=[1250,5400,13000][k]
+      for(let i=0;i<amount;i++){
+        const x=w*rand(),y=h*rand(),size=d*(.65+rand())
+        p.globalAlpha=.05+rand()*.15
+        p.drawImage(stamp,x,y,size*1.3,size*.88)
+      }
+    }
+    p.globalAlpha=1
+  }
+  if(kind==='wall'){
+    rect('#796e5c',0,0,w,h)
+    for(let y=0;y<h;y+=16){
+      const shift=(y%32?-16:0)
+      for(let x=shift;x<w;x+=32){
+        const l=146+floor(n()*36)
+        const col='rgb('+l+','+(l-6)+','+(l-18)+')'
+        rect(col,x+1,y+1,31,15)
+        rect('#ffffff4d',x+1,y+1,30,1)
+        if(x<0){rect(col,x+w+1,y+1,31,15);rect('#ffffff4d',x+w+1,y+1,30,1)}
+      }
+    }
+    const g=p.createLinearGradient(0,0,0,h)
+    g.addColorStop(0,'#362a2580');g.addColorStop(.09,'#39271e04')
+    g.addColorStop(.5,'#39342237');g.addColorStop(.76,'#213a31bf');g.addColorStop(1,'#1a322f')
+    rect(g,0,0,w,h)
+  }
+  let pixels=p.getImageData(0,0,w,h)
+  for(let i=0;i<pixels.data.length;i+=4){
+    const delta=n()*(kind==='field'?39:28)
+    for(let j=0;j<3;j++)pixels.data[i+j]+=delta
+  }
+  p.putImageData(pixels,0,0)
+  const t=new THREE.CanvasTexture(c)
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.colorSpace=THREE.SRGBColorSpace
+  return t
+}
+
+function axis(start,knots){
+  const a=[start]
+  for(const [end,gap] of knots){
+    const n=Math.ceil((end-start)/gap)
+    for(let i=1;i<=n;i++)a.push(mix(start,end,i/n))
+    start=end
+  }
+  return a
+}
+
+export function terrain(scene){
+  const rand=rng(911)
+  const field=tex2D('field'),wall=tex2D('wall')
+  const build=(geo,mat,name)=>{
+    const mesh=new THREE.Mesh(geo,mat)
+    mesh.name=name;mesh.receiveShadow=true;scene.add(mesh);return mesh
+  }
+  const material=opts=>new THREE.MeshLambertMaterial(opts)
+  const zs=axis(-5400,[[-2150,290],[-1200,56],[-650,34],[-350,16],[-300,10],[-273,9],[-105,10],[-60,9],[0,10],[500,14],[700,12],[1200,36],[2150,55],[5400,300]])
+  const ds=axis(0,[[8,2],[47,4],[69,4],[160,6],[223,10],[346,10],[630,22],[1200,36],[1960,61],[5400,263]])
+  grid={ds,zs}
+  const palette = {}
+  const color=hex=>palette[hex]||(palette[hex]=new THREE.Color(hex))
+  const spare=new THREE.Color()
+  const earth=material({vertexColors:true,map:field})
+  for(const side of [-1,1]){
+    const west=side<0
+    const row=grid[side]={x:[],h:[]}
+    const geo=new THREE.BufferGeometry()
+    const pos=[],uv=[],col=[],idx=[]
+    const quay=west?-60:-300
+    for(let i=0;i<zs.length;i++){
+      const z=zs[i],bankX=bank(z,side)
+      row.x.push(bankX)
+      for(let j=0;j<ds.length;j++){
+        const d=ds[j],x=bankX+side*d
+        const y=height(x,z,side,d)
+        row.h.push(y)
+        const r=hypot(x,z*.89)
+        const a=quay-z
+        const v=spare
+        const wiggle=30*noise(x/101,z/64)+16*noise(x/27,z/25)+6*noise(x/11,z/16)
+        const farm = s(west?156:190,west?292:359,abs(x)+wiggle)
+        const green=max(farm,s(422,554,z+wiggle),s(-53,39,a+wiggle*.43)*s(9,45,d))
+        const tone=clamp(.41+.47*noise(x/109,z/134)+.27*noise(x/48,z/51)+.19*noise(x/21,z/24)+.14*noise(x/13,z/11))
+        const far=s(355,970,r)
+        const sand=s(0,42,a)*(1-s(west?325:409,west?445:534,a))
+        const shale=west?s(-beachEnd(z)-4,-beachEnd(z)+3,-x)*(1-s(-beachEnd(z)+13,-beachEnd(z)+24,-x)):0
+        // Earth tones darken below the extensive Atlantic forest, mist cools successive ridges.
+        v.copy(color(0x698344)).lerp(color(0xbeb55d),tone)
+        v.lerp(color(0x609050),far*.44)
+        v.lerp(color(0x29593b),max(far,green*.7)*s(.02,.65,noise(x/163,z/180)+.40*noise(x/43,z/65)+.22*noise(x/16,z/21)))
+        v.lerp(color(0x5b7961),s(170,380,y)*.55).lerp(color(0x47635d),s(800,2900,r)*.46)
+        v.lerp(color(0x96856b),(1-s(10,68,d))*s(400,650,max(a,z-95)))
+        if(sand>0){
+          const e=west?(-beachEnd(z)):260
+          const onSand=1-s(e-6,e+2,abs(x))
+          v.lerp(color(0xf3d196),sand*onSand)
+          v.lerp(color(0xc4a66a),sand*onSand*(1-s(0,10,d)))
+          v.lerp(color(0xa8a08c),sand*shale*(.72+.27*rand()))
+          v.lerp(color(0x765d42),sand*shale*(1-s(2,15,y))*.45)
+        }
+        if(green<1){
+          const town=west?0xd7c092:0xabb16d
+          v.lerp(color(town),1-green)
+          v.lerp(color(west?0xe4d0ad:0xe5cba0),(1-green)*(1-s(west?18:20,west?23:27,d)))
+        }
+        if(west&&z<25&&x<-128&&y>6){
+          const wt=s(5,29,-x-128)*s(22,-5,z)*s(5,12,y)
+          v.lerp(color(0x496a35),wt*(.49+.32*noise(x/33,z/40)+.14*rand()))
+        }
+        v.multiplyScalar(.998+.066*rand()+.093*noise(x/26,z/27))
+        pos.push(x,y,z);col.push(v.r,v.g,v.b)
+        uv.push(.5+x/1740,.5-z/1740)
+        if(i&&j){
+          const k=i*ds.length+j, m=k-ds.length, p=idx
+          if(west)p.push(m-1,m,k,k,k-1,m-1)
+          else p.push(m-1,k-1,k,k,m,m-1)
+        }
+      }
+    }
+    for(const [name,array,dim] of [['position',pos,3],['color',col,3],['uv',uv,2]])geo.setAttribute(name,new THREE.Float32BufferAttribute(array,dim))
+    geo.setIndex(idx);geo.computeVertexNormals()
+    build(geo,earth,west?'Portugalete and the western hills':'Las Arenas and the right bank')
+    // Quay masonry with a projecting limestone lip. Wall follows the tidal edge into the first few beach metres.
+    const wg=new THREE.BufferGeometry(),wp=[],wu=[],wi=[]
+    for(const z of zs){
+      if(z<quay-30 || z>536)continue
+      const x=bank(z,side)
+      const j=wp.length/3
+      const y=height(x,z,side,0)
+      wp.push(x,y,z,x,-1.8,z)
+      wu.push(z/8,1,z/8,0)
+      if(j)wi.push(j-2,j-1,j,j,j-1,j+1)
+    }
+    wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(wu,2));wg.setIndex(wi);wg.computeVertexNormals()
+    build(wg,material({map:wall,side:THREE.DoubleSide}),'Tidal wall')
+    const curb=new THREE.BoxGeometry(.84,.28,500-quay)
+    curb.translate(side*80,2.91,(500+quay)/2)
+    build(curb,material({color:0xdac7a4}),'Quay coping')
+  }
+  surf(scene,zs)
+  populate(scene,rand,field)
+}
+
+// Shape and shade each crown as a soft volume. The colour gradient is
+// baked into the vertices so the darker underside survives low sun angles.
+function crown(seed){
+  const g=new THREE.IcosahedronGeometry(1,0)
+  const pos=g.attributes.position,col=[],norm=g.attributes.normal
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+    const w=noise(x*5+z+seed,y*13+z*7)
+    const t=.46+.52*(1+y)+.215*w
+    pos.setXYZ(i,x*(1+.18*w),y*(1+.095*w),z*(1+.16*w))
+    col.push(t,t*.97,.75*t+.14)
+    const normal=new THREE.Vector3(x,y*.82+.52,z).normalize()
+    norm.setXYZ(i,normal.x,normal.y,normal.z)
+  }
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3))
+  return g
+}
+
+function populate(scene,rand,field){
+  const canvas=field?.image, ctx=canvas?.getContext('2d')
+  let ink
+  if(ctx){
+    ink=document.createElement('canvas');ink.width=ink.height=64
+    const brush=ink.getContext('2d')
+    const g=brush.createRadialGradient(32,32,0,32,32,32)
+    g.addColorStop(0,'#28321c');g.addColorStop(.43,'#263420a9');g.addColorStop(1,'#30472200')
+    brush.fillStyle=g;brush.fillRect(0,0,64,64)
+  }
+  function shadeGround(x,z,r,opacity){
+    if(!ctx||abs(x)>836||abs(z)>836)return
+    const scale=canvas.width/1740
+    ctx.globalAlpha=opacity
+    ctx.drawImage(ink,canvas.width*.5+(x-r)*scale,canvas.width*.5+(z-r)*scale,2*r*scale,2*r*scale)
+  }
+  const matrix=new THREE.Object3D(), shade=new THREE.Color()
+  const between=(a,b)=>mix(a,b,rand()),pick=arr=>arr[floor(arr.length*rand())]
+  const objects={
+    trees:[crown(2),true],
+    shrubs:[crown(53),true],
+    trunks:[new THREE.CylinderGeometry(.54,1,1,5,1,true),true],
+    woods:[crown(14),false],
+    farms:[new THREE.BoxGeometry(),true],
+    tiles:[new THREE.CylinderGeometry(0,.705,1,4,1,true).rotateY(Math.PI/4),true]
+  }
+  for(const list of Object.values(objects)) list[2]=[]
+  function put(type,x,y,z,w,h,d,angle,tint){
+    matrix.position.set(x,y,z)
+    matrix.rotation.set(0,angle,0)
+    matrix.scale.set(w,h,d);matrix.updateMatrix()
+    objects[type][2].push([matrix.matrix.clone(),tint])
+  }
+  const leaf=[0x40623b,0x768545,0x546b35,0x445e32,0x516a33,0x829043,0x5b7732]
+  function tree(x,z,size=1,cypress=false){
+    const h=between(5,10.5)*size,y=ground(x,z),a=rand()*Math.PI
+    shadeGround(x,z,h*(cypress?.52:.83),.64)
+    const tint=cypress?pick([0x304d36,0x324d34,0x30462f]):pick(leaf)
+    put('trunks',x,y+h*.2,z,h*.035,h*.88,h*.035,a,0x65563e)
+    if (cypress)put('trees',x,y+h*.83,z,h*.19,h*.79,h*.193,a,tint)
+    else {
+      const r=h*.449
+      put('trees',x,y+h*.77,z,r,r*1.1,r*.94,a,tint)
+      put('trees',x+cos(a)*r*.78,y+h*.61,z+sin(a)*r*.77,r*.72,r*.71,r*.73,a+.5,tint)
+      if(abs(x)<366&&abs(z)<450){
+        put('shrubs',x-cos(a)*r*.73,y+h*.71,z-sin(a)*r*.62,r*.64,r*.79,r*.78,a-.71,tint)
+        put('shrubs',x+sin(a)*r*.71,y+h*.84,z-cos(a)*r*.61,r*.72,r*.63,r*.69,a+1.4,tint)
+      }
+    }
+  }
+  for(let i=0;i<19;i++){
+    const z=between(258,288),x=between(-342,-210)
+    tree(x,z,between(.66,1.01),i%4===0)
+  }
+  // Wooded bluff above the old beach. Clumps thin towards the spring tide line.
+  for(let j=0;j<47;j++){
+    const z0=between(-396,-12),f=rand(),tone=pick(leaf)
+    for(let i=0;i<5;i++){
+      const z=z0+between(-12,12)
+      const x=mix(beachEnd(z)-9,-211,clamp(f+between(-.27,.27)))
+      if(ground(x,z)<6)continue
+      const scale=between(.42,1.03)
+      if(i<3)tree(x,z,scale,rand()<.12)
+      const r=between(1.6,4.4)
+      const x1=x+between(-2,2),z1=z+between(-1,4)
+      put('shrubs',x1,ground(x1,z1)+r*.28,z1,r,r*.91,r*1.3,rand()*6,tone)
+      shadeGround(x1,z1,r*1.65,.56)
+    }
+  }
+  // Natural edge of the gardens. Leave both bridge stays and the villas clear.
+  for(let i=0;i<73;i++){
+    const z=between(-98,-11),x=between(-242,-146)
+    if(z< -86&&x< -206)continue
+    tree(x,z,between(.52,1.23),rand()<.16)
+  }
+  for(let i=0;i<42;i++){
+    const x=between(-340,-181),z=between(12,26)
+    tree(x,z,between(.53,1.08),rand()<.15)
+  }
+  for(const side of [-1,1])for(let i=0;i<52;i++){
+    const x=side*between(314,376),z=between(-413,477)
+    if(side<0&&z<257&&z>0)continue
+    tree(x,z,between(.67,1.39),rand()<.12)
+  }
+  for(let i=0;i<58;i++){
+    const z=between(-412,-20)
+    tree(between(-328,-294),z,.96,i%4===0)
+  }
+  for(const side of [-1,1])for(let j=0;j<19;j++){
+    const z0=between(-675,775),x0=side*between(376,666)
+    for(let i=0;i<4;i++){
+      const x=x0+between(-18,18), z=z0+between(-21,21)
+      if(ground(x,z)<5) continue
+      tree(x,z,between(.8,1.45),i===0)
+    }
+  }
+  // Small groups of holm oaks on the folds of the hills.
+  for(let i=0;i<106;i++){
+    const side=pick([1,-1]),z0=between(-1310,1320)
+    const x0=bank(z0,side)+side*between(115,1340)
+    for(let j=0;j<8;j++){
+      const x=x0+between(-49,49),z=z0+between(-39,39)
+      if(abs(x)<392 && abs(z)<490)continue
+      if(z<0 && z>-760 && x>0 && x<417)continue
+      const y=ground(x,z),size=between(9,21)
+      if(y<15) continue
+      shadeGround(x,z,size*1.48,.63)
+      put('woods',x,y+2,z,size*1.09,size*.74,size,between(0,Math.PI),pick(leaf))
+    }
+  }
+  // Iberian farmhouse silhouettes at the outer edge of the navigable scene.
+  function farmhouse(x,z,a){
+    const y=ground(x,z)
+    if(y<3.5)return
+    shadeGround(x,z,11,.38)
+    const w=between(8,15),d=between(7,12),h=between(4.8,9),rise=between(3,5)
+    put('farms',x,y+(h-6)*.5,z,w,h+6,d,a,pick([0xcdaf8e,0xf5debc,0xe2c89e,0xe4cdad]))
+    put('tiles',x,y+h+rise*.5,z,w+1.2,rise,d+1.2,a,pick([0x994a35,0x91503c,0xaf5132,0x794335]))
+  }
+  for(let i=0;i<38;i++){
+    const z=between(-993,1035),side=pick([-1,1])
+    const x=bank(z,side)+side*between(347,900)
+    const a=between(-.5,.5)
+    farmhouse(x,z,a)
+    if(rand()<.56)farmhouse(x+19,z+8,a)
+    for(let j=0;j<3;j++)tree(x-13+between(-1,1),z+j*5-5,between(.7,1.2),true)
+  }
+  for(const side of [-1,1]){
+    for(const z0 of [-848,651]){
+      for(let i=0;i<14;i++){
+        const z=z0+i*17
+        const x=bank(z,side)+side*(58+between(0,10))
+        farmhouse(x,z,between(-.2,.2))
+        if (i%3)farmhouse(x+side*23,z,between(-.4,.4))
+      }
+    }
+  }
+  if(ctx){ctx.globalAlpha=1;field.needsUpdate=true}
+  const matte=new THREE.MeshLambertMaterial(),foliage=new THREE.MeshLambertMaterial({vertexColors:true})
+  for(const [name,[geo,shadows,items]]of Object.entries(objects)){
+    const mesh=new THREE.InstancedMesh(geo,geo.attributes.color?foliage:matte,items.length)
+    items.forEach(([m,tint],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,shade.setHex(tint))})
+    mesh.name=name;mesh.castShadow=shadows;mesh.receiveShadow=shadows
+    scene.add(mesh)
+  }
+}
+
+// A narrow broken foam fringe and a turquoise shallows transition, following each bank.
+function surf(scene,zs){
+  const position=[],rgb=[],indices=[]
+  for(const side of [-1,1]){
+    const z0=side===-1?-99:-330
+    for(let z=z0;z>=z0-455;z--){
+      const i=lower(zs,z),u=(z-zs[i])/(zs[i+1]-zs[i])
+      const bankX=mix(bank(zs[i],side),bank(zs[i+1],side),u)
+      const shape=noise(z*.126,22)+noise(z*.63,101)*.38
+      const foam=1.16+.58*shape+.5*sin(.159*z)
+      const w=s(0,32,z0-z)*(1-s(316,455,z0-z))
+      const n=position.length/3
+      for(const [x,c,a] of [[.02,0xfff9d4,.6],[foam*.45,0xfffdee,.83],[foam,0xf7ffee,.1],[foam+.34,0x74c6b7,.4],[foam+4.2+.41*sin(.28*z),0x80d2b7,0]]){
+        const color=new THREE.Color(c)
+        position.push(bankX-x*side,.04,z)
+        rgb.push(color.r,color.g,color.b,w*a*(.8+shape*.27))
+      }
+      if(z!==z0)for(let k=n;k<n+4;k++)indices.push(k,k+1,k-4,k-4,k-5,k)
+    }
+  }
+  const g=new THREE.BufferGeometry()
+  g.setAttribute('position',new THREE.Float32BufferAttribute(position,3))
+  g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,4));g.setIndex(indices)
+  const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide}))
+  mesh.material.forceSinglePass=true
+  mesh.name='Low tide';mesh.userData.gpu=true;scene.add(mesh)
+}
