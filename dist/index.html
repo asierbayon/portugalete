@@ -41,12 +41,18 @@
 <div class="keys"><div><kbd>←</kbd><kbd>→</kbd> Girar</div><div><kbd>↑</kbd><kbd>↓</kbd> Subir y bajar</div><div><kbd>Espacio</kbd> Aletear</div></div>
 <div class="touchHelp">Desliza el dedo para girar, subir o bajar.<br>Mantén pulsada el ala para aletear.</div></div>
 <div class="freeHelp">
-<div class="keys"><div><kbd>WASD</kbd> Moverse</div><div><kbd>Espacio</kbd> Subir</div><div><kbd>Shift</kbd> Bajar</div><div>Arrastra para mirar</div></div>
+<div class="keys"><div><kbd>WASD</kbd> Moverse</div><div><kbd>Espacio</kbd> Subir</div><div><kbd>Shift</kbd> Bajar</div><div>Arrastra para mirar</div><div><kbd>−</kbd><kbd>+</kbd> Velocidad</div></div>
 <div class="touchHelp">Pulgar izquierdo para moverte, derecho para mirar.<br>Usa las flechas para subir y bajar.</div></div>
 </section>
 <div id="toast" role="status"></div>
 <div class="play hud">
-<div class="readings"><span id="alt">2</span> m <i></i> <span id="speed">0</span> km/h</div>
+<div class="instruments">
+<button class="glass" id="switchFlight" title="Cambiar de modo de vuelo (F)"><kbd>F</kbd><span class="freeHelp">Planear</span><span class="glideHelp">Frenar</span></button>
+<div class="readings">
+<button id="slower" aria-label="Reducir velocidad" title="Reducir velocidad (−)">−</button>
+<span id="alt">2</span> m <i></i> <span id="speed">0</span> km/h
+<button id="faster" aria-label="Aumentar velocidad" title="Aumentar velocidad (+)">+</button>
+</div></div>
 <canvas id="chart" width="300" height="300" aria-label="Mapa de vuelo con puntos de interés"></canvas>
 <button id="flap" class="glass circle" aria-label="Aletear"><svg><use href="#wing"/></svg></button>
 <div id="height"><button id="rise" class="glass circle" aria-label="Subir"><svg><use href="#up"/></svg></button>

@@ -148,6 +148,9 @@ function changePace(factor){
 }
 $('#free').onclick=()=>setFreeFlight(true)
 $('#glide').onclick=()=>setFreeFlight(false)
+$('#switchFlight').onclick=e=>{e.currentTarget.blur();setFreeFlight(!freeFlight)}
+$('#slower').onclick=e=>{e.currentTarget.blur();changePace(1/1.4)}
+$('#faster').onclick=e=>{e.currentTarget.blur();changePace(1.4)}
 $('#home').onclick=restart
 $('#pauseBtn').onclick=()=>setMode('pause')
 $('#guide').onclick=()=>{clear();journal.showModal();if(sound)sound.level(0)}
@@ -160,6 +163,12 @@ journal.addEventListener('click',e=>{
 })
 addEventListener('keydown',e=>{
  if(journal.open||e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.code==='KeyF'&&mode==='fly'&&!e.repeat){setFreeFlight(!freeFlight);return}
+ if(freeFlight&&mode==='fly'&&(e.key==='+'||e.key==='='||e.key==='-')){
+  e.preventDefault()
+  if(!e.repeat)changePace(e.key==='-'?1/1.4:1.4)
+  return
+ }
  if((e.key==='Enter'||e.key===' ')&&document.activeElement?.tagName==='BUTTON')return
  if(e.code==='KeyC'&&mode==='fly'&&!e.repeat){setCamera(!eye);return}
  if(e.code==='Escape'||e.code==='KeyP'){if(mode!=='start'&&!e.repeat)setMode(mode==='fly'?'pause':'fly');return}
