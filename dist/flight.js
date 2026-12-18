@@ -103,7 +103,7 @@ function message(str){
  toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3100)
 }
 function clear(){
- keys={};dx=dy=0;finger=flapId=null;stick.style.display='none'
+ keys={};dx=dy=0;finger=flapId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
 }
 function setMode(m){
  mode=m;document.body.dataset.mode=m;clear();document.activeElement?.blur()
@@ -135,22 +135,33 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>delete keys[e.code])
 addEventListener('blur',()=>{clear();if(mode==='fly'&&!journal.open)setMode('pause')})
+// Keep a little slack on each axis so a sideways swipe doesn't change height.
+function stickAxis(distance){
+ return Math.sign(distance)*max(0,(abs(distance)-5)/60)
+}
+function moveStick(e){
+ if(e.pointerId!==finger?.id)return
+ // Follow drags past full deflection so reversing never needs a long swipe back.
+ const x=clamp(e.clientX-finger.x,-65,65),y=clamp(e.clientY-finger.y,-65,65)
+ finger.x=e.clientX-x;finger.y=e.clientY-y
+ dx=stickAxis(x);dy=stickAxis(-y)
+ stick.style.left=finger.x+'px';stick.style.top=finger.y+'px'
+ const radius=31/max(1,hypot(dx,dy))
+ stick.firstElementChild.style.transform='translate('+dx*radius+'px,'+(-dy*radius)+'px)'
+}
 canvas.onpointerdown=e=>{
  if(mode!=='fly'||finger)return
  finger={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)
- stick.style.cssText='display:flex;left:'+e.clientX+'px;top:'+e.clientY+'px'
+ stick.style.display='flex';moveStick(e)
 }
-canvas.onpointermove=e=>{
- if(e.pointerId!==finger?.id)return
- dx=clamp((e.clientX-finger.x)/65,-1,1);dy=clamp((finger.y-e.clientY)/65,-1,1)
- stick.firstElementChild.style.transform='translate('+dx*34+'px,'+(-dy*34)+'px)'
-}
+canvas.onpointermove=moveStick
 $('#flap').onpointerdown=e=>{flapId=e.pointerId;e.currentTarget.setPointerCapture(flapId)}
 function release(e){
  if(e.pointerId===finger?.id){finger=null;dx=dy=0;stick.style.display='none';stick.firstElementChild.style.transform=''}
  if(e.pointerId===flapId)flapId=null
 }
 addEventListener('pointerup',release);addEventListener('pointercancel',release)
+addEventListener('lostpointercapture',release)
 $('#sound').onclick=e=>{
  e.currentTarget.blur()
  if(!sound){

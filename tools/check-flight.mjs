@@ -60,3 +60,23 @@ for(const key of ['KeyA','KeyD']){
  assert.equal(advance(.1,{[key]:true}).turnHome,key==='KeyA'?-1:1)
 }
 console.log('Map edge recovery and pilot steering passed.')
+
+const stick={style:{},firstElementChild:{style:{}}}
+const drag=runInNewContext(section('const {sin,cos','const skyPhoto')+
+ section('function stickAxis','canvas.onpointerdown=')+`
+ let dx,dy
+ const finger={id:1,x:70,y:530}
+ ;(clientX,clientY,pointerId=1)=>{
+   moveStick({clientX,clientY,pointerId})
+   return {dx,dy}
+ }`,{stick})
+assert.equal(drag(74,527).dx,0)
+const swipe=drag(290,526)
+assert.equal(swipe.dx,1)
+assert.ok(swipe.dy===0)
+assert.equal(stick.style.left,'225px')
+assert.equal(drag(100,600,2).dx,1,'ignore other pointers')
+assert.ok(drag(222,530).dx===0,'recenter after a long swipe')
+assert.equal(drag(190,465).dx,-.5)
+assert.equal(drag(190,465).dy,1)
+console.log('Touch dead zone, recentering and independent axes passed.')
