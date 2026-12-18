@@ -1,3 +1,4 @@
+import {bathers} from './bathers.js'
 import * as T from './three.js'
 
 // The ferry channel, the iron training wall and summer bathing on El Salto.
@@ -296,7 +297,9 @@ export function harbour(scene,ground,obstacle) {
     const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,color:0x594d44}))
     scene.add(sprite);puffs.push(sprite)
   }
+  const swim=bathers(scene,ground)
   return function animateHarbour(t){
+    swim(t)
     for(let i=0;i<puffs.length;i++){
       const plume=i%2
       const u=(t*.126+Math.floor(i/2)/6+plume*.38)%1

@@ -38,7 +38,7 @@ const points=[
   'Photographs of the old bandstand','https://mareometro.blogspot.com/2013/03/el-segundo-kiosko-de-la-plaza-antecesor.html'],
  ['Santa María',-184,306,66,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-73,54,225,-2.15],
   'Church precinct on the harbour chart',harbourChart],
- ['Playa del Salto',-142,-321,81,'Above the bathing cabins, look for the spire of El Salto on the left and the many-sided bay of El Saltillo on the right. The beach later disappeared as the waterfront expanded.',[-44,34,-241,-1.12],
+ ['Playa del Salto',-142,-321,81,'Above the bathing cabins, look for the spire of El Salto on the left and the many-sided bay of El Saltillo on the right. The beach later disappeared as the waterfront expanded.',[-89,8,-357,-2.04],
   'Beach photograph, 1900 · AL0014/0130',shorePhotos],
  ['Muelle de Hierro',-80,-655,105,'Evaristo de Churruca’s long pier helped ships cross the shifting sandbar at the mouth of the Nervión. Follow it out to the beacon.',[-16,38,-500,-.38],
   'Pier photograph, 1900 · AL0014/0131',shorePhotos],

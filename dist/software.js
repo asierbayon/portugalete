@@ -60,7 +60,7 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
    const groups=Array.isArray(o.material)?geo.groups:[{start:0,count:end,materialIndex:0}];
    const reuse=dynamic&&reusable.get(o);
    const xyz=reuse?reuse.xyz:new Float32Array(pos.count*3);
-   const data=dynamic?(reuse?reuse.data:new Float32Array(stride*end/3)):null;
+   const data=dynamic?(reuse?reuse.data:new Float32Array(stride*end*count/3)):null;
    if(dynamic&&!reuse)reusable.set(o,{data,xyz});
    const ferry=o.name.includes('barquilla');
    const isBridge=o.isInstancedMesh&&/pylons|suspension|barquilla/.test(o.name);
@@ -151,7 +151,7 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
  scene.updateMatrixWorld(true);
  function collect(o,hero=false){
    if(!o.visible||o.userData.gpu)return;
-   hero=hero||o===gullModel;
+   hero=hero||o===gullModel||o.userData.bathers;
    if(o.isMesh){if(hero)moving.push(o);else bake(o)}
    for(const child of o.children)collect(child,hero);
  }
@@ -491,7 +491,7 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
    fx=cx*camera.projectionMatrix.elements[0];fy=cy*camera.projectionMatrix.elements[5];
    depth.fill(0);
    for(let i=fixed.length-1;i>=0;i--)draw(fixed[i]);
-   for(let o of moving)if(o.visible)for(let b of bake(o,true))draw(b);
+   for(let o of moving)if(o.visible&&(!o.userData.bathers||Math.hypot(sx+110,sz+296)<245))for(let b of bake(o,true))draw(b);
    reflect();
    finish(time,flying);
    wiresAA();
