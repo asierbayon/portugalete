@@ -85,12 +85,13 @@ function pavingHeight(x,z){
   }
   return 0
 }
-let doors=0,shops=0
+let doors=0,shops=0,arches=0
 for(let i=0;i<wall.count;i+=6){
   const row=7-Math.floor(uv.getY(i)*8)
-  if((row!==0&&row!==6)||Math.abs(uv.getY(i)%.125-.001)>1e-5)continue
+  if((row!==0&&row!==1&&row!==6)||Math.abs(uv.getY(i)%.125-.001)>1e-5)continue
   const half=row===0?.3:.44
   if(row===0)doors++
+  else if(row===1)arches++
   else shops++
   const y=wall.getY(i)
   for(const t of [.5-half,.5,.5+half]){
@@ -98,8 +99,8 @@ for(let i=0;i<wall.count;i+=6){
     assert.ok(y>Math.max(ground(x,z),pavingHeight(x,z)),`umbral enterrado en (${x}, ${z})`)
   }
 }
-assert.ok(doors>500&&shops>100)
-console.log(`Comprobados ${doors} portales y ${shops} escaparates.`)
+assert.ok(doors>500&&shops>100&&arches>=8)
+console.log(`Comprobados ${doors} portales, ${arches} arcos y ${shops} escaparates.`)
 
 // Probe the actual mesh across junctions, including the outside of turns.
 // A continuous kerb across the mouth of a side street is also a break.
