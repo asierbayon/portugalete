@@ -126,6 +126,7 @@ export function fishing(scene,ground,obstacle){
      const limb=(col,a,b,r,t)=>line(col,pt(...a),pt(...b),r,t,hero?9:5,true)
      const ball=(col,a,w,h,d)=>ring(col,...pt(...a),w,h,d,hero?10:6,hero?6:4)
      const h=seated?.46:.85
+     const wool=seated?cream:sienna,hair=load?0x654b3c:dark
      for(let a of [-1,1]){
        let foot=[a*.19,.09,.26*a],knee=[a*.16,.48,.11+.16*a]
        if(seated){foot=[a*.18,.04,.4];knee=[a*.17,.49,.42]}
@@ -141,15 +142,28 @@ export function fishing(scene,ground,obstacle){
        const elbow=[a*.33,h+.25,.28],hand=[a*.18,h+.32,.55]
        limb(coat,[a*.216,h+.54,.1],elbow,.102,.078)
        limb(coat,elbow,hand,.085,.061)
+       limb(wool,at(elbow,hand,.72),at(elbow,hand,.9),.072,.069)
        ball(skin,hand,.065,.061,.084)
+       ball(skin,[a*.139,h+.352,.558],.033,.033,.041)
        if(hero)line(rope,pt(...hand),pt(a*.58,.36,.83),.012)
      }
-     ball(sienna,[0,h+.6,.13],.166,.083,.17)
+     for(const dy of [.18,.264,.348])ball(bronze,[0,h+dy,.228+.23*dy],.019,.019,.02)
+     ball(wool,[0,h+.6,.13],.166,.083,.17)
+     limb(wool,[0,h+.592,.274],[.124,h+.407,.305],.044,.024)
+     limb(wool,[0,h+.592,.274],[-.046,h+.544,.334],.039,.037)
+     limb(wool,[-.046,h+.544,.334],[-.077,h+.439,.346],.037,.027)
      ball(skin,[0,h+.744,.183],.113,.158,.116)
-     ball(dark,[0,h+.703,.16],.118,.102,.109)
+     ball(hair,[0,h+.742,.124],.122,.134,.093)
+     for(const a of [-1,1]){
+       ball(dark,[a*.047,h+.766,.286],.014,.018,.015)
+       ball(skin,[a*.107,h+.732,.168],.021,.041,.025)
+       limb(hair,[0,h+.703,.301],[a*.063,h+.689,.271],.016,.012)
+     }
+     if(!seated)ball(hair,[0,h+.646,.216],.108,.078,.091)
      ball(skin,[0,h+.745,.278],.041,.05,.055)
      ball(hat,[0,h+.854,.178],.176,.07,.178)
      ball(hat,[0,h+.891,.177],.137,.054,.133)
+     limb(hat,[0,h+.93,.177],[0,h+.972,.177],.017,.014)
      const bend=hinge(p,waist,pt(0,h,0),[cos(yaw),0,-sin(yaw)])
      crew.push((position,t)=>{
        const q=t*(seated?1.42:1.87)+X+Z+z

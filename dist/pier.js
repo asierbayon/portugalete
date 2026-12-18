@@ -285,11 +285,41 @@ export function pier(scene,ground,register){
     if(lady)section(coat,[[.109,.337,.361,-.037],[.52,.238,.243,-.039],[1.03,.149,.134]])
     section(coat,[[lady?.93:.709,.197,.14],[1.073,lady?.14:.184,.125],[1.345,.219,.154,.016],[1.423,.091,.097,.012]])
     disc(0xf3e7ca,.105,.086,[0,1.44,.016])
+    const linen=0xf3e7ca,scarf=fisher||porter?0x9c402d:0x693139
+    if(lady){
+      section(linen,[[.148,.336,.358,-.037],[.184,.327,.347,-.037]])
+      section(scarf,[[1.015,.168,.142],[1.092,.153,.136]])
+      ball(hemp,.045,.055,.027,[0,1.056,.144])
+      for(const a of [-1,1])joint(linen,.023,[0,1.294,.172],[a*.134,1.381,.103])
+    }else{
+      for(const h of [1.113,1.203,1.293])ball(hemp,.019,.019,.019,[0,h,.139+(h-1.11)*.14])
+      if(fisher||porter){
+        disc(scarf,.133,.067,[0,1.405,.018])
+        joint(scarf,.036,[0,1.389,.136],[.088,1.235,.158])
+      }else{
+        for(const a of [-1,1])joint(linen,.025,[a*.126,1.366,.114],[0,1.211,.164])
+        joint(scarf,.029,[0,1.404,.124],[0,1.263,.173])
+      }
+    }
     const head=bin.p.length
     ball(skin,.104,.153,.121,[0,1.573,.029])
     ball(hair,.116,.131,.099,[0,1.613,-.012])
     ball(skin,.035,.033,.036,[0,1.568,.14])
+    for(const a of [-1,1]){
+      ball(shoes,.014,.019,.016,[a*.043,1.59,.119])
+      ball(skin,.023,.041,.029,[a*.086,1.56,.025])
+    }
+    if(lady)ball(hair,.087,.076,.082,[0,1.546,-.084])
+    ball(lady?0x914331:hair,lady?.031:.063,lady?.01:.021,.018,[0,1.521,.12])
+    if(fisher)ball(hair,.095,.065,.072,[0,1.49,.079])
     disc(brim,lady?.256:.175,.028,[0,1.68,.026])
+    for(const a of [-1,1]){
+      ball(shoes,.014,.019,.016,[a*.043,1.59,.119])
+      ball(skin,.023,.041,.029,[a*.086,1.56,.025])
+    }
+    if(lady)ball(hair,.087,.076,.082,[0,1.546,-.084])
+    ball(lady?0x914331:hair,lady?.031:.063,lady?.01:.021,.018,[0,1.521,.12])
+    if(fisher)ball(hair,.095,.065,.072,[0,1.49,.079])
     disc(brim,lady?.157:.127,.108,[0,1.735,.02])
     disc(lady?0x85402f:0x212629,lady?.168:.13,.032,[0,1.716,.02])
     if(lady)ball(0xc6a170,.10,.066,.057,[.129,1.786,.08])
@@ -299,10 +329,11 @@ export function pier(scene,ground,register){
       const start=bin.p.length
       const parasol=kind==='parasol'&&a===1
       const elbow=[a*.253,1.103,parasol?.075:fisher?.111:porter?-.09:.026]
-      const hand=parasol?[.237,1.373,.166]:fisher?[a*.073,1.134,.37+a*.079]:porter?[a*.435,.815,-.12]:[a*.252,.857,.084]
+      const hand=parasol?[.237,1.373,.166]:fisher?[a*.036,1.146+a*.037,.388+a*.079]:porter?[a*.435,.815,-.12]:[a*.252,.857,.084]
       joint(coat,.079,[a*.174,1.34,0],elbow)
       joint(coat,.061,elbow,hand)
-      ball(skin,.052,.072,.056,hand)
+      joint(fisher||porter?oak:linen,.066,elbow.map((v,i)=>v+.77*(hand[i]-v)),hand)
+      ball(skin,.059,.076,.062,hand)
       if(!parasol&&!fisher&&!porter)pivot(start,[a*.174,1.34,0],[1,0,0],
         (q,swing)=>walk?a*1.21*swing:.22*sin(q*1.5+a)-.27)
     }
@@ -319,6 +350,11 @@ export function pier(scene,ground,register){
       const tip=origin(0,2.43,3.61)
       joint(oak,.016,[0,1.068,.22],[0,2.093,2.43])
       joint(0x755233,.011,[0,2.093,2.43],[0,2.43,3.61])
+      // The reel and crank move with the angler's grip.
+      joint(iron,.012,[0,1.157,.418],[0,1.062,.459])
+      for(const a of [-1,1])ball(bronze,.017,.061,.061,[a*.025,1.062,.459])
+      joint(hemp,.021,[-.025,1.062,.459],[.025,1.062,.459])
+      joint(iron,.009,[.026,1.096,.459],[.074,1.096,.459])
       bar(0xb9b19f,.005,tip,[tip[0]+.23,-.69,tip[2]+.12],-3)
       pivot(arms,[0,1.34,0],[1,0,0],q=>.096*sin(q)+.042*sin(q*3))
       disc(0x6f706a,.149,.311,[-.534,.153,-.09])
