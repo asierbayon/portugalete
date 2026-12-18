@@ -65,3 +65,35 @@ assert.ok(triangles.length>0 && Number.isFinite(area))
 assert.equal(bad,0,'reversed or degenerate faces')
 assert.equal(below,0,'paving centres under the terrain')
 assert.equal(overlaps,0,'paving overlaps larger than one square centimetre')
+
+// Probe the actual mesh across junctions, including the outside of turns.
+// A continuous kerb across the mouth of a side street is also a break.
+const colors=mesh.geometry.attributes.color.array
+function openStreet(x,z){
+  for(let i=0;i<pos.length;i+=9){
+    if(colors[i]<.4)continue // dark edging
+    let inside=true
+    for(let j=0;j<9;j+=3){
+      const a=i+j,b=i+(j+3)%9
+      if((pos[b+2]-pos[a+2])*(x-pos[a])-(pos[b]-pos[a])*(z-pos[a+2]) < -1e-6){
+        inside=false
+        break
+      }
+    }
+    if(inside)return true
+  }
+  return false
+}
+function connected(...points){
+  for(let i=1;i<points.length;i++){
+    const [x,z]=points[i-1],[u,v]=points[i],n=Math.ceil(Math.hypot(u-x,v-z)*5)
+    for(let j=0;j<=n;j++){
+      const X=x+(u-x)*j/n,Z=z+(v-z)*j/n
+      assert.ok(openStreet(X,Z),`gap or kerb at (${X}, ${Z})`)
+    }
+  }
+}
+connected([-132,-5],[-132,5])
+connected([-301,191],[-301,199])
+connected([-301,178],[-302.4,178.2])
+connected([-223,110.4],[-227,111],[-231,113.67])
