@@ -1,6 +1,6 @@
 # Portugalete 1900
 
-Sobrevuela la ría del Nervión como una gaviota, pasa a ras del agua bajo el Puente Bizkaia o remonta el vuelo sobre el Casco Viejo. La guía de campo guarda en tu navegador cuáles de los veintidós lugares has visitado y te permite empezar un vuelo cerca de cualquiera de ellos.
+Planea sobre la ría del Nervión como una gaviota o explora el Casco Viejo como un colibrí. Puedes elegir el ave antes de despegar o cambiarla durante la pausa sin perder tu posición. La guía de campo guarda en tu navegador cuáles de los veintidós lugares has visitado y te permite empezar un vuelo cerca de cualquiera de ellos.
 
 ![Una gaviota se acerca al Puente Bizkaia desde el mar](dist/flight.jpg)
 
@@ -18,11 +18,31 @@ Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https:
 
 ## Controles de vuelo
 
+### Gaviota
+
+La gaviota avanza sola y gana altura para esquivar obstáculos.
+
 | Acción | Teclado | Pantalla táctil |
 | --- | --- | --- |
 | Girar a la izquierda o a la derecha | ← / → o A / D | Desliza el dedo hacia un lado |
 | Subir o bajar | ↑ / ↓ o W / S | Desliza el dedo hacia arriba o hacia abajo |
 | Aletear para ganar velocidad | Mantén pulsada la barra espaciadora | Mantén pulsado el botón de las alas |
+
+### Colibrí
+
+Al soltar los controles, el colibrí se queda suspendido en el aire. Puedes mirar en cualquier dirección sin cambiar de altura. Para pasar por encima de un tejado, sube antes de avanzar.
+
+| Acción | Teclado y ratón | Pantalla táctil |
+| --- | --- | --- |
+| Avanzar, retroceder o desplazarse de lado | W / S y A / D | Desliza el dedo en la mitad izquierda |
+| Mirar alrededor | Arrastra el ratón o usa las flechas | Desliza el dedo en la mitad derecha |
+| Subir o bajar | Espacio / Mayús | Mantén pulsada la flecha correspondiente |
+| Ajustar la velocidad | Rueda del ratón | Acerca el dedo al centro del mando para ir más despacio |
+
+### Ambas aves
+
+| Acción | Teclado | Pantalla táctil |
+| --- | --- | --- |
 | Cambiar de cámara | C | Toca el ojo |
 | Pausar el vuelo | Esc o P | Toca el botón de pausa |
 | Reiniciar el vuelo | R | Pausa el vuelo y toca el botón de reinicio |
@@ -34,7 +54,7 @@ El renderizador WebGL 2 utiliza reflejos planos, mapas de sombras e iluminación
 - `flight.js` gestiona los controles, la cámara, el mapa, la guía de campo y las maniobras para evitar obstáculos.
 - `terrain.js`, `town.js` y `landmarks.js` generan el relieve, las calles, las terrazas y los edificios.
 - `bridge.js`, `harbour.js`, `pier.js` y `fishing.js` modelan el puente, los muelles y las embarcaciones.
-- `gull.js` anima la gaviota. `sky.js` y `software.js` dibujan la misma escena con técnicas distintas.
+- `gull.js` y `hummingbird.js` modelan y animan las aves. `sky.js` y `software.js` dibujan la misma escena con técnicas distintas.
 
 ## Alcance histórico
 
