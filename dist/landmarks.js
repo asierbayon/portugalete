@@ -298,52 +298,123 @@ export function landmarks(scene,ground,obstacle){
   finish();
   inParish=false;
   // Render each villa as a set of repeating joinery, roof and planting parts.
-  function villa(x,z,kind,grande=false){
+  function villa(x,z,kind,grande=false,lot=null){
     const sal=kind==='Salazar', getxo=x>0;
     const quay=grande||x<156;
     const y=ground(x-(getxo?0:7),z)+.22;
-    const w=sal?19:grande?20+rnd()*5:12+rnd()*6,d=sal?15:grande?14:10+rnd()*4;
-    const floors=sal||grande?3:pick([2,2,2,3]), h=floors*3.51+.65;
+    const w=sal?19:lot.width,d=sal?15:lot.d;
+    const floors=sal?3:kind==='r'?pick([3,4]):grande?pick([2,3,3]):pick([2,2,2,3]), h=floors*3.51+.65;
     const stucco=sal?0xe4c793:pick([0xead4b5,0xd8a377,0xebe4c9,0xd7ba87,0xd99474,0xe5dfa9,0xb7bfaf,0xffedc4]);
     const trim=pick([0x354d3a,0x4d5349,0x673d31,0x5b7869]);
     const cover=sal?roof:pick([roof,0xb75235,0xbc6544,0x4d5862,0x545562,0xad553e]);
-    const hr=grande&&!sal?5.4:3.35;
-    place(x,y,z,getxo?-pi/2:pi/2);
-    const lawn=sal?31:grande?35:24;
-    const span=sal?34:grande?40:27;
-    const lawnY=sal?-3:-1.95;
-    b(0,lawnY-.15,0,span,-2*lawnY,lawn,shade);
-    add(lawnBox,0,-.08,0,span,.18,lawn,pick([0x879552,0x789453,0x90a85d,0x9aab62]));
-    add(gardenPath,0,.023,lawn/4,2.7,.04,lawn*.5,0xdcc6a0);
-    for(let s of [-1,1]){
-      b(s*span*.495,.44,0,.38,.94,lawn,stone);
-      b(s*span*.495,.96,0,.51,.12,lawn,sun);
-      b(s*(span/4+.8),.45,lawn*.5,span*.5-1.6,.9,.32,stone);
-      b(s*1.68,.87,lawn*.5,.6,1.74,.67,sun);
-      tree(s*(span/2-2.32),0,lawn*.28,4.65+rnd()*5,rnd()<.55);
-      if(quay)tree(s*(span/2-2.32),0,-lawn*.22,5.25+rnd()*5.5);
+    const hr=sal?3.35:kind==='r'?2.55:kind==='g'?4.8:2.75+rnd()*2.3;
+    const angle=lot?.angle??(getxo&&!lot.flip?-pi/2:pi/2)
+    place(x,y,z,angle);
+    const depth=lot?.depth??31,span=lot?.length??34
+    const centre=lot?lot.front+d/2-depth/2:0,left=-(lot?.drift??0)
+    const gateZ=centre+depth/2
+    const style=sal?0:Math.floor(rnd()*6)
+    const sign=rnd()<.5?-1:1
+    const gate=sal?0:Math.min(span*.32,Math.max(-span*.32,sign*span*(style===0?0:style===1?.31:.16)))
+    const openingX=left+gate
+    const hedge=pick([0x4a6b35,0x647934,0x556637,0x3c6535])
+    if(sal||lot.angle)b(left,-3.15,centre,span,6,depth,shade)
+    add(lawnBox,left,-.123,centre,span,.28,depth,kind==='r'?0xc2ab83:pick([0x78934b,0xb4a365,0x728445,0x728354,0x95a15b]))
+    const walk=(u,v,U,V,width)=>{
+      add(gardenPath,(u+U)/2,.043,(v+V)/2,width,.055,Math.hypot(U-u,V-v)+.28,0xefd4a0,Math.atan2(U-u,V-v))
+    }
+    const halfway=d/2+(gateZ-d/2)*.47
+    walk(0,d/2,openingX*.33,halfway,1.88)
+    walk(openingX*.33,halfway,openingX,gateZ,1.9)
+    if(style===1||style===4)walk(left+sign*(span/2-1.9),centre-depth/2+2,openingX,gateZ,1.45)
+    for(const s of [-1,1]){
+      const edge=left+s*(span/2-.15)
+      const section=span/2-s*gate-1.62
+      b(edge,.33,centre,.29,.76,depth,stone)
+      if(style===0||style===4)b(edge,.78,centre,.39,.12,depth,sun)
+      b(openingX+s*(section/2+1.62),.31,gateZ,section,.65,.29,stone)
+      b(openingX+s*1.62,.72,gateZ,.46,1.5,.51,sun)
+      if(style===2||style===5){
+        for(let j=1.15;j<section;j+=1.95)add(S,openingX+s*(1.62+j),.86,gateZ-.51,2.68,1.27+weather()*.64,1.24,hedge)
+      }
+      if(style!==3&&kind!=='r'&&lot?.front>6)
+        tree(left+s*(span/2-2),0,gateZ-2-rnd()*2.4,3.8+rnd()*4,style===1)
+    }
+    const back=centre-depth/2
+    b(left,.33,back,span,.66,.29,shade)
+    const gap=-d/2-back
+    if(gap>6){
+      const shed=style===0||style===3||style===5
+      if(shed){
+        const u=left+sign*(span*.5-3.56)
+        b(u,1.44,back+2.63,5.31,2.8,3.84,shade)
+        add(G,u,2.84,back+2.63,4.3,1.29,5.93,roof,pi/2)
+        b(u,1.18,back+4.56,1.67,2.32,.13,wood)
+      }
+      if(style===1||style===3){
+        for(let j=0;j<3;j++){
+          const cx=left-sign*(2+1.42*j)
+          b(cx,.135,back+gap*.5,1.1,.16,gap*.67,0x7e633f)
+          for(let k=1.7;k<gap-1.3;k+=1.27)add(S,cx,.31,back+k,.87,.51,1.08,hedge)
+        }
+      }else for(let j=0;j<(style===2?5:2);j++){
+        tree(left+(shed?-sign:1)*span*(rnd()*(shed?.33:.72)-(shed?0:.36)),0,back+1.9+(gap-4)*rnd(),4.1+rnd()*4.2,rnd()<.13)
+      }
+    }
+    if(lot){
+      // Break up the street edge with asymmetric pleasure grounds and utility yards.
+      const inset=gateZ-2.36, roomy=lot.front>7.5
+      const side=gate>0?-1:1, u=left+side*(span*.5-3.6)
+      if(roomy&&kind!=='r'){
+        if(style===2||style===4){
+          const bed=Math.min(span*.147,3.1)
+          cylinder(u,.073,inset-1.44,bed*2.04,.095,0xc69a64)
+          cylinder(u,.135,inset-1.44,bed*1.71,.12,0x59643b)
+          for(let j=0;j<13;j++){
+            const a=2*pi*j/13
+            add(S,u+.69*bed*Math.cos(a),.43,inset-1.44+.69*bed*Math.sin(a),.82,.55,.83,j%3?0xc45232:0xf0b863,a)
+          }
+          if(style===2)cylinder(u,.54,inset-1.44,.65,.97,cream)
+          else tree(u,0,inset-1.44,6.34,true)
+        }else{
+          for(let j=0;j<6;j++){
+            const px=u+(weather()-.5)*3.4
+            add(S,px,.48,inset-weather()*2.5,1.35+weather(),.75+weather()*1.32,2.29,hedge,j)
+          }
+        }
+      }
+      if(kind!=='r'&&gap>7&&style!==1){
+        const u=left+sign*(span/2-2.63)
+        for(let j=0;j<2;j++)tree(u-sign*j*3.7,.02,back+gap-2+rnd(),4.82+rnd()*5.9,j===1&&style===5)
+      }
+      // Some houses have a shaded timber porch, others an enclosed or projecting bay.
+      if(kind==='v'&&lot.front>5){
+        b(0,3.65,d*.5+1.6,w*.86,.26,3.23,trim)
+        for(let j=-3;j<=3;j++)b(j*w*.133,1.83,d*.5+3.06,.17,3.72,.17,cream)
+        for(let s of [-1,1])b(s*w*.281,.64,d*.5+3.04,w*.31,.083,.15,trim)
+      }
     }
     add(wall,0,h/2,0,w,h,d,stucco);
     b(0,h-.22,0,w+.89,.14,d+.89,0x987653);
     b(0,.38,0,w+.55,.76,d+.55,stone);
     b(0,h+.08,0,w+1,.51,d+1,cream);
-    if(quay){
+    if(quay&&style===0){
       for(let sx of [-1,1]){
         // Flower beds and paired topiary flank the walkway.
         b(sx*w*.28,.18,d*.5+2.14,w*.32,.29,1.12,0x897052);
         for(let i=-2;i<=2;i++)add(S,sx*w*.28+i*w*.061,.51,d*.5+2.14,w*.09,.79,1.32,weather()<.5?0x8c9d53:0x60783c,weather()*4);
         for(let i=0;i<6;i++)add(S,sx*w*.28+(weather()-.5)*w*.29,.82,d*.5+2.14+weather()*.42,.51,.35,.57,weather()<.66?0xd05542:0xffd481,weather()*3);
-        add(S,sx*3,.88,lawn*.43,2.23,2.28,2.29,0x658649,weather()*5);
+        add(S,sx*3,.88,gateZ-1.34,2.23,2.28,2.29,0x658649,weather()*5);
       }
     }
-    add(H,0,h+.32,0,d+1.5,hr,w+1.5,cover,pi/2);
+    add(kind==='g'?G:H,0,h+.32,0,d+1.5,hr,w+1.5,cover,pi/2);
     b(0,h+hr+.34,0,(w+1.5)*.42,.21,.24,cover);
     // Hipped seams and occasional timber dormers breaking up the roof line.
     const dx=.29*(w+1.5),dz=.5*(d+1.5),spanH=Math.hypot(dx,dz);
-    for(const sx of [-1,1])for(const sz of [-1,1]){
+    if(kind!=='g')for(const sx of [-1,1])for(const sz of [-1,1]){
       b(sx*((w+1.5)*.21+dx*.5),h+.32+hr*.5,sz*dz*.5,.18,.16,Math.hypot(spanH,hr),cover,Math.atan2(sx*dx,sz*dz),0,Math.atan2(hr,spanH));
     }
-    if(!sal&&(grande||weather()<.25)){
+    if(!sal&&kind!=='r'&&(grande||weather()<.25)){
       for(let i of (grande?[-1,0,1]:[0])){
         const a=i*w*.235, zf=dz*.69;
         b(a,h+.32+hr*.42,zf-.6,1.77,1.65,1.36,cream);
@@ -360,7 +431,7 @@ export function landmarks(scene,ground,obstacle){
     // Fascias, french doors and shutters.
     for(let face=0;face<4;face++){
       const faceW=face%2?d:w,faceD=face%2?w:d;
-      const n=face%2?3:grande?5:3;
+      const n=face%2?3:w>17?5:3;
       offset(0,0,0,face*pi/2);
       for(let j=0;j<n;j++){
         const a=(j-(n-1)/2)*faceW/n, front=faceD*.5+.05;
@@ -378,7 +449,7 @@ export function landmarks(scene,ground,obstacle){
           }
         }
       }
-      if(face===0&&quay){
+      if(face===0&&(sal||kind==='v'||kind==='r')){
         const bw=sal?w*.98:w*.59;
         const front=d*.5;
         b(0,3.95,front+.73,bw,.3,1.75,cream);
@@ -388,7 +459,23 @@ export function landmarks(scene,ground,obstacle){
       }
     }
     frame=basis;
-    if(sal){
+    if(kind==='w'||kind==='g'||kind==='b'){
+      const side=sign*(w*.5-3.22),front=d*.5
+      const windowBay=kind==='b'
+      const depth=windowBay?1.04:2.12
+      b(side,h*.5,front,5.28,h,2*depth,stucco)
+      for(let j=0;j<floors;j++){
+        for(let k=-1;k<=1;k++){
+          const xx=side+1.44*k,yy=j*3.51+2.27
+          inlay(xx,yy,front+depth+.06,1.41,2.6,cream)
+          inlay(xx,yy,front+depth+.09,1.19,2.31,glass)
+          b(xx,yy,front+depth+.11,.08,2.4,.07,trim)
+        }
+        b(side,j*3.51+.74,front+depth,5.5,.22,.47,cream)
+      }
+      add(windowBay?H:G,side,h+.16,front-1,5.95,windowBay?1.75:3.34,2*depth+3,cover)
+      if(!windowBay)b(side,h+.56,front+depth,2.11,.24,.31,trim)
+    }else if(sal){
       // Raised central pavilion and full-height bays on the 1891 proposal.
       b(0,h+.61,0,8.42,3.9,8.42,stucco);b(0,h+2.4,0,9,.33,9,cream);
       for(let i=-1;i<=1;i++)b(i*2.04,h+1.21,4.22,1.02,1.46,.18,glass);
@@ -411,8 +498,8 @@ export function landmarks(scene,ground,obstacle){
       }
       frame=basis;
     }
-    obstacle(x,z,d+2,w+1,y+h+(kind==='turret'?10:sal?5.3:hr+.5));
-    if(!getxo)obstacle(x,z,lawn,span,y+1);
+    obstacle(x,z,w+1,d+4.25,y+h+(kind==='turret'?10:sal?5.3:hr+.5),angle);
+    obstacle(x+left*Math.cos(angle)+centre*Math.sin(angle),z-left*Math.sin(angle)+centre*Math.cos(angle),span,depth,y+(getxo?3.6:1),angle);
   }
   villa(-186,241,'Salazar',true);
   abaro({place,offset,b,add,wall,H,P,rock,tree,cylinder,inlay,glass,ground,obstacle});
@@ -437,31 +524,92 @@ export function landmarks(scene,ground,obstacle){
   obstacle(-132,-254,11,53,deck+6.2)
   for(let i=0;i<9;i++)b(15,.04-.21*i,5.19+i*.4,3.87,.26,.48,wood)
   finish();
-  // Sandy thoroughfares on the level Las Arenas bank, feeding villa gates.
+  // Las Arenas. Lázaro's plan has regular streets and two- or four-lot
+  // blocks. Frontage breaks and infill are estimates, especially at the beach.
   place(0,3,0);
-  for(const x of [104,152,191,226,261,296]){
-    add(roads,x,.038,0,x===104?12:6,.11,574,0xdec69b);
-    if(x===104) for(const dx of [-6,6])b(x+dx,.084,0,.39,.14,574,cream);
+  const avenues=[104,158,213,268,314]
+  for(const [i,x] of avenues.entries()){
+    const end=[-283,-271,-265,-233,-186][i],start=[286,286,277,266,178][i]
+    add(roads,x,.03,(start+end)/2,[10,9,11,7,5][i],.11,start-end,0xd5b68b)
+    if(i<3)for(const dx of [-6.12,6.12])b(x+dx,.053,(start+end)/2,1.95,.084,start-end,cream)
   }
-  for(const z of [0,286,-286,154,-154,50,-50]){
-    const x0=Math.abs(z)===50||Math.abs(z)===154?152:98;
-    add(crossRoad,(296+x0)/2,.032,z,!z?13:4.1,.10,296-x0,0xddc59b,pi/2);
+  for(const [z,x0,x1] of [[-269,104,213],[-174,104,314],[-65,158,281],[0,98,314],[64,104,268],[179,104,314],[266,158,268]]){
+    add(crossRoad,(x0+x1)/2,.045,z,!z?13:7,.1,x1-x0,0xdac59c,pi/2)
   }
-  for(const side of [-1,1]){
-    for(let i=0;i<6;i++)villa(127+rnd()*6,side*(39+i*45),i===1||i===4?'turret':'house',true);
-    for(let row=0;row<4;row++){
-      for(let i=0;i<8;i++){
-        if(rnd()<(row>1?.33:.15))continue;
-        villa(171+row*35+rnd()*5,side*(32+i*34+rnd()*3),'house');
+  // Per block: outside edges, then lot weights. Upper case is a larger villa.
+  // T tower, V veranda, B glass bays, W side wing, G cross gable, R tenement,
+  // O orchard, M meadow. The two small outer blocks fade into open ground.
+  const blocks=[
+    [[-270,-180,'V3 G2 B3'],[-168,-11,'W4 g2 T4 b3 V4'],[11,58,'B5'],
+      [70,173,'g2 W4 T3'],[185,277,'V3 B4 m2']],
+    [[-263,-180,'o2 g3 w2'],[-168,-71,'B4 v2 r2 g2'],[-59,-7,'R3 b2'],
+      [8,58,'g2 R3'],[70,173,'R3 r2 b2 G4'],[185,260,'o2 W4']],
+    [[-258,-180,'m3 B3'],[-168,-71,'g2 w3 v2 G3'],[-59,-7,'g2 r2'],
+      [8,58,'m4'],[70,173,'W4 b2 r2 g2'],[185,260,'o3 v2']],
+    [[-189,-122,'g3 o2'],[-122,-7,'m3 v2 b2 w3'],[8,127,'o3 w2 G3'],[127,173,'m3']]
+  ]
+  for(const [row,list] of blocks.entries()){
+    const x0=avenues[row]+7,x1=avenues[row+1]-7
+    for(const [lo,hi,pattern] of list){
+      const parcels=pattern.split(' '),unit=(hi-lo)/parcels.reduce((n,p)=>n+(+p[1]),0)
+      let z=lo
+      for(const [code,weight] of parcels){
+        const length=unit*weight, kind=code.toLowerCase(),large=kind!==code
+        const cx=(x0+x1)/2,cz=z+length/2
+        z+=length
+        if(kind==='m'||kind==='o'){
+          place(cx,3.04,cz,-pi/2)
+          add(lawnBox,0,.013,0,length-.46,.12,x1-x0-.3,kind==='m'?0x989253:0x728650)
+          for(let k=0;k<length-2;k+=3)if(rnd()<.83)add(S,k-length*.5+1.5,.81,1-(x1-x0)/2,3.85,1.77+rnd(),2.48,0x577045,rnd()*pi)
+          if(kind==='o')for(let i=4;i<length-2;i+=6.7)for(let j=4;j<x1-x0-3;j+=8)tree(i-length/2+rnd(),0,j-(x1-x0)/2,3.6+3.2*rnd())
+          else for(let j=0;j<4;j++)tree(length*(rnd()-.5)*.72,0,(rnd()-.5)*(x1-x0)*.63,4.5+rnd()*5)
+          if(row===2&&lo===8){
+            add(gardenPath,0,.11,0,17,.06,24,0xe2cb9c)
+            cylinder(0,.39,0,6.1,.59,stone);cylinder(0,.7,0,5.62,.06,0x58928d)
+            cylinder(0,1.49,0,.74,1.7,cream)
+          }
+          continue
+        }
+        const front=kind==='r'?4.1:6+rnd()*8
+        const d=Math.min(x1-x0-front-2,large?14+rnd()*4:10.4+rnd()*4.2)
+        const width=Math.min(length-(kind==='r'?1.9:3.5),large?17+rnd()*8:10.3+rnd()*6.5)
+        const cxHouse=x0+front+d/2
+        const drift=(rnd()-.5)*(length-width-2)*.71
+        const flip=row>0&&kind!=='r'&&rnd()<.31
+        const houseX=flip?x1-front-d/2:cxHouse
+        villa(houseX,cz+drift,kind==='t'?'turret':kind,large,
+          {width,d,length:length-.3,depth:x1-x0,front,drift:flip?-drift:drift,flip})
       }
     }
-    finish();
+    finish()
+  }
+  // The lots closest to the dunes are staggered and face the changing shoreline.
+  for(const [x,z,a,w] of [[137,-302,-1.79,32],[166,-316,-1.98,28],[192,-350,-2.01,37],[211,-390,-2.03,29]]){
+    villa(x,z,'g',false,{width:15,d:13,length:w,depth:28,front:8,drift:1,angle:a})
+  }
+  place(0,3,0)
+  for(const [x,begin,end] of [[152,-253,168],[164,-65,259],[206.8,-240,180],[219.2,-159,246],[262,-183,148]]){
+    let z=begin
+    while(z<end){
+      const cross=[-174,-65,0,64,179].some(j=>Math.abs(z-j)<10)
+      if(!cross&&rnd()>.17)tree(x,.09,z,4.5+rnd()*5.32)
+      z+=10+rnd()*5
+    }
+  }
+  // A narrower track continues through the edge of the dunes.
+  for(const [u,v,X,Z] of [[104,-281,115,-308],[115,-308,158,-342],[158,-342,181,-388],[181,-388,226,-436]]){
+    const d=Math.hypot(X-u,Z-v),a=Math.atan2(X-u,Z-v),steps=Math.ceil(d/2.4)
+    for(let j=0;j<steps;j++){
+      const x=u+(X-u)*(j+.5)/steps,z=v+(Z-v)*(j+.5)/steps
+      place(x,ground(x,z),z,a)
+      b(0,-.08,0,4.34,.44,d/steps+.14,0xd5b78b)
+    }
   }
   // Plane trees and benches in front of the resort.
   place(0,3,0);
   for(let s of [-1,1])for(let i=0;i<17;i++){
     const z=s*(22+15*i);
-    tree(95,.04,z,5+rnd()*2.2);
+    if(i!==5&&rnd()>.11)tree(95+rnd()*.8,.04,z+rnd()*1.4,5+rnd()*4.1);
     if(i%2===0){
       b(95,.56,z+s*4,.66,.12,2.7,wood);
       b(95.32,.91,z+s*4,.11,.62,2.7,wood);
