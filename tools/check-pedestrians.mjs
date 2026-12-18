@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict'
+import {Scene,PerspectiveCamera} from '../dist/three.js'
+import {ground,terrain} from '../dist/terrain.js'
+import {town} from '../dist/town.js'
+import {landmarks} from '../dist/landmarks.js'
+import {walkingSurface} from '../dist/walking.js'
+import {districts,pedestrians} from '../dist/pedestrians.js'
+
+const gradient=()=>({addColorStop(){}})
+const brush=new Proxy({
+  createLinearGradient:gradient,createRadialGradient:gradient,
+  createImageData:()=>({data:new Uint8ClampedArray(0)}),
+  getImageData:()=>({data:new Uint8ClampedArray(0)})
+},{get:(g,key)=>g[key]??(()=>{})})
+globalThis.document={createElement:()=>({getContext:()=>brush})}
+const map=new Scene(),bodies=[]
+function obstacle(x,z,w,d,y,a=0){
+  bodies.push({x,z,w,d,y,c:Math.cos(a),s:Math.sin(a)})
+}
+terrain(map,obstacle)
+town(map,ground,obstacle)
+landmarks(map,ground,obstacle)
+const surface=map.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
+  .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
+const scene=new Scene(),camera=new PerspectiveCamera(55,1,.36,24000)
+const show=pedestrians(scene,surface)
+let total=0
+const errors=[]
+for(const [name,paths] of Object.entries(districts)){
+  for(const {from:[x,z],to:[u,v],roles,talking} of paths){
+    const length=Math.hypot(u-x,v-z),n=Math.ceil(length/.35)
+    for(const i of roles.keys()){
+      total++
+      const side=talking?0:(i-(roles.length-1)/2)*1.16
+      let last
+      for(let j=0;j<=n;j++){
+        const X=x+(u-x)*j/n+side*(v-z)/length,Z=z+(v-z)*j/n-side*(u-x)/length
+        const y=surface(X,Z)
+        const hit=bodies.find(b=>b.y>y+.24&&
+          Math.abs((X-b.x)*b.c-(Z-b.z)*b.s)<b.w/2+.35&&
+          Math.abs((X-b.x)*b.s+(Z-b.z)*b.c)<b.d/2+.35)
+        if(hit||y<1||y-ground(X,Z)<.015||Math.abs(last-y)>.175){
+          errors.push({name,from:[x,z],i,point:[X,y,Z],lift:y-ground(X,Z),step:last-y,hit})
+          break
+        }
+        last=y
+      }
+    }
+  }
+  const meshes=scene.children.filter(m=>m.name===name+' • peatones')
+  assert.ok(meshes.length>0)
+  const [x,z]=paths[0].from
+  camera.position.set(x,surface(x,z)+6,z+10)
+  camera.lookAt(x,surface(x,z),z)
+  camera.updateMatrixWorld()
+  show(0,camera)
+  const snapshot=()=>meshes.map(m=>m.instanceMatrix.array.slice())
+  const start=snapshot()
+  show(4,camera)
+  assert.notDeepEqual(snapshot(),start)
+  for(const mesh of meshes){
+    assert.ok(mesh.visible&&mesh.userData.moving&&!mesh.castShadow)
+    assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
+  }
+  const away=snapshot()
+  camera.position.set(5000,100,5000)
+  camera.updateMatrixWorld()
+  show(50,camera)
+  assert.ok(meshes.every(m=>!m.visible))
+  assert.deepEqual(snapshot(),away)
+  camera.position.set(x,surface(x,z)+6,z+10)
+  camera.updateMatrixWorld()
+  show(0,camera)
+  assert.deepEqual(snapshot(),start)
+}
+assert.deepEqual(errors,[])
+console.log(total,'peatones en',Object.keys(districts).length,'zonas')

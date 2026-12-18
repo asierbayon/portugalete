@@ -1,5 +1,6 @@
 import {sardineras} from './sardineras.js'
 import {launches} from './lanchas.js'
+import {pedestrians} from './pedestrians.js'
 import {murrieta,mayor} from './santurce-streets.js'
 import {mole} from './santurce-quay.js'
 import {album,keepsakes} from './album.js'
@@ -44,6 +45,7 @@ const surfaceAt=scene.children.filter(m=>m.name==='Town paving'||m.userData.walk
  .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
 market(scene,surfaceAt,obstacle)
 neighbours(scene,surfaceAt,obstacle)
+const showPedestrians=pedestrians(scene,surfaceAt)
 const findObject=keepsakes(scene,surfaceAt)
 const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
@@ -671,12 +673,16 @@ function discover(){
 const gpu=location.hash!=='#software'&&!!canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance',alpha:false})
 await skyPhoto.decode()
 ships(0);ferryX=ferry(0);view(0)
-let render
+let drawScene
 if(gpu){
  const fallback=()=>{history.replaceState(null,'','#software');location.reload()}
  canvas.addEventListener('webglcontextlost',fallback,{once:true})
- try{const draw=sky(scene,camera,canvas,skyPhoto,fallback);render=(t,b)=>{try{draw(t,b)}catch(e){console.warn(e);fallback()}}}catch(e){console.warn(e);fallback()}
-}else render=(await import('./software.js')).software(canvas,scene,camera,gull.model,skyPhoto)
+ try{const draw=sky(scene,camera,canvas,skyPhoto,fallback);drawScene=(t,b)=>{try{draw(t,b)}catch(e){console.warn(e);fallback()}}}catch(e){console.warn(e);fallback()}
+}else drawScene=(await import('./software.js')).software(canvas,scene,camera,gull.model,skyPhoto)
+function render(t,flying){
+ showPedestrians(t,camera)
+ drawScene(t,flying)
+}
 // Read the canvas synchronously after rendering. WebGL may discard its
 // back buffer on return to the browser. Keep the player's flight unchanged.
 album(points,angle=>{

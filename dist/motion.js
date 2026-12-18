@@ -23,10 +23,17 @@ export function movable(mesh){
 // Build one instance buffer per shape. A pose emits the same parts in the
 // same order every frame, so only their transforms need to change.
 export function movingParts(scene,name,draw){
-  batch(scene,name,draw,true)
+  onFrame(scene,batch(scene,name,draw,true))
 }
 export function fixedParts(scene,name,draw){
-  batch(scene,name,(_,parts)=>draw(parts),false)
+  batch(scene,name,(_,parts)=>draw(parts),false)(0)
+}
+// Initialise even distant batches before the software renderer inventories
+// the scene. The caller updates only the neighbourhoods in the current view.
+export function viewParts(scene,name,draw){
+  const update=batch(scene,name,draw,true)
+  update(0)
+  return update
 }
 function batch(scene,name,draw,moving){
   const groups=new Map(),pose=new T.Object3D(),base=new T.Matrix4()
@@ -47,7 +54,11 @@ function batch(scene,name,draw,moving){
     else group.items.push([m.clone(),c])
   }
   const parts={place,add,b:(...p)=>add(cube,...p),disk}
-  function update(t){
+  return (t,visible)=>{
+    if(visible===false){
+      for(const {mesh} of groups.values())mesh.visible=false
+      return
+    }
     draw(t,parts)
     for(const [g,group] of groups){
       if(!group.mesh){
@@ -59,14 +70,13 @@ function batch(scene,name,draw,moving){
         group.items=null
         scene.add(mesh)
       }else{
+        if(visible)group.mesh.visible=true
         group.index=0
         group.mesh.instanceMatrix.needsUpdate=true
       }
       group.mesh.computeBoundingSphere()
     }
   }
-  if(moving)onFrame(scene,update)
-  else update(0)
 }
 
 // A return journey with a short stop at each end. Integrate a trapezoidal

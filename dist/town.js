@@ -7,6 +7,11 @@ import {terminus} from './terminus.js'
 import * as THREE from './three.js';
 import {heritage} from './heritage.js'
 
+// Place the older core in its own axes. u climbs inland, v runs across the lanes.
+// See docs/portugalete-1900.md for the harbour chart and survey references.
+const angle=.502, co=Math.cos(angle), si=Math.sin(angle);
+export function townPoint(u,v){return [-158-u*co+v*si,175+u*si+v*co]}
+
 // See docs/portugalete-1900.md for references, dimensions and estimates.
 export function town(scene,ground,obstacle){
  const perches=scene.userData.perches??=[]
@@ -699,10 +704,6 @@ export function town(scene,ground,obstacle){
    obstacle(x,z,d+1.1,w+.8,h+peak+.4,rotation)
  }
 
- // Place the older core in its own axes. u climbs inland, v runs across the lanes.
- // See docs/portugalete-1900.md for the harbour chart and survey references.
- const angle=.502, co=Math.cos(angle), si=Math.sin(angle);
- function townPoint(u,v){return [-158-u*co+v*si,175+u*si+v*co]}
  // Butt ends leave a wedge of grass on the outside of each bend.
  // Round only shared ends, leaving landings and doorsteps square.
  const ends=new Map(),kerb=0x9a8268
