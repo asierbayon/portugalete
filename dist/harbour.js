@@ -200,6 +200,51 @@ export function harbour(scene,ground,obstacle) {
   cyl(bronze,0,4.15,0,.085,.14)
   obstacle(-82.5,-191.6,1.3,1.3,7.2)
   commit()
+  // The 1824 pilot station stood next to the dial. The 1882 photograph
+  // shows a cylindrical lookout, an annex and an open timber gallery.
+  origin(-90,3.1,-188)
+  const ochre=0xc4a680, trim=0xf7e6bd, soot=0x514039
+  cyl(ochre,0,4.12,0,2.58,8.24,24)
+  for(const [y,r,h] of [[.37,2.83,.74],[3.47,2.74,.31],[7.86,2.78,.33],[8.24,2.96,.53],[9.31,2.96,.16]])cyl(trim,0,y,0,r,h,24)
+  cyl(soot,0,8.54,0,2.73,.09,24)
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12
+    box(ochre,2.78*Math.sin(a),8.88,2.78*Math.cos(a),.775,.82,.27,rot.setFromAxisAngle(up,a))
+    if(i%4===0){
+      box(soot,2.58*Math.sin(a),5.94,2.58*Math.cos(a),.4,.71,.12,rot.setFromAxisAngle(up,a))
+      box(trim,2.61*Math.sin(a),5.55,2.61*Math.cos(a),.54,.11,.26,rot.setFromAxisAngle(up,a))
+    }
+  }
+  box(ochre,0,1.56,4.55,5.34,3.12,5.37)
+  box(soot,0,3.16,4.49,5.85,.23,5.99)
+  box(wood,0,3.31,4.49,5.96,.12,6.14)
+  for(const side of [-1,1]){
+    for(let j=0;j<3;j++){
+      const z=2.6+j*1.86
+      box(trim,side*2.7,1.69,z, .17,1.8,1.17)
+      box(sea,side*2.8,1.68,z,.08,1.52,.94)
+      box(trim,side*2.86,1.86,z,.06,.07,1)
+      box(trim,side*2.86,1.68,z,.06,1.54,.07)
+    }
+    box(trim,side*1.67,1.69,7.26,1.04,1.69,.12)
+    box(sea,side*1.67,1.69,7.34,.84,1.43,.08)
+  }
+  box(teak,0,1.23,7.28,1.38,2.52,.15)
+  box(trim,0,2.57,7.34,1.73,.19,.29)
+  box(soot,0,4.43,2.53,1.1,2.12,.2)
+  function balustrade(x,z,dx,dz,n){
+    beam(trim,.135,x,4.36,z,x+dx*n,4.36,z+dz*n)
+    for(let i=0;i<=n;i++){
+      const u=x+dx*i,v=z+dz*i
+      box(trim,u,3.87,v,.13,1.17,.13)
+      if(i<n)for(let j=0;j<2;j++)beam(trim,.078,u,3.4+j*.9,v,u+dx,4.3-j*.9,v+dz)
+    }
+  }
+  balustrade(-2.89,7.41,1.445,0,4)
+  for(const sign of [-1,1])balustrade(sign*2.89,7.41,0,-1.48,4)
+  obstacle(-90,-188,6,6,12.55)
+  obstacle(-90,-183.4,6,6,7.6)
+  commit()
   // Two levels of Evaristo Churruca's breakwater. The full length is condensed
   // here, preserving an iron approach followed by a masonry head.
   const rock=0x958476, coping=0xcbb396, dark=0x674e44
@@ -235,16 +280,52 @@ export function harbour(scene,ground,obstacle) {
   for(let j=0;j<30;j++)box(iron,3.9,3.53,-560-j*5,.105,1.13,.105)
   cyl(rock,0,1,-703,7.5,4.1,16)
   cyl(coping,0,3.03,-703,7.6,.36,16)
-  cyl(rock,0,3.69,-703,3.1,1)
-  cyl(ivory,0,6.69,-703,2,5.3)
-  cyl(red,0,7.32,-703,2.02,1.85)
-  cyl(iron,0,9.47,-703,2.4,.33)
-  cyl(0xffcc68,0,10.52,-703,1.36,1.81)
-  for(let j=0;j<10;j++)cyl(iron,1.38*Math.cos(j*.628),10.52,-703+1.38*Math.sin(j*.628),.08,1.81,5)
-  shape(-10,red,0,11.99,-703,1.95,1.58,1.95)
-  cyl(iron,0,12.9,-703,.069,1.38)
+  // La Punta, as photographed in 1900. A low shelter below the circular
+  // lantern, four lamp positions on the yard and the depth signal above.
+  origin(-80,3.22,-838)
+  box(ochre,0,1.65,0,6.52,3.34,6.52)
+  for(let side of [-1,1]){
+    for(let i=-1;i<=1;i++){
+      const k=i*2.1
+      box(soot,k,i?1.73:1.22,side*3.29,1.1,i?1.61:2.46,.11)
+      box(soot,side*3.29,i?1.73:1.22,k,.11,i?1.61:2.46,1.1)
+      if(i){
+        box(trim,k,1.8,side*3.36,1.1,.09,.08)
+        box(trim,side*3.36,1.8,k,.08,.09,1.1)
+      }
+    }
+    for(const k of [-2.87,0,2.87]){
+      beam(iron,.12,side*3.24,2.38,k,side*4.2,3.32,k)
+      beam(iron,.12,k,2.38,side*3.24,k,3.32,side*4.2)
+    }
+  }
+  box(iron,0,3.38,0,8.72,.22,8.72)
+  shape(-4,0x60544c,0,3.94,0,6.09,1.02,6.09,rot.setFromAxisAngle(up,Math.PI/4))
+  cyl(ivory,0,6.51,0,1.05,5.02,18)
+  for(const [y,r] of [[5.24,1.11],[6.49,1.15],[7.91,1.36],[8.47,1.58],[8.91,2.09]])cyl(iron,0,y,0,r,.16,20)
+  cyl(0xe7b773,0,10.02,0,.89,2.13,16)
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,u=Math.sin(a),v=Math.cos(a)
+    cyl(iron,u*.91,10.01,v*.91,.046,2.16,5)
+    cyl(iron,u*2,9.51,v*2,.048,1.13,5)
+    for(const y of [9.44,10.02])rod(iron,.041,u*2,y,v*2,2*Math.sin(a+Math.PI/6),y,2*Math.cos(a+Math.PI/6))
+    beam(iron,.1,u,7.63,v,u*2,8.89,v*2)
+  }
+  shape(-16,iron,0,11.26,0,1.13,.56,1.13)
+  cyl(iron,0,14.22,0,.074,5.62)
+  rod(iron,.07,0,14.15,-2.39,0,14.15,2.39)
+  for(const z of [-1.98,-.66,.66,1.98]){
+    cyl(0xf5cb80,0,13.82,z,.174,.52)
+    shape(-8,iron,0,14.12,z,.34,.16,.34)
+    cyl(iron,0,13.53,z,.22,.09)
+  }
+  for(const s of [-1,1]){
+    rod(iron,.025,0,16.88,0,0,14.15,s*2.39)
+    rod(iron,.021,0,14.15,s*2.39,0,3.55,s*4.15)
+  }
+  shape(20,coal,0,15.69,0,.51,.086,.51,rot.setFromAxisAngle(v.set(0,0,1),Math.PI/2))
   obstacle(-80,-520,7.5,650,4.2)
-  obstacle(-80,-838,7.2,7.2,13.4)
+  obstacle(-80,-838,9,9,20.4)
   commit()
 
   // The bathing cabins cluster along the balneario, leaving the rocks bare.
