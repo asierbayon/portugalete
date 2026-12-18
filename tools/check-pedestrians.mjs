@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {Scene,PerspectiveCamera} from '../dist/three.js'
+import {Scene,PerspectiveCamera,Matrix4,Vector3} from '../dist/three.js'
 import {ground,terrain} from '../dist/terrain.js'
 import {town} from '../dist/town.js'
 import {landmarks} from '../dist/landmarks.js'
@@ -22,12 +22,29 @@ town(map,ground,obstacle)
 landmarks(map,ground,obstacle)
 const surface=map.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
   .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
+// The platforms and Getxo carriageways are instanced boxes. Check each
+// fixed height against the actual top face, including the rotated crossings.
+const slabs=[],matrix=new Matrix4(),point=new Vector3()
+for(const m of map.children){
+  if(!m.isInstancedMesh||!['Las Arenas streets','Bilbao–Portugalete • passenger terminus'].includes(m.name))continue
+  for(let i=0;i<m.count;i++){
+    m.getMatrixAt(i,matrix)
+    if(Math.abs(matrix.elements[5]/2+matrix.elements[13]-3.725)<.001||m.name==='Las Arenas streets')
+      slabs.push(matrix.clone().invert())
+  }
+}
+function supported(x,y,z){
+  return slabs.some(inverse=>{
+    point.set(x,y,z).applyMatrix4(inverse)
+    return Math.abs(point.x)<=.5001&&Math.abs(point.z)<=.5001&&Math.abs(point.y-.5)<.001
+  })
+}
 const scene=new Scene(),camera=new PerspectiveCamera(55,1,.36,24000)
 const show=pedestrians(scene,surface)
 let total=0
 const errors=[]
 for(const [name,paths] of Object.entries(districts)){
-  for(const {from:[x,z],to:[u,v],roles,talking} of paths){
+  for(const {from:[x,z],to:[u,v],roles,talking,level} of paths){
     const length=Math.hypot(u-x,v-z),n=Math.ceil(length/.35)
     for(const i of roles.keys()){
       total++
@@ -35,10 +52,11 @@ for(const [name,paths] of Object.entries(districts)){
       let last
       for(let j=0;j<=n;j++){
         const X=x+(u-x)*j/n+side*(v-z)/length,Z=z+(v-z)*j/n-side*(u-x)/length
-        const y=surface(X,Z)
+        const y=level??surface(X,Z)
         const hit=bodies.find(b=>b.y>y+.24&&
           Math.abs((X-b.x)*b.c-(Z-b.z)*b.s)<b.w/2+.35&&
           Math.abs((X-b.x)*b.s+(Z-b.z)*b.c)<b.d/2+.35)
+        if(level)assert.ok(supported(X,y,Z),name+' fuera de la plataforma en '+[X,y,Z])
         if(hit||y<1||y-ground(X,Z)<.015||Math.abs(last-y)>.175){
           errors.push({name,from:[x,z],i,point:[X,y,Z],lift:y-ground(X,Z),step:last-y,hit})
           break
