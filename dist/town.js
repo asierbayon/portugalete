@@ -620,8 +620,15 @@ export function town(scene,ground,obstacle){
  route(2.64,[-289,-332],[-288,-376],[-293,-376])
  route(2.33,[-289,-332],[-292,-281],[-297,-277])
  route(4.85,[-217.6,-332],[-213,-332])
- route(2.76,[-287,-215],[-256,-215],[-218,-237])
- route(2.32,[-265,-68],[-257,-70],[-257,-121],[-223,-116])
+ // Cross the ridge between the walled plots, and turn back to the
+ // cliff walk beyond the northern edge of Lexarza.
+ route(4.12,[-334.35,-188],[-311,-188],[-253,-173],[-219,-173],[-195,-181],[-154,-188.56])
+ route(3.7,[-349.5,-440],[-319,-425],[-279,-416],[-248,-429.7])
+ // The orchard entrance and Epalza's rear gate open onto the two
+ // narrow lanes between the enclosures.
+ route(2.76,[-290,-215],[-256,-215],[-218,-237],[-194.8,-237])
+ route(2.32,[-266,-68],[-257,-70],[-257,-121],[-218.5,-115],[-206,-113],[-132,-113.27])
+ route(2.9,[-328.6,-58],[-301,-58],[-286,-53],[-259,-56],[-257,-70])
  road([-132,14],[-196,52],5.4);
  // Bend outside Santa Clara's enclosure, with a fork to the high road.
  route(5.4,[-196,52],[-217,75],[-224,96],[-227,111])
@@ -763,7 +770,7 @@ export function town(scene,ground,obstacle){
    }
  }
  boundary([[-140,-143],[-140,-164],[-199,-169],[-209,-132],[-206,-115],[-140,-115],[-140,-140]])
- track([[-139,-141.5],[-165,-138],[-191,-146],[-203,-143]])
+ track([[-132,-141.5],[-165,-138],[-191,-146],[-203,-143]])
  for(let j=0;j<7;j++){
    const x=-148-j*7.68
    for(let k=0;k<5;k++){
@@ -773,7 +780,8 @@ export function town(scene,ground,obstacle){
    }
  }
  // Epalza footbridge, steps down to a broad walk and curved flower beds.
- boundary([[-140,-87],[-140,-111],[-202,-111],[-216,-101],[-216,-62],[-166,-56],[-140,-57],[-140,-80]],1.68)
+ boundary([[-140,-87],[-140,-111],[-202,-111],[-216,-101],[-216,-85.6]],1.68)
+ boundary([[-216,-82],[-216,-62],[-166,-56],[-140,-57],[-140,-80]],1.68)
  const ez=-83.77
  for(let i=0;i<15;i++){
    const x=-142.22-i*.45,h=8.62-.146*i,floor=ground(x,ez)
@@ -782,7 +790,7 @@ export function town(scene,ground,obstacle){
  }
  obstacle(-145.2,ez,7,3.5,9.33)
  track([[-148,ez],[-170,ez]],2.62)
- track([[-193,ez],[-210,ez]],2.21)
+ track([[-193,ez],[-218.5,ez],[-218.5,-115]],2.21)
  const ring=Array.from({length:25},(_,i)=>[-181.5+11.5*Math.cos(i*Math.PI/12),ez+8.6*Math.sin(i*Math.PI/12)])
  track(ring,2.21)
  for(let j=0;j<22;j++){
@@ -800,7 +808,7 @@ export function town(scene,ground,obstacle){
  }
  // Cultivated strips and smaller rear gardens to either side of the bridge.
  boundary([[-140,-37],[-140,-51],[-196,-53],[-224,-44],[-227,-11],[-141,-10],[-140,-34]],.94)
- track([[-138,-35.5],[-162,-34],[-190,-31],[-222,-36]])
+ track([[-132,-35.5],[-162,-34],[-190,-31],[-222,-36]])
  for(let j=0;j<11;j++){
    const x=-147-j*3.56
    for(let k=0;k<2;k++){
@@ -813,7 +821,7 @@ export function town(scene,ground,obstacle){
  boundary([[-145,13],[-205,13],[-223,19],[-203,43],[-195,46],[-145,16]],1.01)
  for(let j=0;j<13;j++)groves.push([-196-rand()*15,19+rand()*12,1.27+rand()])
  boundary([[-140,66],[-140,25],[-191,56],[-221,93],[-184,98],[-140,92],[-140,70]],1.42)
- track([[-139,68],[-167,72],[-186,82],[-210,86]])
+ track([[-132,68],[-167,72],[-186,82],[-210,86]])
  track([[-157,39],[-156,58],[-167,72],[-165,94]])
  for(let i=0;i<25;i++){
    const x=-145-rand()*62,z=34+rand()*56

@@ -208,9 +208,11 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
   lodge(-302,-277,11,7)
   border([[-319,-336],[-317,-391],[-277,-409],[-223,-377],[-222,-338]])
   border([[-222,-326],[-220,-261],[-269,-242],[-316,-255],[-319,-328]])
-  border([[-311,-340],[-290,-340],[-265,-351],[-255,-351]],true)
-  border([[-311,-324],[-290,-324],[-269,-315],[-255,-315]],true)
-  grove(-293,-356,15,10,9,13)
+  border([[-311,-340],[-292,-340]],true)
+  border([[-286,-342],[-265,-351],[-255,-351]],true)
+  border([[-311,-324],[-292,-324]],true)
+  border([[-286,-322],[-269,-315],[-255,-315]],true)
+  grove(-302,-356,8,10,9,13)
   grove(-281,-288,6,19,7,12,true)
   grove(-292,-261,14,7,8,8)
   grove(-261,-383,20,9,15,13)
@@ -220,16 +222,22 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
   for(const s of [-1,1])for(let i=0;i<7;i++)grove(-308+i*8,-332+s*5,1,1,1,8+i*.71,true)
   // Enclosed orchards and kitchen plots behind the shoreline gardens.
   // Keep the later castle and the villas on the west side out of this view.
-  border([[-316,-247],[-274,-233],[-215,-248],[-212,-186],[-253,-177],[-313,-193],[-316,-247]])
-  border([[-309,-183],[-221,-161],[-221,-59],[-283,-40],[-306,-48],[-309,-183]],true)
+  // Leave openings at the carriage lane, ridge path and Epalza lane.
+  border([[-214.4,-234.6],[-212,-186],[-253,-177],[-313,-193],[-316,-247],
+    [-274,-233],[-215,-248],[-214.6,-239.4]])
+  border([[-221,-112.8],[-221,-59],[-283,-40],[-306,-48],[-306.16,-55]],true)
+  border([[-306.3,-61],[-309,-183],[-221,-161],[-221,-118.3]],true)
   lodge(-294,-215,12,7.1,slate)
   lodge(-270,-68,10.4,7.4)
-  grove(-243,-214,23,22,18,12)
+  grove(-241,-205,20,13,18,12)
   grove(-289,-145,13,24,12,14)
-  grove(-240,-88,14,21,14,9)
+  grove(-240,-84,12,18,14,9)
   grove(-248,-149,19,7,8,10,true)
   for(let i=0;i<4;i++)for(let j=0;j<6;j++)grove(-295+6.4*i,-113+5.8*j,1,1,1,4.67)
-  for(let i=0;i<5;i++)border([[-274-2*i,-191],[-272-2*i,-222]],true)
+  for(let i=0;i<5;i++){
+    border([[-274-2*i,-191],[-272.6-2*i,-212]],true)
+    border([[-272.25-2*i,-218],[-272-2*i,-222]],true)
+  }
   finish()
 
   // Bailey's Miraflores, later Mugakoa. The c.1895 design and two later
@@ -438,10 +446,10 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
   grove(-399,-625,18,6,7,8)
   grove(-361,-594,6,14,7,8)
   grove(-297,-467,15,37,19,10.2)
-  grove(-323,-438,6,31,9,11,true)
+  grove(-323,-444,6,13,9,11,true)
   grove(-318,-562,7,27,9,8.5)
   border([[-336,-476],[-324,-523],[-301,-528],[-286,-515]],true)
-  grove(-279,-427,9,12,6,8)
+  grove(-279,-432,9,9,6,8)
   grove(-251,-396,9,7,4,9)
   finish()
 

@@ -1,6 +1,6 @@
 // Node geometry regression. Stub only the canvas used to paint materials.
 import assert from 'node:assert/strict'
-import {Scene} from '../dist/three.js'
+import {Scene,Color} from '../dist/three.js'
 import {ground,terrain} from '../dist/terrain.js'
 import {town} from '../dist/town.js'
 const gradient=()=>({addColorStop(){}})
@@ -16,6 +16,8 @@ town(scene,ground,()=>{})
 const mesh=scene.getObjectByName('Town paving')
 assert.ok(mesh)
 const pos=mesh.geometry.attributes.position.array
+const kerbRed=Math.fround(new Color(0x9a8268).r)
+const colors=mesh.geometry.attributes.color.array
 const triangles=[]
 let below=0,bad=0,area=0
 for(let i=0;i<pos.length;i+=9){
@@ -26,7 +28,7 @@ for(let i=0;i<pos.length;i+=9){
   area+=d
   if(d<=0)bad++
   if((y+v+s)/3<=ground((x+u+r)/3,(z+w+t)/3))below++
-  triangles.push({a:[[x,z],[u,w],[r,t]],lo:Math.min(x,u,r),hi:Math.max(x,u,r),min:Math.min(z,w,t),max:Math.max(z,w,t)})
+  triangles.push({kerb:colors[i]===kerbRed,a:[[x,z],[u,w],[r,t]],lo:Math.min(x,u,r),hi:Math.max(x,u,r),min:Math.min(z,w,t),max:Math.max(z,w,t)})
 }
 triangles.sort((a,b)=>a.lo-b.lo)
 let overlaps=0,maxOverlap=0,total=0,location
@@ -69,21 +71,14 @@ assert.equal(overlaps,0,'solapamientos de pavimento de más de un centímetro cu
 
 // Probe the actual mesh across junctions, including the outside of turns.
 // A continuous kerb across the mouth of a side street is also a break.
-const colors=mesh.geometry.attributes.color.array
+function contains(a,x,z){
+  return a.every(([u,v],i)=>{
+    const [r,t]=a[(i+1)%3]
+    return (t-v)*(x-u)-(r-u)*(z-v)>=-1e-6
+  })
+}
 function openStreet(x,z){
-  for(let i=0;i<pos.length;i+=9){
-    if(colors[i]<.4)continue // dark edging
-    let inside=true
-    for(let j=0;j<9;j+=3){
-      const a=i+j,b=i+(j+3)%9
-      if((pos[b+2]-pos[a+2])*(x-pos[a])-(pos[b]-pos[a])*(z-pos[a+2]) < -1e-6){
-        inside=false
-        break
-      }
-    }
-    if(inside)return true
-  }
-  return false
+  return triangles.some(t=>!t.kerb&&t.lo<=x&&t.hi>=x&&t.min<=z&&t.max>=z&&contains(t.a,x,z))
 }
 function connected(...points){
   for(let i=1;i<points.length;i++){
@@ -105,3 +100,30 @@ connected([-246.78,252.25],[-242.45,260.14],[-218,282],[-224,301],[-208,323],
           [-190,345],[-168,348],[-158,339],[-130.31,316],[-105,316])
 connected([-282.7,348],[-248,336],[-208,323])
 connected([-218,282],[-208,273],[-182,260],[-163.5,259],[-170,282])
+
+// Rasterise the walkable surface at 50 cm, finer than the narrowest
+// garden path. Ignore kerbs so two touching edges cannot bridge a gap.
+const scale=2
+const x0=Math.floor(triangles[0].lo*scale)-1
+const z0=Math.floor(Math.min(...triangles.map(t=>t.min))*scale)-1
+const stride=Math.ceil(Math.max(...triangles.map(t=>t.hi))*scale)-x0+2
+const rows=Math.ceil(Math.max(...triangles.map(t=>t.max))*scale)-z0+2
+const cells=new Uint8Array(stride*rows)
+const index=(x,z)=>(z-z0)*stride+x-x0
+for(const {a,lo,hi,min,max,kerb} of triangles){
+  if(kerb)continue
+  for(let z=Math.ceil(min*scale);z<=max*scale;z++)for(let x=Math.ceil(lo*scale);x<=hi*scale;x++){
+    if(contains(a,x/scale,z/scale))cells[index(x,z)]=1
+  }
+}
+const start=index(-132*scale,0)
+assert.equal(cells[start],1,'falta el acceso al puente')
+const pending=[start]
+while(pending.length){
+  const i=pending.pop()
+  if(cells[i]!==1)continue
+  cells[i]=2
+  for(const j of [i+1,i-1,i+stride,i-stride])if(cells[j]===1)pending.push(j)
+}
+const isolated=cells.indexOf(1)
+assert.equal(isolated,-1,`pavimento aislado en (${(isolated%stride+x0)/scale}, ${(Math.floor(isolated/stride)+z0)/scale})`)

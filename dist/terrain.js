@@ -453,7 +453,9 @@ function populate(scene,rand,field){
     const h=between(5,10.5)*size,y=ground(x,z),a=rand()*Math.PI
     shadeGround(x,z,h*(cypress?.52:.83),.64)
     const tint=cypress?pick([0x304d36,0x324d34,0x30462f]):pick(leaf)
-    if(district(x,z))return
+    // Leave the Epalza gate and the two Abaro junctions clear.
+    if(district(x,z)||hypot(x+214,z+84)<5||hypot(x+204,z+237)<7||
+      (abs(x+325)<4&&abs(z)<35))return
     put('trunks',x,y+h*.2,z,h*.035,h*.88,h*.035,a,0x65563e)
     if (cypress)put('trees',x,y+h*.83,z,h*.19,h*.79,h*.193,a,tint)
     else {
