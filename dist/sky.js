@@ -28,6 +28,21 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  sun.shadow.bias=-.00014
  let side=innerWidth<700?2048:4096
  sun.shadow.mapSize.set(side,side)
+ // Shift both ends of the sun vector together. Quantize translation to
+ // whole shadow texels in light space, so static masonry stays aligned.
+ const ray=sun.position.clone().sub(sun.target.position)
+ const forward=new T.Vector3(ray.x,0,ray.z).normalize()
+ const right=new T.Vector3(forward.z,0,-forward.x)
+ const texelX=900/side, texelZ=996/side*ray.length()/ray.y
+ const shift=new T.Vector3()
+ function recenterShadow(){
+  shift.subVectors(camera.position,sun.target.position);shift.y=0
+  if(shift.lengthSq()<300*300)return
+  sun.target.position.addScaledVector(right,Math.round(shift.dot(right)/texelX)*texelX)
+  sun.target.position.addScaledVector(forward,Math.round(shift.dot(forward)/texelZ)*texelZ)
+  sun.position.copy(sun.target.position).add(ray)
+  renderer.shadowMap.needsUpdate=true
+ }
  scene.add(sun,sun.target,new T.HemisphereLight(0xe1eaff,0xe4c6af,1.52))
  scene.fog=new T.FogExp2(0xb0c3d2,.00065)
  const rim=new T.DirectionalLight(0xffe9cf,.32)
@@ -60,7 +75,9 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  const clipWater=[new T.Plane(new T.Vector3(0,1,0),.025)]
  const mtx=new T.Matrix4(), dir=new T.Vector3()
  const shadowTex={value:null}
- const water=new T.Mesh(new T.PlaneGeometry(43000,43000).rotateX(-Math.PI/2),new T.ShaderMaterial({
+ const foam=scene.getObjectByName('Low tide')
+ const reflectedAt=new T.Vector3(), reflectedRotation=new T.Quaternion()
+ const water=new T.Mesh(new T.PlaneGeometry(43000,43000,32,32).rotateX(-Math.PI/2),new T.ShaderMaterial({
   uniforms:{...u,ref:{value:rt.texture},vp:{value:mtx},shade:shadowTex,shadowVP:{value:sun.shadow.matrix}},vertexShader:vtx,fragmentShader:`
   varying vec3 wp;
   uniform sampler2D ref;
@@ -74,20 +91,32 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
     return step(depth+.00023,p.z);
   }
   ${noise}
+  // Blend unresolved wave octaves toward their mean. Especially at grazing
+  // angles one pixel covers several metres of water along the line of sight.
+  float wave(vec2 p,vec2 footprint){
+    float f=max(footprint.x,footprint.y);
+    return mix(noise(p),.5,smoothstep(.36,1.45,f));
+  }
   void main(){
    vec3 v=cameraPosition-wp;
    float d=length(v);
    v/=d;
    vec2 p=wp.xz;
    float t=time*.52;
-   float a=noise(p*vec2(.61,1.31)+t);
-   float b=noise(p*vec2(1.66,3.36)-vec2(t*.4,t));
-   float c=noise(p*vec2(3.27,7.21)+vec2(t,-t));
-   float fine=noise(p*vec2(5.,13.)+vec2(-t,t*1.4));
-   float crest=noise(p.yx*vec2(1.6,.17)+.7*a-.56*t);
+   vec2 span=fwidth(p);
+   vec2 A=vec2(.61,1.31),B=vec2(1.66,3.36),C=vec2(3.27,7.21);
+   vec2 F=vec2(5.,13.),K=vec2(1.6,.17);
+   float a=wave(p*A+t,span*A);
+   float b=wave(p*B-vec2(t*.4,t),span*B);
+   float c=wave(p*C+vec2(t,-t),span*C);
+   float fine=wave(p*F+vec2(-t,t*1.4),span*F);
+   float crest=wave(p.yx*K+.7*a-.56*t,span.yx*K);
    float shore=exp(-abs(abs(p.x)-80.)*.18)*step(-195.,p.y)*step(p.y,500.);
-   float h=(a*.6+b*.3+c*.1)-.5;
-   float broad=noise(p*.032+t*.013);
+   // Trade short ripples for longer swells before the water goes glassy.
+   vec2 L=vec2(.25,.46);
+   float swell=(wave(p*L+t*.36,span*L)-.5)*smoothstep(.17,1.,max(span.x,span.y));
+   float h=(a*.6+b*.3+c*.1)-.5+swell*.58;
+   float broad=wave(p*.032+t*.013,span*.032);
    vec3 blue=mix(vec3(.025,.102,.16),vec3(.135,.25,.35),broad*.56+a*.21+.17*crest);
    vec4 q=vp*vec4(wp,1.);
    vec2 uv=q.xy/q.w*.5+.5;
@@ -102,7 +131,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
      occlusion=.25*(shadowAt(off,P)+shadowAt(-off,P)+shadowAt(vec2(-off.x,off.y),P)+shadowAt(vec2(off.x,-off.y),P));
    }
    color*=vec3(1.)-vec3(.22,.17,.11)*occlusion-.1*shore;
-   vec3 n=normalize(vec3((b-.5)*.14,1.,(crest-.5)*.22+(fine-.5)*.07));
+   vec3 n=normalize(vec3((b-.5)*.14,1.,(crest-.5)*.22+(fine-.5)*.07+swell*.095));
    float spec=pow(max(dot(reflect(-v,n),normalize(vec3(.62,.29,1.))),0.),220.);
    color+=vec3(1.,.87,.63)*spec*1.15*(1.-occlusion);
    color+=vec3(.034,.045,.055)*(a+b+c-1.5);
@@ -119,6 +148,8 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  const gradeScene=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2)
  ortho.position.z=1
  const projected=new T.Vector3()
+ // Match the aerial perspective and ray occlusion ranges to the lens.
+ const {near,far}=camera
  const finish=new T.ShaderMaterial({
   uniforms:{colorImage:{value:frame.texture},depthImage:{value:frame.depthTexture},source:{value:projected},asp:{value:innerWidth/innerHeight}},
   vertexShader:vtx,
@@ -131,10 +162,10 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    void main(){
     vec2 uv=wp.xy*.5+.5;
     vec3 col=pow(max(texture2D(colorImage,uv).rgb,vec3(.00001)),vec3(.454545));
-    float nearZ=.12,farZ=24000.;
+    float nearZ=${near.toFixed(6)},farZ=${far.toFixed(6)};
     float z=texture2D(depthImage,uv).x;
     float distanceToEye=nearZ*farZ/(farZ-(farZ-nearZ)*z);
-    if(distanceToEye<7.&&texture2D(depthImage,uv+vec2(-.0004,.0013)).x>.99){
+    if(distanceToEye<7.&&texture2D(depthImage,uv+vec2(-.0004,.0013)).x>1.-nearZ/12.){
       col+=max(0.,source.z)*vec3(.38,.26,.13);
     }
     float k=clamp((source.z-.32)*2.,0.,1.);
@@ -147,7 +178,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
       for(int i=0;i<20;i++){
        p+=delta*.05;
        if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.){
-        scattering+=.05*smoothstep(.99986,.999995,texture2D(depthImage,p).x);
+        scattering+=.05*smoothstep(1.-nearZ/857.,1.-nearZ/24000.,texture2D(depthImage,p).x);
        }
       }
     }
@@ -173,15 +204,30 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  return (t,flying)=>{
   if(flying && t-prev>.044 && ++lag>24 && scale>.62){scale*=.84;resize();lag=0}
   prev=t;u.time.value=t
+  recenterShadow()
   dome.position.copy(camera.position)
-  if(!flying? tick%5===0 : tick%2===0 || !tick || tick<4){
+  // Reuse reflections between nearby frames only. A field-guide jump,
+  // quick camera turn or resize invalidates the old view immediately.
+  const moved=reflectedAt.distanceToSquared(camera.position)>1.44 ||
+    Math.abs(reflectedRotation.dot(camera.quaternion))<.9994 || camera.aspect!==mirror.aspect
+  if(moved || (!flying?tick%5===0:tick%2===0 || tick<4)){
+   reflectedAt.copy(camera.position);reflectedRotation.copy(camera.quaternion)
    mirror.copy(camera);mirror.position.y*=-1;camera.getWorldDirection(dir);dir.y*=-1
    mirror.up.set(0,1,0).applyQuaternion(camera.quaternion);mirror.up.y*=-1
    mirror.lookAt(dir.add(mirror.position));mirror.updateMatrixWorld()
+   // Leave a guard band at the borders for wave distortion and camera motion.
+   mirror.projectionMatrix.elements[0]*=.91
+   mirror.projectionMatrix.elements[5]*=.91
+   mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
    mtx.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
    water.visible=false;renderer.setRenderTarget(rt)
    renderer.clippingPlanes=clipWater
+   // Foam belongs to the surface itself. Its reflection would appear as
+   // a second, moving fringe behind the transparent strip.
+   const showFoam=foam?.visible
+   if(foam)foam.visible=false
    renderer.render(scene,mirror)
+   if(foam)foam.visible=showFoam
    renderer.clippingPlanes=[]
    shadowTex.value=sun.shadow.map?.texture || null
    renderer.setRenderTarget(null);water.visible=true

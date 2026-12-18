@@ -31,24 +31,44 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
  const sunX=0.62/.29,sunZ=1/.29,invSun=1/Math.hypot(sunX,1,sunZ);
  const shadeW=2048, shadeH=2560, spm=2.5, offsetX=1090,offsetZ=1160;
  const shadow=new Float32Array(shadeW*shadeH);
- function cast(x,y,z,X,Y,Z,u,v,w){
+ // Static coverage for the outer districts. The 2 m grid uses 3.1 MiB
+ // at 1/64 m height precision, without enlarging the detailed quay atlas.
+ const outerW=1152,outerH=1408,outerX=812,outerZ=796,outerScale=.5;
+ const outerShadow=new Uint16Array(outerW*outerH);
+ function cast(x,y,z,X,Y,Z,u,v,w,outer=false){
    // Project onto the tidal datum parallel to the sunlight; store highest caster.
-   const a=(x-sunX*y)*spm+offsetX,b=(z-sunZ*y)*spm+offsetZ;
-   const c=(X-sunX*Y)*spm+offsetX,d=(Z-sunZ*Y)*spm+offsetZ;
-   const e=(u-sunX*v)*spm+offsetX,f=(w-sunZ*v)*spm+offsetZ;
+   const width=outer?outerW:shadeW,height=outer?outerH:shadeH;
+   const scale=outer?outerScale:spm,ox=outer?outerX:offsetX,oz=outer?outerZ:offsetZ;
+   const a=(x-sunX*y)*scale+ox,b=(z-sunZ*y)*scale+oz;
+   const c=(X-sunX*Y)*scale+ox,d=(Z-sunZ*Y)*scale+oz;
+   const e=(u-sunX*v)*scale+ox,f=(w-sunZ*v)*scale+oz;
+   if(!outer&&(min(a,c,e)<6||min(b,d,f)<6||max(a,c,e)>=width-6||max(b,d,f)>=height-6)){
+     cast(x,y,z,X,Y,Z,u,v,w,true);
+   }
    const det=(c-a)*(f-b)-(e-a)*(d-b);
-   if(abs(det)<.07)return;
-   const y0=max(0,ceil(min(b,d,f))), y1=min(shadeH-1,floor(max(b,d,f)));
-   const x0=max(0,ceil(min(a,c,e))), x1=min(shadeW-1,floor(max(a,c,e)));
+   if(abs(det)<(outer?.008:.07))return;
+   const y0=max(0,ceil(min(b,d,f))), y1=min(height-1,floor(max(b,d,f)));
+   const x0=max(0,ceil(min(a,c,e))), x1=min(width-1,floor(max(a,c,e)));
    if(x0>x1||y0>y1)return;
    const A=(f-b)/det,B=(a-e)/det,C=(b-d)/det,D=(c-a)/det;
    for(let j=y0;j<=y1;j++){
      let s=A*(x0-a)+B*(j-b),t=C*(x0-a)+D*(j-b);
-     for(let i=x0,k=j*shadeW+x0;i<=x1;i++,k++,s+=A,t+=C){
+     for(let i=x0,k=j*width+x0;i<=x1;i++,k++,s+=A,t+=C){
        if(s<0||t<0||s+t>1)continue;
-       const height=y+s*(Y-y)+t*(v-y);if(height>shadow[k])shadow[k]=height;
+       const h=y+s*(Y-y)+t*(v-y);
+       if(outer){
+         if(h*64>outerShadow[k])outerShadow[k]=min(65535,h*64);
+       }else if(h>shadow[k])shadow[k]=h;
      }
    }
+ }
+ // Filter the coarse edge so a distant wall never blinks by a whole cell.
+ function outerShade(x,z,height){
+   const u=x*outerScale+outerX,v=z*outerScale+outerZ;
+   if(u<0||u>=outerW-1||v<0||v>=outerH-1)return 0;
+   const k=floor(v)*outerW+floor(u),a=u-floor(u),b=v-floor(v),h=height*64;
+   return (1-b)*((1-a)*(outerShadow[k]>h)+a*(outerShadow[k+1]>h))
+         +b*((1-a)*(outerShadow[k+outerW]>h)+a*(outerShadow[k+outerW+1]>h));
  }
  const wires=[],fixed=[],moving=[],matrix=new THREE.Matrix4(), tint=new THREE.Color();
  const stride=20, reusable=new WeakMap();
@@ -339,8 +359,14 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
  }
  function sea(x,y,z,t,d,px,py){
    const X=sx+x*d,Z=sz+z*d;
-   const a=n(X*.61+t*.28,Z*1.31+t*.57), b=n(X*1.66-t*.41,Z*3.36-t*.67),c=n(X*3.27+t*.45,Z*7.21-t*.52);
-   const wave=a*.51+b*.32+c*.17;
+   // Estimate the two-pixel water sample's world footprint. The grazing
+   // component grows quadratically with depth. Skip unresolved octaves.
+   const span=d/fy*max(1,d/sy)
+   const a=span<1?.5+(n(X*.61+t*.28,Z*1.31+t*.57)-.5)*min(1,(1-span)*1.36):.5
+   const b=span<.48?.5+(n(X*1.66-t*.41,Z*3.36-t*.67)-.5)*min(1,(.48-span)*2.81):.5
+   const c=span<.21?.5+(n(X*3.27+t*.45,Z*7.21-t*.52)-.5)*min(1,(.21-span)*6.5):.5
+   const long=span>.17&&span<3?(n(X*.25+t*.19,Z*.46+t*.19)-.5)*min(1,(span-.17)*1.4,(3-span)*.5):0
+   const wave=a*.51+b*.32+c*.17+long*.46;
    let swell=n(X*.026,Z*.029+t*.034);
    const ripple=(wave-.5)*min(1,286/d);
    const mist=d*d/(d*d+435000);
@@ -367,9 +393,12 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
    const ix=(px+W*(.024*ripple+.004*r2))*.5|0,iy=(py+H*(.052*ripple+.015*r2)*(min(1,75/d)))*.5|0;
    if(ix>=0&&ix<rw&&iy>=0&&iy<rh){
      let k=iy*rw+ix;
-     if(!refZ[k])k++;
-     if(!refZ[k])k+=rw-1;
-     if(!refZ[k])k-=2*rw;
+     // Avoid wrapping a hole on the right edge into the next scanline.
+     if(!refZ[k]){
+       if(ix+1<rw&&refZ[k+1])k++
+       else if(iy+1<rh&&refZ[k+rw])k+=rw
+       else if(iy>0)k-=rw
+     }
      if(refZ[k]>0&&refZ[k]*d<1.046){
        const rgb=ref[k]; cr=rgb&255;cg=rgb>>8&255;cb=rgb>>16&255;
        mirror=min(.88,mirror+.19);
@@ -380,7 +409,7 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
    if(U>0&&U<shadeW-1&&V>0&&V<shadeH-1){
      const k=(V|0)*shadeW+(U|0),u=U%1,v=V%1
      shade-=.28*((1-v)*((1-u)*(shadow[k]>.18)+u*(shadow[k+1]>.18))+v*((1-u)*(shadow[k+shadeW]>.18)+u*(shadow[k+shadeW+1]>.18)))
-   }
+   }else shade-=.28*outerShade(X,Z,.3);
    const tint=shade*(1-mirror), shine=glint*shade;
    return pack(((7+25*swell+21*ripple)*tint+mirror*cr+shine)*(1-mist)+mist*225,
      ((34+24*swell+28*ripple)*tint+mirror*cg+shine*.91)*(1-mist)+mist*220,
@@ -406,14 +435,20 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
        }
        if(inv<.001||inv>.25)continue;
        const d=1/inv,Y=sy+d*y;
-       const U=offsetX+(sx+x*d-Y*sunX)*spm+.5|0,V=offsetZ+(sz+z*d-Y*sunZ)*spm+.5|0;
-       if(U<0||U>=shadeW-1||V<0||V>=shadeH-1)continue;
-       const k=V*shadeW+U;
-       if(shadow[k]>Y+.52){
+       const wx=sx+x*d-Y*sunX,wz=sz+z*d-Y*sunZ;
+       const U=offsetX+wx*spm+.5|0,V=offsetZ+wz*spm+.5|0;
+       let shade;
+       if(U<0||U>=shadeW-1||V<0||V>=shadeH-1){
+         shade=.33*outerShade(wx,wz,Y+.96);
+         if(!shade)continue;
+       }else{
+         const k=V*shadeW+U;
+         if(shadow[k]<=Y+.52)continue;
          const ch=(shadow[k+1]>Y+.52?1:0)+(shadow[k+shadeW]>Y+.52?1:0);
-         const shade=.215+ch*.076,p=pixels[index];
-         pixels[index]=pack((p&255)*(1-shade),(p>>8&255)*(1-shade*.752),(p>>16&255)*(1-shade*.388));
+         shade=.215+ch*.076;
        }
+       const p=pixels[index];
+       pixels[index]=pack((p&255)*(1-shade),(p>>8&255)*(1-shade*.752),(p>>16&255)*(1-shade*.388));
      }
    }
  }
