@@ -129,6 +129,7 @@ function lighter({place,b,add,S,cylinder,obstacle},{x,z,a,lip},index){
     }
   }
   obstacle(X,Z,8.35,23.5,3.15,a)
+  return {x:X,z:Z}
 }
 
 // Release each batch through a rising gate. Integrate downhill acceleration
@@ -175,7 +176,16 @@ function cargoHold({place,add},stone,hold,a,fill){
 }
 
 export function loaders(kit,chutes,walkways){
-  const {scene,obstacle,S}=kit,posts=[]
+  const {scene,obstacle,S}=kit,posts=[],hands=[]
+  // Use the same local frame as each hold. Leave the path of the ore
+  // clear and turn towards the signalman when the gate opens.
+  function watch({x,z},{a,phaseAt,x:shoreX,z:shoreZ},u,y,v,yaw){
+    const X=x+u*cos(a)+v*sin(a),Z=z-u*sin(a)+v*cos(a)
+    const bearing=Math.atan2(shoreX-X,shoreZ-Z)-a-yaw
+    const turn=Math.max(-.92,Math.min(.92,Math.atan2(sin(bearing),cos(bearing))))
+    hands.push({X,y,Z,yaw:a+yaw,turn,phaseAt,p:worker(hands.length+2)})
+    obstacle(X,Z,.72,.72,y+1.95,a)
+  }
   let steamer,hold,start=null
   const elapsed=t=>start===null?0:Math.min(lastImpact,Math.max(0,t-start))
   const fraction=phase=>Math.max(0,(phase-firstImpact)/(lastImpact-firstImpact))
@@ -187,13 +197,27 @@ export function loaders(kit,chutes,walkways){
     if(station===chutes[1]){
       hold=collier(kit,site)
       steamer={...site,p:worker(5),phaseAt:elapsed}
+      watch(hold,steamer,-3.11,6.085,-7.21,.37)
+      watch(hold,steamer,-3.98,3.4,3.38,2.17)
+      watch(hold,steamer,3.99,3.4,-3.92,-.82)
     }else if(barge){
       const i=posts.length
-      lighter(kit,site,i)
-      posts.push({...site,p:worker(i),phaseAt:t=>shiftTime(t,i)})
+      const center=lighter(kit,site,i)
+      const post={...site,p:worker(i),phaseAt:t=>shiftTime(t,i)}
+      posts.push(post)
+      watch(center,post,-.58,2.225,-8.31,.21)
+      watch(center,post,.44,2.225,8.69,PI+.18)
     }
   }
   loadingCrew(scene,obstacle,[...posts,steamer],walkways)
+  movingParts(scene,'La Benedicta • tripulantes',(t,parts)=>{
+    for(const [i,{X,y,Z,yaw,turn,phaseAt,p}] of hands.entries()){
+      const phase=t*.94+i*2.31
+      const lift=opening(phaseAt(t)),glance=.36*sin(phase)*(1-lift)+turn*lift
+      parts.place(X,y,Z,yaw)
+      walker(parts,p,0,0,0,glance,.13*cos(phase))
+    }
+  })
   movingParts(scene,'La Benedicta • descarga',(t,parts)=>{
     for(const post of posts)unload(parts,S,post,post.phaseAt(t))
   })

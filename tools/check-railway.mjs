@@ -89,6 +89,24 @@ const ship=district.getObjectByName('La Benedicta • vapor')
 const cargo=district.children.find(m=>m.name==='La Benedicta • embarque'&&m.geometry.type==='IcosahedronGeometry')
 assert.ok(oreLoader.nearby(new Vector3(12,19,756)))
 assert.ok(!oreLoader.nearby(new Vector3(-64,2,-177)))
+// Count soles on the two end decks of each lighter and on the collier's
+// bridge and side decks. Nobody should be standing in an open hold.
+const hands=district.children.find(m=>m.name==='La Benedicta • tripulantes'&&m.geometry.type==='BoxGeometry')
+function checkDecks(){
+  const feet=Array.from({length:hands.count},(_,i)=>new Vector3().fromArray(hands.instanceMatrix.array,i*16+12))
+  for(const {x,z,a} of barges){
+    for(const end of [-1,1]){
+      const aboard=feet.filter(p=>{
+        const dx=p.x-x,dz=p.z-z,v=end*(dx*Math.sin(a)+dz*Math.cos(a))
+        return Math.abs(p.y-2.259)<.001&&Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<2&&v>7.4&&v<11
+      })
+      assert.equal(aboard.length,2)
+    }
+  }
+  feet.forEach(p=>ship.worldToLocal(p))
+  assert.equal(feet.filter(p=>Math.abs(p.y-6.119)<.001&&Math.abs(p.x)<3.8&&Math.abs(p.z+7.75)<1.4).length,2)
+  assert.equal(feet.filter(p=>Math.abs(p.y-3.434)<.001&&Math.abs(p.x)>3.5&&Math.abs(p.x)<4.6&&Math.abs(p.z)<5).length,4)
+}
 const snapshot=()=>cargo.instanceMatrix.array.slice()
 const empty=snapshot()
 animate(district,20)
@@ -99,6 +117,7 @@ let peak=0
 for(let step=0;step<=225;step++){
   const t=20+step/25
   animate(district,t)
+  if(step%25===0)checkDecks()
   if(step===50)oreLoader.load(t) // Ignore a second signal mid-discharge.
   const data=cargo.instanceMatrix.array
   let top=0
