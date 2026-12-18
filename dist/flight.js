@@ -1,0 +1,256 @@
+import * as T from './three.js'
+import {createGull} from './gull.js'
+import {bridge} from './bridge.js'
+import {town} from './town.js'
+import {harbour} from './harbour.js'
+import {landmarks} from './landmarks.js'
+import {terrain,ground,beachStart} from './terrain.js'
+import {pier} from './pier.js'
+import {fishing} from './fishing.js'
+import {sky} from './sky.js'
+const $=s=>document.querySelector(s), canvas=$('#world'), go=$('#go'), journal=$('#journal')
+const {sin,cos,min,max,abs,atan2,hypot,exp}=Math, clamp=(n,a,b)=>min(b,max(a,n))
+const skyPhoto=new Image()
+skyPhoto.src=new URL('./evening.jpg',import.meta.url)
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.12,8500)
+const gull=createGull(), bodies=[]
+function obstacle(x,z,w,d,y){bodies.push([x,z,w/2+1.1,d/2+1.1,y])}
+terrain(scene)
+town(scene,ground,obstacle);landmarks(scene,ground,obstacle)
+const ships=harbour(scene,ground,obstacle), ferry=bridge(scene)
+fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
+scene.add(gull.model)
+for(const s of [-1,1]){
+ obstacle(s*80,0,13,21,3.1)
+ for(const j of [-1,1])obstacle(s*80,4*j,4.7,5.5,64)
+}
+obstacle(84,0,8,8,35)
+const preview=[-64,2.4,-177,Math.PI-.255]
+const points=[
+ ['Puente Bizkaia',-23,0,66,'A steam engine pulled the gondola across the river. The high span left room for ships’ masts when the bridge opened in 1893.',[55,38,193,-.433]],
+ ['Muelle Nuevo',-105,145,63,'The first five blocks of the waterfront extension rose in the 1870s. Look for enclosed balconies overlooking the river.',[12,28,221,-1.00]],
+ ['Plaza del Solar',-108,277,62,'The town hall faces the water. Boats arriving at the old harbour once had a clear view of the square from the opposite bank.',[3,32,217,-2.07]],
+ ['Santa María',-167,409,75,'The church stands above the medieval streets. Nearby, the Salazar tower had already been remodelled as a residence by 1900.',[-49,53,337,-2.12]],
+ ['Playa del Salto',-132,-235,78,'Bathing cabins lined the sand beneath the villas of Abaro. The beach later disappeared as the waterfront expanded.',[-13,31,-141,-.86]],
+ ['Muelle de Hierro',-80,-558,105,'Evaristo de Churruca’s long pier helped ships cross the shifting sandbar at the mouth of the Nervión. Follow it out to the beacon.',[-16,38,-402,-.38]]
+]
+let found=new Set()
+try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
+function entries(){
+ $('#count').textContent=found.size+'/6'
+ $('#progress').textContent=found.size===6?'You’ve visited all six landmarks. Return to any of them for another flight.':found.size+' of 6 landmarks visited. Fly near each one to record it here, or choose a starting point below.'
+ $('#entries').innerHTML=points.map(([name,x,z,r,text],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visited':'Unvisited')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Fly here</button></div><p>'+text+'</p></section>').join('')
+}
+entries()
+let eye=false,mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
+let time=0, last=0, yaw=0, bank=0,pitch=0, speed=14, wing=0, ferryX=0, turnHome=false,  viewPitch=0, sound=null,toastTimer
+const pos=new T.Vector3(), stick=$('#stick')
+function setCamera(on){
+ eye=on;$('#eye').setAttribute('aria-pressed',String(on))
+ $('#eye').setAttribute('aria-label',on?'Switch to chase camera':'Switch to first person')
+}
+$('#eye').onclick=e=>{e.currentTarget.blur();setCamera(!eye)}
+function spawn([x,y,z,a]){
+ setCamera(false)
+ pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=14;turnHome=false;viewPitch=y<9?.015:-.165
+}
+spawn(preview)
+function message(str){
+ $('#toast').textContent=str;$('#toast').classList.add('show');clearTimeout(toastTimer)
+ toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3100)
+}
+function clear(){
+ keys={};dx=dy=0;finger=flapId=null;stick.style.display='none'
+}
+function setMode(m){
+ mode=m;document.body.dataset.mode=m;clear();document.activeElement?.blur()
+ $('#go span').textContent=m==='pause'?'Resume flight':'Take flight'
+ $('#toast').classList.remove('show');if(sound)sound.level(m==='fly'?speed:0)
+ last=performance.now()
+}
+go.onclick=()=>{go.blur();setMode('fly')}
+$('#home').onclick=()=>{spawn(preview);setMode('start')}
+$('#pauseBtn').onclick=()=>setMode('pause')
+$('#guide').onclick=()=>{clear();journal.showModal();if(sound)sound.level(0)}
+$('#close').onclick=()=>journal.close()
+journal.onclose=()=>{document.activeElement?.blur();last=performance.now();clear()}
+journal.addEventListener('click',e=>{
+ if(e.clientX<journal.getBoundingClientRect().left)journal.close()
+ let b=e.target.closest('.visit');if(!b)return
+ journal.close();spawn(points[+b.dataset.id][5]);setMode('fly')
+})
+addEventListener('keydown',e=>{
+ if(journal.open)return
+ if((e.key==='Enter'||e.key===' ')&&document.activeElement?.tagName==='BUTTON')return
+ if(e.code==='KeyC'&&mode==='fly'&&!e.repeat){setCamera(!eye);return}
+ if(e.code==='Escape'||e.code==='KeyP'){if(mode!=='start'&&!e.repeat)setMode(mode==='fly'?'pause':'fly');return}
+ if(e.code==='KeyR'){spawn(preview);setMode('start');return}
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space','Enter'].includes(e.code)){
+  e.preventDefault();if(mode!=='fly'&&!go.disabled)setMode('fly')
+  keys[e.code]=true
+ }
+})
+addEventListener('keyup',e=>delete keys[e.code])
+addEventListener('blur',()=>{clear();if(mode==='fly'&&!journal.open)setMode('pause')})
+canvas.onpointerdown=e=>{
+ if(mode!=='fly'||finger)return
+ finger={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)
+ stick.style.cssText='display:flex;left:'+e.clientX+'px;top:'+e.clientY+'px'
+}
+canvas.onpointermove=e=>{
+ if(e.pointerId!==finger?.id)return
+ dx=clamp((e.clientX-finger.x)/65,-1,1);dy=clamp((finger.y-e.clientY)/65,-1,1)
+ stick.firstElementChild.style.transform='translate('+dx*34+'px,'+(-dy*34)+'px)'
+}
+$('#flap').onpointerdown=e=>{flapId=e.pointerId;e.currentTarget.setPointerCapture(flapId)}
+function release(e){
+ if(e.pointerId===finger?.id){finger=null;dx=dy=0;stick.style.display='none';stick.firstElementChild.style.transform=''}
+ if(e.pointerId===flapId)flapId=null
+}
+addEventListener('pointerup',release);addEventListener('pointercancel',release)
+$('#sound').onclick=e=>{
+ e.currentTarget.blur()
+ if(!sound){
+  const ac=new AudioContext(),gain=ac.createGain(),filter=ac.createBiquadFilter(),wind=ac.createBufferSource(),buf=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),a=buf.getChannelData(0)
+  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
+  wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=520
+  gain.gain.value=0;wind.connect(filter).connect(gain).connect(ac.destination);wind.start()
+  sound={enabled:false,level(v){
+   gain.gain.setTargetAtTime(this.enabled?(v?.039+v*.003:.022):0,ac.currentTime,.175)
+   filter.frequency.setTargetAtTime(310+v*26,ac.currentTime,.25)
+  },chime(){
+   if(!this.enabled)return
+   for(let i=0;i<3;i++){
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.14
+    o.frequency.value=[523,659,784][i];g.gain.value=.0001;g.gain.setTargetAtTime(.05,t,.015);g.gain.setTargetAtTime(.0001,t+.09,.19)
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5)
+   }
+  }}
+ }
+ sound.enabled=!sound.enabled;sound.level(mode==='fly'?speed:0)
+ $('#mute').style.display=sound.enabled?'none':''
+ $('#sound').setAttribute('aria-label',sound.enabled?'Turn sound off':'Turn sound on')
+}
+function floorAt(x,z,y){
+ let h=max(ground(x,z),0)
+ if(abs(z)<6){
+  if(y>42&&abs(x)<82)h=max(h,48.5+14.85*(x/80)**2)
+  if(abs(x-ferryX)<6)h=max(h,7)
+ }
+ for(let i=0;i<bodies.length;i++){
+  const b=bodies[i]
+  if(abs(b[0]-x)<b[2]&&abs(b[1]-z)<b[3])h=max(h,b[4])
+ }
+ return h
+}
+function fly(dt){
+ let turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
+ const rise=clamp(dy+Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS)),-1,1)
+ const boost=keys.Space||flapId!==null
+ let dist=hypot(pos.x/560,(pos.z+112)/765)
+ if(!turnHome && dist>1){turnHome=true;message('Turning back towards the estuary')}
+ if(turnHome){
+  const angle=atan2(-pos.x,pos.z+112)-yaw
+  turn=clamp(atan2(sin(angle),cos(angle))*2,-1,1)
+  if(dist<.91)turnHome=false
+ }
+ bank+=(turn*.93-bank)*(1-exp(-5.6*dt))
+ yaw+=bank*dt*(1.11-speed*.011)
+ speed+=((boost?23:14)-pitch*9-speed)*(1-exp(-1.4*dt))
+ const vx=sin(yaw),vz=-cos(yaw)
+ let needed=-20
+ for(let k=1;k<=8;k++){
+  const x=pos.x+vx*k*2.5,z=pos.z+vz*k*2.5
+  needed=max(needed,(floorAt(x,z,pos.y)+2.6-pos.y)/(2.5*k))
+ }
+ const climb=max(rise*.77,min(1.55,needed))
+ pitch+=(clamp(climb,-.8,.88)-pitch)*(1-exp(-4*dt))
+ const step=dt*speed*cos(pitch)
+ pos.x+=vx*step;pos.z+=vz*step
+ let top=165
+ if(abs(pos.x)<76&&abs(pos.z)<10&&pos.y<=42)top=41
+ pos.y=max(floorAt(pos.x,pos.z,pos.y)+1.65,min(top,pos.y+dt*speed*max(sin(pitch),min(1.9,needed))))
+ wing+=((boost?.95:climb>.1?.74:0)-wing)*(1-exp(-5*dt))
+ viewPitch+=(.015-.18*clamp((pos.y-3)/28,0,1)+pitch*.57-viewPitch)*(1-exp(-3.8*dt))
+}
+function view(t){
+ const a=yaw+(mode==='start'?sin(t*.115)*.008:0)
+ const p=viewPitch, ratio=innerWidth/innerHeight
+ camera.aspect=ratio;camera.fov=clamp(55+max(0,1.32-ratio)*31+(speed-14)*.43,47,86)
+ camera.updateProjectionMatrix()
+ const f=Math.tan(camera.fov*Math.PI/360)
+ const dist=max(4.45,2.32/(2*f*ratio*.43))
+ const tilt=p-Math.atan(f*(mode==='start'?.292:.276))
+ const h=mode==='start'?sin(t*1.2)*.09:0
+ const v=dist*cos(tilt)
+ camera.position.set(pos.x-sin(a)*v,pos.y-dist*sin(tilt)+h,pos.z+cos(a)*v)
+ camera.rotation.set(p,-a,-bank*.19,'YXZ')
+ if(eye){
+  camera.position.copy(pos);camera.position.y+=.12+sin(t*15.9)*wing*.025
+  camera.rotation.set(p+pitch*.26,-a,-bank*.53,'YXZ')
+ }
+ camera.updateMatrixWorld()
+ gull.model.traverse(o=>{if(o.isMesh)o.visible=!eye})
+ gull.model.position.copy(pos);gull.model.position.y+=h
+ gull.model.rotation.set(pitch*.83,-a,-bank+(mode==='start'?sin(t*.84)*.07:0),'YXZ')
+ gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch)
+}
+const map=$('#chart'),ctx=map.getContext('2d')
+function chart(){
+ ctx.setTransform(1,0,0,1,0,0)
+ ctx.fillStyle='#1a5361';ctx.fillRect(0,0,300,300)
+ const x0=150-pos.x*.245,z0=150-pos.z*.245
+ ctx.setTransform(.245,0,0,.245,x0,z0)
+ ctx.fillStyle='#9da983'
+ for(const side of [-1,1]){
+  ctx.beginPath();ctx.moveTo(side*1350,-1650)
+  for(let z=-1650;z<1420;z+=10)ctx.lineTo(side<0?beachStart(z):80+max(0,-300-z)*.48,z)
+  ctx.lineTo(side*1350,1420);ctx.fill()
+ }
+ ctx.fillStyle='#f5e3c1';ctx.fillRect(-82,-711,6,655);ctx.fillRect(-98,-4,196,8)
+ ctx.fillStyle='#637f67'
+ for(const [x,z,w,d] of bodies)if(w>4&&d>4&&abs(x)>99)ctx.fillRect(x-w,z-d,w*2,d*2)
+ ctx.setTransform(1,0,0,1,0,0)
+ points.forEach(([,x,z],i)=>{
+  const a=x0+x*.245,b=z0+z*.245
+  ctx.fillStyle=found.has(i)?'#2d6964':'#e69a3a';ctx.strokeStyle='#fff6d9';ctx.lineWidth=3
+  ctx.beginPath();ctx.arc(a,b,8,0,2*Math.PI);ctx.fill();ctx.stroke()
+ })
+ ctx.save();ctx.translate(150,150);ctx.rotate(yaw);ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(13,14);ctx.lineTo(0,8);ctx.lineTo(-13,14);ctx.closePath();ctx.strokeStyle='#163842';ctx.lineWidth=4;ctx.fillStyle='white';ctx.stroke();ctx.fill();ctx.restore()
+}
+function discover(){
+ for(let i=0;i<points.length;i++){
+  let [name,x,z,r]=points[i]
+  if(found.has(i)||hypot(pos.x-x,pos.z-z)>r)continue
+  found.add(i);entries();message(name+'  ·  '+(found.size===6?'All six landmarks visited':found.size+' of 6 visited'))
+  sound?.chime();try{localStorage.pt1900=JSON.stringify([...found])}catch{}
+ }
+}
+const gpu=location.hash!=='#software'&&!!canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:false})
+await skyPhoto.decode()
+ships(0);ferryX=ferry(0);view(0)
+let render
+if(gpu){
+ const fallback=()=>{history.replaceState(null,'','#software');location.reload()}
+ canvas.addEventListener('webglcontextlost',fallback,{once:true})
+ try{const draw=sky(scene,camera,canvas,skyPhoto,fallback);render=(t,b)=>{try{draw(t,b)}catch(e){console.warn(e);fallback()}}}catch(e){console.warn(e);fallback()}
+}else render=(await import('./software.js')).software(canvas,scene,camera,gull.model,skyPhoto)
+let frame=0,oldH=0,oldW=0,lastMode
+function loop(now){
+ requestAnimationFrame(loop)
+ if((journal.open||mode==='pause')&&mode===lastMode&&innerWidth===oldW&&innerHeight===oldH)return
+ lastMode=mode
+ oldH=innerHeight;oldW=innerWidth
+ let dt=clamp((now-last)*.001,0,.125);last=now
+ time+=dt
+ ferryX=ferry(time);ships(time)
+ if(mode==='fly'){
+  while(dt>.016){fly(.016);dt-=.016}
+  fly(dt);discover()
+  $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)
+  if(frame%5===0)sound?.level(speed)
+  chart()
+ }
+ view(time);render(time,mode==='fly');frame++
+}
+loop(performance.now());$('#loading').remove();go.disabled=false;setMode('start')

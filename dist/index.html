@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a4249"><title>Portugalete 1900 · A gull’s flight</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230d5861' d='M0 8Q10 6 16 14Q24 4 32 8L21 15L16 22L12 16Z'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="flight.jpg"><link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="start">
+<img id="loading" alt="" src="flight.jpg" fetchpriority="high"><canvas id="world" aria-label="Portugalete and the Nervión estuary in 1900"></canvas>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3 2 4v15q6-1 10 1 4-2 10-1V4q-5-1-10 2Zm0 0v14"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="wing" viewBox="0 0 32 28"><path stroke="none" fill="currentColor" d="M1 7Q8 5 15 12Q18 8 24 6L32 5Q27 8 25 11L19 15L16 20L13 17L12 14Q5 8 1 7Z"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 22C10 19 4 14 4 10a8 8 0 1 1 16 0c0 4-6 9-8 12Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.4" d="M8 5V19M16 5V19"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></symbol>
+</defs></svg>
+<div class="veil"></div>
+<header><div class="word"><h1>Portugalete</h1><div class="year"><i></i>1900<i></i></div></div>
+<nav>
+<button class="glass" id="guide" aria-label="Open field guide"><svg><use href="#book"/></svg><span>Field guide</span><small id="count">0/6</small></button>
+<button class="glass circle" id="sound" aria-label="Turn sound on" title="Sound"><svg><use href="#speaker"/><path id="mute" stroke-width="2.2" d="m3 3 18 18"/></svg></button>
+<button class="glass circle play" id="eye" aria-label="Switch to first person" title="Change camera (C)"><svg viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
+<button class="glass circle play" id="pauseBtn" aria-label="Pause" title="Pause (Esc)"><svg><use href="#pause"/></svg></button>
+</nav></header>
+<section id="ready">
+<div id="paused">Flight paused</div>
+<div class="launch"><button id="go" disabled><svg><use href="#wing"/></svg><span>Preparing flight…</span></button>
+<button class="glass circle" id="home" aria-label="Restart flight" title="Restart flight"><svg><use href="#reset"/></svg></button></div>
+<div class="keys"><div><kbd>←</kbd><kbd>→</kbd> Steer</div><div><kbd>↑</kbd><kbd>↓</kbd> Climb &amp; dive</div><div><kbd>Space</kbd> Flap</div></div>
+<div class="touchHelp">Drag to steer, climb or dive · Hold the wing to flap</div>
+</section>
+<div id="toast" role="status"></div>
+<div class="play hud"><div class="readings"><span id="alt">2</span> m <i></i> <span id="speed">50</span> km/h</div>
+<canvas id="chart" width="300" height="300" aria-label="Flight map with landmarks"></canvas>
+<button id="flap" class="glass circle" aria-label="Flap wings"><svg><use href="#wing"/></svg></button>
+<div id="stick"><div></div></div></div>
+<dialog id="journal"><div class="sheethead"><div><div class="kicker">PORTUGALETE &nbsp; / &nbsp; 1900</div><h2>Field guide</h2></div>
+<button class="circle" id="close" aria-label="Close field guide"><svg><use href="#cross"/></svg></button></div>
+<div class="pages"><p id="progress"></p><div id="entries"></div>
+<details><summary>Historical notes &amp; sources</summary>
+<p>This scene imagines a summer morning around 1900. Period plans and photographs informed the bridge, beach, quays and architecture. The shoreline, slopes and street spacing are approximate. The pier is shortened, and many houses, boats, colours and trees are illustrative.</p>
+<a target="_blank" rel="noopener" href="https://bibliotecadigitalportugaluja.blogspot.com/2014/12/portugalete-en-la-fotografia-1864-1930.html">Portugalete en la fotografía, 1864–1930</a>
+<a target="_blank" rel="noopener" href="https://www.enkarterrimuseoa.eus/EnkarterrietakoMuseoa/ficherospublicaciones/archivos/portugalete.%20arquitectura%20contemporanea%20%281870-1975%29.pdf">Architecture and urban expansion, 1852–1960</a>
+<a target="_blank" rel="noopener" href="https://puente-colgante.com/aspectos-tecnicos-e-innovacion/">Puente Bizkaia technical history</a>
+<a target="_blank" rel="noopener" href="https://www.eusko-ikaskuntza.eus/PDFAnlt/arte/15/15247261.pdf">The medieval town and its buildings</a>
+<a target="_blank" rel="noopener" href="https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html">Beach and port photographs, 1891–1906</a>
+<a target="_blank" rel="noopener" href="https://polyhaven.com/a/evening_road_01_puresky">Sky photograph · Evening Road 01, Poly Haven</a></details></div></dialog>
+<script type="module">
+import('./flight.js').catch(e=>{console.error(e);document.querySelector('#go span').textContent="Reload flight";let b=document.getElementById('go');b.disabled=false;b.onclick=()=>location.reload(); document.querySelector('#toast').textContent='The scene could not load. '+e.message; document.querySelector('#toast').classList.add('show')})
+</script></body></html>
