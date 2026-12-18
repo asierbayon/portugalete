@@ -1,41 +1,41 @@
 # Portugalete 1900
 
-Fly a gull over the Nervión estuary, skim the water under Puente Bizkaia, or climb above the old town. The field guide records six landmarks in the browser and lets you start a flight near each one.
+Sobrevuela la ría del Nervión como una gaviota, pasa a ras del agua bajo el Puente Bizkaia o remonta el vuelo sobre el Casco Viejo. La guía de campo guarda en tu navegador cuáles de los veinte lugares has visitado y te permite empezar un vuelo cerca de cualquiera de ellos.
 
-![A gull approaching Puente Bizkaia from the sea](dist/flight.jpg)
+![Una gaviota se acerca al Puente Bizkaia desde el mar](dist/flight.jpg)
 
-## Run locally
+## Cómo jugar en tu equipo
 
-From the repository root, serve the static files with Python 3.
+Desde la raíz del repositorio, inicia un servidor de archivos estáticos con Python 3.
 
 ```sh
 python3 -m http.server 8000 --directory dist
 ```
 
-Open [localhost:8000](http://localhost:8000). The source modules, fonts, textures and Three.js runtime are all in `dist/`. There is no package installation or build step. To deploy elsewhere, serve that directory as the site root.
+Abre [localhost:8000](http://localhost:8000). En `dist/` están los módulos del juego, las fuentes, las texturas y la biblioteca Three.js. Puedes jugar sin instalar paquetes ni compilar el código. Para publicar el juego en otro servidor, usa ese directorio como raíz del sitio.
 
-## Fly
+## Controles de vuelo
 
-| Action | Keyboard | Touch |
+| Acción | Teclado | Pantalla táctil |
 | --- | --- | --- |
-| Bank left or right | ← / → or A / D | Drag sideways |
-| Climb or dive | ↑ / ↓ or W / S | Drag up or down |
-| Flap for speed | Hold Space | Hold the wing button |
-| Change camera | C | Tap the eye |
-| Pause | Esc or P | Tap pause |
-| Restart | R | Pause, then tap restart |
+| Girar a la izquierda o a la derecha | ← / → o A / D | Desliza el dedo hacia un lado |
+| Subir o bajar | ↑ / ↓ o W / S | Desliza el dedo hacia arriba o hacia abajo |
+| Aletear para ganar velocidad | Mantén pulsada la barra espaciadora | Mantén pulsado el botón de las alas |
+| Cambiar de cámara | C | Toca el ojo |
+| Pausar el vuelo | Esc o P | Toca el botón de pausa |
+| Reiniciar el vuelo | R | Pausa el vuelo y toca el botón de reinicio |
 
-The WebGL 2 renderer uses planar reflections, shadow maps and atmospheric lighting. The CPU fallback reduces resolution during flight to keep controls responsive. To test it directly, open [localhost:8000/#software](http://localhost:8000/#software) and reload.
+El renderizador WebGL 2 utiliza reflejos planos, mapas de sombras e iluminación atmosférica. La versión que usa la CPU reduce la resolución durante el vuelo para que los controles respondan con rapidez. Para probarla, abre [localhost:8000/#software](http://localhost:8000/#software) y recarga la página.
 
-## Scene modules
+## Módulos de la escena
 
-- `flight.js` runs the controls, camera, obstacle avoidance, map and field guide.
-- `terrain.js`, `town.js` and `landmarks.js` build the hills, streets, terraces and architecture.
-- `bridge.js`, `harbour.js`, `pier.js` and `fishing.js` model the crossing, waterfront and boats.
-- `gull.js` animates the bird. `sky.js` and `software.js` render the same scene through different graphics paths.
+- `flight.js` gestiona los controles, la cámara, el mapa, la guía de campo y las maniobras para evitar obstáculos.
+- `terrain.js`, `town.js` y `landmarks.js` generan el relieve, las calles, las terrazas y los edificios.
+- `bridge.js`, `harbour.js`, `pier.js` y `fishing.js` modelan el puente, los muelles y las embarcaciones.
+- `gull.js` anima la gaviota. `sky.js` y `software.js` dibujan la misma escena con técnicas distintas.
 
-## Historical scope
+## Alcance histórico
 
-This is an interpretation of the waterfront around 1900. The pier is shortened. The terrain, street spacing, building dimensions, colours and daily activity are approximate. The field guide links to period photographs, architectural studies and the bridge’s technical history.
+El juego recrea la ribera de Portugalete hacia 1900. El Muelle de Hierro es más corto que el original. El relieve, la distancia entre calles, las dimensiones de los edificios, los colores y la actividad cotidiana son aproximados. La guía de campo enlaza a fotografías de época, estudios de arquitectura y la historia técnica del puente. Las [notas sobre la reconstrucción](docs/portugalete-1900.md) detallan las fuentes y las decisiones tomadas en cada zona.
 
-The [sky panorama](https://polyhaven.com/a/evening_road_01_puresky) comes from Poly Haven. Licenses for Three.js, DM Sans and Fraunces are included alongside the local assets.
+La [panorámica del cielo](https://polyhaven.com/a/evening_road_01_puresky) procede de Poly Haven. Las licencias de Three.js, DM Sans y Fraunces se incluyen junto a los archivos correspondientes.
