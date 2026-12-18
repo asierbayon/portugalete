@@ -13,6 +13,7 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha
 export function sky(scene,camera,canvas,skyPhoto,fallback){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false})
  renderer.debug.onShaderError=fallback
+ renderer.setClearColor(0xbddaf2)
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
  renderer.shadowMap.autoUpdate=false
@@ -49,6 +50,9 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
   c+=vec3(1.,.93,.79)*(.19*pow(s,16.)+.68*pow(s,161.)+2.2*pow(s,4100.));
   gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
  }`}))
+ // Keep the panorama in both the flight and water reflection passes.
+ dome.name='Sky panorama'
+ scene.add(dome)
  const mirror=new T.PerspectiveCamera(), rt=new T.WebGLRenderTarget(innerWidth<740?544:1024,640)
  const clipWater=[new T.Plane(new T.Vector3(0,1,0),.025)]
  const mtx=new T.Matrix4(), dir=new T.Vector3()
