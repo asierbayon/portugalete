@@ -1,3 +1,4 @@
+import {tide} from './weather.js'
 import {vessel} from './vessels.js'
 import {hinge,onFrame} from './motion.js'
 import * as T from './three.js'
@@ -338,7 +339,7 @@ export function fishing(scene,ground,obstacle){
    onFrame(scene,t=>{
      const q=t*1.66+x+z
      const drift=(hero?.67:2.24)*sin(.23*t+z)+.17*sin(q)
-     mesh.position.set(x+drift*sin(yaw),.105*sin(q),z+drift*cos(yaw))
+     mesh.position.set(x+drift*sin(yaw),tide(t)+.105*sin(q),z+drift*cos(yaw))
      mesh.rotation.set(.027*sin(q*.81),yaw+(hero?.068:.129)*sin(.37*t+z),.058*cos(q),'YXZ')
      for(const work of crew)work(position,t)
      if(hero){

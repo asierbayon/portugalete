@@ -1,3 +1,4 @@
+import {tide} from "../dist/weather.js"
 // Exercise the shipped physics at fixed time steps, without a renderer.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -37,7 +38,7 @@ const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
    document:{body:{dataset:{},classList:{toggle(){}}}},
    $:key=>controls[key]??={setAttribute(){}},
    stick:{style:{},firstElementChild:{style:{}}},
-   bodies,ground,surfaceAt,message(){},
+   bodies,tide,ground,surfaceAt,message(){},
    camera,gull,innerWidth:1080,innerHeight:680
  })
 

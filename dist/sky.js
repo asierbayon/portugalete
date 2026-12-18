@@ -1,3 +1,4 @@
+import {tide,wash} from './weather.js'
 import * as T from './three.js'
 import {flightScale,sceneRatio} from './resolution.js'
 const vtx=`
@@ -239,6 +240,9 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
   const next=adapt(t-prev,flying)
   if(next!==scale){scale=next;resize()}
   prev=t;u.time.value=t
+  water.position.y=tide(t)
+  clipWater[0].constant=.025-water.position.y
+  if(foam){foam.position.y=water.position.y;foam.scale.x=1+wash(t)/6.5}
   recenterShadow()
   dome.position.copy(camera.position)
   // Reuse reflections between nearby frames only. A field-guide jump,
@@ -247,7 +251,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
     Math.abs(reflectedRotation.dot(camera.quaternion))<.9994 || camera.aspect!==mirror.aspect || camera.zoom!==mirror.zoom
   if(moved || (!flying?tick%5===0:tick%2===0 || tick<4)){
    reflectedAt.copy(camera.position);reflectedRotation.copy(camera.quaternion)
-   mirror.copy(camera);mirror.position.y*=-1;camera.getWorldDirection(dir);dir.y*=-1
+   mirror.copy(camera);mirror.position.y=2*water.position.y-mirror.position.y;camera.getWorldDirection(dir);dir.y*=-1
    mirror.up.set(0,1,0).applyQuaternion(camera.quaternion);mirror.up.y*=-1
    mirror.lookAt(dir.add(mirror.position));mirror.updateMatrixWorld()
    // Leave a guard band at the borders for wave distortion and camera motion.

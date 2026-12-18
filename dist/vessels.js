@@ -1,3 +1,4 @@
+import {tide} from './weather.js'
 import {movable,movingObstacle} from './motion.js'
 import * as T from './three.js'
 
@@ -12,7 +13,7 @@ export function circuit([cx,north,south,radius,speed,offset]){
     const angle=Math.max(0,u-reach)/radius
     const x=cx+side*radius*cos(angle)
     const z=(side>0?south:north)-side*(Math.min(reach,u)+radius*sin(angle))
-    mesh.position.set(x,.045*sin(t*1.73+offset),z)
+    mesh.position.set(x,tide(t)+.045*sin(t*1.73+offset),z)
     mesh.rotation.set(.004*sin(1.25*t+offset),angle+(side<0?PI:0),.014*sin(t*1.54+offset),'YXZ')
   }
 }

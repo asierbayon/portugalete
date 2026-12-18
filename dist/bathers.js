@@ -1,3 +1,4 @@
+import {tide} from './weather.js'
 import * as T from './three.js'
 import {movable} from './motion.js'
 import {beachStart} from './terrain.js'
@@ -162,7 +163,7 @@ export function bathers(scene,ground){
     // with an underwater pull and sink the hips below the shoulders.
     const a=t*p.pace+p.phase,x=p.x+1.43*cos(a),z=p.z+4.24*sin(a)
     const phase=t*4.6+p.phase
-    origin(x,.027+.044*sin(phase*2),z,Math.atan2(-1.43*sin(a),4.24*cos(a)),p.scale)
+    origin(x,tide(t)+.027+.044*sin(phase*2),z,Math.atan2(-1.43*sin(a),4.24*cos(a)),p.scale)
     form(ball,p.suit,0,-.071,.04,.52,.33,.927,-.14)
     head(p,.116,.583,false)
     for(const side of [-1,1]){
@@ -184,7 +185,7 @@ export function bathers(scene,ground){
     for(const {p,x,y,z,angle,sit,dressed,gesture} of guests){
       const phase=t*(.87+.046*p.phase)+p.phase
       const wade=y<0?.32*sin(phase*.83):0
-      origin(x+wade*cos(angle),y,z-wade*sin(angle),angle+.16*sin(phase),p.scale)
+      origin(x+wade*cos(angle),y+(y<0?tide(t):0),z-wade*sin(angle),angle+.16*sin(phase),p.scale)
       person(p,sit,dressed,gesture,phase)
     }
     shore.end()

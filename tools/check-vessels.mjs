@@ -1,3 +1,4 @@
+import {tide} from "../dist/weather.js"
 import {fishing} from '../dist/fishing.js'
 import {animate} from '../dist/motion.js'
 import assert from 'node:assert/strict'
@@ -50,7 +51,7 @@ for(let t=1;t<=500;t++){
       continue
     }
     if(i>=18){
-      assert.ok(eye(o).distanceTo(eyes[i-18])<1e-6)
+      assert.ok(eye(o).sub(new Vector3(0,tide(t),0)).distanceTo(eyes[i-18])<1e-6)
       continue
     }
     assert.ok(Math.abs(z)>35)

@@ -1,3 +1,4 @@
+import {tide} from './weather.js'
 import {market} from './market.js'
 import * as T from './three.js'
 import {animate} from './motion.js'
@@ -384,7 +385,7 @@ $('#sound').onclick=e=>{
  $('#sound').setAttribute('aria-label',sound.enabled?'Desactivar el sonido':'Activar el sonido')
 }
 function floorAt(x,z,y){
- let h=max(ground(x,z),0)
+ let h=max(ground(x,z),tide(time))
  if(abs(z)<6){
   if(y>42&&abs(x)<82)h=max(h,48.5+14.85*(x/80)**2)
   if(abs(x-ferryX)<6)h=max(h,7)
@@ -425,7 +426,7 @@ function steer(current,target,response,dt){
 // and street paving support the gull's feet.
 function landingHeight(x,z,y){
  const surface=surfaceAt(x,z)
- return surface>.04&&floorAt(x,z,y)<=surface+.01?surface+standingHeight:null
+ return surface>tide(time)+.04&&floorAt(x,z,y)<=surface+.01?surface+standingHeight:null
 }
 function walk(dt,forward,side){
  const {x,y,z}=pos
@@ -644,7 +645,7 @@ function loop(now){
  oldH=innerHeight;oldW=innerWidth
  const start=last,dt=clamp((now-start)*.001,0,.125);last=now
  time+=dt
- ferryX=ferry(time);animate(scene,time);ships(time)
+ ferryX=ferry(time);ships(time);animate(scene,time)
  if(mode==='fly'){
   flyFrame(start,now,dt);discover();showLoader()
   document.body.classList.toggle('walking',grounded)

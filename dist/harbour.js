@@ -1,3 +1,5 @@
+import {tide} from './weather.js'
+import {waterside} from './tides.js'
 import {makeSails,sailPoint,hanks,robands,jibSheet} from './sails.js'
 import {circuit,vessel} from './vessels.js'
 import {movable} from './motion.js'
@@ -202,6 +204,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     [-49,410,464,11,1.72,48,.83]
   ]
   courses.forEach((route,i)=>sail(route,route[6],i))
+  const lines=[]
   for(let sign of [-1,1]){
     for(let i=0;i<21;i++){
       let z=58+i*17.8+Math.cos(i*8)*5
@@ -219,8 +222,9 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
       skiff.scale.setScalar(s)
       // Swing about the bow eye, keeping the other end of the line on land.
       const eye=new T.Vector3(0,.83,-2),anchor=new T.Vector3(x,.83*s,z-2*s)
-      rod(iron,.032,anchor.x,anchor.y,anchor.z,sign*79.16,3.45,z)
+      lines.push({anchor,x:sign*79.16,z})
       fleet.push(t=>{
+        anchor.y=.83*s+tide(t)
         const q=t*1.72+z*.43
         skiff.rotation.set(.043*Math.sin(q),.25*Math.sin(i*4.7)+.118*Math.sin(q*.4),.072*Math.cos(q*.85),'YXZ')
         skiff.position.copy(eye).multiplyScalar(-s).applyQuaternion(skiff.quaternion).add(anchor)
@@ -228,6 +232,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     }
     commit()
   }
+  waterside(scene,lines)
   // The Borrell-Wagner tide gauge, installed in 1883, with its 800 mm dial.
   origin(-82.5,3,-191.6)
   const bronze=0x1f574b
@@ -246,7 +251,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     const a=i*Math.PI/20,cs=Math.cos(a),sn=Math.sin(a),len=i%5 ? .335 : .279
     beam(coal,.011,.19,dialY+.38*cs,.38*sn,.19,dialY+len*cs,len*sn)
   }
-  beam(coal,.024,.207,dialY-.07,.08,.207,dialY+.2,-.21);disk(coal,.039,.213,.03)
+  disk(coal,.039,.213,.03)
   cyl(bronze,0,4.15,0,.085,.14)
   obstacle(-82.5,-191.6,1.3,1.3,7.2)
   commit()

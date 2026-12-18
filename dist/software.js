@@ -1,3 +1,4 @@
+import {tide,wash} from './weather.js'
 import * as THREE from './three.js';
 
 // Canvas fallback for clients without WebGL. Bake the shared Three.js scene
@@ -176,7 +177,7 @@ export function software(canvas,scene,camera,gull,skyPhoto){
    for(const child of o.children)collect(child,hero);
  }
  collect(scene);
- let W,H,image,depth,pixels,fx,fy,cx,cy,V,M,sx,sy,sz,thin;
+ let level,coastScale,W,H,image,depth,pixels,fx,fy,cx,cy,V,M,sx,sy,sz,thin;
  const near=.28;
  function raster(b,r,k,x,y,q,X,Y,Q,h,j,t,u,v,U,B,l,p){
    const iz=1/q,iZ=1/Q,it=1/t;
@@ -312,7 +313,7 @@ export function software(canvas,scene,camera,gull,skyPhoto){
       for(let i=0,index=j*W;i<W;i+=step,index+=step,height+=step*M1){
         const iz=depth[index];
         if(iz<.0011||iz>.21)continue;
-        const pointY=2*(height+sy*iz);
+        const pointY=2*(height+(sy-level)*iz);
         if(pointY<=0)continue;
         const inv=1/(1+pointY*V[6]);
         const v=(cy+(j-cy+pointY*V[5]*fy)*inv)*.5|0;
@@ -361,7 +362,7 @@ export function software(canvas,scene,camera,gull,skyPhoto){
    const X=sx+x*d,Z=sz+z*d;
    // Estimate the two-pixel water sample's world footprint. The grazing
    // component grows quadratically with depth. Skip unresolved octaves.
-   const span=d/fy*max(1,d/sy)
+   const span=d/fy*max(1,d/(sy-level))
    const a=span<1?.5+(n(X*.61+t*.28,Z*1.31+t*.57)-.5)*min(1,(1-span)*1.36):.5
    const b=span<.48?.5+(n(X*1.66-t*.41,Z*3.36-t*.67)-.5)*min(1,(.48-span)*2.81):.5
    const c=span<.21?.5+(n(X*3.27+t*.45,Z*7.21-t*.52)-.5)*min(1,(.21-span)*6.5):.5
@@ -380,7 +381,7 @@ export function software(canvas,scene,camera,gull,skyPhoto){
    let glint=(max(0,wave-.826+.06*solar)*min(1,250/d)*610+solar*22+gloss*239);
    if(Z>-195&&Z<500)glint+=max(0,1-abs(abs(X)-80))*wave*133;
    if(Z<-195&&Z>-788){
-     const q=(X<0?0:928)-Z,i=floor(q),dist=abs(X-shore[i]-(shore[i+1]-shore[i])*(q-i));
+     const q=(X<0?0:928)-Z,i=floor(q),dist=abs(X/coastScale-shore[i]-(shore[i+1]-shore[i])*(q-i));
      if(shore[i]&&shore[i+1]&&dist<13){
        const shallow=1-dist/13,foam=max(0,1.6-abs(dist-.1-1.36*wave));
        swell+=shallow*.91;
@@ -422,11 +423,11 @@ export function software(canvas,scene,camera,gull,skyPhoto){
      let x=-dx*cx+a*M[4]-M[8],y=-dy*cx+a*M[5]-M[9],z=-dz*cx+a*M[6]-M[10];
      for(let i=0;i<W;i++,index++,x+=dx,y+=dy,z+=dz){
        const inv=depth[index];
-       if(!inv||y+sy*inv<0){
+       if(!inv||y+(sy-level)*inv<0){
          if(flying&&(j&1)&&depth[index-W]===0){
            pixels[index]=pixels[index-W];continue;
          }
-         const value=y<-.0001?sea(x,y,z,t,-sy/y,i,j):sky(x,y,z,t);
+         const value=y<-.0001?sea(x,y,z,t,(level-sy)/y,i,j):sky(x,y,z,t);
          pixels[index]=value;
          if(i+1<W&&!depth[index+1]){
            i++;index++;x+=dx;y+=dy;z+=dz;pixels[index]=value;
@@ -551,6 +552,7 @@ export function software(canvas,scene,camera,gull,skyPhoto){
      for(const b of bake(o,true))draw(b);
    }
    gull.traverseVisible(o=>{if(o.isMesh&&!o.userData.gpu)for(let b of bake(o,true))draw(b)});
+   level=tide(time);coastScale=1+wash(time)/6.5;
    reflect();
    finish(time,flying);
    wiresAA();
