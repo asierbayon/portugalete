@@ -76,21 +76,32 @@ checkParts('Bilbao–Portugalete • tren',2)
 checkParts('La Benedicta • vagonetas',3)
 checkParts('La Benedicta • cargadores',4)
 checkParts('Azeta • tranvía',2)
-assert.equal(train.length,5)
-const stack=stacks.at(-1)
+assert.equal(train.length,6)
+const engines=[train[0],train.at(-1)],funnels=stacks.slice(-2)
+const directions=new Set()
 let nearest=Infinity,farthest=0
 for(let t=0;t<260;t+=.5){
+  const previous=train[0].z
   animate(scene,t)
   for(const [i,{x,z,y}] of train.entries()){
     assert.ok(Math.abs(x-trackX(z))<.05)
-    assert.ok(Math.abs(y-grade(z)-.555-(i===4?4.3:3.82))<.04)
-    if(i)assert.ok(Math.abs(Math.hypot(x-train[i-1].x,z-train[i-1].z)-(i===4?11.7:13.8))<.05)
+    assert.ok(Math.abs(y-grade(z)-.555-(i===0||i===5?4.3:3.82))<.04)
+    if(i)assert.ok(Math.abs(Math.hypot(x-train[i-1].x,z-train[i-1].z)-(i===1||i===5?11.7:13.8))<.05)
   }
-  const engine=train.at(-1)
-  assert.ok(Math.abs(Math.hypot(engine.x-stack.x,engine.z-stack.z)-3.5)<.03)
+  const dz=train[0].z-previous
+  for(const [i,engine] of engines.entries()){
+    const stack=funnels[i],sign=i===0?-1:1
+    assert.ok(Math.abs(Math.hypot(engine.x-stack.x,engine.z-stack.z)-3.5)<.03)
+    assert.ok(sign*(stack.z-engine.z)>0)
+    if(Math.abs(dz)>.01){
+      directions.add(Math.sign(dz))
+      assert.equal(stack.strength,sign*dz>0?1:0,'Solo tira la locomotora delantera')
+    }
+  }
   nearest=Math.min(nearest,train[0].z)
-  farthest=Math.max(farthest,engine.z)
+  farthest=Math.max(farthest,train.at(-1).z)
 }
+assert.equal(directions.size,2)
 assert.ok(nearest>171&&nearest<180&&farthest>1200&&farthest<1260)
 console.log('Recorrido, gálibo, acoplamiento y chimenea del tren verificados.')
 

@@ -61,7 +61,7 @@ export function smoke(scene,sources){
   scene.add(mesh)
   return t=>{
     let i=0
-    for(const {x,y,z,scale,ship,phase=x*.73+z*.39} of sources){
+    for(const {x,y,z,scale,ship,strength=1,phase=x*.73+z*.39} of sources){
       const n=ship?32:18
       for(let j=0;j<n;j++,i++){
         const u=(t/(ship?13:7)+j/n+Math.abs(phase))%1
@@ -72,7 +72,7 @@ export function smoke(scene,sources){
         const size=scale*((ship?3.4:1.18)+(ship?22:10)*u)*(.96+.13*Math.sin(a))
         parcel.setXYZW(i,x+drift+spread*2*Math.sin(a),
           y+height*scale+spread*Math.sin(a*1.6),z+.3*drift+spread*2*Math.cos(a),size)
-        const alpha=(ship?.41:.27)*(1-u)**1.8*Math.min(1,u*n)
+        const alpha=strength*(ship?.41:.27)*(1-u)**1.8*Math.min(1,u*n)
         look.setXYZ(i,a*.49,ship?.08+.65*u:.52+.43*u,alpha)
       }
     }

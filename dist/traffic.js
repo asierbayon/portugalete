@@ -21,16 +21,16 @@ function railwayRun(scene,name,register,points,cars,speed,stop,ramp,offset,draw)
   const last=cars.at(-1),start=4+cars[0].length/2
   const run=lengths.at(-1)-start-last.at-last.length/2-4
   movingParts(scene,name,(t,parts)=>{
-    const {distance}=shuttle(t+offset,run,speed,stop,ramp)
-    cars.forEach(({at,axle,height},i)=>{
-      sample(start+distance+at+axle,front)
-      sample(start+distance+at-axle,rear)
+    const {distance,turn}=shuttle(t+offset,run,speed,stop,ramp)
+    cars.forEach(({at,axle,height,facing=1},i)=>{
+      sample(start+distance+at+axle*facing,front)
+      sample(start+distance+at-axle*facing,rear)
       const dx=front.x-rear.x,dz=front.z-rear.z
       const yaw=atan2(dx,dz),pitch=-atan2(front.y-rear.y,hypot(dx,dz))
       const {x,y,z}=rear.lerp(front,.5)
       parts.place(x,y,z,yaw,pitch)
       bodies[i](x,z,y+height,yaw)
-      draw(parts,i,distance,x,y,z,yaw,pitch)
+      draw(parts,i,distance*facing,x,y,z,yaw,pitch,turn)
     })
   })
 }
@@ -43,14 +43,19 @@ function wheels({add,disk},gauge,axles,r,distance){
 export function passengerTrain(scene,register,chimneys){
   const points=[]
   for(let z=166;z<=1260;z+=2)points.push([trackX(z),grade(z)+.555,z])
-  const cars=Array.from({length:4},(_,i)=>({at:i*13.8,axle:4.29,width:3,length:13.12,height:3.82}))
-  cars.push({at:53.1,axle:3,width:3,length:9.6,height:4.3})
-  const stack={x:0,y:0,z:0,scale:1.2,phase:3}
-  chimneys.push(stack)
+  // Outward-facing engines keep the coaches coupled through both stops.
+  const engine=(at,facing)=>{
+    const stack={scale:1.2,phase:3}
+    chimneys.push(stack)
+    return {at,facing,stack,axle:3,width:3,length:9.6,height:4.3}
+  }
+  const coaches=Array.from({length:4},(_,i)=>({at:11.7+i*13.8,axle:4.29,width:3,length:13.12,height:3.82}))
+  const cars=[engine(0,-1),...coaches,engine(coaches.at(-1).at+11.7,1)]
   railwayRun(scene,'Bilbao–Portugalete • tren',register,points,cars,13,10,9,4,
-    (parts,i,distance,x,y,z,yaw,pitch)=>{
+    (parts,i,distance,x,y,z,yaw,pitch,turn)=>{
       const {b,add,disk}=parts
-      if(i<4){
+      const {stack,facing}=cars[i]
+      if(!stack){
         b(0,.81,0,2.82,.51,13.12,black)
         b(0,2.32,0,2.68,2.54,12.65,0x623626)
         b(0,3.67,0,2.98,.34,13.05,slate)
@@ -59,10 +64,10 @@ export function passengerTrain(scene,register,chimneys){
           b(s*1.354,2.52,j*1.35,.06,1.22,1.08,0xbf9556)
           b(s*1.4,2.52,j*1.35,.052,1.09,.93,glass)
         }
+        if(i===1)b(0,.79,-6.84,.37,.24,.64,iron)
         b(0,.79,6.84,.37,.24,.64,iron)
         return
       }
-      // A compact tank engine can work the return leg bunker first.
       const green=0x25433c
       b(0,1.04,0,2.78,.41,9.54,black)
       wheels(parts,.824,[-3,-1.5,0,1.5,3],.66,distance)
@@ -79,6 +84,8 @@ export function passengerTrain(scene,register,chimneys){
       add(disk,0,3.08,.42,.75,.75,.75,brass)
       add(disk,0,3.45,3.5,.55,1.31,.55,black)
       add(disk,0,4.08,3.5,.76,.25,.76,black)
+      // The shuttle turns during the dwell. Transfer steam to the new leader.
+      stack.strength=(1+facing*Math.cos(turn))/2
       const reach=3.5*Math.cos(pitch)+4.2*Math.sin(pitch)
       stack.x=x+reach*Math.sin(yaw);stack.z=z+reach*Math.cos(yaw)
       stack.y=y+4.2*Math.cos(pitch)-3.5*Math.sin(pitch)
