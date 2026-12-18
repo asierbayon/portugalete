@@ -71,6 +71,7 @@ export function leafClusters(scene,mesh,radius=1){
   geo.setIndex(indices)
   const fringe=new T.InstancedMesh(geo,sprays,mesh.count)
   fringe.name='Leaf clusters'
+  fringe.userData.leafRadius=radius
   onFrame(scene,t=>{fringe.position.set(.085*wind(t),.013*Math.sin(t*2),.026*wind(t))})
   fringe.instanceMatrix=mesh.instanceMatrix
   fringe.instanceColor=mesh.instanceColor

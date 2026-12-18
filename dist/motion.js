@@ -64,6 +64,7 @@ function batch(scene,name,draw,moving){
       if(!group.mesh){
         const mesh=group.mesh=new T.InstancedMesh(g,material,group.items.length)
         mesh.name=name
+        mesh.userData.cullSmallParts=!moving&&(g===cube||g===disk)
         if(moving)movable(mesh).instanceMatrix.setUsage(T.DynamicDrawUsage)
         else mesh.castShadow=mesh.receiveShadow=true
         group.items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,color.setHex(c))})

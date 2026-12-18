@@ -1,6 +1,7 @@
 // Run with node tools/check-trees.mjs
 import assert from 'node:assert/strict'
-import {Scene,InstancedMesh,MeshLambertMaterial,Matrix4} from '../dist/three.js'
+import {Scene,InstancedMesh,MeshLambertMaterial,Matrix4,PerspectiveCamera} from '../dist/three.js'
+import {mobileDetail} from '../dist/detail.js'
 import {canopy,trunk,leafClusters} from '../dist/foliage.js'
 
 function check(geometry){
@@ -21,4 +22,13 @@ const leaves=scene.getObjectByName('Leaf clusters')
 check(leaves.geometry)
 assert.equal(leaves.instanceMatrix,core.instanceMatrix)
 assert.equal(leaves.count,core.count)
+const camera=new PerspectiveCamera(90,1),detail=mobileDetail(scene)
+camera.position.z=150
+detail(camera,1000)
+assert.equal(leaves.count,0)
+assert.equal(core.count,1)
+camera.position.z=2
+detail(camera,1000)
+assert.equal(leaves.count,1)
+assert.deepEqual(leaves.instanceMatrix.array,core.instanceMatrix.array)
 console.log('Geometría de los árboles y alineación de las hojas verificadas.')

@@ -1129,6 +1129,7 @@ export function town(scene,ground,obstacle){
      temp.updateMatrix();m.setMatrixAt(i,temp.matrix);
      m.setColorAt(i,color.set(tree?h:c));
    });
+   m.userData.cullSmallParts=geo===boxGeometry
    m.name=name;m.castShadow=m.receiveShadow=true;scene.add(m)
    if(tree)leafClusters(scene,m)
  }

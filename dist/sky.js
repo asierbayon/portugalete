@@ -1,6 +1,8 @@
 import {tide,wash,light} from './weather.js'
 import * as T from './three.js'
 import {flightScale,sceneRatio} from './resolution.js'
+import {mobileDetail} from './detail.js'
+import {ground} from './terrain.js'
 const vtx=`
 varying vec3 wp;
 void main(){
@@ -13,6 +15,8 @@ float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);ret
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 `
 export function sky(scene,camera,canvas,skyPhoto,fallback){
+ const mobile=matchMedia('(pointer: coarse)').matches
+ const detail=mobile?mobileDetail(scene):null
  // Geometry already gets up to 4× MSAA in frame. The canvas only displays
  // a full-screen quad, so a second multisampled buffer would waste memory.
  const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false})
@@ -30,7 +34,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  sun.castShadow=true
  sun.shadow.normalBias=.15
  sun.shadow.bias=-.00014
- let side=innerWidth<700?2048:4096
+ const side=mobile||innerWidth<700?2048:4096
  sun.shadow.mapSize.set(side,side)
  // Shift both ends of the sun vector together. Quantize translation to
  // whole shadow texels in light space, so static masonry stays aligned.
@@ -164,7 +168,9 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  // Match the aerial perspective and ray occlusion ranges to the lens.
  const {near,far}=camera
  const finish=new T.ShaderMaterial({
+  defines:mobile?{MOBILE_VIEW:1}:{},
   uniforms:{dusk:{value:0},mist:{value:0},time:u.time,eye:{value:camera.position},raysToWorld:{value:raysToWorld},field:{value:field},
+    nearZ:{value:near},focal:{value:1},
     colorImage:{value:frame.texture},depthImage:{value:frame.depthTexture},source:{value:projected},asp:{value:innerWidth/innerHeight}},
   vertexShader:vtx,
   fragmentShader:`
@@ -173,6 +179,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    uniform sampler2D depthImage;
    uniform vec3 source;
    uniform float asp,time,dusk,mist;
+   uniform float nearZ,focal;
    uniform vec3 eye;
    uniform mat4 raysToWorld;
    uniform sampler2D field;
@@ -195,10 +202,23 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
    }
    void main(){
     vec2 uv=wp.xy*.5+.5;
-    vec3 col=pow(max(texture2D(colorImage,uv).rgb,vec3(.00001)),vec3(.454545));
-    float nearZ=${near.toFixed(6)},farZ=${far.toFixed(6)};
+    float farZ=${far.toFixed(6)};
     float z=texture2D(depthImage,uv).x;
     float distanceToEye=nearZ*farZ/(farZ-(farZ-nearZ)*z);
+    vec3 color=texture2D(colorImage,uv).rgb;
+    #ifdef MOBILE_VIEW
+     // Four bilinear samples form a 3x3 tent in linear light. Fade it in
+     // only where a pixel spans enough ground to alias fine masonry.
+     float weight=smoothstep(.09,.36,distanceToEye/focal);
+     if(weight>0.){
+      vec2 offset=.5/vec2(textureSize(colorImage,0));
+      vec3 filtered=texture2D(colorImage,uv+offset).rgb+texture2D(colorImage,uv-offset).rgb
+                   +texture2D(colorImage,uv+vec2(offset.x,-offset.y)).rgb
+                   +texture2D(colorImage,uv+vec2(-offset.x,offset.y)).rgb;
+      color=mix(color,filtered*.25,.72*weight);
+     }
+    #endif
+    vec3 col=pow(max(color,vec3(.00001)),vec3(.454545));
     if(distanceToEye<7.&&texture2D(depthImage,uv+vec2(-.0004,.0013)).x>1.-nearZ/12.){
       col+=max(0.,source.z)*vec3(.38,.26,.13);
     }
@@ -230,9 +250,11 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  gradeScene.add(new T.Mesh(new T.PlaneGeometry(2,2),finish))
  const sunlight=new T.Vector3(.62,.29,1).normalize(),relative=new T.Vector3(),size=new T.Vector2()
  const adapt=flightScale()
- let scale=1, prev=0, tick=0
+ let scale=1, prev=0, tick=0, fullHeight
  function resize(){
-  renderer.setPixelRatio(sceneRatio(innerWidth,innerHeight,devicePixelRatio)*scale)
+  const ratio=sceneRatio(innerWidth,innerHeight,devicePixelRatio)
+  fullHeight=innerHeight*ratio
+  renderer.setPixelRatio(ratio*scale)
   renderer.setSize(innerWidth,innerHeight,false)
   renderer.getDrawingBufferSize(size)
   frame.setSize(size.x,size.y)
@@ -242,6 +264,20 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
  return (t,flying)=>{
   const next=adapt(t-prev,flying)
   if(next!==scale){scale=next;resize()}
+  if(detail){
+   // Above the tallest pylons the space in front of the gull is clear.
+   // Spend that depth precision separating roads from the terrain below.
+   const {x,y,z}=camera.position
+   const clearance=y-ground(x,z)
+   const clip=clearance>80?2.5:clearance<70?near:camera.near
+   if(camera.near!==clip){
+    camera.near=clip
+    camera.updateProjectionMatrix()
+   }
+   finish.uniforms.nearZ.value=clip
+   finish.uniforms.focal.value=.5*size.y*camera.projectionMatrix.elements[5]
+   detail(camera,fullHeight)
+  }
   prev=t;u.time.value=t
   const {mist,dusk}=light(t)
   finish.uniforms.dusk.value=dusk

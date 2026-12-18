@@ -204,6 +204,7 @@ export function landmarks(scene,ground,obstacle){
     for(const [g,items] of batches){
       const m=new THREE.InstancedMesh(g,materials.get(g)||mat,items.length);
       items.forEach(([mx,c],i)=>{m.setMatrixAt(i,mx);m.setColorAt(i,new THREE.Color(c));});
+      m.userData.cullSmallParts=g===B||g===C
       if(g===crown)leafClusters(scene,m,.5)
       m.castShadow=g!==pane&&g!==glazing;m.receiveShadow=true;
       m.name=g===roads||g===crossRoad?'Las Arenas streets':name;scene.add(m);

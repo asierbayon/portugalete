@@ -247,6 +247,7 @@ export function terminus(scene,obstacle,chimneys=[]){
    const group=new T.InstancedMesh(geometry,mat,items.length)
    items.forEach(([m,c],i)=>{group.setMatrixAt(i,m);group.setColorAt(i,tint.setHex(c))})
    group.castShadow=group.receiveShadow=true
+   group.userData.cullSmallParts=geometry===cube||geometry===disk
    group.name='Bilbao–Portugalete • passenger terminus'
    scene.add(group)
  }
