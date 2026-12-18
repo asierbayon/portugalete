@@ -102,6 +102,18 @@ for(let i=0;i<wall.count;i+=6){
 assert.ok(doors>500&&shops>100&&arches>=8)
 console.log(`Comprobados ${doors} portales, ${arches} arcos y ${shops} escaparates.`)
 
+// Look through each arch from the square in the town hall's rotated axes.
+const cos=Math.cos(.237),sin=Math.sin(.237)
+function hallPoint(depth,across,y){
+  return new Vector3(-137+cos*(8.4-depth)+sin*across,y,130-sin*(8.4-depth)+cos*across)
+}
+const inward=new Vector3(-cos,0,sin)
+for(let i=0;i<8;i++){
+  const origin=hallPoint(-1,(i-3.5)*4.75,6.4)
+  const [back]=new Raycaster(origin,inward,0,6).intersectObjects(scene.children)
+  assert.ok(back?.object===facade&&Math.abs(back.distance-5.2)<.01,`fondo del soportal frontal ${i+1}`)
+}
+
 // Probe the actual mesh across junctions, including the outside of turns.
 // A continuous kerb across the mouth of a side street is also a break.
 function contains(a,x,z){

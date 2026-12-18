@@ -317,13 +317,14 @@ export function town(scene,ground,obstacle){
      return {side,length,n,bay,at,threshold,entry,sill:threshold(entry,.34)};
    }
    const walls=[0,1,2,3].map(wall);
+   const arcadeDepth=d/4;
    // Keep the upper floors level. Allow for a full-height door even
    // where the back of the house is nearly a storey above the street.
    let base=ground(x+cr*d*.5,z-S*d*.5);
    if(civic){
-     // One continuous floor behind the eight piers, set by the uphill
+     // One continuous floor behind the eight arches, set by the uphill
      // end of the recessed arcade. Broad steps meet the sloping plaza.
-     for(let q=0;q<=w;q++)base=Math.max(base,surface(walls[0].at(q,0,-1.4),streetLevel)+.06);
+     for(let q=0;q<=w;q++)base=Math.max(base,surface(walls[0].at(q,0,-arcadeDepth),streetLevel)+.06);
    }else for(const {sill} of walls)base=Math.max(base,sill+2.55-floorH);
    const h=base+floors*floorH,peak=grand?3.4:Math.min(w,d)*(.19+rand()*.12);
    const shade=0.8+rand()*.2;
@@ -400,34 +401,52 @@ export function town(scene,ground,obstacle){
        }
      }
      const corners=grand&&primary&&!named;
-     // Casa Consistorial has eight ground arches but nine upper bays.
-     // The arcade is recessed, with a continuous balcony and nine small ones.
+     // Build both faces and the curved soffit of each arch. The outer
+     // edge reaches the pier axis so neighbouring spandrels meet.
+     const top=base+floorH;
+     function arcadeBay(q,span){
+       const radius=span/2-.31,spring=base+1.84;
+       function ring(k,r,depth){
+         const a=k*Math.PI/14;
+         return at(q+span/2+Math.cos(a)*r,spring+Math.sin(a)*r*4.12/span,depth);
+       }
+       for(let k=0;k<14;k++){
+         const a=ring(k,radius,.17),b=ring(k+1,radius,.17);
+         const c=ring(k,radius,-.51),d=ring(k+1,radius,-.51);
+         const u=ring(k,span/2,.17),v=ring(k+1,span/2,.17);
+         const cap=p=>[p[0],top,p[2]];
+         quad(ornament,a,b,v,u,k%2?limestone:0xe6c7a3);
+         quad(ornament,u,v,cap(v),cap(u),ashlar);
+         quad(ornament,a,b,d,c,0x987c61);
+         quad(ornament,c,d,cap(d),cap(c),0x92745b);
+       }
+     }
+     function pier(q){
+       trim(q,base+.95,-.14,.62,1.9,.74,ashlar);
+       trim(q,base+.28,-.14,.79,.56,.9,metal);
+       trim(q,base+1.85,-.14,.83,.22,.91,limestone);
+     }
+     // Eight ground arches beneath nine upper bays.
      if(civic&&primary){
        const span=length/8;
-       for(let k=0;k<8;k++){
+       const plaza=surface(at(0,0,4),streetLevel);
+       const steps=Math.ceil((base-plaza)/.16)+1;
+       for(let k=0;k<steps;k++){
          const level=base-.16*k;
-         trim(length/2,level-.71,.18+.36*k,length+.82,1.42,.36,k%2?ashlar:0xcab498);
+         trim(length/2,level-1,.18+.36*k,length+.82,2,.36,k%2?ashlar:0xcab498);
        }
+       trim(length/2,top-.04,-arcadeDepth/2,length,.12,arcadeDepth,0x907560);
        for(let i=0;i<8;i++){
-         const q=i*span,top=base+floorH;
-         const u=tone/8+.001;
-         quad(faces,at(q,base,-1.4),at(q+span,base,-1.4),at(q+span,top,-1.4),at(q,top,-1.4),0x988a76,u,.751,u+.123,.874,.7);
-         trim(q+span/2,top-.05,-.65,span,.16,1.6,ashlar);
-         for(let k=0;k<14;k++){
-           const a=k*Math.PI/14,b=a+Math.PI/14;
-           function ring(theta,r){return at(q+span*.5+Math.cos(theta)*r,base+1.84+Math.sin(theta)*r,.17)}
-           const rad=span*.43;
-           const X=ring(a,rad),Y=ring(b,rad),A=ring(a,rad+.27),B=ring(b,rad+.27);
-           quad(ornament,X,Y,B,A,k%2?limestone:0xe6c7a3);
-           quad(ornament,A,B,[B[0],top,B[2]],[A[0],top,A[2]],ashlar);
-           quad(ornament,X,Y,[Y[0]-.7,Y[1],Y[2]],[X[0]-.7,X[1],X[2]],ashlar)
-         }
+         const q=i*span,u=tone/8+.001;
+         arcadeBay(q,span);
+         pier(q);
+         // Panelled doors at the back replace the painted second arcade.
+         quad(faces,at(q,base,-arcadeDepth),at(q+span,base,-arcadeDepth),
+           at(q+span,top,-arcadeDepth),at(q,top,-arcadeDepth),0x998776,u,.876,u+.123,.999,.65);
+         quad(masonry,at(q,base),at(q+span,base),at(q+span,base,-arcadeDepth),
+           at(q,base,-arcadeDepth),0xbda48a,0,0,span/4,arcadeDepth/4,1.65);
        }
-       for(let i=0;i<=8;i++){
-         trim(i*span,base+.95,-.14,.62,1.9,.74,ashlar);
-         trim(i*span,base+.28,-.14,.79,.56,.9,metal);
-         trim(i*span,base+1.85,-.14,.83,.22,.91,limestone)
-       }
+       pier(length);
        for(let i=0;i<9;i++){
          const q=(i+.5)*bay, y=base+floorH*2;
          trim(q,y,.31,2.5,.2,.75,limestone);
@@ -441,7 +460,7 @@ export function town(scene,ground,obstacle){
        // The uphill returns become a retaining wall where there is
        // too little headroom for an arch beneath the first floor.
        const arch=civic&&!primary;
-       const bottom=arch?threshold(i,.46):civic?base:i===entry?sill:shop?threshold(i,.46):base;
+       const bottom=arch?Math.max(base,threshold(i,.46)):civic?base:i===entry?sill:shop?threshold(i,.46):base;
        const retaining=arch&&base+floorH-bottom<2.5;
        stone(q,bay,base-5,retaining?base+floorH:bottom);
        // Fill above downhill openings instead of stretching the joinery.
@@ -551,7 +570,8 @@ export function town(scene,ground,obstacle){
      }
      if(corners){
        for(const q of [.26,length-.26,length*.33,length*.67]){
-         trim(q,(base+h)/2,.14,.4,h-base,.3,limestone);
+         const foot=civic?top:base;
+         trim(q,(foot+h)/2,.14,.4,h-foot,.3,limestone);
          trim(q,h-.65,.2,.71,.32,.46,limestone);
        }
        trim(length/2,base+floorH,.19,length+.2,.21,.43,limestone);
@@ -586,7 +606,7 @@ export function town(scene,ground,obstacle){
      }
    }
    walls.forEach(elevation);
-   if(civic)box(x,base-.1,z,d,.2,w-.03,ashlar);
+   if(civic)box(x,base-.12,z,d,.2,w-.03,ashlar);
    // Rotate all façade batches, joinery and roof together around the plot.
    if(rotation){
      function rotate(a,i){
