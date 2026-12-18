@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {animate} from './motion.js'
 import {createGull} from './gull.js'
 import {bridge} from './bridge.js'
 import {town} from './town.js'
@@ -353,7 +354,7 @@ function loop(now){
  oldH=innerHeight;oldW=innerWidth
  const start=last,dt=clamp((now-start)*.001,0,.125);last=now
  time+=dt
- ferryX=ferry(time);ships(time)
+ ferryX=ferry(time);ships(time);animate(scene,time)
  if(mode==='fly'){
   flyFrame(start,now,dt);discover()
   $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)

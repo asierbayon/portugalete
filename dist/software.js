@@ -171,7 +171,7 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
  scene.updateMatrixWorld(true);
  function collect(o,hero=false){
    if(!o.visible||o.userData.gpu)return;
-   hero=hero||o===gullModel||o.userData.bathers;
+   hero=hero||o===gullModel||o.userData.moving;
    if(o.isMesh){if(hero)moving.push(o);else bake(o)}
    for(const child of o.children)collect(child,hero);
  }
@@ -526,6 +526,7 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
  // first-frame shader warmup cannot repeatedly resize the presentation buffer.
  let cost=0, samples=0, quality=0;
  const budgets=[476000,407000,327000];
+ const frustum=new THREE.Frustum(),projection=new THREE.Matrix4();
  return function render(time,flying=false){
    const started=performance.now();
    const width=canvas.clientWidth||innerWidth,height=canvas.clientHeight||innerHeight;
@@ -543,7 +544,12 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
    fx=cx*camera.projectionMatrix.elements[0];fy=cy*camera.projectionMatrix.elements[5];
    depth.fill(0);
    for(let i=fixed.length-1;i>=0;i--)draw(fixed[i]);
-   for(let o of moving)if(o.visible&&(!o.userData.bathers||Math.hypot(sx+110,sz+296)<245))for(let b of bake(o,true))draw(b);
+   frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+   for(const o of moving){
+     if(!o.visible||!frustum.intersectsObject(o))continue;
+     if(o.userData.bathers&&Math.hypot(sx+110,sz+296)>=245)continue;
+     for(const b of bake(o,true))draw(b);
+   }
    reflect();
    finish(time,flying);
    wiresAA();

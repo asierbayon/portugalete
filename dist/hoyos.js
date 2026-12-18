@@ -1,3 +1,4 @@
+import {movingParts} from './motion.js'
 import * as T from './three.js'
 
 // Los Hoyos, by the former boundary with Santurce. Eight caseríos from the
@@ -11,7 +12,7 @@ import * as T from './three.js'
 // https://mareometro.blogspot.com/2018/04/portugalete-en-la-cartografia-militar.html
 // The centre follows the modern place name at 43.3217, -3.03156. The
 // individual parcels and route to Abaro are inferred, not surveyed plots.
-export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,inlay,glass,finish,S,gardenPath,coat,paint}){
+export function hoyos({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,inlay,glass,finish,S,gardenPath,coat,paint}){
   const {sin,cos,atan2,hypot,PI}=Math
   const lime=0xf0e1bf, lintel=0xc3aa81,oak=0x5a3926,timber=0x815032,iron=0x383630
   const a=.38
@@ -245,42 +246,61 @@ export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cyl
   }
   finish()
   const fur=new T.IcosahedronGeometry(.5,0)
-  const blob=(...args)=>add(fur,...args)
-  function churn(x,z,y=0){
-    cylinder(x,y+.28,z,.37,.55,0xbcb9aa)
-    cylinder(x,y+.56,z,.24,.15,0xadac9f)
-    cylinder(x,y+.67,z,.31,.079,0xd6d5c0)
-    for(const s of [-1,1])b(x+s*.193,y+.44,z,.083,.13,.073,iron)
+  const herd=[]
+  function churn(x,z,y=0,box=b,round=cylinder){
+    round(x,y+.28,z,.37,.55,0xbcb9aa)
+    round(x,y+.56,z,.24,.15,0xadac9f)
+    round(x,y+.67,z,.31,.079,0xd6d5c0)
+    for(const s of [-1,1])box(x+s*.193,y+.44,z,.083,.13,.073,iron)
   }
   function livestock(u,v,yaw,donkey=false){
     const [x,z]=world(u,v)
-    place(x,ground(x,z),z,yaw+a)
     const hide=donkey?0x897764:rand()<.54?0x934f35:0x6f3d29
-    const milk=donkey?hide:0xf1e5cf,neck=donkey?.26:rand()>.36?-.47:.09
+    const phase=donkey?2:rand()*PI*2
+    herd.push({x,z,yaw:yaw+a,donkey,hide,phase})
+  }
+  function graze({x,z,yaw,donkey,hide,phase},time,{place,b,add,disk}){
+    const blob=(...args)=>add(fur,...args)
+    const round=(x,y,z,w,h,c)=>add(disk,x,y,z,w,h,w,c)
+    const milk=donkey?hide:0xf1e5cf
+    const cycle=time*(.48+.05*phase)+phase
+    const neck=(donkey?-.11:-.18)+.37*sin(cycle)+.035*sin(4*cycle)
+    const swish=.47*sin(time*3.6+phase)*(.65+.35*cos(cycle))
+    // A slow step between mouthfuls. Rest each hoof on the sloping pasture.
+    const step=sin(cycle)*.55
+    x+=step*cos(yaw);z-=step*sin(yaw)
+    const y=ground(x,z)
+    place(x,y,z,yaw)
     blob(0,.92,0,donkey?1.47:1.89,donkey?.71:.91,.73,milk)
     for(const s of [-1,1]){
       for(let t of [-1,1]){
-        const X=s*.57+t*.062,Z=t*.21
-        b(X,.48,Z,.145,.77,.135,milk,0,s*.12)
-        b(X+s*.044,.091,Z,.133,.18,.145,iron)
+        const X=s*.57+t*.062,Z=t*.21,q=cycle*6+PI*(s<0)+t*1.1
+        const dx=.13*sin(q)*cos(cycle)
+        const foot=ground(x+(X+dx)*cos(yaw)+Z*sin(yaw),z+Z*cos(yaw)-(X+dx)*sin(yaw))-y
+          +.09*Math.max(0,cos(q))*Math.abs(cos(cycle))
+        b(X+dx/2,.48+foot/2,Z,.145,.77-foot,.135,milk,0,Math.atan2(dx,.77-foot))
+        b(X+dx,foot+.091,Z,.133,.18,.145,iron)
       }
       if(!donkey){
         blob(-.49,1,s*.16,.99,.81,.53,hide)
         blob(.42,1.07,s*.23,.75,.62,.37,hide)
       }
-      blob(1.2,1.25+neck,s*.19,.19,donkey?.49:.13,.14,hide,0,.34)
+      blob(1.2,1.25+neck,s*.19,.19,donkey?.49:.13,.14,hide,0,.34,s*.21*sin(4*cycle+s))
     }
-    b(-.86,.76,.01,.059,.83,.057,hide,0,-.14)
-    blob(-.91,.36,.01,.116,.28,.118,iron)
+    b(-.86,1.17-.41*cos(swish),-.41*sin(swish),.059,.83,.057,hide,0,-.14,swish)
+    blob(-.91,1.17-.81*cos(swish),-.81*sin(swish),.116,.28,.118,iron,0,0,swish)
     blob(.94,1+neck*.4,0,.85,.55,.51,hide,0,neck)
     blob(1.26,1+neck,0,.55,.61,.52,hide,0,-.25)
     blob(1.45,.82+neck,0,.34,.25,.4,donkey?lime:0xce9881)
     if(donkey)for(const s of [-1,1]){
       b(0,1.04,s*.41,.83,.41,.46,0xb48c55)
-      for(const t of [-1,1])churn(.19*t,s*.41,.91)
+      for(const t of [-1,1])churn(.19*t,s*.41,.91,b,round)
     }
   }
   for(const p of [[-12,24,.67],[-8,31,2.8],[-5,39,-1.31],[3,34,-2.45],[11,39,.11],[5,24,-.6],[8,49,.3],[-13,51,-.4],[12,18,.05,true]])livestock(...p)
+  movingParts(scene,'Los Hoyos • ganado',(t,parts)=>{
+    for(const animal of herd)graze(animal,t,parts)
+  })
   const [mx,mz]=world(4.07,12.98)
   place(mx,ground(mx,mz),mz,a)
   for(let j=0;j<3;j++)churn(j*.42,0)

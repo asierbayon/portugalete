@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {movable} from './motion.js'
 import {beachStart} from './terrain.js'
 
 // Small groups along the waterline in AHFB AL0014/0130. Movement, pastimes,
@@ -34,7 +35,7 @@ export function bathers(scene,ground){
           mesh.name=name
           mesh.castShadow=!animated;mesh.receiveShadow=true
           if(animated){
-            mesh.userData.bathers=true
+            movable(mesh).userData.bathers=true
             mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
             mesh.boundingSphere=new T.Sphere(new T.Vector3(-110,1,-318),72)
           }

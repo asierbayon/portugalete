@@ -776,7 +776,7 @@ export function landmarks(scene,ground,obstacle){
     }
   }
   finish();
-  const kit={ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox,paint,coat}
+  const kit={scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox,paint,coat}
   hill(kit)
   hoyos(kit)
   azeta(kit,scene.getObjectByName('Portugalete and the western hills')?.material)

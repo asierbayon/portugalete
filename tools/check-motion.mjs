@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict'
+import {Scene} from '../dist/three.js'
+import {animate} from '../dist/motion.js'
+import {ground,terrain} from '../dist/terrain.js'
+import {landmarks} from '../dist/landmarks.js'
+
+const scene=new Scene()
+terrain(scene)
+landmarks(scene,ground,()=>{})
+function checkParts(name,count){
+  const meshes=scene.children.filter(m=>m.name===name)
+  assert.equal(meshes.length,count,name)
+  const snapshot=()=>meshes.map(m=>m.instanceMatrix.array.slice())
+  animate(scene,0)
+  const first=snapshot()
+  for(const t of [.71,3.5,26,113.17]){
+    animate(scene,t)
+    meshes.forEach((m,i)=>{
+      assert.ok(m.userData.moving&&!m.castShadow)
+      assert.ok(m.instanceMatrix.array.every(Number.isFinite))
+      assert.notDeepEqual(m.instanceMatrix.array,first[i],name)
+    })
+  }
+  animate(scene,0)
+  assert.deepEqual(snapshot(),first)
+}
+checkParts('Los Hoyos • ganado',3)
+const herd=scene.getObjectByName('Los Hoyos • ganado')
+const centers=()=>Array.from(herd.instanceMatrix.array).filter((_,i)=>i%16===12)
+const start=centers()
+animate(scene,1)
+const end=centers()
+// Each cow has a body, four patches, two ears, a tail, neck, head and muzzle.
+for(let i=0;i<=8;i++)assert.notEqual(start[i*11],end[i*11])
+console.log('Movimiento de las ocho vacas y del burro verificado.')
