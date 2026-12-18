@@ -12,6 +12,7 @@
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="wing" viewBox="0 0 32 28"><path stroke="none" fill="currentColor" d="M1 7Q8 5 15 12Q18 8 24 6L32 5Q27 8 25 11L19 15L16 20L13 17L12 14Q5 8 1 7Z"/></symbol>
 <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5.5 5.5M6.5 10h7"/></symbol>
 <symbol id="up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 5v15"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22C10 19 4 14 4 10a8 8 0 1 1 16 0c0 4-6 9-8 12Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
 <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
@@ -45,6 +46,11 @@
 </section>
 <div id="toast" role="status"></div>
 <div class="play hud">
+<div id="zoom" class="glass" role="group" aria-label="Zoom de la cámara" hidden>
+<button id="zoomOut" aria-label="Alejar" title="Alejar (X)"><svg><use href="#lens"/></svg></button>
+<button id="zoomReset" aria-label="Restablecer el zoom" title="Restablecer el zoom">1×</button>
+<button id="zoomIn" aria-label="Acercar" title="Acercar (Z)"><svg><use href="#lens"/><path d="M10 6.5v7"/></svg></button>
+</div>
 <div class="instruments">
 <div class="telemetry">
 <button class="glass" id="switchFlight" title="Cambiar de modo de vuelo (F)"><kbd>F</kbd><span class="freeHelp">Planear</span><span class="glideHelp">Frenar</span></button>

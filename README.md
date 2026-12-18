@@ -44,9 +44,12 @@ La barra permite elegir entre 0 y 86 km/h. En vuelo libre indica la velocidad m�
 
 Para observar un lugar sin moverte, pulsa **0** o lleva la barra al extremo izquierdo. Puedes mirar alrededor con las flechas o arrastrando el ratón o el dedo. Pulsa **0** otra vez o toca «Seguir» para recuperar la velocidad anterior.
 
+Cuando estés en reposo, centra la vista en el edificio y usa la rueda del ratón, las teclas **Z** y **X** o las lupas para acercar y alejar la imagen hasta 8×. En una pantalla táctil también puedes separar o juntar dos dedos. Toca el número entre las lupas para volver a 1×. El zoom se restablece al moverte.
+
 | Acción | Teclado | Pantalla táctil |
 | --- | --- | --- |
-| Ajustar la velocidad | Teclas − y + (1 km/h por pulsación) o rueda del ratón | Arrastra la barra o toca − y + |
+| Ajustar la velocidad | Teclas − y + (1 km/h por pulsación) o rueda del ratón en movimiento | Arrastra la barra o toca − y + |
+| Acercar o alejar la vista en reposo | Rueda del ratón o Z y X | Separa o junta dos dedos, o toca las lupas |
 | Detenerse y recuperar la velocidad anterior | 0 | Lleva la barra a cero y toca «Seguir» |
 | Alternar entre vuelo libre y planeo | F | Toca «Planear» o «Frenar» |
 | Pausar el vuelo | Esc o P | Toca el botón de pausa |

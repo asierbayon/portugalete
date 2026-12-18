@@ -3,10 +3,13 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 
+import {PerspectiveCamera,Object3D} from '../dist/three.js'
+
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
 const events={},bodies=[],canvas={},controls={}
-const {spawn,advance,frame,clear,setFreeFlight}=runInNewContext(
+const camera=new PerspectiveCamera(),gull={model:new Object3D(),update(){}}
+const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
  section('const {sin,cos','const skyPhoto')+
  section('let mode=','const pos=')+
  section('function spawn','const requested=')+
@@ -14,9 +17,9 @@ const {spawn,advance,frame,clear,setFreeFlight}=runInNewContext(
  section('function setFreeFlight',"$('#home').onclick")+
  section("addEventListener('keydown'","addEventListener('blur'")+
  section('canvas.onwheel=',"$('#flap').onpointerdown")+
- section('function floorAt','function view(')+`
+ section('function floorAt','const map=')+`
  mode='fly'
- ;({spawn,clear,setFreeFlight,frame(start,end){
+ ;({spawn,clear,setFreeFlight,view,frame(start,end){
    flyFrame(start,end,Math.min(.125,(end-start)/1000))
    return {yaw,bank}
  },advance(seconds,input={},dt=.01){
@@ -29,7 +32,8 @@ const {spawn,advance,frame,clear,setFreeFlight}=runInNewContext(
    document:{body:{dataset:{},classList:{toggle(){}}}},
    $:key=>controls[key]??={setAttribute(){}},
    stick:{style:{},firstElementChild:{style:{}}},
-   bodies,ground:()=>0,message(){}
+   bodies,ground:()=>0,message(){},
+   camera,gull,innerWidth:1080,innerHeight:680
  })
 
 const cruise=[0,60,200,0]
@@ -219,3 +223,37 @@ assert.ok(advance(2).z<slow.z)
 setFreeFlight(true)
 assert.equal(advance(0).pace,85)
 console.log('Frenado, vuelo estacionario y ajuste de velocidad en ambos modos verificados.')
+
+for(const free of [true,false]){
+ setFreeFlight(free)
+ spawn(cruise)
+ if(!free)adjust('0')
+ const start=advance(.1)
+ view(0)
+ const origin=camera.position.clone(),direction=camera.quaternion.clone()
+ const focal=camera.projectionMatrix.elements[5]
+ canvas.onwheel({deltaY:-2000,deltaMode:0,preventDefault(){}})
+ frame(0,100)
+ view(.1)
+ assert.equal(camera.zoom,8)
+ assert.equal(camera.projectionMatrix.elements[5],8*focal)
+ assert.ok(origin.equals(camera.position)&&direction.equals(camera.quaternion))
+ assert.ok(!gull.model.visible)
+ assert.equal(advance(0).pace,start.pace)
+ assert.deepEqual(locationOf(advance(2)),locationOf(start))
+ events.keydown({code:'KeyX'})
+ view(.2)
+ assert.ok(camera.zoom<8&&camera.zoom>1)
+ controls['#zoomReset'].onclick()
+ view(.3)
+ assert.equal(camera.zoom,1)
+ assert.ok(gull.model.visible)
+ events.keydown({code:'KeyZ'})
+ if(free)events.keydown({code:'KeyD',timeStamp:100,preventDefault(){}})
+ else adjust('0')
+ frame(100,200)
+ view(.4)
+ assert.equal(camera.zoom,1,'restablecer el zoom al volver a moverse')
+ clear()
+}
+console.log('Zoom sin desplazamiento ni cambios de velocidad verificado en ambos modos.')

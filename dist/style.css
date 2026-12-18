@@ -41,6 +41,10 @@ body:not(.hovering) #resume,.hovering #switchFlight,.hovering #flap,.hovering #h
 [data-mode=pause] #paused{display:block;position:fixed;top:21%;width:100%;font-size:36px;text-shadow:0 2px 14px #092729}
 [data-mode=fly] h1{font-size:32px}[data-mode=fly] .year{font-size:15px}
 .hud{pointer-events:none;position:fixed;inset:0;align-items:end;justify-content:space-between;padding:var(--pad);padding-bottom:max(env(safe-area-inset-bottom),var(--pad))}
+#zoom:not([hidden]){display:flex;position:absolute;top:calc(max(env(safe-area-inset-top),var(--pad)) + 58px);right:var(--pad);pointer-events:auto;background:#092c39bd}
+#zoom button{width:44px;height:100%;border-radius:50%}
+#zoom button:hover{background:#ffffff24}
+#zoomReset{color:#ffdf99;font-variant-numeric:tabular-nums}
 .instruments,.telemetry,.throttle{display:flex;gap:10px;align-items:center}
 .telemetry button,.throttle{pointer-events:auto}
 .telemetry button{width:118px;gap:3px}
@@ -75,6 +79,7 @@ details{border-top:1px solid #16383829;padding:20px 0}summary{cursor:pointer}a{d
 @media(max-width:920px){.keys{gap:12px;flex-wrap:wrap}}
 @media(max-width:810px){.instruments{flex-direction:column;align-items:start}}
 @media(pointer:coarse),(max-width:700px){
+#zoom:not([hidden]){right:calc(var(--pad) + 100px);top:calc(max(env(safe-area-inset-top),var(--pad)) + 62px)}
 .instruments{flex-direction:column;align-items:start;gap:7px}
 .telemetry kbd{display:none}
 .telemetry button{width:82px;height:39px}

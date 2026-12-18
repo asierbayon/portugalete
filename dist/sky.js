@@ -239,7 +239,7 @@ export function sky(scene,camera,canvas,skyPhoto,fallback){
   // Reuse reflections between nearby frames only. A field-guide jump,
   // quick camera turn or resize invalidates the old view immediately.
   const moved=reflectedAt.distanceToSquared(camera.position)>1.44 ||
-    Math.abs(reflectedRotation.dot(camera.quaternion))<.9994 || camera.aspect!==mirror.aspect
+    Math.abs(reflectedRotation.dot(camera.quaternion))<.9994 || camera.aspect!==mirror.aspect || camera.zoom!==mirror.zoom
   if(moved || (!flying?tick%5===0:tick%2===0 || tick<4)){
    reflectedAt.copy(camera.position);reflectedRotation.copy(camera.quaternion)
    mirror.copy(camera);mirror.position.y*=-1;camera.getWorldDirection(dir);dir.y*=-1

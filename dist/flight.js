@@ -89,6 +89,7 @@ function entries(){
 }
 entries()
 let mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
+let zoom=1,pinch=null
 // Keep the settings in the same units as the controls. Zero holds position
 // without overwriting the last moving speed of either flight mode.
 const cruising={free:36,glide:50}
@@ -96,6 +97,7 @@ let freeFlight=true,look=null,riseId=null,sinkId=null,pace=cruising.free,lastMod
 let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
 const pos=new T.Vector3(), stick=$('#stick')
 function spawn([x,y,z,a]){
+ setZoom(1)
  pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:pace/3.6;turnHome=0;viewPitch=y<9?.015:-.165
 }
 // Start at the requested landmark while preserving the normal restart point.
@@ -118,6 +120,7 @@ function flightKey(code){
 }
 const keyChanges=[]
 function clear(){
+ pinch=null
  keyChanges.length=0;keys={};dx=dy=wheelDelta=0;finger=flapId=look=riseId=sinkId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
 }
 function setMode(m){
@@ -140,6 +143,22 @@ function setFreeFlight(free){
  if(!free)viewPitch=pos.y<9?.015:-.165
  lastMode=null
 }
+function stationary(){
+ return speed===0&&(freeFlight||!pace)
+}
+function setZoom(value){
+ // Opposite wheel steps can leave a tiny rounding error above 1×.
+ const next=value<1.000001?1:min(8,value)
+ if(next===zoom)return
+ zoom=next
+ $('#zoomReset').textContent=Number(zoom.toFixed(1)).toLocaleString('es')+'×'
+}
+function stepZoom(direction){
+ if(stationary())setZoom(zoom*Math.SQRT2**direction)
+}
+$('#zoomIn').onclick=()=>stepZoom(1)
+$('#zoomOut').onclick=()=>stepZoom(-1)
+$('#zoomReset').onclick=()=>setZoom(1)
 function resumePace(){
  setPace(freeFlight?cruising.free:cruising.glide)
 }
@@ -179,6 +198,10 @@ journal.addEventListener('click',e=>{
 })
 addEventListener('keydown',e=>{
  if(journal.open||e.ctrlKey||e.metaKey||e.altKey)return
+ if(mode==='fly'&&(e.code==='KeyZ'||e.code==='KeyX')){
+  stepZoom(e.code==='KeyZ'?1:-1)
+  return
+ }
  if(e.code==='KeyF'&&mode==='fly'&&!e.repeat){setFreeFlight(!freeFlight);return}
  if(mode==='fly'&&e.key==='0'){
   if(!e.repeat){
@@ -223,6 +246,18 @@ function moveStick(e){
 }
 canvas.onpointerdown=e=>{
  if(mode!=='fly')return
+ if(pinch)return
+ // Two resting fingers can start on either side. Leave an active stick
+ // alone so the second thumb can still steer during flight.
+ const first=look||finger
+ if(e.pointerType==='touch'&&first&&stationary()&&!dx&&!dy){
+  pinch={first,second:{id:e.pointerId,x:e.clientX,y:e.clientY},zoom,
+   distance:max(1,hypot(first.x-e.clientX,first.y-e.clientY))}
+  look=finger=null
+  stick.style.display='none'
+  canvas.setPointerCapture(e.pointerId)
+  return
+ }
  if(!pace||freeFlight&&(e.pointerType==='mouse'||e.clientX>=innerWidth/2)){
   if(look)return
   look={id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -234,8 +269,16 @@ canvas.onpointerdown=e=>{
  stick.style.display='flex';moveStick(e)
 }
 canvas.onpointermove=e=>{
+ if(pinch){
+  const {first,second}=pinch
+  const point=e.pointerId===first.id?first:second
+  if(e.pointerId!==point.id)return
+  point.x=e.clientX;point.y=e.clientY
+  setZoom(pinch.zoom*hypot(first.x-second.x,first.y-second.y)/pinch.distance)
+  return
+ }
  if(e.pointerId!==look?.id)return moveStick(e)
- const sensitivity=3.6/min(innerWidth,innerHeight)
+ const sensitivity=3.6/(zoom*min(innerWidth,innerHeight))
  yaw+=(e.clientX-look.x)*sensitivity
  viewPitch=clamp(viewPitch-(e.clientY-look.y)*sensitivity,-1.5,1.5)
  look.x=e.clientX;look.y=e.clientY
@@ -243,6 +286,11 @@ canvas.onpointermove=e=>{
 canvas.onwheel=e=>{
  if(mode!=='fly'||e.ctrlKey||journal.open)return
  e.preventDefault()
+ if(stationary()){
+  wheelDelta=0
+  setZoom(zoom*exp(-e.deltaY*(e.deltaMode?.075:.00225)))
+  return
+ }
  // Accumulate small trackpad deltas. One typical wheel notch is 100 px or 3 lines.
  wheelDelta-=e.deltaY/(e.deltaMode?1:32)
  const steps=Math.trunc(wheelDelta)
@@ -252,6 +300,7 @@ $('#flap').onpointerdown=e=>{flapId=e.pointerId;e.currentTarget.setPointerCaptur
 $('#rise').onpointerdown=e=>{riseId=e.pointerId;e.currentTarget.setPointerCapture(riseId)}
 $('#sink').onpointerdown=e=>{sinkId=e.pointerId;e.currentTarget.setPointerCapture(sinkId)}
 function release(e){
+ if(e.pointerId===pinch?.first.id||e.pointerId===pinch?.second.id)pinch=null
  if(e.pointerId===finger?.id){finger=null;dx=dy=0;stick.style.display='none';stick.firstElementChild.style.transform=''}
  if(e.pointerId===flapId)flapId=null
  if(e.pointerId===look?.id)look=null
@@ -324,8 +373,8 @@ function steer(current,target,response,dt){
 // Translate in the horizontal plane independently of the viewing angle.
 // Test each axis separately to slide along walls without climbing over them.
 function explore(dt){
- yaw+=(Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85
- viewPitch=clamp(viewPitch+(Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5,-1.5,1.5)
+ yaw+=(Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85/zoom
+ viewPitch=clamp(viewPitch+(Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5/zoom,-1.5,1.5)
  if(!pace){
   wing=steer(wing,.54,6,dt)
   return
@@ -399,12 +448,19 @@ function flyFrame(start,end,dt){
  }
  keyChanges.length=0
  flyFor(dt-elapsed)
+ if(!stationary()){
+  setZoom(1)
+  pinch=null
+ }
 }
 function view(t){
  const a=yaw+(mode==='start'?sin(t*.115)*.008:0)
  const p=viewPitch, ratio=innerWidth/innerHeight
  const hovering=freeFlight||!pace
  camera.aspect=ratio;camera.fov=clamp(55+max(0,1.32-ratio)*31+(hovering?0:(speed-14)*.43),47,86)
+ // Change the projection only. The chase camera keeps its unzoomed framing
+ // so the detail at the centre stays put as the field of view narrows.
+ camera.zoom=zoom
  camera.updateProjectionMatrix()
  const f=Math.tan(camera.fov*Math.PI/360)
  const dist=max(freeFlight&&mode==='fly'?5.5:4.45,2.32/(2*f*ratio*.43))
@@ -420,8 +476,8 @@ function view(t){
  const close=hovering&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
  if(close)camera.position.copy(pos)
  camera.updateMatrixWorld()
- gull.model.visible=!close
- if(close)return
+ gull.model.visible=!close&&zoom===1
+ if(!gull.model.visible)return
  gull.model.position.copy(pos);gull.model.position.y+=h
  gull.model.rotation.set(pitch*.83,-a,-bank+(mode==='start'?sin(t*.84)*.07:0),'YXZ')
  gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch)
@@ -489,6 +545,7 @@ function loop(now){
  ferryX=ferry(time);animate(scene,time);ships(time)
  if(mode==='fly'){
   flyFrame(start,now,dt);discover()
+  $('#zoom').hidden=!stationary()
   $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)
   if(frame%5===0)sound?.level(speed)
   chart()
