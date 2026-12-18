@@ -19,6 +19,13 @@ export function heritage(scene,ground,obstacle){
    mesh.scale.set(w,h,d);save(g,c)
  }
  const b=(...p)=>add(box,...p)
+ // A solid pediment closes the dormer. The roof planes used to float over
+ // each bay, leaving a slit of sky or the hillside visible from the river.
+ const gable=new T.BufferGeometry()
+ gable.setAttribute('position',new T.Float32BufferAttribute([
+   0,0,1.32, 0,0,-1.32, 0,.94,0
+ ],3))
+ gable.computeVertexNormals()
  const up=new T.Vector3(0,1,0), dir=new T.Vector3()
  function beam(c,r,a,e){
    dir.set(e[0]-a[0],e[1]-a[1],e[2]-a[2])
@@ -41,13 +48,15 @@ export function heritage(scene,ground,obstacle){
    const cx=-99.86,r=dome?1.87:1.43
    for(let j=0;j<5;j++){
      const a=(j-2)*PI/5,x=cx+cos(a)*r*.95,q=z-sin(a)*r*.95,w=.62*r
-     b(cream,x,9.43,q,w+.04,11.14,.19,a)
+     // Local X follows the outward normal. The old width along X drove
+     // glazing through the backing and exposed the edges of all five panels.
+     b(cream,x,9.43,q,.19,11.14,w+.04,a)
      for(let f=0;f<3;f++){
        const y=5.55+f*3.98
-       const pane=(d,h,W,H,c)=>b(c,x+d*cos(a),h,q-d*sin(a),W,H,.07,a)
-       pane(.107,y,w-.14,2.56,glass)
-       pane(.154,y,.052,2.56,cream)
-       pane(.16,y+.63,w-.12,.081,cream)
+       const pane=(d,h,W,H,c)=>b(c,x+d*cos(a),h,q-d*sin(a),.066,H,W,a)
+       pane(.13,y,w-.14,2.56,glass)
+       pane(.19,y,.052,2.56,cream)
+       pane(.223,y+.63,w-.12,.081,cream)
        pane(.148,y-1.57,w-.21,.31,stone)
        pane(.18,y-1.94,w+.12,.18,cream)
        pane(.18,y+1.39,w+.15,.15,cream)
@@ -61,8 +70,15 @@ export function heritage(scene,ground,obstacle){
    }else{
      b(cream,cx+.62,15.22,z,1.76,.32,3.33)
      b(cream,cx-.82,15.94,z,2.1,1.51,2.2)
-     b(glass,cx+.25,15.98,z,.1,1.05,1.44)
-     for(const s of [-1,1])beam(slate,.25,[cx+.42,16.59,z+1.39*s],[cx+.42,17.58,z])
+     b(glass,cx+.26,15.98,z,.13,1.05,1.44)
+     b(cream,cx+.34,15.98,z,.082,1.07,.078)
+     add(gable,cream,cx+.23,16.59,z,1,1,1)
+     for(const s of [-1,1]){
+       mesh.position.set(cx-.81,17.085,z+s*.695)
+       mesh.rotation.set(s*Math.atan2(.99,1.39),0,0)
+       mesh.scale.set(2.51,.2,1.79)
+       save(box,slate)
+     }
    }
  }
  b(stone,-97.91,3.36,22.435,4.04,.74,38.33)
