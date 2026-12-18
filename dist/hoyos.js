@@ -11,7 +11,7 @@ import * as T from './three.js'
 // https://mareometro.blogspot.com/2018/04/portugalete-en-la-cartografia-militar.html
 // The centre follows the modern place name at 43.3217, -3.03156. The
 // individual parcels and route to Abaro are inferred, not surveyed plots.
-export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,inlay,glass,finish,S,gardenPath}){
+export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,inlay,glass,finish,S,gardenPath,coat,paint}){
   const {sin,cos,atan2,hypot,PI}=Math
   const lime=0xf0e1bf, lintel=0xc3aa81,oak=0x5a3926,timber=0x815032,iron=0x383630
   const a=.38
@@ -19,6 +19,28 @@ export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cyl
   let seed=1897
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const stone=(x,y,z,w,h,d,c)=>add(rock(w,h,d),x,y,z,w,h,d,c)
+  // Irregular fieldstone in the Gutiérrez-Barquín portrait. Paint the
+  // mortar, varied stone edges and undercuts once for the whole district.
+  let grain=412
+  const noise=()=>((grain=Math.imul(grain,1664525)+1013904223>>>0)/4294967296)
+  const rubble=paint(384,(r,g)=>{
+    r(0,0,384,384,g(215))
+    for(let j=0;j<18;j++){
+      const row=384/18
+      let x=-noise()*39
+      while(x<384){
+        const w=15+noise()*32,dy=noise()*3,v=120+noise()*96
+        for(let i=0;i<20;i++){
+          const a=Math.abs(i-9.5)*.1
+          const left=1+w*.18*a*a+.84*noise()
+          r(x+left,j*row+dy+i,w-left*1.81,1.29,g(v+(i<3?26:i>16?-29:noise()*17)))
+        }
+        x+=w
+      }
+    }
+  },31)
+  const farmhouseStone=coat(new T.BoxGeometry(),rubble,3.25,2.12)
+  const drystone=coat(new T.BoxGeometry(),rubble,.57,.49)
   // End panels beneath the roof tiles. A single triangle at either end
   // avoids upper wall boxes leaking through the sloping tiles.
   const gable=new T.BufferGeometry()
@@ -30,21 +52,36 @@ export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cyl
     place(x,y,z,r)
     const white=kind==='white',loft=kind==='loft',badge=kind==='arms'
     const f=d/2
-    stone(0,-.36,0,w+.08,3.9,d+.08,0xa38c73)
-    if(loft)stone(0,h/2,0,w,h,d,tint)
-    else add(wall,0,(h+1.52)/2,0,w,h-1.52,d,tint)
-    const rise=w*.215
+    if(loft){
+      add(farmhouseStone,0,(h-2.5)/2,0,w,h+2.5,d,0xc7b69d)
+    }else{
+      stone(0,-.36,0,w+.08,3.9,d+.08,0xa38c73)
+      add(wall,0,(h+1.52)/2,0,w,h-1.52,d,tint)
+    }
+    if(loft){
+      // Shallow wooden cladding, with a loading hatch below the ridge.
+      for(let j=-9;j<=9;j++){
+        const ht=2.58-.268*Math.abs(j)
+        b(j*.65,h+ht*.5,f+.81,.63,ht,.12,j%2?oak:timber)
+      }
+    }
+    const rise=w*(white?.125:badge?.174:loft?.228:.215)
     if(!white){
       for(const s of [-1,1]){
-        add(gable,0,h-.05,s*(f+.797),w+1.17,rise-.04,1,loft?timber:tint,s===1?0:PI)
+        add(gable,0,h-.05,s*(f+.778),w+1.17,rise-.04,1,loft?0x675243:tint,s===1?0:PI)
         for(const t of [-1,1])b(t*(w+1.36)/4,h+rise*.5,s*(f+.84),hypot((w+1.34)/2,rise),.18,.14,oak,0,-t*atan2(2*rise,w+1.34))
       }
-      if(!loft)for(const i of [-1,1])b(i*w*.19,h+.44,f+.87,.69,.71,.09,oak)
+      if(!loft&&!badge)for(const i of [-1,1])b(i*w*.19,h+.44,f+.87,.69,.71,.09,oak)
     }
     add(white?H:G,0,h,0,w+1.34,rise,d+1.51,roof)
     b(0,h+rise,0,.22,.24,(white?.42:1)*(d+1.6),roof)
-    stone(-w*.22,h+rise*.62,-d*.19,.84,rise*.99,.92,lintel)
-    b(-w*.22,h+rise*1.11,-d*.19,1.11,.18,1.2,roof)
+    for(const s of [-1,1]){
+      for(let k=0;k<15;k++)b(s*(w/2+.35),h-.16,(k-7)*d/14,1.04,.2,.16,oak,0,-s*.19)
+    }
+    if(!badge&&!white){
+      stone(-w*.22,h+rise*.62,-d*.19,.84,rise*.99,.92,lintel)
+      b(-w*.22,h+rise*1.11,-d*.19,1.11,.18,1.2,roof)
+    }
     for(const s of [-1,1]){
       b(s*w/2,h-.22,0,.54,.32,d+1.33,oak)
       for(const k of [-1,1])stone(s*(w/2-.28),h*.49,k*(d/2-.27),.63,h,.67,lintel)
@@ -61,7 +98,11 @@ export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cyl
       const space=(j%2?d:w)*.29
       for(const i of [-1,0,1]){
         if(!i&&!j)continue
-        pane(space*i,h-1.73,depth,1.03,1.52)
+        if(white&&!j){
+          pane(i*1.72,h-1.61,depth,.67,1.06)
+        }else if(loft&&!j){
+          pane(space*i+.42,h-1.51,depth,.97,i===1?2.38:1.68)
+        }else pane(space*i,h-1.73,depth,1.03,1.52)
         if(j%2||i) pane(space*i,1.68,depth,.84,.96)
       }
     }
@@ -69,32 +110,48 @@ export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cyl
     b(0,1.29,f+.06,2.48,2.84,.24,lintel)
     for(let i=0;i<8;i++)b((i-3.5)*.253,1.18,f+.22,.25,2.58,.12,i%2?oak:timber)
     for(let s of [-1,1])for(let k of [.42,1.91])b(s*.72,k,f+.29,.55,.115,.055,iron)
-    if(white||badge){
+    if(badge){
       pane(0,4.44,f+.09,1.42,2.56)
       b(0,3.09,f+.83,4.07,.2,1.75,lintel)
       b(0,4.16,f+1.64,3.99,.077,.073,iron)
       for(let j=-9;j<=9;j++)b(j*.22,3.64,f+1.64,.045,1.05,.049,iron)
       for(let s of [-1,1])b(s*1.98,4.16,f+.86,.08,.08,1.65,iron)
-      if(badge){
-        for(let i of [-1,1]){
-          b(i*w*.32,h+.18,f+.87,.81,.89,.12,oak)
-          b(i*2.51,h-.19,f+.04,.38,2.33,.09,lintel)
-        }
-        b(0,2.77,f+.23,.62,.64,.11,0xe5ce9c)
-        for(const s of [-1,1])b(0,2.75,f+.304,.051,.5,.067,timber,0,s*.82)
+      // The crest photograph shows paired attic vents and faded red plaster.
+      b(0,h-.44,f+.149,w-.77,.65,.144,0x944e3b)
+      for(const s of [-1,1]){
+        b(s*w*.31,h-.33,f+.23,.79,.87,.19,lintel)
+        b(s*w*.31,h-.33,f+.35,.59,.74,.09,0x322725)
+        b(s*2.51,h-.79,f+.16,.39,2.06,.15,lintel)
+        b(s*2.51,h-.73,f+.27,.26,1.76,.1,0x944e3b)
+        b(s*1.43,2.63,f+.71,.17,.16,1.64,iron,0,0,-.54)
       }
+      b(0,2.77,f+.23,.62,.64,.11,0xe5ce9c)
+      for(const s of [-1,1])b(0,2.75,f+.304,.051,.5,.067,timber,0,s*.82)
     }else if(loft){
       // Loft door and projecting timber loading gallery.
+      for(let i=-1;i<=1;i++){
+        b(i*1.54,4.91,f+1.39,.99,1.35,.05,[0xdbc9a9,0x9d715d,0xbfb8a3][i+1],0,.06*i)
+      }
+      b(0,5.57,f+1.39,4.22,.05,.06,timber)
       b(0,4.61,f+.17,3.31,2.62,.29,0x3b2c24)
+      for(let i=-4;i<=4;i++)b(i*.56,3.11,f+1.28,.19,.29,2.93,oak)
+      for(const s of [-1,1]){
+        b(s*1.76,5.21,f+2.34,.18,3.33,.17,timber)
+        b(s*1.33,6.53,f+2.34,2.13,.21,.23,oak,0,s*.53)
+      }
+      b(0,7.11,f+2.46,5.21,.26,.32,oak)
+      b(0,4.15,f+2.48,4.69,.16,.13,oak)
+      for(let j=-4;j<=4;j++)b(j*.51,3.76,f+2.48,.069,.76,.078,timber)
       b(0,3.36,f+1.3,4.91,.26,2.73,timber)
       for(let s of [-1,1])b(s*2.22,3.61,f+2.34,.29,7.62,.29,oak)
       add(G,0,7.17,f+1.24,5.62,1.22,3.2,roof)
-    }else pane(0,h-1.61,f+.084,1.23,1.66)
+    }else if(!white)pane(0,h-1.61,f+.084,1.23,1.66)
     if(white||kind==='lean'){
-      const run=w*.89
+      const run=w*.98
       b(0,3.51,f+1.53,run,.25,3.96,roof,0,0,.28)
       for(let j=-2;j<=2;j++)b(j*run*.24,1.57,f+3.1,.16,3.39,.16,oak)
       if(white){
+        for(let i=0;i<23;i++)b((i-11)*run/23,3.29,f+1.67,.13,.17,3.91,oak,0,0,.28)
         b(0,2.65,f+3.18,run,.041,.05,oak)
         for(let j=0;j<9;j++)b((j-4)*.96,2.12+rand()*.16,f+3.25,.51+rand()*.41,1.14,.096,[lime,0xbd9887,0xf9f1d9,0x525461][j%4],0,rand()*.21)
       }
@@ -102,9 +159,9 @@ export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cyl
     obstacle(x,z,w+1,d+2,y+h+rise+.5,r)
   }
   // Use a combination of hipped dwellings, plain gables and stone haylofts.
-  farm(-16,-1,.09,13,17,7.04,0xbda990,0x974c31,'loft')
-  farm(0,0,-.03,12.7,13,7.01,0xc4865d,0xab5332,'arms')
-  farm(18,-4,-.18,13.2,12.7,7.93,0xf5ead5,0x8e4532,'white')
+  farm(-16.8,1,.23,13,17,7.84,0xbda990,0x974c31,'loft')
+  farm(0,-1,-.12,12.7,13,7.35,0xb88165,0xab5332,'arms')
+  farm(17.9,-2,-.22,15.75,12.7,6.78,0xf5ead5,0x8e4532,'white')
   farm(-43,52,.51,12,14,6.64,0xe9d9b8,0x934d38,'lean')
   farm(-46,-48,1.16,11,17,6.96,0xc9a88a,0xb66243,'plain')
   farm(42,-39,-.68,11,12,6.81,0xd8b18c,0x88442f,'lean')
@@ -124,8 +181,8 @@ export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cyl
         if(kind==='hedge'){
           add(S,0,.53,0,2.3,1.46+rand(),length+1.12,rand()<.5?0x758143:0x516732,0,0,pitch)
         }else if(kind==='wall'){
-          add(rock(.6,2,3),0,.53,0,.59,1.59,length+.03,0xb49b80,0,0,pitch)
-          b(0,1.33,0,.74,.16,length+.05,0xc3a88b,0,0,pitch)
+          add(drystone,0,.68,0,.64,1.92,length+.03,0xcbbca8,0,0,pitch)
+          b(0,1.64,0,.74,.16,length+.05,0xc3a88b,0,0,pitch)
         }else if(kind==='rail'){
           b(0,.56,-distance/n*.5,.15,1.45,.15,oak)
           for(const y of [.62,1.02])b(0,y,0,.13,.12,length+.05,timber,0,0,pitch)
@@ -140,7 +197,7 @@ export function hoyos({ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cyl
   line([[60,44],[63,26],[66,22]],'path',1.8)
   line([[60,44],[56,55],[58,63]],'path',2.3)
   line([[-7,15],[-7,10],[-11,10]],'wall')
-  line([[5,13],[26,14],[31,9],[29,-17]],'wall')
+  line([[5,13],[15,13],[26,14],[31,9],[29,-17]],'wall')
   line([[-27,16],[-23,13],[-19,13]],'rail')
   line([[-57,33],[-34,25],[-28,11],[-37,-14],[-19,-27],[11,-21]],'hedge')
   line([[-38,67],[-24,76],[10,71],[17,57],[35,52]],'hedge')
