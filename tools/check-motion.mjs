@@ -74,6 +74,7 @@ console.log('Paseantes y pasajeros de la barquilla verificados.')
 
 checkParts('Bilbao–Portugalete • tren',2)
 checkParts('La Benedicta • vagonetas',3)
+checkParts('La Benedicta • cargadores',4)
 checkParts('Azeta • tranvía',2)
 assert.equal(train.length,5)
 const stack=stacks.at(-1)

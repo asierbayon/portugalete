@@ -1,6 +1,6 @@
 import * as T from './three.js'
 
-// Shared, faceted shapes for the promenade and the barquilla. Local +Z is
+// Shared, faceted shapes for walkers, workers and passengers. Local +Z is
 // forward. Keep each person's choices fixed for the lifetime of the batches.
 const round=new T.IcosahedronGeometry(.5), taper=new T.CylinderGeometry(.34,.5,1,8)
 const hem=new T.CylinderGeometry(.49,.5,1,8)
@@ -62,7 +62,7 @@ function segment({add},x,y,z,endY,endZ,width,color){
     color,0,0,Math.atan2(-dz,-dy))
 }
 
-export function walker(parts,p,bounce,swing,lift,glance,sway){
+export function walker(parts,p,bounce,swing,lift,glance,sway,rightArm){
   const {add,b,disk}=parts
   const {dress,frock,parasol,trousers}=p
   const hip=.87+bounce
@@ -80,7 +80,7 @@ export function walker(parts,p,bounce,swing,lift,glance,sway){
     add(taper,0,.513+bounce,0,.725,.844,.668,frock,0,0,.14*swing)
     add(hem,0,.115+bounce,-.398*Math.sin(.14*swing),.744,.058,.687,linen,0,0,.14*swing)
   }
-  upperBody(parts,p,hip,glance,swing,sway)
+  upperBody(parts,p,hip,glance,swing,sway,undefined,rightArm)
   if(parasol){
     add(disk,.285,1.568+bounce,.275,.029,1.15,.029,leather)
     add(canopy,.285,2.186+bounce,.275,1.29,.355,1.29,parasol)
@@ -111,9 +111,9 @@ export function passenger(parts,p,x,z,yaw,phase){
   upperBody(parts,p,0,.51*Math.sin(.83*phase),0,0,phase)
 }
 
-function upperBody(parts,p,hip,glance,swing,sway,seatedPhase){
+function upperBody(parts,p,hip,glance,swing,sway,seatedPhase,rightArm){
   const {add,b,disk}=parts
-  const {dress,blouse,frock,coat,skin,trim,parasol}=p
+  const {dress,blouse,frock,coat,skin,trim,parasol,trousers}=p
   const top=dress?(blouse?linen:frock):coat
   const shoulder=hip+.489
   add(taper,0,hip+.322,0,.474,.46,.342,top,0,Math.PI)
@@ -122,6 +122,16 @@ function upperBody(parts,p,hip,glance,swing,sway,seatedPhase){
     add(disk,0,hip+.105,0,.421,.095,.332,trim)
     add(round,0,hip+.11,.165,.099,.079,.042,brass)
     add(round,0,shoulder-.02,.162,.088,.113,.057,trim)
+  }else if(p.workshirt){
+    // High-waisted trousers, braces over the shirt and a knotted scarf.
+    add(taper,0,hip+.053,0,.457,.24,.335,trousers)
+    add(disk,0,hip+.15,0,.425,.071,.326,leather)
+    b(0,hip+.15,.167,.09,.052,.021,brass)
+    for(const a of sides){
+      b(a*.122,hip+.332,0,.045,.369,.3,leather,0,-a*.19)
+      b(a*.067,shoulder+.013,.142,.068,.195,.053,trim,0,-a*.81)
+    }
+    add(round,0,shoulder-.051,.174,.087,.098,.071,trim)
   }else{
     add(taper,0,hip+.061,0,.482,.339,.353,coat)
     b(0,shoulder-.06,.155,.142,.198,.029,linen)
@@ -135,14 +145,17 @@ function upperBody(parts,p,hip,glance,swing,sway,seatedPhase){
     const grip=parasol&&a===1
     const x=a*(grip?.285:.245)
     const seated=seatedPhase!==undefined
-    const reach=seated?.3:grip?.025:-a*swing+sway
+    const arm=a===1&&rightArm
+    const reach=arm?arm.reach:seated?.3:grip?.025:-a*swing+sway
     const elbow=shoulder-.268*Math.cos(reach),z=.268*Math.sin(reach)
-    const bend=seated?1.29+.38*Math.sin(seatedPhase*1.6+a):grip?1.61:reach+.32
+    const bend=arm?arm.bend:seated?1.29+.38*Math.sin(seatedPhase*1.6+a):grip?1.61:reach+.32
     const wrist=elbow-.252*Math.cos(bend),forward=z+.252*Math.sin(bend)
     add(round,x,shoulder-.055,0,.2,.228,.222,top)
     segment(parts,x,elbow,z,shoulder,0,.162,top)
     segment(parts,x,wrist,forward,elbow,z,.134,top)
     add(disk,x,wrist,forward,.116,.068,.116,linen,0,0,-bend)
-    add(round,x,wrist-.064*Math.cos(bend),forward+.064*Math.sin(bend),.126,.161,.14,skin,0,0,-bend)
+    const handY=wrist-.064*Math.cos(bend),handZ=forward+.064*Math.sin(bend)
+    add(round,x,handY,handZ,.126,.161,.14,skin,0,0,-bend)
+    if(arm)arm.hold(parts,x,handY,handZ)
   }
 }

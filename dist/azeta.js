@@ -1,3 +1,4 @@
+import {loadingCrew} from './loaders.js'
 import {tram,oreTrain} from './traffic.js'
 import {trackX} from './railway.js'
 import * as T from './three.js'
@@ -508,12 +509,15 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
   }
   const ore=[[px-5*Math.sin(a),pz-5*Math.cos(a)],[-104,954],[-74,936],[-47,911],[-28,883],
     [-18,850],[-18,818],[-24,791],[-54,714],[-72,663]]
+  const chutes=[],walkways=[]
   for(let i=1;i<ore.length;i++){
     const [x,z]=ore[i-1],[X,Z]=ore[i],len=Math.hypot(X-x,Z-z)
     const a=Math.atan2(X-x,Z-z),m=Math.ceil(len/6.3),bay=len/m
     const y=18.6
     place((x+X)/2,y,(z+Z)/2,a)
     b(0,-.65+(i%2)*.024,0,5.11,1.16,len+.11,wood)
+    const deck=y-.07+(i%2)*.024
+    if(i>=7)walkways.push({x,z,a,deck,len})
     if(i===ore.length-1){
       masonry(0,-9.52,len*.5-1.22,5.52,17.22,3.16,shade)
       b(0,.55,len*.5-.58,3.16,1.34,.56,wood)
@@ -538,6 +542,7 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
       }
       if(i>=8&&j%5===1){
         const reach=i===8?16.7:17.5
+        chutes.push({x:x+(X-x)*u,z:z+(Z-z)*u,a,deck,reach})
         const mid=-1.76-reach*.466
         b(mid,-4.16,v,reach,.48,2.63,wood,0,.37)
         for(const s of [-1,1])b(mid,-3.57,v+s*1.31,reach,1.11,.21,iron,0,.37)
@@ -545,6 +550,7 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
       }
     }
   }
+  loadingCrew(scene,obstacle,chutes,walkways)
   oreTrain(scene,obstacle,ore.map(([x,z])=>[x,18.785,z]))
   finish()
 }
