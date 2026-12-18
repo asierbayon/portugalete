@@ -1,0 +1,316 @@
+import * as THREE from './three.js';
+
+// Yellow-legged gull, gliding. Local +Z points towards the tail.
+// The wings are built as overlapping, cambered quills. The flight pose
+// integrates a varying bend along their span, preserving the bone lengths.
+export function createGull(){
+  const model = new THREE.Group();
+  model.name = 'Larus michahellis';
+  const pi = Math.PI, {sin, cos} = Math;
+  const mix = (x,y,t)=>x+(y-x)*t;
+  const sat = x=>Math.max(0,Math.min(1,x));
+  const ease = x=>sat(x)**2*(3-2*sat(x));
+  const paper = 0xfffdf3, white = 0xfffefb, pearl = 0xe7edf3;
+  const slate = 0x566171, cloud = 0x778290, black = 0x10141c;
+  const paint = new THREE.MeshStandardMaterial({
+    vertexColors:true, side:THREE.DoubleSide, roughness:.72, metalness:0
+  });
+  // Fine parallel barbs fan away from a central, slightly brighter shaft.
+  // Each feather has its own patch coordinates so the grain follows the wing beat.
+  if(typeof document!=='undefined'){
+    const surface=document.createElement('canvas')
+    surface.width=surface.height=256
+    const ctx=surface.getContext('2d'),img=ctx.createImageData(256,256)
+    for(let j=0;j<256;j++)for(let i=0;i<256;i++){
+      const u=i/255,q=j/127.5-1+.04*sin(3*u),v=Math.abs(q);
+      const dir=q>0?1:-1;
+      const grain=(u-v*.173-v*v*.11)*488+sin(v*5+u*12)*1.54;
+      const barb=sin(grain)+.46*sin(2.8*grain+dir)+.34*sin(2.12*grain-v*4);
+      const shaft=(46-21*u)*Math.exp(-v*(24+u*43));
+      const notch=Math.pow(Math.max(0,sin(67*u-7*v+sin(19*u))),15)*v**4;
+      const edge=ease((v-.62)/.38)*(dir>0?1:.49);
+      const glow=ease((u-.87)/.13);
+      const b=232+11*barb+10*sin(59*u-v*6)+shaft-49*edge-54*notch-20*(1-u)**4+24*glow;
+      img.data.set([sat((b+12*glow)/255)*255,sat(b/255)*255,sat((b-28*glow)/255)*255,255],4*(j*256+i))
+    }
+    ctx.putImageData(img,0,0);paint.map=new THREE.CanvasTexture(surface)
+    paint.map.colorSpace=THREE.SRGBColorSpace
+    paint.map.anisotropy=4
+  }
+  const c = new THREE.Color();
+  function builder() {
+    const xyz=[], colors=[], indices=[], uv=[];
+    function patch(n,m,fn){
+      let base=xyz.length/3;
+      for(let i=0;i<=n;i++) for(let j=0;j<=m;j++){
+        const [x,y,z,color,lum=1,rim=0]=fn(i/n,j/m,i,j);
+        xyz.push(x,y,z);uv.push(i/n,j/m);
+        c.setHex(color).multiplyScalar(lum);
+        // Amber light transmitted through the vanes at grazing incidence.
+        colors.push(c.r+rim,c.g+rim*.465,c.b+rim*.124);
+        if(i<n && j<m){
+          const a=base+i*(m+1)+j, b=a+m+1;
+          indices.push(a,b,a+1, a+1,b,b+1);
+        }
+      }
+    }
+    // Tapered cross-sections in the longitudinal axis.
+    function loft(rows,color,n=24,crown=false){
+      patch(rows.length-1,n,(_,v,i)=>{
+        const [z,y,w,h,shade=1,x0=0]=rows[i], a=2*pi*v;
+        return [x0+w*sin(a),y+h*cos(a),z,
+          typeof color==='function'?color(i,cos(a),sin(a)):color,
+          shade*(crown?.85-.24*ease((i-3)/4):1),
+          crown?1.8*ease((cos(a)-.74)/.26)*(1-ease((i-3)/1.35))+.45*ease((-sin(a)-.89)/.11):0];
+      });
+    }
+    function oval(x,y,z,w,h,d,color){
+      let rows=[];
+      for(let i=0;i<=6;i++){
+        const a=pi*(i/6-.5);
+        rows.push([z+d*sin(a),y,w*cos(a),h*cos(a),1,x]);
+      }
+      loft(rows,color,8);
+    }
+    function build(parent,name){
+      const g=new THREE.BufferGeometry();
+      g.setIndex(indices);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      g.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+      g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      g.computeVertexNormals();
+      const obj=new THREE.Mesh(g,paint);
+      obj.name=name;
+      obj.castShadow=false;obj.receiveShadow=true;
+      parent.add(obj);
+      return obj;
+    }
+    return {patch,loft,oval,build};
+  }
+  const body=builder();
+  body.loft([
+    [-.335,.046,.006,.012],[-.306,.043,.058,.052],[-.256,.022,.07,.072],
+    [-.193,.001,.087,.089],[-.128,-.01,.102,.103],[-.046,-.013,.114,.113],
+    [.036,-.009,.111,.107],[.115,-.003,.101,.093],[.194,.005,.084,.072],
+    [.259,.008,.068,.051],[.325,.01,.052,.033],[.37,.009,.004,.006]
+  ],(i,up)=>i>=4 && i<=8 && up>(i===4?.72:.35)?(i===4?cloud:slate):paper,32);
+  // A tapered mantle between the wing roots and the white rump.
+  body.patch(12,12,(u,v)=>{
+    const k=2*v-1;
+    return [.097*k*Math.pow(sin(pi*u),.65),
+      .086+.018*sin(pi*(u+.13))-.028*k*k-.024*u*u,
+      -.15+.376*u-.042*u*k*k, u<.12?cloud:slate,.95+.05*cos(k*pi)];
+  });
+  // Overlapping scapulars wrap the back and turn into white rump coverts.
+  // Stagger the shafts so the feathers interlock along the spine.
+  for(let row=0;row<7;row++){
+    const n=row===6?5:row===0?6:8;
+    for(let i=0;i<n;i++){
+      const k=(i-(n-1)*.5+(row%2?-.16:.16))/(n*.5);
+      const start=-.169+row*.06-.026*k*k;
+      const span=(.117+.008*cos(i*27+row*12))*(1-.14*k*k);
+      const shade=[0x727b85,0x68717e,0x5b6574,0x566271,0x697481,0xc8c8c6,0xe0ddd5][row];
+      body.patch(5,4,(u,v)=>{
+        const z=start+u*span,b=2*v-1,r=ease((z-.04)/.34);
+        const width=(.112-.059*r)*(.82+.18*ease((z+.17)/.082));
+        const x=k*width*(.76+.12*u)+.022*b*(1-.91*ease((u-.65)/.35));
+        const h=.108-.051*r-.023*ease((z-.24)/.11)-.012*ease((-z-.08)/.1);
+        return [x,h-.052*(x/width)**2+.009*sin(u*2.65)-.004*b*b,z,
+          shade,.67+.29*u-.28*b*b+.08*sin(31*k),.083*ease((u-.82)/.18)];
+      });
+    }
+  }
+  for(const s of [-1,1]){
+    body.oval(.043*s,-.037,.253,.013,.014,.093,0xd88c29);
+    body.oval(.047*s,-.037,.336,.018,.008,.044,0xedaa42);
+    for(let j=-1;j<=1;j++)
+      body.oval(.048*s+.012*j,-.036,.361,.005,.006,j===0?.029:.022,0xd88325);
+  }
+  body.build(model,'Mantle and tucked feet');
+  const head=builder();
+  head.loft([
+    [-.413,.061,.003,.012],[-.4,.062,.044,.043],[-.377,.065,.066,.065],
+    [-.342,.067,.075,.076],[-.308,.066,.073,.074],[-.275,.058,.062,.062],
+    [-.245,.042,.052,.051],[-.202,.029,.021,.026]
+  ],white,28,true);
+  head.loft([
+    [-.511,.033,.001,.002],[-.506,.047,.008,.012],[-.499,.056,.013,.017],
+    [-.479,.057,.017,.021],[-.452,.058,.018,.017],[-.409,.062,.024,.021],
+    [-.382,.064,.032,.026]
+  ],(i,up)=>i===3 && up<-.3?0xe25325:up<-.2?0xf59c21:0xffc445,16);
+  for(const s of [-1,1]){
+    head.oval(.071*s,.077,-.352,.006,.013,.013,0xcc521b);
+    head.oval(.073*s,.077,-.352,.006,.010,.010,0xffcd55);
+    head.oval(.077*s,.077,-.354,.004,.007,.007,0x121720);
+    head.oval(.08*s,.08,-.356,.0015,.002,.002,white);
+    head.oval(.019*s,.064,-.437,.0015,.003,.009,0x7d4930);
+  }
+  const face=head.build(model,'Head and bill');
+  const tail=builder();
+  for(let i=0;i<12;i++){
+    const k=(i-5.5)/5.5;
+    tail.patch(11,6,(u,v)=>{
+      const a=v*2-1, w=(.018+.012*sin(2.18*u))*(1-.93*ease((u-.872)/.128));
+      const x=k*(.042+.157*u)+w*a;
+      const y=.019-.018*k*k+.006*u+.008*u*u-.007*a*a-.002*a*k;
+      const z=.187+(.363-.035*k*k+.005*sin(i*29))*u-w*a*k*.57;
+      const sheen=.6*ease((u-.926)/.074)+.16*ease((Math.abs(a)-.83)/.17);
+      return [x,y,z,u<.56?0xb7bdc7:0xedece9,
+        .71-.41*Math.abs(a)**2-.27*(1-u)**2+.056*cos(12*k)+.14*u,sheen];
+    });
+  }
+  // Upper tail coverts bridge the flowing mantle and twelve flight feathers.
+  for(let i=-4;i<=4;i++){
+    const k=i/4;
+    tail.patch(7,4,(u,v)=>{
+      const a=2*v-1;
+      return [k*(.057+.075*u)+.027*a*(1-ease((u-.64)/.36)),
+        .052-.021*k*k-.021*u*u-.005*a*a,.234+(.179-.037*k*k)*u,
+        0xe5e0d8,.66+.23*u-.29*a*a,.122*ease((u-.8)/.2)];
+    });
+  }
+  const fan=tail.build(model,'Fan tail');
+
+  const wing=builder();
+  // Outer remiges bend back from the elbow and narrow into the tip.
+  function feather(x,z,X,Z,w,lift,primary=-1){
+    const dx=X-x,dz=Z-z, len=Math.hypot(dx,dz);
+    const seq=primary>=0?[0,.16,.35,.49,.58,.65,.69,.72,.78,.84,.86,.9,.94,.95,.98,1]:
+                            [0,.22,.46,.65,.74,.82,.86,.94,.98,1];
+    wing.patch(seq.length-1,6,(_,v,i)=>{
+      const u=seq[i], a=v*2-1;
+      const emargination=primary<5?0:((primary-4)/5)*.32*ease((u-.58)/.22);
+      let width=w*(.84+.16*sin(3.6*u))*(1-.96*ease((u-.856)/.144))*(1-emargination);
+      let off=width*a+.015*sin(pi*u);
+      const r=x+dx*u+off*dz/len;
+      const h=z+dz*u-off*dx/len;
+      let tone=primary>=0?slate:0x7a838c;
+      if(primary>=3 && u>.86-.094*(primary-3)) tone=black;
+      if(primary>7 && u>.70 && u<.87 && Math.abs(a)<.86) tone=0xe9e4d8;
+      if(u>(primary<3?.86:.94)) tone=0xebe6de;
+      const rim=(primary<3?.42:.86)*ease((u-.947)/.053)+.118*ease((a-.73)/.27)*u*u;
+      const liftTip=Math.max(0,primary-4)*.0019*u**4;
+      return [r,lift+.016*sin(pi*u)-.014*u*u-.006*a*a+liftTip,
+              h,tone,.84-.42*Math.abs(a)**2+.045*cos(20*r)-.22*(1-u),rim];
+    });
+  }
+  for(let i=0;i<12;i++){
+    const f=i/11;
+    feather(.078+.442*f,-.036-.03*f,.136+.588*f,.274+.034*sin(1.36*pi*f)-.077*f,
+      .043,.026-.005*f);
+  }
+  const tips=[
+    [.777,.163],[.833,.165],[.89,.174],[.948,.19],[1.001,.211],
+    [1.054,.243],[1.103,.268],[1.155,.287],[1.193,.265],[1.212,.211]
+  ];
+  tips.forEach(([X,Z],i)=>feather(.53+.022*i,-.058-.0122*i,X,Z,.048,.021-.001*i,i));
+  // Rounded airfoil at the shoulder, elbow, carpal joint and outer hand.
+  const profile=[
+    [.046,-.14,.16,.055],[.11,-.138,.155,.051],[.197,-.111,.148,.048],
+    [.29,-.09,.134,.044],[.363,-.099,.109,.043],[.482,-.151,.05,.039],
+    [.595,-.205,.006,.036],[.652,-.224,-.005,.034],[.695,-.222,-.02,.031],
+    [.765,-.196,-.037,.028],[.843,-.156,-.027,.024],[.932,-.096,.009,.02],
+    [1.024,-.022,.061,.017],[1.087,.039,.101,.014],[1.146,.111,.149,.011],
+    [1.195,.183,.198,.005],[1.206,.207,.209,.001]
+  ];
+  wing.patch(profile.length-1,24,(_,v,i)=>{
+    const [x,z1,z2,thick]=profile[i], angle=pi*2*v;
+    const u=.5-.5*cos(angle), up=sin(angle);
+    const tone=up<0?pearl:x>1.19?white:x>1.02?black:
+      u<.024?0xffdfad:u>.82?slate:cloud;
+    const edge=(1-ease(u/.14))*(x>1.02?.77:1.49);
+    return [x,.025+thick*up*(1.21-.67*u)+.01*sin(u*pi),
+        mix(z1,z2,u),tone,.87-.26*u-.13*ease((x-.74)/.35),edge];
+  });
+  // Greater, median and lesser coverts. Follow the curved airfoil through
+  // the wrist, and let the outer shafts fan into the swept hand.
+  function foil(x,u){
+    let i=1;
+    while(i<profile.length-1&&x>profile[i][0])i++;
+    const a=profile[i-1],b=profile[i],q=sat((x-a[0])/(b[0]-a[0]));
+    const z=mix(mix(a[1],b[1],q),mix(a[2],b[2],q),u);
+    const h=mix(a[3],b[3],q);
+    const height=.025+h*2*Math.sqrt(sat(u)*(1-sat(u)))*(1.21-.67*sat(u))+.01*sin(sat(u)*pi);
+    return [height,z];
+  }
+  for(let layer=0;layer<3;layer++){
+    const count=[21,28,32][layer];
+    for(let i=0;i<count;i++){
+      const j=(i+(layer===1?.5:0))/count;
+      const x0=.079+.866*j, bend=ease((x0-.4)/.55);
+      const len=[.648,.437,.296][layer]+.032*cos(i*23);
+      const base=[.51,.298,.102][layer];
+      const tint=[0x606c79,0x717c87,0x858d98][layer];
+      wing.patch(layer===0?6:5,4,(u,v)=>{
+        const a=v*2-1;
+        const width=.78/count*(1-.965*ease((u-.65)/.35));
+        const x=x0+width*a+u*(.031+.161*bend)*len;
+        const t=base+len*u, [h,z]=foil(x,Math.min(.942,t));
+        const tip=ease((t-.942)/.22);
+        const arch=ease(u/.28);
+        const y=h+(.006+.0037*layer)*arch+.005*sin(pi*u)-.005*a*a-.006*tip;
+        const crest=layer===2?(.43+.154*sin(i*15))*(1-ease((t-.176)/.132)):0;
+        return [x,y,z+.053*tip,tint,.82+.115*u-.35*a*a+.064*cos(i*12.87+layer),
+          .046*ease((u-.78)/.22)+crest];
+      });
+    }
+  }
+  const right=wing.build(model,'Right wing');
+  const left=wing.build(model,'Left wing');
+  left.scale.x=-1;
+  // A little extra light through the sun-facing margin.
+  const edgeColors=left.geometry.attributes.color;
+  for(let i=0;i<edgeColors.count;i++){
+    if(edgeColors.getX(i)>.38){
+      edgeColors.setX(i,edgeColors.getX(i)*1.21);
+      edgeColors.setY(i,edgeColors.getY(i)*1.085);
+    }
+  }
+  const rest=right.geometry.attributes.position.array.slice();
+  const normal=right.geometry.attributes.normal.array.slice();
+  const n=96, step=1.24/n;
+  const bx=new Float32Array(n+1), by=bx.slice(), cs=bx.slice(), sn=bx.slice();
+  for(const mesh of [left,right]){
+    mesh.geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.4);
+    mesh.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
+    mesh.geometry.attributes.normal.setUsage(THREE.DynamicDrawUsage);
+  }
+  function pose(mesh,t,f,bank,phase){
+    const side=mesh.scale.x;
+    for(let i=0;i<=n;i++){
+      const r=i/n;
+      const wrist=ease((r-.425)/.2);
+      const natural=.16-.31*wrist+.13*ease((r-.81)/.19)
+        +.035*sin(t*1.83-2*r)+side*bank*(.07+.147*r);
+      const beat=sin(phase-.6*r-1.17*wrist);
+      const bend=natural+f*(.65*beat+.17+.17*wrist*beat)-.104*f*wrist;
+      cs[i]=cos(bend); sn[i]=sin(bend);
+      if(i){
+        bx[i]=bx[i-1]+step*.5*(cs[i]+cs[i-1]);
+        by[i]=by[i-1]+step*.5*(sn[i]+sn[i-1]);
+      }
+    }
+    const {position:p,normal:q}=mesh.geometry.attributes;
+    const a=p.array, b=q.array, sweep=f*.084*(.5+.5*sin(phase-.38));
+    for(let k=0;k<a.length;k+=3){
+      const x=rest[k], y=rest[k+1], z=rest[k+2], j=Math.round(x/step);
+      const d=x-step*j, C=cs[j], S=sn[j];
+      a[k]=bx[j]+d*C-y*S;
+      a[k+1]=by[j]+d*S+y*C;
+      a[k+2]=z+sweep*x*x;
+      b[k]=normal[k]*C-normal[k+1]*S;
+      b[k+1]=normal[k]*S+normal[k+1]*C;
+    }
+    p.needsUpdate=q.needsUpdate=true;
+  }
+  function update(t,flapStrength=0,bank=0,pitch=0){
+    const f=sat(flapStrength), phase=t*15.9;
+    pose(right,t,f,bank,phase); pose(left,t,f,bank,phase);
+    face.rotation.z=-bank*.67;face.rotation.y=.105*sin(t*1.17)+bank*.17;
+    face.rotation.x=-pitch*.081+.009*sin(phase)*f;
+    fan.rotation.x=-pitch*.21+.027*sin(t*2.6)+f*.048*cos(phase);
+    fan.rotation.y=.18*bank;
+    fan.scale.x=1+.19*Math.abs(bank)+.18*pitch;
+  }
+  update(0);
+  return {model,update};
+}

@@ -1,0 +1,189 @@
+import * as T from './three.js'
+const vtx=`
+varying vec3 wp;
+void main(){
+ vec4 w=modelMatrix*vec4(position,1.);
+ wp=w.xyz;
+ gl_Position=projectionMatrix*viewMatrix*w;
+}`
+const noise=`
+float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+`
+export function sky(scene,camera,canvas,skyPhoto,fallback){
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false})
+ renderer.debug.onShaderError=fallback
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=T.PCFShadowMap
+ renderer.shadowMap.autoUpdate=false
+ renderer.shadowMap.needsUpdate=true
+ const sun=new T.DirectionalLight(0xffddb0,4.2)
+ sun.position.set(394,203,715)
+ sun.target.position.set(-40,0,15)
+ Object.assign(sun.shadow.camera,{left:-450,right:450,top:498,bottom:-498,near:60,far:1500})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.castShadow=true
+ sun.shadow.normalBias=.15
+ sun.shadow.bias=-.00014
+ let side=innerWidth<700?2048:4096
+ sun.shadow.mapSize.set(side,side)
+ scene.add(sun,sun.target,new T.HemisphereLight(0xe1eaff,0xe4c6af,1.12))
+ scene.fog=new T.FogExp2(0xc9c8c3,.00077)
+ const rim=new T.DirectionalLight(0xffe9cf,.20)
+ rim.position.set(-.37,.36,-.87);scene.add(rim)
+ // Compress highlights on pale plaster and the white feathers.
+ renderer.toneMapping=T.NeutralToneMapping
+ renderer.toneMappingExposure=1.12
+ const photo=new T.Texture(skyPhoto)
+ photo.wrapS=T.RepeatWrapping;photo.flipY=false;photo.needsUpdate=true
+ const u={time:{value:0},photo:{value:photo}}
+ const dome=new T.Mesh(new T.SphereGeometry(6400,32,24),new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:vtx,fragmentShader:`
+ varying vec3 wp;
+ uniform sampler2D photo;
+ void main(){
+  vec3 d=normalize(wp-cameraPosition);
+  vec2 uv=vec2(.6841-atan(d.x,d.z)*.15915494,.5-asin(clamp(d.y,0.,1.))*.31830989);
+  vec3 c=texture2D(photo,uv).rgb*vec3(.81,.81,.823)+vec3(.106,.125,.149);
+  c=mix(c,vec3(.882,.863,.843),pow(max(0.,1.-max(0.,d.y)*11.),2.));
+  float s=max(0.,dot(d,normalize(vec3(.62,.29,1.))));
+  c+=vec3(1.,.93,.79)*(.19*pow(s,16.)+.68*pow(s,161.)+2.2*pow(s,4100.));
+  gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
+ }`}))
+ const mirror=new T.PerspectiveCamera(), rt=new T.WebGLRenderTarget(innerWidth<740?544:1024,640)
+ const clipWater=[new T.Plane(new T.Vector3(0,1,0),.025)]
+ const mtx=new T.Matrix4(), dir=new T.Vector3()
+ const shadowTex={value:null}
+ const water=new T.Mesh(new T.PlaneGeometry(11500,11500).rotateX(-Math.PI/2),new T.ShaderMaterial({
+  uniforms:{...u,ref:{value:rt.texture},vp:{value:mtx},shade:shadowTex,shadowVP:{value:sun.shadow.matrix}},vertexShader:vtx,fragmentShader:`
+  varying vec3 wp;
+  uniform sampler2D ref;
+  uniform float time;
+  uniform mat4 vp;
+  uniform sampler2D shade;
+  uniform mat4 shadowVP;
+  float shadowAt(vec2 offset,vec3 p){
+    vec4 sampleDepth=texture2D(shade,p.xy+offset);
+    float depth=dot(sampleDepth,vec4(.99609375,.0038909912,.0000151992,.0000000596));
+    return step(depth+.00023,p.z);
+  }
+  ${noise}
+  void main(){
+   vec3 v=cameraPosition-wp;
+   float d=length(v);
+   v/=d;
+   vec2 p=wp.xz;
+   float t=time*.52;
+   float a=noise(p*vec2(.61,1.31)+t);
+   float b=noise(p*vec2(1.66,3.36)-vec2(t*.4,t));
+   float c=noise(p*vec2(3.27,7.21)+vec2(t,-t));
+   float fine=noise(p*vec2(5.,13.)+vec2(-t,t*1.4));
+   float crest=noise(p.yx*vec2(1.6,.17)+.7*a-.56*t);
+   float shore=exp(-abs(abs(p.x)-80.)*.18)*step(-55.,p.y)*step(p.y,500.);
+   float h=(a*.6+b*.3+c*.1)-.5;
+   float broad=noise(p*.032+t*.013);
+   vec3 blue=mix(vec3(.025,.102,.16),vec3(.135,.25,.35),broad*.56+a*.21+.17*crest);
+   vec4 q=vp*vec4(wp,1.);
+   vec2 uv=q.xy/q.w*.5+.5;
+   uv+=vec2(h*.018+(c-.5)*.006,(b-.5)*.018+h*.054+(fine-.5)*.005)*clamp(88./d,.14,1.);
+   vec3 reflectColor=pow(max(texture2D(ref,uv).rgb,vec3(0.)),vec3(.4545));
+   float fres=pow(1.-clamp(v.y,0.,1.),2.);
+   vec3 color=mix(blue,reflectColor,.12+fres*.76);
+   vec3 P=(shadowVP*vec4(wp+vec3(h*.5,0.,h),1.)).xyz;
+   vec2 off=vec2(.00042,.00024);
+   float occlusion=0.;
+   if(P.x>0.&&P.y>0.&&P.x<1.&&P.y<1.){
+     occlusion=.25*(shadowAt(off,P)+shadowAt(-off,P)+shadowAt(vec2(-off.x,off.y),P)+shadowAt(vec2(off.x,-off.y),P));
+   }
+   color*=vec3(1.)-vec3(.22,.17,.11)*occlusion-.1*shore;
+   vec3 n=normalize(vec3((b-.5)*.14,1.,(crest-.5)*.22+(fine-.5)*.07));
+   float spec=pow(max(dot(reflect(-v,n),normalize(vec3(.62,.29,1.))),0.),220.);
+   color+=vec3(1.,.87,.63)*spec*1.15*(1.-occlusion);
+   color+=vec3(.034,.045,.055)*(a+b+c-1.5);
+   color+=vec3(.29,.31,.31)*smoothstep(.81,.92,a*.47+b*.28+c*.16+fine*.09)*clamp(220./d,0.,1.);
+   float foam=abs(abs(wp.x)-80.);
+   if(wp.z>-55. && wp.z<500.)color+=.38*(1.-smoothstep(0.,1.2,foam))*(a+b)*.5;
+   color=mix(color,vec3(.823,.884,.889),1.-exp(-d*d*.00000048));
+   gl_FragColor=vec4(pow(max(color,vec3(0.)),vec3(2.2)),1.);
+  }`}))
+ water.userData.gpu=true;scene.add(water)
+ // Render the valley once to colour and depth, then integrate the sun shafts
+ // along the visible ray. All geometry, including rigging, occludes the light.
+ const frame=new T.WebGLRenderTarget(2,2,{depthTexture:new T.DepthTexture(2,2),samples:Math.min(4,renderer.capabilities.maxSamples)})
+ const gradeScene=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2)
+ ortho.position.z=1
+ const projected=new T.Vector3()
+ const finish=new T.ShaderMaterial({
+  uniforms:{colorImage:{value:frame.texture},depthImage:{value:frame.depthTexture},source:{value:projected},asp:{value:innerWidth/innerHeight}},
+  vertexShader:vtx,
+  fragmentShader:`
+   varying vec3 wp;
+   uniform sampler2D colorImage;
+   uniform sampler2D depthImage;
+   uniform vec3 source;
+   uniform float asp;
+   void main(){
+    vec2 uv=wp.xy*.5+.5;
+    vec3 col=pow(max(texture2D(colorImage,uv).rgb,vec3(.00001)),vec3(.454545));
+    float nearZ=.12,farZ=8500.;
+    float z=texture2D(depthImage,uv).x;
+    float distanceToEye=nearZ*farZ/(farZ-(farZ-nearZ)*z);
+    if(distanceToEye<7.&&texture2D(depthImage,uv+vec2(-.0004,.0013)).x>.99){
+      col+=max(0.,source.z)*vec3(.38,.26,.13);
+    }
+    float k=clamp((source.z-.32)*2.,0.,1.);
+    vec2 delta=source.xy-uv,angular=delta*vec2(asp,1.);
+    float r=dot(angular,angular);
+    float scattering=0.;
+    if(k>.001&&r<2.2){
+      float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005838))));
+      vec2 p=uv+delta*jitter/20.;
+      for(int i=0;i<20;i++){
+       p+=delta*.05;
+       if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.){
+        scattering+=.05*smoothstep(.99986,.999995,texture2D(depthImage,p).x);
+       }
+      }
+    }
+    float rays=(.06+.94*scattering)*(.56/(1.+8.*r)+.5/(1.+125.*r))*k;
+    float haze=smoothstep(2.,345.,distanceToEye)*.28*(1.-smoothstep(800.,1600.,distanceToEye));
+    float mist=(1.-smoothstep(.016,.108,abs(wp.y+.012)))*smoothstep(8.,42.,distanceToEye)*k*.09;
+    float factor=clamp(mist+rays*(.11+.83*smoothstep(3.,26.,distanceToEye))+haze*max(.2,source.z),0.,.88);
+    col=mix(col,vec3(1.13,.968,.79),factor);
+    col*=.997-.075*pow(dot(wp.xy,wp.xy)*.55,1.3);
+    gl_FragColor=vec4(col,1.);
+   }`})
+ gradeScene.add(new T.Mesh(new T.PlaneGeometry(2,2),finish))
+ const sunlight=new T.Vector3(.62,.29,1).normalize(),relative=new T.Vector3(),size=new T.Vector2()
+ let scale=1, prev=0, lag=0, tick=0
+ function resize(){
+  renderer.setPixelRatio(Math.min(1.8,devicePixelRatio,Math.sqrt(2500000/(innerHeight*innerWidth)))*scale)
+  renderer.setSize(innerWidth,innerHeight,false)
+  renderer.getDrawingBufferSize(size)
+  frame.setSize(size.x,size.y)
+  finish.uniforms.asp.value=innerWidth/innerHeight
+ }
+ resize();window.addEventListener('resize',resize)
+ return (t,flying)=>{
+  if(flying && t-prev>.044 && ++lag>24 && scale>.62){scale*=.84;resize();lag=0}
+  prev=t;u.time.value=t
+  dome.position.copy(camera.position)
+  if(!flying? tick%5===0 : tick%2===0 || !tick || tick<4){
+   mirror.copy(camera);mirror.position.y*=-1;camera.getWorldDirection(dir);dir.y*=-1
+   mirror.up.set(0,1,0).applyQuaternion(camera.quaternion);mirror.up.y*=-1
+   mirror.lookAt(dir.add(mirror.position));mirror.updateMatrixWorld()
+   mtx.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
+   water.visible=false;renderer.setRenderTarget(rt)
+   renderer.clippingPlanes=clipWater
+   renderer.render(scene,mirror)
+   renderer.clippingPlanes=[]
+   shadowTex.value=sun.shadow.map?.texture || null
+   renderer.setRenderTarget(null);water.visible=true
+  }
+  tick++
+  relative.copy(sunlight).transformDirection(camera.matrixWorldInverse)
+  projected.copy(sunlight).add(camera.position).project(camera)
+  projected.set(.5+.5*projected.x,.5+.5*projected.y,-relative.z)
+  renderer.setRenderTarget(frame);renderer.render(scene,camera)
+  renderer.setRenderTarget(null);renderer.render(gradeScene,ortho)
+ }
+}
