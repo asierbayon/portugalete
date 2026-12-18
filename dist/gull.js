@@ -169,8 +169,8 @@ export function createGull(){
   // the neck stays inside the head, independent of the bill direction.
   face.geometry.translate(0,-.067,.342);
   let lastUpright,lastDX,lastDY,lastDZ;
-  function headPose(t,fold,stride,motion,bank,pitch,flap){
-    const rest=fold*(1-motion),cycle=t%15;
+  function headPose(t,fold,stride,motion,bank,pitch,flap,rest){
+    const cycle=t%15;
     const peck=rest*ease(1-Math.abs(cycle-3)*2.4);
     const preen=rest*ease(1-Math.abs(cycle-8)*.61);
     const shake=rest*ease(1-Math.abs(cycle-12)*1.6)*sin(t*34);
@@ -180,8 +180,11 @@ export function createGull(){
       .105*sin(t*1.17)+bank*.17+preen*2.48,-bank*.67,'YXZ');
 
     const upright=fold-peck;
-    const dy=fold*.009*motion*sin(4*pi*stride)-.006*peck-.011*preen;
-    const dz=fold*.017*motion*cos(4*pi*stride)-.034*peck+.121*preen;
+    // Hold the gaze nearly still as the chest advances over the planted
+    // foot, then reach forward. Counter the rise of the shoulders.
+    const step=4*pi*stride;
+    const dy=fold*motion*(.006*cos(step)+.003*sin(step))-.006*peck-.011*preen;
+    const dz=fold*.031*motion*sin(step)-.034*peck+.121*preen;
     const dx=-.062*sin(preen*1.9);
     // During normal flight only the head rotates.
     if(upright===lastUpright && dx===lastDX && dy===lastDY && dz===lastDZ)return;
@@ -280,10 +283,12 @@ export function createGull(){
   shade.userData.gpu=true;
   model.add(shade);
   function walkPose(fold,stride,motion){
-    const bob=.014*motion*sin(4*pi*stride);
+    const weight=fold*motion*sin(2*pi*stride);
+    const bob=-.009*motion*cos(4*pi*stride);
+    torso.position.x=-.012*weight;
     torso.position.y=fold*bob;
     torso.rotation.x=.135*fold;
-    torso.rotation.z=.042*fold*motion*sin(2*pi*stride);
+    torso.rotation.z=.035*weight;
     tuckedFeet.visible=fold<.45;
     back.visible=fold>0;
     shade.visible=fold===1;
@@ -293,8 +298,11 @@ export function createGull(){
       if(!leg.visible)continue;
       // Each foot stays planted for half a stride, then lifts and swings forward.
       const cycle=(stride+i*.5)%1, swing=Math.max(0,2*cycle-1);
-      const z=.025+(i?1:-1)*.026*(1-motion)+.42*motion*(cycle-.25-.5*ease(swing));
-      const lift=.058*motion*sin(pi*swing);
+      // Cancel a full stride during the swing, including the forward
+      // travel of the body, so the next contact has no position jump.
+      const z=.025+(i?1:-1)*.026*(1-motion)+.42*motion*(cycle-.25-ease(swing));
+      const lift=.05*motion*sin(pi*swing);
+      foot.rotation.x=-.21*motion*sin(2*pi*swing);
       leg.scale.y=fold;
       leg.position.y=-.08*(1-fold);
       foot.position.set(0,-.32+lift,z);
@@ -442,8 +450,15 @@ export function createGull(){
     }
     p.needsUpdate=q.needsUpdate=true;
   }
+  let previousTime=0,activity=0;
   function update(t,flapStrength=0,bank=0,pitch=0,fold=0,stride=0,speed=0,swimming=false){
     const f=sat(flapStrength), phase=t*15.9;
+    // Ease out of long idle gestures instead of snapping the head
+    // through a half turn on the first moving frame.
+    const dt=t-previousTime;
+    previousTime=t;
+    const moving=speed>0?1:0;
+    activity=dt<=0?moving:mix(activity,moving,1-Math.exp(-dt*16));
     const motion=sat(speed/.72);
     walkPose(fold,stride,motion);
     if(swimming){
@@ -457,7 +472,7 @@ export function createGull(){
     if(fold<1){
       pose(right,t,f,bank,phase); pose(left,t,f,bank,phase);
     }
-    headPose(t,fold,stride,motion,bank,pitch,.009*sin(phase)*f);
+    headPose(t,fold,stride,motion,bank,pitch,.009*sin(phase)*f,fold*(1-activity));
     fan.rotation.x=-pitch*.21+.027*sin(t*2.6)+f*.048*cos(phase)-.036*fold;
     fan.rotation.y=.18*bank;
     fan.scale.x=(1+.19*Math.abs(bank)+.18*pitch)*(1-.48*fold);

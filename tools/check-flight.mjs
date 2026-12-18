@@ -333,3 +333,20 @@ for(let i=0;i<=120;i++){
 }
 for(let i=0;i<=12;i++)checkNeck(8,i/12,.25,0)
 console.log('Unión del cuello y la cabeza verificada en vuelo, al andar y en reposo.')
+
+// Sumar el avance del cuerpo para comprobar los apoyos en el suelo.
+for(const [index,foot] of feet.entries()){
+ let previous
+ for(let i=0;i<=100;i++){
+  const stride=i/100
+  bird.update(16+stride*.29,0,0,0,1,stride,1.45)
+  const z=foot.position.z-.42*stride
+  if(i)assert.ok(Math.abs(z-previous)<.014,'salto del pie al cerrar el paso')
+  if((stride+index*.5)%1<.5){
+   assert.equal(foot.position.y,-.32)
+   if(i&&i%50)assert.ok(Math.abs(z-previous)<1e-6,'deslizamiento durante el apoyo')
+  }
+  previous=z
+ }
+}
+console.log('Apoyos sin saltos ni deslizamiento al caminar verificados.')
