@@ -61,8 +61,8 @@ export function smoke(scene,sources){
   scene.add(mesh)
   return t=>{
     let i=0
-    for(const {x,y,z,scale,ship} of sources){
-      const n=ship?32:18,phase=x*.73+z*.39
+    for(const {x,y,z,scale,ship,phase=x*.73+z*.39} of sources){
+      const n=ship?32:18
       for(let j=0;j<n;j++,i++){
         const u=(t/(ship?13:7)+j/n+Math.abs(phase))%1
         const a=phase+j*2.4+t*.61

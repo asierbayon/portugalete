@@ -2,6 +2,7 @@ import {bridge} from '../dist/bridge.js'
 import {town} from '../dist/town.js'
 import assert from 'node:assert/strict'
 import {Scene} from '../dist/three.js'
+import {grade,trackX} from '../dist/railway.js'
 import {animate} from '../dist/motion.js'
 import {ground,terrain} from '../dist/terrain.js'
 import {landmarks} from '../dist/landmarks.js'
@@ -52,6 +53,33 @@ const brush=new Proxy({
   getImageData:()=>({data:new Uint8ClampedArray(0)})
 },{get:(g,key)=>g[key]??(()=>{})})
 globalThis.document={createElement:()=>({getContext:()=>brush})}
-town(scene,ground,()=>{})
+const train=[]
+const stacks=town(scene,ground,(x,z,w,d,y,yaw)=>{
+  if(w!==3||d<9)return
+  const body={x,z,y,yaw}
+  train.push(body)
+  return (x,z,y,yaw)=>Object.assign(body,{x,z,y,yaw})
+})
 checkParts('Portugalete • paseo',4)
 console.log('Paseantes y pasajeros de la barquilla verificados.')
+
+checkParts('Bilbao–Portugalete • tren',2)
+checkParts('La Benedicta • vagonetas',3)
+checkParts('Azeta • tranvía',2)
+assert.equal(train.length,5)
+const stack=stacks.at(-1)
+let nearest=Infinity,farthest=0
+for(let t=0;t<260;t+=.5){
+  animate(scene,t)
+  for(const [i,{x,z,y}] of train.entries()){
+    assert.ok(Math.abs(x-trackX(z))<.05)
+    assert.ok(Math.abs(y-grade(z)-.555-(i===4?4.3:3.82))<.04)
+    if(i)assert.ok(Math.abs(Math.hypot(x-train[i-1].x,z-train[i-1].z)-(i===4?11.7:13.8))<.05)
+  }
+  const engine=train.at(-1)
+  assert.ok(Math.abs(Math.hypot(engine.x-stack.x,engine.z-stack.z)-3.5)<.03)
+  nearest=Math.min(nearest,train[0].z)
+  farthest=Math.max(farthest,engine.z)
+}
+assert.ok(nearest>171&&nearest<180&&farthest>1200&&farthest<1260)
+console.log('Recorrido, gálibo, acoplamiento y chimenea del tren verificados.')

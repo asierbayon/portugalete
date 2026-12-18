@@ -17,7 +17,13 @@ skyPhoto.src=new URL('./evening.jpg',import.meta.url)
 // A 36 cm near plane gives three times the previous depth precision over the quays.
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.36,24000)
 const gull=createGull(), bodies=[]
-function obstacle(x,z,w,d,y,a=0){bodies.push([x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)])}
+function obstacle(x,z,w,d,y,a=0){
+ const body=[x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)]
+ bodies.push(body)
+ return (x,z,y,a)=>{
+  body[0]=x;body[1]=z;body[4]=y;body[5]=cos(a);body[6]=sin(a)
+ }
+}
 terrain(scene,obstacle)
 const chimneys=town(scene,ground,obstacle)
 landmarks(scene,ground,obstacle)
@@ -354,7 +360,7 @@ function loop(now){
  oldH=innerHeight;oldW=innerWidth
  const start=last,dt=clamp((now-start)*.001,0,.125);last=now
  time+=dt
- ferryX=ferry(time);ships(time);animate(scene,time)
+ ferryX=ferry(time);animate(scene,time);ships(time)
  if(mode==='fly'){
   flyFrame(start,now,dt);discover()
   $('#alt').textContent=Math.round(pos.y);$('#speed').textContent=Math.round(speed*3.6)

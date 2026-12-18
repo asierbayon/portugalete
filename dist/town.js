@@ -945,7 +945,7 @@ export function town(scene,ground,obstacle){
  })
  pave()
  heritage(scene,ground,obstacle);
- terminus(scene,obstacle);
+ terminus(scene,obstacle,chimneys);
  for(const b of [faces,roof,paving,masonry,ornament]){
    if(!b.p.length)continue;
    const geo=new THREE.BufferGeometry();

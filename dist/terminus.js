@@ -1,14 +1,15 @@
 // Portugalete passenger terminus. Nine bays, two-window end elevations,
 // roof clock and platform arrangement after Gillman and the Zubiaurre view.
 // See docs/portugalete-1900.md. Train stock and track lengths are illustrative.
-import {railway,platformX} from './railway.js'
+import {passengerTrain} from './traffic.js'
+import {railway} from './railway.js'
 import * as T from './three.js'
-export function terminus(scene,obstacle){
+export function terminus(scene,obstacle,chimneys=[]){
  const frame=new T.Object3D(), parts=new Map(), tint=new T.Color()
  const cube=new T.BoxGeometry(), disk=new T.CylinderGeometry(.5,.5,1,12)
  const dome=new T.SphereGeometry(.5,12,7,0,Math.PI*2,0,Math.PI/2)
  const plaster=0xd1b695,cream=0xe9d7b7,dark=0x312d2b,brick=0xa38268,slate=0x464e53
- const black=0x262d2e, iron=0x344440,oak=0x6c4233,glass=0x435663
+ const iron=0x344440,oak=0x6c4233,glass=0x435663
  const {PI,cos,sin}=Math
  function add(g,c,x,y,z,w,h,d,a=0,pitch=0,roll=0){
    frame.position.set(x,y,z);frame.rotation.set(pitch,a,roll,'YXZ')
@@ -88,20 +89,7 @@ export function terminus(scene,obstacle){
    for(const h of [3.96,4.91])b(iron,-102.76,h,z+1.75,.07,.08,3.56)
    for(let j=1;j<7;j++)b(iron,-102.76,4.32,z+j*.5,.048,1.28,.048)
  }
- for(let i=0;i<4;i++){
-   const z=200+13.8*i,x=platformX
-   b(black,x,4.33,z,2.82,.51,13.12)
-   b(0x623626,x,5.84,z,2.68,2.54,12.65)
-   b(slate,x,7.19,z,2.98,.34,13.05)
-   for(const s of [-1,1]){
-     for(const k of [-4.29,-3.05,3.05,4.29])add(disk,black,x+s*.99,3.97,z+k,.91,.2,.91,0,0,PI/2)
-     for(let j=-4;j<=4;j++){
-       b(0xbf9556,x+s*1.354,6.04,z+j*1.35,.06,1.22,1.08)
-       b(0x303d42,x+s*1.4,6.04,z+j*1.35,.052,1.09,.93)
-     }
-   }
- }
- obstacle(platformX,220.7,3.07,54.8,7.48)
+ passengerTrain(scene,obstacle,chimneys)
  const mat=new T.MeshLambertMaterial()
  for(const [geometry,items] of parts){
    const group=new T.InstancedMesh(geometry,mat,items.length)

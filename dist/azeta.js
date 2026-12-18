@@ -1,3 +1,4 @@
+import {tram,oreTrain} from './traffic.js'
 import {trackX} from './railway.js'
 import * as T from './three.js'
 
@@ -8,7 +9,7 @@ import * as T from './three.js'
 // https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html
 // G. Pérez de la Peña, Portugalete (1852–1960), pp. 92–93, 118, 131–133, fig. 29.
 // The villa, buildings and cross sections are interpreted, not surveyed.
-export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,cylinder,opening,inlay,glass,finish,coat},earth){
+export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,cylinder,opening,inlay,glass,finish,coat},earth){
   const pi=Math.PI,half=pi/2
   const lime=0xeee0c5,brick=0x994833,tile=0xa45334,wood=0x5f4133,iron=0x3b3733,
     buff=0xd7b990,shade=0x977761,slate=0x4c4948
@@ -148,6 +149,7 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
     }
     previous=[u,y,v]
   }
+  tram(scene,obstacle,track.slice(4,-10).map(point=>point(0,.234)))
   // Earlier Atalaya building. Recessed wings flank the 1891 municipal
   // slaughterhouse's two-storey block and brick pediment.
   const mx=-229,mz=533,ma=-half
@@ -516,7 +518,7 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
       masonry(0,-9.52,len*.5-1.22,5.52,17.22,3.16,shade)
       b(0,.55,len*.5-.58,3.16,1.34,.56,wood)
     }
-    obstacle((x+X)/2,(z+Z)/2,5.31,len,y+(i===8?2.64:.22),a)
+    obstacle((x+X)/2,(z+Z)/2,5.31,len,y+.22,a)
     for(const s of [-1,1])b(s*.68,.1,0,.15,.17,len+.17,iron)
     // A longer girder span over the lower passenger railway. Keep both
     // legs of each bent outside its loading gauge, including on the skew.
@@ -542,16 +544,7 @@ export function azeta({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree,c
         obstacle(x+(X-x)*u+mid*Math.cos(a),z+(Z-z)*u-mid*Math.sin(a),reach,3,y-1,a)
       }
     }
-    if(i===8)for(let j=-4;j<=4;j++){
-      const v=j*4.52
-      b(0,.74,v,2.11,.36,4.41,iron)
-      b(0,1.49,v,2.05,1.22,3.84,j%2?0x8b513a:0x664531)
-      add(S,0,2.05,v,2.06,.94,3.52,0x692e1e)
-      for(const s of [-1,1])for(const k of [-1,1]){
-        b(s*1.05,1.5,v+k*1.56,.065,1.26,.13,iron)
-        add(disk,s*.73,.53,v+k*1.24,.75,.18,.75,iron,0,half)
-      }
-    }
   }
+  oreTrain(scene,obstacle,ore.map(([x,z])=>[x,18.785,z]))
   finish()
 }

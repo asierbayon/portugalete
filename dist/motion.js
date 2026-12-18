@@ -72,3 +72,14 @@ export function shuttle(time,length,speed,stop,ramp){
     pace:Math.min(1,t/ramp,remaining/ramp),
     turn:Math.PI*((back?1:0)+u*u*(3-2*u))}
 }
+
+// Register once, then update the same footprint used by flight avoidance.
+export function movingObstacle(register,width,length){
+  let move,registered=false
+  return (x,z,top,yaw=0)=>{
+    if(!registered){
+      move=register(x,z,width,length,top,yaw)
+      registered=true
+    }else if(typeof move==='function')move(x,z,top,yaw)
+  }
+}
