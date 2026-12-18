@@ -52,11 +52,11 @@ En el móvil, toca **?** antes de empezar o durante la pausa para consultar los 
 
 Al soltar los controles, la gaviota se detiene. Puedes mirar en cualquier dirección sin cambiar de altura. Para pasar por encima de un tejado, sube antes de avanzar.
 
-En el móvil, la palanca dirige el vuelo. También puedes arrastrar el dedo sobre la escena. La gaviota avanza mientras mueves la palanca. Mantén pulsado el botón del ala para avanzar en línea recta o ganar velocidad al girar. Suelta ambos controles para detenerte.
+En el móvil, mantén pulsado el centro de la palanca para planear en línea recta. Sin levantar el dedo, mueve la palanca para girar o cambiar de altura. También puedes dirigir el vuelo arrastrando el dedo sobre la escena. Suelta el dedo para detenerte.
 
 | Acción | Teclado y ratón | Pantalla táctil |
 | --- | --- | --- |
-| Avanzar, caminar o nadar | W | Mantén pulsado el botón del ala |
+| Avanzar, caminar o nadar | W | Mantén pulsado el centro de la palanca |
 | Girar | Flechas izquierda y derecha | Mueve la palanca hacia los lados |
 | Subir o despegar | Espacio | Mueve la palanca hacia arriba |
 | Bajar o aterrizar | Mayús | Mueve la palanca hacia abajo |

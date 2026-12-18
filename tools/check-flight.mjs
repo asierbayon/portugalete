@@ -10,7 +10,7 @@ import {PerspectiveCamera,Object3D,Vector3} from '../dist/three.js'
 
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
-const events={},bodies=[],canvas={},controls={}
+const events={},bodies=[],canvas={setPointerCapture(){}},controls={}
 // A sloping pavement on a flat bank. The water starts at x=300.
 const ground=x=>x>=300&&x<320?3:0
 const paving=[300,3.08,100, 300,3.08,110, 310,3.18,100]
@@ -74,7 +74,7 @@ assert.equal(drag(220,485).dx,-.5)
 assert.equal(drag(220,485).dy,1)
 console.log('Zona muerta del control táctil, centrado e independencia de los ejes verificados.')
 
-// The stick controls heading and altitude without an automatic cruise.
+// The pad centre keeps the current heading until release.
 const pad=Object.assign(controls['#movePad'],{
  setPointerCapture(){},lastElementChild:{style:{}},
  getBoundingClientRect:()=>({left:0,top:0,width:100,height:100})
@@ -89,12 +89,15 @@ for(const dt of [.008,.01,.016]){
  spawn(cruise)
  pad.onpointerdown(pointer())
  pad.onpointermove(pointer(4,3))
- assertStill(advance(0))
+ const straight=advance(.5,{},dt)
+ assert.ok(straight.z<196&&straight.y===60&&straight.yaw===0)
+ assert.ok(Math.abs(straight.speed-10)<1e-6&&straight.wing<.01)
  pad.onpointermove(pointer(50,0))
  const right=advance(.5,{},dt)
  assert.ok(right.x>0&&right.z<200&&right.yaw>.65&&right.bank>.7&&right.y===60)
  pad.onpointermove(pointer())
- assertStill(right)
+ const level=advance(.5,{},dt)
+ assert.ok(level.yaw===right.yaw&&level.x>right.x&&level.wing<.01)
  pad.onpointermove(pointer(-50,0))
  const left=advance(.5,{},dt)
  assert.ok(left.yaw<right.yaw&&left.bank<-.7)
@@ -111,18 +114,25 @@ for(const dt of [.008,.01,.016]){
  assert.equal(pad.lastElementChild.style.transform,'')
 }
 spawn(cruise)
-const flap=()=>controls['#flap'].onpointerdown({currentTarget:{setPointerCapture(){}},pointerId:8,timeStamp:20})
-flap()
-events.pointerup({pointerId:8,timeStamp:80})
-frame(0,100)
-frame(100,200)
-const stroke=advance(0)
-assert.ok(Math.abs(stroke.z-199.4)<1e-6,'aleteo breve entre fotogramas')
-assertStill(stroke)
-pad.onpointerdown(pointer(45,0))
-flap()
-frame(0,100)
-assert.ok(advance(0).yaw>0&&advance(0).speed>9.9)
+const touch=(clientX,pointerId=1)=>({pointerType:'touch',pointerId,clientX,clientY:200})
+canvas.onpointerdown(touch(120))
+assertStill(advance(0))
+canvas.onpointerdown(touch(220,2))
+canvas.onpointermove(touch(320,2))
+assertStill(advance(0))
+events.pointerup(touch(320,2))
+events.pointerup(touch(120))
+view(0)
+assert.equal(camera.zoom,2)
+spawn(cruise)
+canvas.onpointerdown(touch(120))
+canvas.onpointermove(touch(165))
+const turn=advance(.5)
+assert.ok(turn.yaw>0&&turn.wing<.01&&turn.speed>9.9)
+events.pointerup(touch(165))
+assertStill(turn)
+pad.onpointerdown(pointer())
+advance(.1)
 clear()
 assertStill(advance(0))
 spawn([290,5,102,0])
@@ -132,7 +142,7 @@ pad.onpointermove(pointer(0,-45))
 assert.ok(!advance(.5).grounded)
 events.pointerup({pointerId:1})
 assertStill(advance(0))
-console.log('Giros, altura, aleteo, despegue y parada sin deriva verificados.')
+console.log('Planeo, giros, altura, despegue y parada sin deriva verificados.')
 
 function tap(frames){
  clear()

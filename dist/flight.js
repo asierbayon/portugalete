@@ -227,14 +227,13 @@ function flightKey(code){
  return flightKeys.has(code)||code==='ShiftLeft'||code==='ShiftRight'
 }
 const keyChanges=[]
-let flapId=null
 function resetPad(point){
  if(point?.pad)point.pad.lastElementChild.style.transform=''
 }
 function clear(){
  resetPad(finger)
  pinch=null
- keyChanges.length=0;keys={};dx=dy=wheelDelta=0;finger=look=flapId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
+ keyChanges.length=0;keys={};dx=dy=wheelDelta=0;finger=look=null;stick.style.display='none';stick.firstElementChild.style.transform=''
 }
 const title=$('header h1')
 function placeTitle(){
@@ -464,25 +463,14 @@ canvas.onwheel=e=>{
  const steps=Math.trunc(wheelDelta)
  if(steps){wheelDelta-=steps;setPace(pace+steps)}
 }
-// Share the keyboard timeline so a short tap between frames still counts.
-$('#flap').onpointerdown=e=>{
- if(flapId!==null)return
- flapId=e.pointerId
- e.currentTarget.setPointerCapture(flapId)
- keyChanges.push({at:e.timeStamp,code:'flap',down:true})
-}
 function release(e){
  if(e.pointerId===pinch?.first.id||e.pointerId===pinch?.second.id)pinch=null
  if(e.pointerId===finger?.id){resetPad(finger);finger=null;dx=dy=0;stick.style.display='none';stick.firstElementChild.style.transform=''}
  if(e.pointerId===look?.id)look=null
- if(e.pointerId===flapId){
-  flapId=null
-  keyChanges.push({at:e.timeStamp,code:'flap',down:false})
- }
 }
 addEventListener('pointerup',release);addEventListener('pointercancel',release)
 addEventListener('lostpointercapture',release)
-addEventListener('resize',()=>{if(finger||look||flapId!==null||pinch)clear()})
+addEventListener('resize',()=>{if(finger||look||pinch)clear()})
 $('#sound').onclick=e=>{
  e.currentTarget.blur()
  sound??=soundscape(chimneys.filter(c=>c.train),trams)
@@ -578,13 +566,13 @@ function fly(dt){
   if(!grounded)wing=steer(wing,.54,6,dt)
   return
  }
- // The stick steers and climbs along the heading. Only active input
- // contributes to travel: the visual bank never feeds back into yaw.
+ // Hold the pad centre for level flight. A touch on the scene must
+ // first leave the dead zone so a pinch can start without moving.
+ const gliding=!!finger?.pad||dx!==0||dy!==0
  yaw+=dx*dt*1.45
- const push=grounded&&dy<=0?abs(dx):min(1,hypot(dx,dy))
- const forward=(keys.flap?1:push*.7)+Number(!!keys.KeyW)-Number(!!keys.KeyS)
+ const forward=Number(gliding)+Number(!!keys.KeyW)-Number(!!keys.KeyS)
  const side=Number(!!keys.KeyD)-Number(!!keys.KeyA)
- const rise=dy*.7+Number(!!keys.Space)-Number(!!(keys.ShiftLeft||keys.ShiftRight))
+ const rise=dy+Number(!!keys.Space)-Number(!!(keys.ShiftLeft||keys.ShiftRight))
  if(grounded){
   if(rise<=0)return walk(dt,forward,side)
   grounded=false;swimming=false;perch=null
@@ -623,7 +611,7 @@ function fly(dt){
  const ahead=vx*sin(yaw)-vz*cos(yaw),across=vx*cos(yaw)+vz*sin(yaw)
  bank=steer(bank,clamp(across*.039+dx*.8,-.8,.8),9,dt)
  pitch=steer(pitch,clamp(.13+vy*.047-ahead*.014,-.48,.6),8,dt)
- const effort=keys.flap?.95:clamp(.54+.015*speed+.04*vy,.04,.92)
+ const effort=gliding&&speed>0?0:clamp(.54+.015*speed+.04*vy,.04,.92)
  wing=steer(wing,effort,6,dt)
 }
 function flyFor(dt){
