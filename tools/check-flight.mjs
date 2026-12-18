@@ -6,22 +6,22 @@ import {runInNewContext} from 'node:vm'
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const section=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to))
 const events={},bodies=[]
-const {spawn,advance,frame,clear,selectBird}=runInNewContext(
+const {spawn,advance,frame,clear,setFreeFlight}=runInNewContext(
  section('const {sin,cos','const skyPhoto')+
  section('let eye=','const pos=')+
  section('function spawn','const requested=')+
  section('const flightKeys','function setMode')+
- section('function selectBird',"$('#gull').onclick")+
+ section('function setFreeFlight',"$('#free').onclick")+
  section("addEventListener('keydown'","addEventListener('blur'")+
  section('function floorAt','function view(')+`
  mode='fly'
- ;({spawn,clear,selectBird,frame(start,end){
+ ;({spawn,clear,setFreeFlight,frame(start,end){
    flyFrame(start,end,Math.min(.125,(end-start)/1000))
    return {yaw,bank}
  },advance(seconds,input={},dt=.01){
    keys=input
    for(let i=0;i<Math.round(seconds/dt);i++)fly(dt)
-   return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch}
+   return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch,wing,freeFlight,pace}
  }})`,{
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
    addEventListener:(name,fn)=>events[name]=fn,go:{},journal:{},document:{body:{dataset:{}}},
@@ -31,6 +31,13 @@ const {spawn,advance,frame,clear,selectBird}=runInNewContext(
  })
 
 const cruise=[0,60,200,0]
+spawn(cruise)
+const resting=advance(1)
+assert.ok(resting.freeFlight&&resting.speed===0&&resting.wing>.4,'vuelo libre al despegar')
+assert.ok(advance(1,{KeyW:true}).wing<.1,'planeo al avanzar')
+assert.ok(advance(1,{Space:true}).pitch>.4,'subir con el pico levantado')
+assert.ok(advance(1,{KeyA:true}).bank<-.3,'inclinarse al desplazarse de lado')
+setFreeFlight(false)
 for(const dt of [.008,.01,.016]){
  spawn(cruise)
  const turn=advance(1,{ArrowRight:true},dt)
@@ -113,7 +120,7 @@ console.log('Pulsaciones breves entre fotogramas y reinicio de los controles ver
 
 const locationOf=({x,y,z})=>[x,y,z].map(n=>Math.round(n*1e6)/1e6)
 spawn(cruise)
-selectBird(true)
+setFreeFlight(true)
 const still=advance(2)
 assert.equal(still.speed,0)
 assert.deepEqual(locationOf(still),[0,60,200])
@@ -144,7 +151,7 @@ bodies.push([0,195,20,2,80,1,0])
 spawn(cruise)
 const wall=advance(1,{KeyW:true,KeyD:true})
 assert.ok(wall.z>=197&&wall.x>7&&wall.y===60,'deslizarse junto a una fachada')
-selectBird(false)
+setFreeFlight(false)
 assert.deepEqual(locationOf(advance(0)),locationOf(wall))
 assert.equal(advance(0).speed,14)
-console.log('Colibrí, vuelo estacionario, movimiento libre, límites y cambio de ave verificados.')
+console.log('Vuelo estacionario, desplazamiento libre y límites verificados.')

@@ -1,7 +1,6 @@
 import * as T from './three.js'
 import {animate} from './motion.js'
 import {createGull} from './gull.js'
-import {createHummingbird} from './hummingbird.js'
 import {bridge} from './bridge.js'
 import {town} from './town.js'
 import {harbour} from './harbour.js'
@@ -17,7 +16,7 @@ const skyPhoto=new Image()
 skyPhoto.src=new URL('./evening.jpg',import.meta.url)
 // A 36 cm near plane gives three times the previous depth precision over the quays.
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(56,1,.36,24000)
-const gull=createGull(), hummingbird=createHummingbird(), birds=new T.Group(), bodies=[]
+const gull=createGull(), bodies=[]
 function obstacle(x,z,w,d,y,a=0){
  const body=[x,z,w/2+1.1,d/2+1.1,y,cos(a),sin(a)]
  bodies.push(body)
@@ -30,8 +29,7 @@ const chimneys=town(scene,ground,obstacle)
 landmarks(scene,ground,obstacle)
 const ships=harbour(scene,ground,obstacle,chimneys), ferry=bridge(scene)
 fishing(scene,ground,obstacle);pier(scene,ground,obstacle)
-birds.add(gull.model,hummingbird.model)
-scene.add(birds)
+scene.add(gull.model)
 for(const s of [-1,1]){
  obstacle(s*80,0,13,21,3.1)
  for(const j of [-1,1])obstacle(s*80,4*j,4.7,5.5,64)
@@ -91,8 +89,8 @@ function entries(){
 }
 entries()
 let eye=false,mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
-let hovering=false,look=null,riseId=null,sinkId=null,pace=10,lastMode
-let time=0, last=0, yaw=0, bank=0,pitch=0, speed=14, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
+let freeFlight=true,look=null,riseId=null,sinkId=null,pace=10,lastMode
+let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
 const pos=new T.Vector3(), stick=$('#stick')
 function setCamera(on){
  eye=on;$('#eye').setAttribute('aria-pressed',String(on))
@@ -101,7 +99,7 @@ function setCamera(on){
 $('#eye').onclick=e=>{e.currentTarget.blur();setCamera(!eye)}
 function spawn([x,y,z,a]){
  setCamera(false)
- pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=hovering?0:14;turnHome=0;viewPitch=y<9?.015:-.165
+ pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:14;turnHome=0;viewPitch=y<9?.015:-.165
 }
 // Start at the requested landmark while preserving the normal restart point.
 const requested=new URLSearchParams(location.search).get('view')
@@ -119,7 +117,7 @@ function message(str){
 }
 const flightKeys=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space','Enter'])
 function flightKey(code){
- return flightKeys.has(code)||hovering&&(code==='ShiftLeft'||code==='ShiftRight')
+ return flightKeys.has(code)||freeFlight&&(code==='ShiftLeft'||code==='ShiftRight')
 }
 const keyChanges=[]
 function clear(){
@@ -132,21 +130,24 @@ function setMode(m){
  last=performance.now()
 }
 go.onclick=()=>{go.blur();setMode('fly')}
-function selectBird(hover){
- if(hovering===hover)return
- hovering=hover
- document.body.dataset.bird=hover?'hummingbird':'gull'
- $('#gull').setAttribute('aria-pressed',String(!hover))
- $('#hummingbird').setAttribute('aria-pressed',String(hover))
+function setFreeFlight(free){
+ if(freeFlight===free)return
+ freeFlight=free
+ document.body.dataset.flight=free?'free':'glide'
+ $('#free').setAttribute('aria-pressed',String(free))
+ $('#glide').setAttribute('aria-pressed',String(!free))
  clear()
- pitch=bank=wing=turnHome=0
- speed=hover?0:14
- if(!hover)viewPitch=pos.y<9?.015:-.165
- setCamera(false)
+ pitch=bank=turnHome=0
+ speed=free?0:14
+ if(!free)viewPitch=pos.y<9?.015:-.165
  lastMode=null
 }
-$('#gull').onclick=()=>selectBird(false)
-$('#hummingbird').onclick=()=>selectBird(true)
+function changePace(factor){
+ pace=clamp(pace*factor,1,24)
+ message('Velocidad máxima · '+Math.round(pace*3.6)+' km/h')
+}
+$('#free').onclick=()=>setFreeFlight(true)
+$('#glide').onclick=()=>setFreeFlight(false)
 $('#home').onclick=restart
 $('#pauseBtn').onclick=()=>setMode('pause')
 $('#guide').onclick=()=>{clear();journal.showModal();if(sound)sound.level(0)}
@@ -158,7 +159,7 @@ journal.addEventListener('click',e=>{
  journal.close();spawn(points[+b.dataset.id][5]);setMode('fly')
 })
 addEventListener('keydown',e=>{
- if(journal.open)return
+ if(journal.open||e.ctrlKey||e.metaKey||e.altKey)return
  if((e.key==='Enter'||e.key===' ')&&document.activeElement?.tagName==='BUTTON')return
  if(e.code==='KeyC'&&mode==='fly'&&!e.repeat){setCamera(!eye);return}
  if(e.code==='Escape'||e.code==='KeyP'){if(mode!=='start'&&!e.repeat)setMode(mode==='fly'?'pause':'fly');return}
@@ -190,7 +191,7 @@ function moveStick(e){
 }
 canvas.onpointerdown=e=>{
  if(mode!=='fly')return
- if(hovering&&(e.pointerType==='mouse'||e.clientX>=innerWidth/2)){
+ if(freeFlight&&(e.pointerType==='mouse'||e.clientX>=innerWidth/2)){
   if(look)return
   look={id:e.pointerId,x:e.clientX,y:e.clientY}
   canvas.setPointerCapture(e.pointerId)
@@ -208,10 +209,9 @@ canvas.onpointermove=e=>{
  look.x=e.clientX;look.y=e.clientY
 }
 canvas.onwheel=e=>{
- if(!hovering||mode!=='fly'||e.ctrlKey||journal.open)return
+ if(!freeFlight||mode!=='fly'||e.ctrlKey||journal.open)return
  e.preventDefault()
- pace=clamp(pace*Math.exp(-e.deltaY*(e.deltaMode?.09:.002)),1,24)
- message('Velocidad · '+Math.round(pace*3.6)+' km/h')
+ changePace(Math.exp(-e.deltaY*(e.deltaMode?.09:.002)))
 }
 $('#flap').onpointerdown=e=>{flapId=e.pointerId;e.currentTarget.setPointerCapture(flapId)}
 $('#rise').onpointerdown=e=>{riseId=e.pointerId;e.currentTarget.setPointerCapture(riseId)}
@@ -288,29 +288,35 @@ function steer(current,target,response,dt){
 }
 // Translate in the horizontal plane independently of the viewing angle.
 // Test each axis separately to slide along walls without climbing over them.
-function hover(dt){
+function explore(dt){
  yaw+=(Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85
  viewPitch=clamp(viewPitch+(Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5,-1.5,1.5)
  const forward=dy+Number(!!keys.KeyW)-Number(!!keys.KeyS)
  const side=dx+Number(!!keys.KeyD)-Number(!!keys.KeyA)
  const rise=Number(keys.Space||riseId!==null)-Number(!!(keys.ShiftLeft||keys.ShiftRight)||sinkId!==null)
  const length=max(1,hypot(forward,side,rise)),step=pace*dt/length
- pitch=steer(pitch,forward/length,9,dt)
- bank=steer(bank,.34*side/length,10,dt)
  const {x,y,z}=pos
  const X=x+step*(forward*sin(yaw)+side*cos(yaw))
  const Z=z+step*(side*sin(yaw)-forward*cos(yaw))
  // A gull may already be banking just outside the map when switching.
  const limit=max(1,boundaryDistance(x,z))
- const gap=.68
+ const gap=.9
  if(X!==x&&boundaryDistance(X,z)<=limit&&floorAt(X,z,y)+gap<=y)pos.x=X
  if(Z!==z&&boundaryDistance(pos.x,Z)<=limit&&floorAt(pos.x,Z,y)+gap<=y)pos.z=Z
  const top=abs(pos.x)<76&&abs(pos.z)<10&&y<=42?41:165
  pos.y=clamp(y+rise*step,floorAt(pos.x,pos.z,y)+gap,top)
- speed=hypot(pos.x-x,pos.y-y,pos.z-z)/dt
+ // Pose the gull from its actual travel. It flaps to hold position or
+ // climb, leans into a strafe and spreads its wings at cruising speed.
+ const vx=(pos.x-x)/dt,vy=(pos.y-y)/dt,vz=(pos.z-z)/dt
+ speed=hypot(vx,vy,vz)
+ const ahead=vx*sin(yaw)-vz*cos(yaw),across=vx*cos(yaw)+vz*sin(yaw)
+ bank=steer(bank,clamp(across*.039,-.48,.48),9,dt)
+ pitch=steer(pitch,clamp(.13+vy*.047-ahead*.014,-.48,.6),8,dt)
+ const effort=clamp(.54-.054*ahead+.05*vy+.018*abs(across),.04,.92)
+ wing=steer(wing,effort,6,dt)
 }
 function fly(dt){
- if(hovering)return hover(dt)
+ if(freeFlight)return explore(dt)
  const turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
  const rise=clamp(dy+Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS)),-1,1)
  const boost=keys.Space||flapId!==null
@@ -353,37 +359,30 @@ function flyFrame(start,end,dt){
 function view(t){
  const a=yaw+(mode==='start'?sin(t*.115)*.008:0)
  const p=viewPitch, ratio=innerWidth/innerHeight
- camera.aspect=ratio;camera.fov=clamp(55+max(0,1.32-ratio)*31+(hovering?0:(speed-14)*.43),47,86)
+ camera.aspect=ratio;camera.fov=clamp(55+max(0,1.32-ratio)*31+(freeFlight?0:(speed-14)*.43),47,86)
  camera.updateProjectionMatrix()
  const f=Math.tan(camera.fov*Math.PI/360)
- const dist=hovering?max(mode==='start'?1.98:2.7,.91/(2*f*ratio*.5)):max(4.45,2.32/(2*f*ratio*.43))
- const framing=mode==='fly'?.276:innerHeight<650?-.085:hovering?.09:.225
+ const dist=max(freeFlight&&mode==='fly'?5.5:4.45,2.32/(2*f*ratio*.43))
+ const framing=mode==='fly'?.276:innerHeight<650?-.085:.225
  const tilt=p-Math.atan(f*framing)
- const h=mode==='start'&&!hovering?sin(t*1.2)*.09:0
+ const h=mode==='start'?sin(t*1.2)*.09:0
  const v=dist*cos(tilt)
  camera.position.set(pos.x-sin(a)*v,pos.y-dist*sin(tilt)+h,pos.z+cos(a)*v)
- camera.rotation.set(p,-a,hovering?0:-bank*.19,'YXZ')
+ camera.rotation.set(p,-a,freeFlight?0:-bank*.19,'YXZ')
  // Looking up from water level or backing against a wall can put the
  // chase camera underground. Use the bird's viewpoint until it clears.
  const behind=camera.position
- const close=eye||hovering&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
+ const close=eye||freeFlight&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
  if(close){
   camera.position.copy(pos)
-  if(!hovering){
+  if(!freeFlight){
    camera.position.y+=.12+sin(t*15.9)*wing*.025
    camera.rotation.set(p+pitch*.26,-a,-bank*.53,'YXZ')
   }
  }
  camera.updateMatrixWorld()
- gull.model.visible=!close&&!hovering
- hummingbird.model.visible=!close&&hovering
+ gull.model.visible=!close
  if(close)return
- if(hovering){
-  hummingbird.model.position.copy(pos)
-  hummingbird.model.rotation.set(0,-a,0,'YXZ')
-  hummingbird.update(t,pitch,bank,mode==='start')
-  return
- }
  gull.model.position.copy(pos);gull.model.position.y+=h
  gull.model.rotation.set(pitch*.83,-a,-bank+(mode==='start'?sin(t*.84)*.07:0),'YXZ')
  gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch)
@@ -439,7 +438,7 @@ if(gpu){
  const fallback=()=>{history.replaceState(null,'','#software');location.reload()}
  canvas.addEventListener('webglcontextlost',fallback,{once:true})
  try{const draw=sky(scene,camera,canvas,skyPhoto,fallback);render=(t,b)=>{try{draw(t,b)}catch(e){console.warn(e);fallback()}}}catch(e){console.warn(e);fallback()}
-}else render=(await import('./software.js')).software(canvas,scene,camera,birds,skyPhoto)
+}else render=(await import('./software.js')).software(canvas,scene,camera,gull.model,skyPhoto)
 let frame=0,oldH=0,oldW=0
 function loop(now){
  requestAnimationFrame(loop)
