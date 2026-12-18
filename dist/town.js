@@ -192,7 +192,7 @@ export function town(scene,ground,obstacle){
    b.uv.push(u,v,U,v,U,V,u,v,U,V,u,V);
    for(let i of [shadow,shadow,1,shadow,1,1])b.c.push(r*i,g*i,blue*i)
  }
- const boxes=[];
+ const boxes=[],chimneys=[];
  function box(x,y,z,w,h,d,c){boxes.push([x,y,z,w,h,d,c])}
  // Roads, quays and squares overlap in plan. Subtract later footprints at
  // build time so each cobble belongs to just one triangle, even at crossings.
@@ -311,6 +311,10 @@ export function town(scene,ground,obstacle){
        box(cx,top+.17,cz,.63,.13,.8,0x473530);
        box(cx,top+.4,cz,.47,.44,.58,0x87513e);
        box(cx,top+.64,cz,.54,.07,.69,0x4c3630)
+       // Use the same plot rotation as the chimney, without advancing the layout RNG.
+       if(k===0&&!civic&&style!=='chapel'&&Math.sin(x*81+z*39)>.79){
+         chimneys.push({x:x+cr*(cx-x)+S*(cz-z),y:top+.675,z:z-S*(cx-x)+cr*(cz-z),scale:.86+.14*Math.sin(z)})
+       }
      }
    }
    const bayStyle=pick([2,3,4,4]),gallery=!named&&style!=='rural'&&!civic&&!calvo&&rand()<.34,shops=style==='old'||style==='urban'&&rand()<.28;
@@ -796,4 +800,5 @@ export function town(scene,ground,obstacle){
  instances(new THREE.CylinderGeometry(.5,.5,1,6),castings,false);
  instances(new THREE.CylinderGeometry(.21,.5,1,7),skirts,false);
  instances(new THREE.ConeGeometry(.5,1,8),bell,false)
+ return chimneys
 }

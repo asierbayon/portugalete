@@ -500,20 +500,25 @@ export function software(canvas,scene,camera,gullModel,skyPhoto){
      }
    }
  }
- const smoke=scene.children.filter(o=>o.isSprite&&!o.userData.gpu);
+ const smoke=scene.getObjectByName('Chimney smoke')?.geometry.attributes;
  const point=new THREE.Vector3();
  function steam(){
-   for(const o of smoke){
-     point.copy(o.position).applyMatrix4(camera.matrixWorldInverse);
+   if(!smoke)return
+   const {parcel,look}=smoke
+   for(let l=0;l<parcel.count;l++){
+     point.fromBufferAttribute(parcel,l).applyMatrix4(camera.matrixWorldInverse);
      if(point.z>=-.5)continue;
-     const inv=-1/point.z,x=cx+point.x*fx*inv,y=cy-point.y*fy*inv,r=o.scale.x*.5*fx*inv;
+     const inv=-1/point.z,x=cx+point.x*fx*inv,y=cy-point.y*fy*inv,r=parcel.getW(l)*.5*fx*inv;
+     const opacity=look.getZ(l)*min(1,-point.z/parcel.getW(l))*max(0,min(1,(680+point.z)/490))
+     const tone=68+114*look.getY(l)
+     if(!opacity)continue
      if(x+r<0||x-r>W||y+r<0||y-r>H)continue;
      for(let j=max(0,floor(y-r));j<min(H,y+r);j++)for(let i=max(0,floor(x-r));i<min(W,x+r);i++){
        const k=j*W+i;if(depth[k]>=inv)continue;
        const d=1-((x-i)**2+(j-y)**2)/(r*r);
        if(d<=0)continue;
-       const a=d*d*o.material.opacity,p=pixels[k];
-       pixels[k]=pack((p&255)*(1-a)+a*92,(p>>8&255)*(1-a)+a*80,(p>>16&255)*(1-a)+a*73);
+       const a=d*d*opacity,p=pixels[k];
+       pixels[k]=pack((p&255)*(1-a)+a*tone,(p>>8&255)*(1-a)+a*(tone-6),(p>>16&255)*(1-a)+a*(tone-11));
      }
    }
  }

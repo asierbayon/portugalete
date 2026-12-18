@@ -1,9 +1,10 @@
+import {smoke} from './smoke.js'
 import {bathers} from './bathers.js'
 import * as T from './three.js'
 
 // The ferry channel, the iron training wall and summer bathing on El Salto.
 // Coordinates are in metres. Static details are baked by neighbourhood.
-export function harbour(scene,ground,obstacle) {
+export function harbour(scene,ground,obstacle,chimneys=[]) {
   const sea=0x1f464b,navy=0x223444,coal=0x2a2a30,iron=0x543f3b,red=0xb73c28,
         wood=0xb17544,teak=0x82492d,brass=0xe7b452,ivory=0xfff0ca,white=0xfff9ec,
         blue=0x28607a,tile=0xad4227
@@ -70,8 +71,11 @@ export function harbour(scene,ground,obstacle) {
       }
     }
   }
+  const sources=[...chimneys]
   function steam(x,z,yaw,scale){
     origin(x,0,z,yaw,scale)
+    const mouth=new T.Vector3(0,12.46,1).applyMatrix4(world)
+    sources.push({...mouth,scale,ship:true})
     hull(46,8.6,3.4,navy,wood,true)
     box(ivory,0,4.55,1,6.5,2.45,15);box(teak,0,5.84,1,7.75,.24,16)
     box(ivory,0,6.87,-3.65,5.65,1.95,4.35);box(white,0,7.94,-3.65,6.45,.22,5.15)
@@ -365,30 +369,10 @@ export function harbour(scene,ground,obstacle) {
    }
   }
   commit()
-  // Soft steam puffs share one radial alpha map, made without external assets.
-  const pixels=new Uint8Array(32*32*4)
-  for(let i=0;i<1024;i++){
-    const r=Math.min(1,Math.hypot((i%32)-15.5,(i>>5)-15.5)/15.5)
-    pixels.set([255,255,255,Math.round(255*(1-r*r)**2)],4*i)
-  }
-  const map=new T.DataTexture(pixels,32,32)
-  map.magFilter=T.LinearFilter;map.needsUpdate=true
-  const puffs=[]
-  for(let i=0;i<12;i++){
-    const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,color:0x594d44}))
-    scene.add(sprite);puffs.push(sprite)
-  }
+  const drift=smoke(scene,sources)
   const swim=bathers(scene,ground)
   return function animateHarbour(t){
     swim(t)
-    for(let i=0;i<puffs.length;i++){
-      const plume=i%2
-      const u=(t*.126+Math.floor(i/2)/6+plume*.38)%1
-      const puff=puffs[i],s=plume ? .78 : 1
-      const x=plume?-47.93:25.88,z=plume?231.22:-111.01
-      puff.position.set(x+s*(u*u*16+Math.sin(i*2.4+t)*u),s*(12.56+u*12.7),z+s*(u*5+Math.cos(i+t)*u))
-      puff.scale.setScalar(s*(2.9+10.6*u))
-      puff.material.opacity=.47*(1-u)**1.6
-    }
+    drift(t)
   }
 }
