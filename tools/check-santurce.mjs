@@ -10,9 +10,10 @@ import {launches} from '../dist/lanchas.js'
 import {sardineras} from '../dist/sardineras.js'
 import {animate} from '../dist/motion.js'
 import {tide} from '../dist/weather.js'
-import {shoreline,quayLevel,villas} from '../dist/santurce-plan.js'
+import {shoreline,quayLevel,villas,torre,torrePoint} from '../dist/santurce-plan.js'
 import {santurceStreets} from '../dist/santurce-streets.js'
-import {torre,marqueses,mac,ermita} from '../dist/mamariga.js'
+import {marqueses,mac,ermita} from '../dist/mamariga.js'
+import {parish} from '../dist/san-jorge.js'
 import {slipHeight} from '../dist/santurce-quay.js'
 const {sin,cos,abs,hypot,atan2}=Math
 const roads=[],houses=[]
@@ -38,7 +39,7 @@ santurceStreets({route,track:(points,w=1.74)=>route(w,...points),
 assert.ok(houses.length>=110)
 const gardens=[torre,marqueses,mac,ermita,...villas]
 for(const {x,z,w,d,a} of gardens)houses.push(rect(x,z,w,d,a))
-houses.push(rect(-663,-1293,22.7,35.4,.69),rect(-690,-1250,10,15,.25))
+houses.push(rect(parish.x,parish.z,22.7,35.4,parish.a),rect(-690,-1250,10,15,.25))
 for(const [i,a] of houses.entries()){
   for(const b of [...houses.slice(i+1),...roads])
     assert.ok(separated(a,b),'solar ocupado en '+[a.x,a.z,b.x,b.z])
@@ -60,6 +61,31 @@ for(const {x,z,w,d,a} of gardens){
   for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
     assert.ok(abs(height-ground(x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v))<.23)
 }
+// The location is in the same frame as tools/relief.py. Compare the
+// rendered door and plinth, not just two angles derived from the plan.
+const east=(-3.0338076+3.01694)*111495*cos(43.3263141*Math.PI/180)
+const north=(43.3296182-43.32301)*111100
+const bearing=55.5*Math.PI/180
+assert.ok(hypot(torre.x-east*sin(bearing)-north*cos(bearing),
+  torre.z-east*cos(bearing)+north*sin(bearing))<1)
+assert.ok(abs(hypot(torre.x-parish.x,torre.z-parish.z)-99)<3)
+const doors=[],plinths=[],mx=new Matrix4()
+for(const m of scene.children){
+  if(m.name!=='Santurce • Palacio de Casa Torre'||m.geometry.type!=='BoxGeometry')continue
+  for(let i=0;i<m.count;i++){
+    m.getMatrixAt(i,mx)
+    const e=mx.elements,w=hypot(e[0],e[2]),d=hypot(e[8],e[10])
+    if(abs(w-2.52)<.001&&abs(e[5]-3.78)<.001)doors.push([e[12],e[14],e[8]/d,e[10]/d])
+    if(abs(w-1.26)<.001&&abs(d-1.24)<.001)plinths.push([e[12],e[14]])
+  }
+}
+assert.equal(doors.length,3)
+assert.equal(plinths.length,1)
+const [doorX,doorZ,ux,uz]=doors.sort((a,b)=>a[0]-b[0])[1]
+assert.ok(abs(145.5-atan2(ux,uz)*180/Math.PI-126)<1,'fachada sureste de Casa Torre')
+assert.ok(hypot(doorX-torre.x-11*ux,doorZ-torre.z-11*uz)<.1)
+const dx=plinths[0][0]-doorX,dz=plinths[0][1]-doorZ
+assert.ok(abs(dx*uz-dz*ux)<.05&&abs(dx*ux+dz*uz-6.25)<.2,'estatua frente a la puerta')
 const land=scene.getObjectByName('Portugalete and the western hills')
 const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
 for(const {x,z} of houses){
@@ -84,12 +110,28 @@ const pos=new Vector3()
 const advance=runInNewContext(section('const {sin,cos','const skyPhoto')+
  section('function floorAt','function fly(dt)')+`
  let time,speed,stride=0,walkYaw=0,swimming=false
- const yaw=atan2(-.45,-1),standingHeight=.32,pace=36,perch=null
- ;(t,forward)=>{
-   time=t
-   for(let i=0;i<2950;i++)walk(.016,forward,0)
+ let yaw
+ const standingHeight=.32,pace=36,perch=null
+ ;(t,forward,angle=atan2(-.45,-1),steps=2950)=>{
+   time=t;yaw=angle
+   for(let i=0;i<steps;i++)walk(.016,forward,0)
    return swimming
  }`,{pos,bodies,ground,surfaceAt,tide})
+// Walk up between the lions, round the sculpture and back down.
+function follow(u,v,U,V){
+  const [x,z]=torrePoint(U,V),length=hypot(U-u,V-v)
+  const a=atan2(x-pos.x,pos.z-z)
+  assert.equal(advance(120,1,a,Math.round(length/(.016*1.45))),false)
+  assert.ok(hypot(pos.x-x,pos.z-z)<.04,'escalinata interrumpida en '+[u,v,U,V])
+}
+const [tx,tz]=torrePoint(0,34.3)
+pos.set(tx,surfaceAt(tx,tz)+.32,tz)
+const approach=[[0,34.3],[0,29],[4.9,23],[4.3,17],[0,13.39]]
+for(const route of [approach,[...approach].reverse()]){
+  for(let j=1;j<route.length;j++)follow(...route[j-1],...route[j])
+  if(route===approach)assert.ok(abs(pos.y-5.2)<.01)
+}
+console.log('Posición, orientación sureste, estatua central y acceso a pie de Casa Torre verificados.')
 for(const t of [0,120]){
   pos.set(-609.5,slipHeight(-1274)+.32,-1274)
   assert.equal(advance(t,1),true,'entrada al agua')

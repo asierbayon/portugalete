@@ -120,8 +120,8 @@ const points=[
   'Un paseo por el Santurce de fines del siglo XIX','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','murrieta'],
  ['Las sardineras',-639,-1226,12,'Las lanchas desembarcaban la pesca junto a la rampa del puerto. Fíjate en el rodete de tela sobre el que las sardineras apoyan la cesta. Tras la venta, sigue los paños de red tendidos en el muro del muelle.',[-627,5.1,-1210,-.645,-.245],
   'Cesta de sardinera · Museotik, Gobierno Vasco','https://museotik.euskadi.eus/titulo-cesta-de-sardinera/objeto-cesta/museotik-ca-177767/webmus00-contenedor/es/','sardineras'],
- ['Palacio de Casa Torre',-740,-1384,18,'Tras la verja, busca la escultura del jardín y los dos escudos en la fachada de piedra. Si vuelas sobre el tejado de cuatro aguas encontrarás un pequeño mirador acristalado.',[-700,19,-1403,-2.014,-.265],
-  'El palacio y la familia Lizana · Serantes Kultur Aretoa','https://www.serantes.com/espacio/casa-torre-jauregia/','casa-torre'],
+ ['Palacio de Casa Torre',-711.65,-1380,22,'Sube la escalinata entre los leones. La figura de piedra está en el centro del jardín, frente a la puerta. Sobre la esquina que da a la calle Mayor asoma el escudo de los Hormaza.',[-693.55,10.8,-1336,-.398,-.158],
+  'Planta y fachada sureste del palacio · Gobierno Vasco (PDF)','https://www.euskadi.eus/bopv2/datos/2011/11/1105332a.pdf#page=4','casa-torre'],
  ['Los jardines de la calle Mayor',-690,-1465,21,'El palacio de los marqueses de Santurce se abre hacia la calle. Detrás crece el bosque sobre los acantilados. Al otro lado de la carretera se ven los tejados de La Portalada.',[-746,31,-1448,1.276,-.28],
   'El camino de San Jorge a Mamariga','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','calle-mayor'],
  ['Mamariga y el chalet Mac Lennan',-827.5,-1729,17,'Busca el mirador de dos pisos frente a la ermita. En el costado del chalet, una escalera baja desde la terraza al jardín. El estanquillo está calle abajo, pasada la plazuela de la Risquera.',[-792,59,-1761,-2.304,-.31],
@@ -135,7 +135,9 @@ const points=[
  ['Chalet Sanginés',-508,-966,17,'Desde el Abra se distingue la torre de ocho lados en la esquina del chalet de ladrillo. Sigue las bandas claras de la fachada hasta el balcón cubierto por un arco.',[-471,30,-990,-2.146,-.29],
   'El chalet Sanginés visto desde el Abra','https://santurtzihistorianzehar.net/el-chalet-sangines-una-pequena-joya-perdida/','sangines'],
  ['Bellamar',-486,-843,18,'La galería de madera de Bellamar dobla la esquina sobre el jardín. Desde el mirador se ve pasar el tranvía entre las fincas de Campo Grande, camino de La Chicharra.',[-444,40,-867,-2.09,-.32],
-  'Campo Grande en las fotografías de principios de siglo','https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html','bellamar']
+  'Campo Grande en las fotografías de principios de siglo','https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html','bellamar'],
+ ['La figura del jardín',-705.77,-1363.8,4.9,'Mira la proa bajo la rodilla de la figura y la pequeña cruz que sujeta entre las manos. La escultura aparece en una fotografía de 1904. Desconocemos la fecha exacta en que llegó al jardín.',[-702.1,6.73,-1357.8,-.55,-.16],
+  'La escultura y la antigua entrada de Casa Torre','https://santurtzihistorianzehar.net/fortuna-suerte-azar-o-fe-esperanza-y-caridad/','fortuna']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}

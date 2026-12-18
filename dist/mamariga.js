@@ -1,10 +1,7 @@
-// On the climb from San Jorge, Casa Torre faces the sea. In Mamariga
-// the 1899 Mac Lennan house looks across the square at the old chapel.
 import * as T from './three.js'
 import {gardens,iron,pale,stone,wood} from './santurce-gardens.js'
 const {PI,sin}=Math
-const ochre=0xe0c18c,carved=0xc8a56f,red=0x9c523d,white=0xfff2dc
-export const torre={x:-740,z:-1384,w:22,d:16,a:1.8}
+const red=0x9c523d,white=0xfff2dc
 export const marqueses={x:-690,z:-1465,w:25,d:17,a:-1.6}
 export const mac={x:-827.5,z:-1729,w:14.6,d:14.6,a:PI-.05}
 export const ermita={x:-820,z:-1776,w:13,d:22,a:-.05}
@@ -13,73 +10,6 @@ export function mamariga(kit){
   const {ground,place,offset,add,b,wall,H,G,S,cylinder,opening,inlay,glass,finish}=kit
   const {ashlar,building,panel,railing,balcony,pier,fence,plant,grove,bed}=gardens(kit)
   const ball=new T.SphereGeometry(.5,8,6)
-  const {block,perch}=building(torre)
-  // Three different storeys, a worked sandstone front and a glazed
-  // lantern. Ground-floor coach doors flank the central entrance.
-  ashlar(0,6.19,0,22,12.31,16,ochre)
-  for(const [h,s,t,c] of [[.62,.17,.24,carved],[4.54,.17,.29,carved],
-    [8.72,.1,.23,stone],[9.01,.12,.16,carved],[12.18,.43,.26,wood],[12.36,.8,.18,0x503a30]])
-    b(0,h,0,22+2*s,t,16+2*s,c)
-  add(H,0,12.43,0,17.7,3.29,23.7,red,PI/2)
-  for(let face=0;face<4;face++){
-    offset(0,0,0,face*PI/2)
-    const count=face%2?4:5,v=face%2?11:8
-    for(let i=0;i<count;i++){
-      const u=(i-(count-1)/2)*(face%2?3.63:4.16)
-      const entry=!face&&Math.abs(u)<5
-      panel(u,entry?2.02:2.36,v,entry?2.52:1.29,entry?3.78:1.85,carved,entry)
-      panel(u,6.46,v,1.49,2.93,carved)
-      if(face===0||face===2)balcony(u,4.93,v,2.44,!u?1.09:.59)
-      panel(u,!u?10.52:10.68,v,1.18,!u?2.16:1.39,carved)
-    }
-    for(let j=-7;j<=7;j++)b(j*(face%2?1.11:1.55),12.12,v+.43,.144,.246,.72,wood)
-    const edge=face%2?2.46:2.21
-    b(0,15.42,edge,face%2?4.5:5,2.48,.22,wood)
-    for(let n=-2;n<=2;n++)inlay(n*(face%2?.82:.936),15.75,edge+.128,face%2?.73:.844,1.33,glass)
-    b(0,16.27,edge+.16,face%2?4.52:5.02,.1,.11,wood)
-  }
-  // The coats of arms are low relief. The carving is suggested by the
-  // shield, chevron and scrolls, not a transcription of the heraldry.
-  function shield(u,h,v){
-    b(u,h,v,1.17,1.39,.33,stone)
-    add(ball,u,h-.48,v,1.1,1.01,.42,carved)
-    for(const s of [-1,1]){
-      b(u+.233*s,h+.09,v+.19,.136,.81,.12,pale,0,-s*.72)
-      for(let j=0;j<3;j++)add(S,u+s*(.73-.082*j),h+.44-.45*j,v,.51,.63,.4,ochre)
-    }
-    b(u,h+.81,v,1.53,.19,.49,pale)
-    for(let j=-2;j<=2;j++)add(ball,u+.26*j,h+.986,v,.22,.39,.29,carved)
-  }
-  offset(0,0,0)
-  shield(10.52,7.07,8.11)
-  shield(0,8.68,8.16)
-  b(0,16.75,0,5.9,.27,5.38,wood)
-  add(H,0,16.86,0,5.95,1.15,5.41,red)
-  block(0,0,22.7,16.9,12.55)
-  block(0,0,15,10.4,15.1)
-  block(0,0,5.72,5.3,17.92)
-  perch(0,0,18)
-  for(const s of [-1,1])perch(s*9.4,8.42,12.62)
-  fence([[-717,-1386],[-711,-1364],[-750,-1356],[-771,-1363]],.69)
-  fence([[-718,-1392],[-723,-1410],[-764,-1405]],.69)
-  fence([[-764,-1405],[-777,-1390],[-771,-1363]],1.18,false)
-  for(const [x,z] of [[-717,-1386],[-718,-1392]])pier(x,z)
-  for(const s of [-1,1]){
-    bed(-740+14.5*sin(torre.a)-s*2,-1384-3.29-s*8.67,4.3,6.6,torre.a)
-    // Clipped beds and a marble garden figure either side of the drive.
-    place(-740,ground(-740,-1384),-1384,torre.a)
-    for(let j=0;j<6;j++)add(S,s*5.9,.49,11+j*1.89,1.65,1.12,2.7,0x527043)
-    for(let i=0;i<5;i++)add(S,s*(6.4+i*1.25),.4,20.38,1.86,.91,1.34,0x6f8642)
-    if(s===1){
-      cylinder(8.3,.51,15.19,1.18,1.04,pale)
-      cylinder(8.3,1.06,15.19,1.45,.17,white)
-      add(S,8.3,1.92,15.19,.88,1.73,.64,white)
-      add(ball,8.3,2.84,15.19,.44,.5,.45,pale)
-      b(7.92,2.16,15.19,.22,.83,.21,white,0,.5)
-    }
-  }
-  grove(-768,-1373,2,4)
-  for(const p of [[-735,-1365,9],[-751,-1369,8],[-728,-1401,7,true],[-746,-1400,10,true]])plant(...p)
 
   // Palace of the marquises of Santurce and its wood above the rocks.
   const palace=building(marqueses)
@@ -116,14 +46,14 @@ export function mamariga(kit){
   palace.block(0,0,25.4,17.4,13.59)
   palace.block(0,0,17,9,15.4)
   palace.perch(0,0,15.42)
-  fence([[-723,-1459],[-717,-1432],[-657,-1427]],.71)
-  fence([[-724,-1466],[-732,-1490],[-660,-1493]],.71)
-  for(const [x,z] of [[-723,-1459],[-724,-1466]])pier(x,z)
+  fence([[-719.8,-1459],[-708,-1432],[-657,-1427]],.71)
+  fence([[-722.2,-1466],[-730.5,-1490],[-660,-1493]],.71)
+  for(const [x,z] of [[-719.8,-1459],[-722.2,-1466]])pier(x,z)
   grove(-669,-1435,7,8,7.15)
-  for(const x of [-706,-717])for(const z of [-1455,-1474])bed(x,z,8.5,6.5,.08)
-  for(const p of [[-726,-1478,6.1,true],[-703,-1449,7.4],[-712,-1479,5.9,true]])plant(...p)
+  for(const x of [-703,-714])for(const z of [-1455,-1474])bed(x,z,8.5,6.5,.08)
+  for(const p of [[-724,-1478,6.1,true],[-703,-1449,7.4],[-712,-1479,5.9,true]])plant(...p)
   for(const z of [-1445,-1481])for(const x of [-713,-705,-688,-677])plant(x,z,8.6,true)
-  finish('Santurce • Casa Torre y los jardines de la calle Mayor')
+  finish('Santurce • Los jardines de la calle Mayor')
 
   const chalet=building(mac)
   const ash=0xcac5b7,mahogany=0x80432c

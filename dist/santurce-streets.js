@@ -1,6 +1,6 @@
 // Street alignments follow the 1888 and 1901 plans. Keep a way through
 // from both Peñota lanes, and leave a gap between the sea and the church.
-import {coast,villaPoint,arana,bellamar,sangines} from './santurce-plan.js'
+import {coast,villaPoint,arana,bellamar,sangines,torrePoint} from './santurce-plan.js'
 
 export const abaro=[[-301,178],[-322,117],[-325,0],[-335,-160],[-331,-332],
   [-345,-366],[-351,-465],[-332,-552],[-355,-655],[-391,-750]]
@@ -9,8 +9,8 @@ export const murrieta=[[-391,-750],[-425,-802],[-462,-857],[-509,-921],
   [-670,-1218],[-672,-1242]]
 export const tramRoad=[[-284,388],[-282,327],[-310,277],[-309,254],[-301,220],
   ...abaro.slice(0,-1),...murrieta.slice(0,-1),[-671.6,-1239]]
-export const mayor=[[-672,-1242],[-684,-1261],[-692,-1281],[-698,-1324],
-  [-710,-1378],[-721,-1425],[-730,-1473],[-749,-1530],[-757,-1555],
+export const mayor=[[-672,-1242],[-684,-1261],[-692,-1281],[-694,-1316],[-689,-1331],
+  [-685,-1352],torrePoint(16.9,-16),[-710,-1425],[-730,-1473],[-749,-1530],[-757,-1555],
   [-779,-1588],[-785,-1634],[-799,-1679],[-805,-1701],[-807,-1747]]
 export const virgen=[[-749,-1530],[-731,-1564],[-736,-1612],[-749,-1667],
   [-764,-1709],[-796,-1745],[-807,-1747]]
@@ -59,7 +59,7 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   path(-666,-1210,-652,-1187,0xdac6a5,squares)
   path(-664,-1188,-645,-1179,0xdac6a5,squares)
   route(4.8,[-672,-1242],[-658,-1262],[-638,-1273],[-624,-1298],[-606,-1317],[-577,-1349])
-  route(3.8,[-698,-1324],[-659,-1330],[-606,-1317])
+  route(3.8,[-691.33,-1324],[-659,-1330],[-606,-1317])
   route(3.1,[-664,-1160],[-642,-1154],[-618,-1123])
   route(4.2,[-669,-1205],[-657,-1204])
   // A street wall made up of unequal plots. The two ends describe the
@@ -98,7 +98,8 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   row([-681,-1234],[-680,-1212],[11,11],[3,4],12)
   row([-697,-1278],[-695,-1268],[11],[3],10,1,'PLAZA','MARDURA')
   row([-702,-1316],[-698,-1284],[12,10,9],[3,4,3],12,1,'MAYOR')
-  row([-711,-1359],[-705,-1333],[14,12],[4,3],15)
+  row([-714,-1348],[-709,-1327],[14,12],[4,3],13)
+  row([-699,-1332],[-697,-1323],[9],[3],7.3)
   // Smaller labourers' houses, back alleys and gardens of La Chicharra.
   row([-700,-1150],[-675,-1145],[8,9,8],[2,3],8,-1)
   row([-706,-1140],[-708,-1108],[9,10,8,7],[3,2,2],9.4,-1,'LA CHICHARRA')
@@ -118,18 +119,20 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   boundary([[-736,-1190],[-724,-1202],[-724,-1220]],1.05)
   boundary([[-781,-1172],[-757,-1152],[-751,-1156],[-775,-1183]],1.19)
 
-  // On the uphill side, the gate of Casa Torre, then the turn into La
-  // Portalada. On the water side, villas backing on to the cliff wood.
-  track([[-713,-1390],[-732,-1386]],3.8)
-  track([[-720,-1419],[-742,-1413],[-771,-1412],[-793,-1405]],2.9)
+  // The house and planted court are uphill of the lane. Keep the
+  // approach to the steps level and connect it to the street on the east.
+  const forecourt=[torrePoint(-13,30.5),torrePoint(-13,46),torrePoint(11,46),torrePoint(15.5,30.5)]
+  tile(patch(forecourt,quay),...forecourt,0xe2d0b4,0,0,4,7)
+  track([[-689,-1331],torrePoint(0,43.5)],5.65)
+  track([torrePoint(17,-17),[-732,-1391],[-771,-1377],[-791,-1386]],3.8)
   track([[-728,-1462],[-715,-1465],[-698.65,-1465]],3.2)
   route(3.7,[-731,-1475],[-760,-1471],[-784,-1471],[-804,-1452])
   track([[-762,-1472],[-762,-1476]],2.7)
-  route(3.4,[-698,-1324],[-691,-1357],[-671,-1371],[-640,-1375],[-613,-1362],[-590,-1345],[-577,-1349])
-  row([-687,-1353],[-687,-1336],[9,8],[3,4],10,-1)
-  row([-699,-1381],[-695,-1367],[13,8],[3,2],13.3,-1)
-  house(-661,-1392,12,16,3,'old',1,undefined,2.94)
-  row([-711,-1425],[-706,-1404],[10,9],[3,2],13.1,-1)
+  route(3.4,[-685,-1352],[-660,-1360],[-640,-1375],[-613,-1362],[-590,-1345],[-577,-1349])
+  row([-680,-1348],[-683,-1335],[9,8],[3,4],10,-1)
+  row(torrePoint(22,-9),torrePoint(22,20),[13,8],[3,2],13.3,-1)
+  house(-653,-1392,12,16,3,'old',1,undefined,2.94)
+  row([-704,-1424],[-696,-1403],[10,9],[3,2],13.1,-1)
   house(-755,-1446,10,14,2,'rural',1,undefined,-.17)
   house(-776,-1460,10,12,2,'rural',5,undefined,-1.69)
   house(-768,-1485,16,25,2,'rural',4,undefined,-1.51)

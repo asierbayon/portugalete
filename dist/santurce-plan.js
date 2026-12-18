@@ -29,6 +29,11 @@ function smooth(a,b,x){
 }
 const mix=(a,b,x)=>a+(b-a)*x
 export const quayLevel=3.35
+// Centre of the square main block. The front normal is local +v.
+// With the bridge at 55.5° this is a bearing of 125.6°, towards the SE.
+// The long street runs beside the eastern corner, parallel to this axis.
+export const torre={x:-711.65,z:-1380,w:21.6,d:21.6,a:.348,y:4.7}
+export const torrePoint=(u,v)=>villaPoint(torre,u,v)
 // The two seaside estates sit between the cliff path and the tram.
 // Bellamar is on the uphill side of the road.
 export const arana={x:-452,z:-894,w:22,d:17,a:2.183,y:14.65}
@@ -63,6 +68,13 @@ export function shoreHeight(x,z,d,dem){
     +12.5*smooth(1483,1556,t)+17*smooth(1559,1678,t)
   const back=smooth(772,863,-x)*(1-smooth(1530,1660,t))
   let ground=mix(mix(local,dem,fade),hill+9*back,apron)
+  // Keep the forecourt high enough for the steps down to the lower lane.
+  if(t>1335&&t<1420){
+    const dx=x-torre.x,dz=z-torre.z,c=Math.cos(torre.a),s=Math.sin(torre.a)
+    const u=dx*c-dz*s,v=dx*s+dz*c
+    const edge=max(Math.abs(u+2)-13,-v-13,v-18)
+    ground=mix(torre.y,ground,smooth(2,10,edge))
+  }
   if(t>800&&t<1010)for(const site of villas){
     const dx=x-site.x,dz=z-site.z,c=Math.cos(site.a),s=Math.sin(site.a)
     const outside=max(Math.abs(dx*c-dz*s)-site.w/2,Math.abs(dx*s+dz*c)-site.d/2)

@@ -24,7 +24,7 @@ Desde Peñota, sigue la [avenida de Cristóbal Murrieta](https://portugalete-zet
 
 Los dos coches del [tranvía de Santurce](https://portugalete-zeta.vercel.app/?view=tranvia) se cruzan en el apartadero de Murrieta. Sigue uno de ellos junto a la línea aérea hasta la plaza o, en sentido contrario, hacia Peñota, El Cristo y Azeta.
 
-Desde la iglesia sube hacia [Casa Torre](https://portugalete-zeta.vercel.app/?view=casa-torre) y [los jardines de la calle Mayor](https://portugalete-zeta.vercel.app/?view=calle-mayor). Los dos caminos que se separan junto a la fuente vuelven a encontrarse en [Mamariga](https://portugalete-zeta.vercel.app/?view=mamariga). Busca el mirador del chalet Mac Lennan frente a [la ermita de la Virgen del Mar](https://portugalete-zeta.vercel.app/?view=virgen-del-mar).
+Desde la iglesia sube hacia [Casa Torre](https://portugalete-zeta.vercel.app/?view=casa-torre). Entre los dos leones se sube a [la escultura del jardín](https://portugalete-zeta.vercel.app/?view=fortuna). La carretera bordea el palacio y sube a [los jardines de la calle Mayor](https://portugalete-zeta.vercel.app/?view=calle-mayor). Los dos caminos que se separan junto a la fuente vuelven a encontrarse en [Mamariga](https://portugalete-zeta.vercel.app/?view=mamariga). Busca el mirador del chalet Mac Lennan frente a [la ermita de la Virgen del Mar](https://portugalete-zeta.vercel.app/?view=virgen-del-mar).
 
 Para subir al Serantes, despega junto al [polvorín de El Mazo](https://portugalete-zeta.vercel.app/?view=polvorin). Reconocerás el [fuerte](https://portugalete-zeta.vercel.app/?view=fuerte) por el foso de cinco lados. Desde allí puedes seguir la cresta hasta el [torreón de la cima](https://portugalete-zeta.vercel.app/?view=serantes) y posarte en su parapeto.
 

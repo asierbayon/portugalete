@@ -2,6 +2,7 @@
 // head pads and baskets in the same local coordinates as each carrier.
 import * as T from './three.js'
 import {fixedParts,movingParts,shuttle,movingObstacle} from './motion.js'
+import {torrePoint} from './santurce-plan.js'
 import {walker} from './people.js'
 import {round,villager} from './market.js'
 import {shoreline} from './santurce-plan.js'
@@ -64,7 +65,7 @@ export function sardineras(scene,surface,obstacle){
   fixedParts(scene,'Santurce • Faroles',({place,b,add,disk})=>{
     for(const [x,z] of [[-645,-1198],[-655,-1235],[-650,-1264],[-620,-1296],[-596,-1322],
       [-661.77,-1176],[-650.3,-1145],[-675,-1246],[-686,-1283],[-694,-1320],[-569,-1241],
-      [-703,-1360],[-717,-1397],[-722,-1452],[-753,-1532],[-777,-1590],
+      torrePoint(19.4,17),torrePoint(19.6,-9),[-724.4,-1452],[-753,-1532],[-777,-1590],
       [-791,-1644],[-799,-1690],[-815,-1713],[-800,-1759],[-836,-1741]]){
       const y=surface(x,z),iron=0x29423e
       place(x,y,z)
