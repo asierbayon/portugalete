@@ -215,10 +215,94 @@ export function landmarks(scene,ground,obstacle){
   const slab=.56, wallHeight=16;
   b(0,-slab-wallHeight/2,0,41,wallHeight,57,shade);
   b(0,-slab/2,0,41.6,slab,57.6,0xd5bc98);
-  b(20,.35,0,.72,.75,57,stone);b(20,.78,0,.99,.16,57,sun);
   b(0,.33,28.25,40,.72,.7,stone);
-  for(let i=0;i<16;i++)b(20.5+i*.46,-.28-i*.39,-5,.49,.9,6,stone);
-  for(let z of [-23,-18,14,20,25])tree(17.5,0,z,5+rnd()*4,true);
+
+  function churchStairs(){
+    // Follow the terrace, then turn 45° to meet the road at (-170,282).
+    // The last flight runs along world +X, so its foot is level across the road.
+    const width=4.4, outer=20.5+width, centre=outer-width/2, rail=width/2-.2;
+    const count=15, tread=.29, lastCount=18, lastTread=.32;
+    const turn=-12.7, cut=width*Math.SQRT1_2, run=count*tread, rest=1.65;
+    const lower=turn-.7, middle=lower-run-rest, upper=middle-run;
+    const footX=cx+(outer+turn)*Math.SQRT1_2+lastCount*lastTread;
+    // The paving is 18 cm above the terrain. Allow a final riser onto it.
+    const rise=(cy-ground(footX,282)-.18)/(2*count+lastCount+1);
+    for(const [start,end] of [[-28.5,upper-width],[upper,28.5]]){
+      b(20,.35,(start+end)/2,.72,.75,end-start,stone);
+      b(20,.78,(start+end)/2,.99,.16,end-start,sun);
+    }
+    function parapet(x,y,z,length,angle=0){
+      b(x,y+.3,z,.4,.68,length,stone,angle);
+      b(x,y+.69,z,.53,.15,length,sun,angle);
+    }
+    function post(x,y,z){
+      b(x,y+.17,z,.57,1.4,.57,stone);
+      b(x,y+.91,z,.68,.14,.68,sun);
+    }
+    // One wedge shared by both cheek walls and the bed under every flight.
+    const wedge=coat(B.clone(),cutStone);
+    const pos=wedge.attributes.position,uv=wedge.attributes.uv;
+    for(let i=0;i<pos.count;i++){
+      const y=pos.getY(i)>0?-pos.getZ(i):-3;
+      pos.setY(i,y);
+      if(!wedge.attributes.normal.getY(i))uv.setY(i,y*.48);
+    }
+    wedge.computeVertexNormals();
+    function flight(count,tread){
+      const length=count*tread,drop=count*rise;
+      add(wedge,0,-drop/2-1.15*rise,length/2,width-.8,drop,length,shade);
+      for(let i=0;i<count;i++){
+        const y=-(i+1)*rise,z=(i+.5)*tread,lip=i===count-1?0:.024;
+        b(0,y-rise/2-.025,z,width-.78,rise-.05,tread,0xb99b78);
+        b(0,y-.025,z+lip/2,width-.78,.05,tread+lip,0xdec7a3);
+      }
+      for(const s of [-1,1]){
+        add(wedge,s*rail,.65-drop/2,length/2,.4,drop,length,0xb29070);
+        b(s*rail,.69-drop/2,length/2,.53,.15,Math.hypot(length,drop),sun,0,0,Math.atan2(drop,length));
+      }
+      frame=basis;
+    }
+    // Top landing butts up against the projecting paving of the forecourt.
+    b(centre,-4.6,upper-width/2,width,8.8,width,0xb29070);
+    b(centre+.15,-.1,upper-width/2,width-.3,.2,width,0xd5bc98);
+    parapet(centre,0,upper-width+.2,width,pi/2);
+    parapet(centre+rail,0,upper-width/2,width);
+    for(const s of [-1,1])post(centre+s*rail,0,upper);
+    offset(centre,0,upper);
+    flight(count,tread);
+    const midY=-count*rise,turnY=2*midY;
+    b(centre,midY-4,middle+rest/2,width,8,rest,0xb29070);
+    for(const s of [-1,1])parapet(centre+s*rail,midY,middle+rest/2,rest);
+    offset(centre,midY,middle+rest);
+    flight(count,tread);
+
+    // Chamfer the landing so each flight meets it across its full width.
+    const plan=new THREE.Shape();
+    plan.moveTo(20.5,-lower);plan.lineTo(outer,-lower);plan.lineTo(outer,-turn);
+    plan.lineTo(outer-cut,-turn-cut);plan.lineTo(20.5,-turn-cut);
+    const corner=new THREE.ExtrudeGeometry(plan,{depth:7,bevelEnabled:false});
+    corner.rotateX(-pi/2);
+    add(coat(corner,cutStone,.15,.15),0,turnY-7,0,1,1,1,0xc5a57c);
+    parapet(centre+rail,turnY,(lower+turn)/2,turn-lower);
+    parapet(centre-rail,turnY,(lower+turn+cut)/2,turn+cut-lower);
+    parapet(20.5+(width-cut)/2,turnY,turn+cut-.2,width-cut,pi/2);
+    offset(outer-cut/2,turnY,turn+cut/2,pi/4);
+    for(const s of [-1,1]){
+      post(s*rail,0,0);
+      post(s*rail,-lastCount*rise,lastCount*lastTread);
+    }
+    flight(lastCount,lastTread);
+
+    // Follow the descent instead of extending the terrace height over the street.
+    for(const [from,to,y] of [[upper-width,middle,0],[middle,lower,midY],[lower,turn+cut,turnY]]){
+      const z=(from+to)/2;
+      obstacle(cx+(centre+z)*Math.SQRT1_2,cz+(z-centre)*Math.SQRT1_2,width,to-from,cy+y+1,pi/4);
+    }
+    const footZ=cz+(turn+cut-outer)*Math.SQRT1_2;
+    obstacle(footX-lastCount*lastTread/2,footZ,lastCount*lastTread,width,cy+turnY+1);
+  }
+  churchStairs();
+  for(let z of [-22,-18,14,20,25])tree(17.5,0,z,5+rnd()*4,true);
   // Nave, sanctuary, chapels and flying buttresses in five bays.
   b(0,7.3,0,23,14.6,40,stone); b(0,10.75,0,11.8,21.5,40,0xceb48d);
   b(0,21.41,0,12.36,.48,40.5,sun);add(G,0,21.65,0,12.6,3.6,41,roof);
@@ -305,7 +389,7 @@ export function landmarks(scene,ground,obstacle){
   cylinder(0,49,tz,.14,3.65,arch);b(0,49.63,tz,1.8,.15,.13,arch);
   obstacle(cx-14,cz-14,12,12,cy+50.7);
   for(let s=-14;s<17;s+=7)obstacle(cx+s,cz+s,18,18,cy+25.35);
-  obstacle(cx,cz,59,59,cy+.7);
+  obstacle(cx,cz,41.6,57.6,cy+.86,pi/4);
   finish();
   inParish=false;
   // Render each villa as a set of repeating joinery, roof and planting parts.
