@@ -1,3 +1,4 @@
+import {outfit,walker} from './people.js'
 import {movingParts,shuttle} from './motion.js'
 import {canopy,leafClusters,trunk} from './foliage.js'
 import {terminus} from './terminus.js'
@@ -909,43 +910,19 @@ export function town(scene,ground,obstacle){
    const blouse=dress&&rand()<.58
    const hat=dress?pick([wood,0xffdfac,0xd8a169]):pick([0x2a2521,0xe0c48c,metal])
    const parasol=dress&&rand()<.24&&pick([0xf2d7b3,0xa95143,0x6d6457])
-   walkers.push({x,z,route,s,coat,dress,skin,frock,blouse,hat,parasol})
+   walkers.push({...outfit(walkers.length),x,z,route,s,coat,dress,skin,frock,blouse,hat,parasol})
  }
- const skirt=new THREE.CylinderGeometry(.21,.5,1,7),canopyTop=new THREE.ConeGeometry(.5,1,8)
- function stroll({x,z,route,s,coat,dress,skin,frock,blouse,hat,parasol},time,{place,b,add,disk}){
-   const linen=0xfff2d7,phase=x*2+z
+ function stroll(p,time,parts){
+   const {x,route,s}=p,phase=x*2+p.z
    const {distance,turn,pace}=shuttle(time+route.offset,route.length,route.speed,1.8,.55)
-   z+=distance
+   const z=p.z+distance
    const step=distance*5.48/s+phase
    const swing=.33*Math.sin(step)*pace
    const bounce=.036*pace*Math.cos(step)**2
    const glance=.35*Math.sin(time*1.32+phase)
-   place(x,streetLevel(x,z),z,turn,0,s)
-   for(const j of [-1,1]){
-     const lift=.116*pace*Math.max(0,j*Math.cos(step)*Math.cos(turn))
-     if(!dress)b(j*.107,.47+lift/2,j*swing*.42,.163,.82-lift,.2,metal,0,0,-j*swing)
-     b(j*.107,.075+lift,j*swing*.82+.045,.168,.13,.33,wood)
-     const reach=parasol&&j===1?.39:.11-j*swing+.09*Math.sin(time*2+phase)
-     b(j*.247,1.14+bounce,.25*Math.sin(reach),.13,.54,.2,dress?linen:coat,0,0,-reach)
-     b(j*.247,.89+bounce,.49*Math.sin(reach),.13,.14,.13,skin)
-   }
-   if(dress){
-     add(skirt,0,.535+bounce,0,.73,.91,.71,frock,0,0,.11*swing)
-     b(0,1.17+bounce,0,.36,.53,.29,blouse?linen:frock)
-     b(0,.97+bounce,0,.38,.11,.32,wood)
-   }else{
-     b(0,1.1+bounce,0,.41,.74,.31,coat)
-     b(0,1.36+bounce,.16,.13,.23,.03,linen)
-     b(0,1.37+bounce,.18,.05,.17,.03,wood)
-   }
-   b(0,1.58+bounce,0,.235,.28,.245,skin,glance)
-   const brim=dress?.65:.44
-   add(disk,0,1.717+bounce,0,brim,.052,brim,hat,glance)
-   add(disk,0,1.805+bounce,0,.295,.157,.295,hat,glance)
-   if(parasol){
-     add(disk,.31,1.55+bounce,.19,.032,1.32,.032,wood,0,-.091)
-     add(canopyTop,.375,2.19+bounce,.19,1.26,.34,1.26,parasol)
-   }
+   parts.place(x,streetLevel(x,z),z,turn,0,s)
+   const lift=.116*pace*Math.cos(step)*Math.cos(turn)
+   walker(parts,p,bounce,swing,lift,glance,.09*Math.sin(time*2+phase))
  }
  for(let z of [175,196,218,232,253,267,289,306,329,340]){
    const x=-104.62,y=streetLevel(x,z),s=1.78+rand()*.54;

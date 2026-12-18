@@ -61,7 +61,7 @@ const stacks=town(scene,ground,(x,z,w,d,y,yaw)=>{
   train.push(body)
   return (x,z,y,yaw)=>Object.assign(body,{x,z,y,yaw})
 })
-checkParts('Portugalete • paseo',4)
+checkParts('Portugalete • paseo',6)
 console.log('Paseantes y pasajeros de la barquilla verificados.')
 
 checkParts('Bilbao–Portugalete • tren',2)
