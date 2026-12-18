@@ -1,6 +1,7 @@
 // Node geometry regression. Stub only the canvas used to paint materials.
 import assert from 'node:assert/strict'
-import {Scene,Color} from '../dist/three.js'
+import {landmarks} from '../dist/landmarks.js'
+import {Scene,Color,Box3,Matrix4} from '../dist/three.js'
 import {ground,terrain} from '../dist/terrain.js'
 import {town} from '../dist/town.js'
 const gradient=()=>({addColorStop(){}})
@@ -127,3 +128,28 @@ while(pending.length){
 }
 const isolated=cells.indexOf(1)
 assert.equal(isolated,-1,`pavimento aislado en (${(isolated%stride+x0)/scale}, ${(Math.floor(isolated/stride)+z0)/scale})`)
+
+// The other bank uses instanced slabs. Check the visible spans from the
+// transporter landing and along every avenue, including the outer slope.
+landmarks(scene,ground,()=>{})
+const slabs=[],matrix=new Matrix4()
+for(const mesh of scene.children){
+  if(mesh.name!=='Las Arenas streets')continue
+  mesh.geometry.computeBoundingBox()
+  for(let i=0;i<mesh.count;i++){
+    mesh.getMatrixAt(i,matrix)
+    const box=new Box3().copy(mesh.geometry.boundingBox).applyMatrix4(matrix)
+    slabs.push(box)
+    for(const x of [box.min.x,box.max.x])for(const z of [box.min.z,box.max.z]){
+      assert.ok(box.max.y>ground(x,z),`calzada enterrada en (${x}, ${z})`)
+    }
+  }
+}
+function paved(x,z){
+  assert.ok(slabs.some(({min,max})=>x>=min.x&&x<=max.x&&z>=min.z&&z<=max.z&&max.y>ground(x,z)),
+    `calle cortada en Las Arenas en (${x}, ${z})`)
+}
+for(let x=86;x<=314;x+=.5)paved(x,0)
+for(const [x,lo,hi] of [[104,-281,283],[158,-276,283],[213,-276,266],[268,-276,266],[314,-174,179]]){
+  for(let z=lo;z<=hi;z+=.5)paved(x,z)
+}

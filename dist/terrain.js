@@ -39,7 +39,10 @@ function height(x,z,side,d){
   if(d<0)return 0
   const w=side<0, q=w?-195:-300, a=q-z
   const r=hypot(x,z*.82)
-  const outer=s(515,1100,r), shoulder=w?max(0,-127-x)*.18: max(0,x-303)*.067
+  // Keep the Las Arenas terrace level through the last avenue and its
+  // footways. Resume the hillside beyond the first grid line behind it.
+  const outer=s(515,1100,r)
+  const shoulder=w?max(0,-127-x)*.18:max(0,x-303)*.067*max(s(322,357,x),s(285,350,abs(z)))
   // Retain the level seafront, the lower rear lane, and a steeper old town.
   const rear=w?s(-144,-109,z)*(1-s(90,119,z))*s(120,129,-x)*(1-s(139,165,-x)):0
   const town=3+shoulder*(1-s(390,475,z)*(1-s(147,177,-x)))-1.48*rear+(w?s(100,210,z)*s(127,208,-x)*6.5:0)
@@ -500,7 +503,7 @@ function populate(scene,rand,field){
   for(const side of [-1,1])for(let i=0;i<52;i++){
     const x=side*between(314,376),z=between(-413,477)
     if(side<0&&z<310&&z>0)continue
-    tree(x,z,between(.67,1.39),rand()<.12)
+    tree(side>0&&abs(z)<188?max(325,x):x,z,between(.67,1.39),rand()<.12)
   }
   for(let i=0;i<58;i++){
     const z=between(-412,-20)

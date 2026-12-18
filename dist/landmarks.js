@@ -115,7 +115,7 @@ export function landmarks(scene,ground,obstacle){
     for(let i of [10,74])r(i,5,9,115,'#fff4d527');
   },9);
   const wall=coat(B.clone(),stuccoMap),lawnBox=coat(B.clone(),garden);
-  const roads=coat(B.clone(),street,1,41),crossRoad=coat(B.clone(),street,1,14);
+  const roads=coat(B.clone(),street,1,8),crossRoad=coat(B.clone(),street,1,14);
   const gardenPath=coat(B.clone(),street),glazing=coat(new THREE.PlaneGeometry(),windowMap);
   const roofSheet=coat(B.clone(),tile,1,5),churchStone=new Map();
   function rock(w,h,d){
@@ -185,7 +185,7 @@ export function landmarks(scene,ground,obstacle){
       items.forEach(([mx,c],i)=>{m.setMatrixAt(i,mx);m.setColorAt(i,new THREE.Color(c));});
       if(g===crown)leafClusters(scene,m,.5)
       m.castShadow=g!==pane&&g!==glazing;m.receiveShadow=true;
-      m.name='Santa María • Las Arenas';scene.add(m);
+      m.name=g===roads||g===crossRoad?'Las Arenas streets':'Santa María • Las Arenas';scene.add(m);
     }batches.clear();
   }
   // Arched window on the local +Z face.
@@ -595,13 +595,40 @@ export function landmarks(scene,ground,obstacle){
   // blocks. Frontage breaks and infill are estimates, especially at the beach.
   place(0,3,0);
   const avenues=[104,158,213,268,314]
+  const widths=[10,9,11,7,5]
+  // Each crossing spans whole avenues. Stop the carriageways at its
+  // edges and interrupt only the footways that open into a side street.
+  const crossings=[
+    [-276,0,3],[-174,0,4],[-65,1,3],[0,0,4],[64,0,3],[179,0,4],[266,1,3],[283,0,1]
+  ].map(([z,first,last])=>{
+    const half=z===0?6.5:3.5
+    const left=z===0?86:avenues[first]-widths[first]/2
+    const right=avenues[last]+widths[last]/2
+    add(crossRoad,(left+right)/2,.03,z,2*half,.11,right-left,0xdac59c,pi/2)
+    return {left,right,lo:z-half,hi:z+half}
+  })
   for(const [i,x] of avenues.entries()){
-    const end=[-283,-271,-265,-233,-186][i],start=[286,286,277,266,178][i]
-    add(roads,x,.03,(start+end)/2,[10,9,11,7,5][i],.11,start-end,0xd5b68b)
-    if(i<3)for(const dx of [-6.12,6.12])b(x+dx,.053,(start+end)/2,1.95,.084,start-end,cream)
-  }
-  for(const [z,x0,x1] of [[-269,104,213],[-174,104,314],[-65,158,281],[0,98,314],[64,104,268],[179,104,314],[266,158,268]]){
-    add(crossRoad,(x0+x1)/2,.045,z,!z?13:7,.1,x1-x0,0xdac59c,pi/2)
+    const junctions=crossings.filter(({left,right})=>x>=left&&x<=right)
+    const start=i===0?-283:junctions[0].lo
+    const end=junctions.at(-1).hi
+    const w=widths[i],side=7-w/2
+    function strip(u,width,walk){
+      let from=start
+      function run(to){
+        if(to<=from)return
+        const middle=(from+to)/2
+        if(walk)b(u,.053,middle,width,.084,to-from,cream)
+        else add(roads,u,.03,middle,width,.11,to-from,0xd5b68b)
+      }
+      for(const {left,right,lo,hi} of junctions){
+        if(u<left||u>right)continue
+        run(lo)
+        from=hi
+      }
+      run(end)
+    }
+    strip(x,w,false)
+    for(const sign of [-1,1])strip(x+sign*(7-side/2),side,true)
   }
   // Per block: outside edges, then lot weights. Upper case is a larger villa.
   // T tower, V veranda, B glass bays, W side wing, G cross gable, R tenement,
@@ -613,7 +640,7 @@ export function landmarks(scene,ground,obstacle){
       [8,58,'g2 R3'],[70,173,'R3 r2 b2 G4'],[185,260,'o2 W4']],
     [[-258,-180,'m3 B3'],[-168,-71,'g2 w3 v2 G3'],[-59,-7,'g2 r2'],
       [8,58,'m4'],[70,173,'W4 b2 r2 g2'],[185,260,'o3 v2']],
-    [[-189,-122,'g3 o2'],[-122,-7,'m3 v2 b2 w3'],[8,127,'o3 w2 G3'],[127,173,'m3']]
+    [[-168,-148.8,'g3'],[-148.8,-122,'o2'],[-122,-7,'m3 v2 b2 w3'],[8,127,'o3 w2 G3'],[127,173,'m3']]
   ]
   for(const [row,list] of blocks.entries()){
     const x0=avenues[row]+7,x1=avenues[row+1]-7
