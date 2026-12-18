@@ -194,13 +194,81 @@ export function town(scene,ground,obstacle){
  }
  const boxes=[];
  function box(x,y,z,w,h,d,c){boxes.push([x,y,z,w,h,d,c])}
- function path(x1,z1,x2,z2,dy=.11,c=0xf3e5cd){
-   // Segmented thresholds follow the rise of the hillside.
-   const nx=Math.ceil((x2-x1)/5),nz=Math.ceil((z2-z1)/8);
-   const p=(x,z)=>[x,ground(x,z)+dy,z];
-   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
-     let x=x1+i*(x2-x1)/nx,z=z1+j*(z2-z1)/nz,X=x1+(i+1)*(x2-x1)/nx,Z=z1+(j+1)*(z2-z1)/nz;
-     quad(paving,p(x,Z),p(X,Z),p(X,z),p(x,z),c,x/4,-Z/4,X/4,-z/4);
+ // Roads, quays and squares overlap in plan. Subtract later footprints at
+ // build time so each cobble belongs to just one triangle, even at crossings.
+ // Each patch gets one mask for all of its strips, including the kerbs.
+ const patches=[]
+ function patch(corners){
+   const cells=[],xs=corners.map(p=>p[0]),zs=corners.map(p=>p[1])
+   const edges=corners.map(([x,z],i)=>{
+     const [u,w]=corners[(i+1)%4],k=1/Math.hypot(u-x,w-z)
+     return ([X,Z])=>((w-z)*(X-x)-(u-x)*(Z-z))*k
+   })
+   patches.push({cells,edges,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)})
+   return (a,b,c,d,col,u,v,U,V)=>cells.push({col,points:[[...a,u,v],[...b,U,v],[...c,U,V],[...d,u,V]]})
+ }
+ function subtract(poly,edges){
+   const outside=[]
+   for(const distance of edges){
+     const ds=poly.map(distance)
+     if(Math.max(...ds)<1e-6)return [...outside,poly]
+     if(Math.min(...ds)>-1e-6)continue
+     const keep=[],inside=[]
+     for(let i=0;i<poly.length;i++){
+       const j=(i+1)%poly.length,a=poly[i],b=poly[j]
+       if(ds[i]<0)keep.push(a);else inside.push(a)
+       if(ds[i]*ds[j]<0){
+         const t=ds[i]/(ds[i]-ds[j])
+         const cut=a.map((p,k)=>p+t*(b[k]-p))
+         keep.push(cut);inside.push(cut)
+       }else if(ds[i]===0)keep.push(a)
+     }
+     outside.push(keep);poly=inside
+   }
+   return outside
+ }
+ function lift(x,z){
+   // Blend the higher square into the level promenade at its edges.
+   const plaza=Math.min(-86-x,z-92,164-z)
+   const lane=Math.min(-124-x,6)
+   const walk=Math.min(x+91,-85-x)
+   return .07+Math.max(0,Math.min(.15,plaza*.025),lane*.018,Math.min(.04,walk*.026))
+ }
+ function pave(){
+   for(let i=0;i<patches.length;i++){
+     const p=patches[i]
+     const masks=patches.slice(i+1).filter(q=>q.x1>p.x0&&q.x0<p.x1&&q.z1>p.z0&&q.z0<p.z1)
+     for(const {col,points} of p.cells){
+       let polygons=[points]
+       for(const m of masks){
+         if(points.every(([x])=>x<=m.x0)||points.every(([x])=>x>=m.x1)||
+            points.every(([,z])=>z<=m.z0)||points.every(([,z])=>z>=m.z1))continue
+         polygons=polygons.flatMap(poly=>subtract(poly,m.edges))
+         if(!polygons.length)break
+       }
+       color.set(col)
+       for(const poly of polygons)for(let j=2;j<poly.length;j++){
+         const [x,z]=poly[0],[u,w]=poly[j-1],[r,t]=poly[j]
+         if((w-z)*(r-x)-(u-x)*(t-z)<1e-6)continue
+         for(const [X,Z,U,V] of [poly[0],poly[j-1],poly[j]]){
+           paving.p.push(X,ground(X,Z)+lift(X,Z),Z)
+           paving.uv.push(U,V);paving.c.push(color.r,color.g,color.b)
+         }
+       }
+     }
+   }
+ }
+ function path(x1,z1,x2,z2,c){
+   const tile=patch([[x1,z2],[x2,z2],[x2,z1],[x1,z1]])
+   const nz=Math.ceil((z2-z1)/8)
+   for(let x=x1;x<x2;){
+     // Resolve the dip between Muelle Nuevo and the rear lane.
+     const X=Math.min(x2,x+(x< -116?2:5))
+     for(let j=0;j<nz;j++){
+       const z=z1+j*(z2-z1)/nz,Z=z1+(j+1)*(z2-z1)/nz
+       tile([x,Z],[X,Z],[X,z],[x,z],c,x/4,-Z/4,X/4,-z/4)
+     }
+     x=X
    }
  }
  function house(x,z,d,w,floors,style='urban',tone=Math.floor(rand()*8),roofColor=pick(roofs),rotation=0){
@@ -390,19 +458,18 @@ export function town(scene,ground,obstacle){
  function road(a,b,width,shade=0xd7c5ac){
    const [x,z]=a,dx=b[0]-x,dz=b[1]-z,length=Math.hypot(dx,dz);
    const ux=dx/length,uz=dz/length,steps=Math.ceil(length/2.1);
-   function edge(d,t){
-     const X=x+ux*d-uz*t,Z=z+uz*d+ux*t;
-     return [X,ground(X,Z)+.18,Z];
-   }
+   const edge=(d,t)=>[x+ux*d-uz*t,z+uz*d+ux*t]
+   const radius=width/2
+   const strip=patch([edge(0,radius),edge(length,radius),edge(length,-radius),edge(0,-radius)])
    for(let j=0;j<steps;j++){
      const p=length*j/steps,q=length*(j+1)/steps,k=width/2;
      for(const [l,r,c] of [[-k,-k+.42,0x9a8268],[-k+.42,k-.42,shade],[k-.42,k,0x9a8268]]){
-       quad(paving,edge(p,r),edge(q,r),edge(q,l),edge(p,l),c,p/4,-r/4,q/4,-l/4)
+       strip(edge(p,r),edge(q,r),edge(q,l),edge(p,l),c,p/4,-r/4,q/4,-l/4)
      }
    }
  }
- path(-126,-195,-80.25,457,.07,0xe3d4c5);
- path(-91,-195,-85,457,.11,0xcdbda8);
+ path(-126,-195,-80.25,457,0xe3d4c5);
+ path(-91,-195,-85,457,0xcdbda8);
  // Four cantones, the central one aligned with the transporter landing.
  road([-132,-195],[-132,102],10.5);
  for(const z of [-113.27,-54.27,0,44.87])road([-82,z],[-136,z],6.54);
@@ -417,9 +484,9 @@ export function town(scene,ground,obstacle){
  road([-140,98],[-156,133],3.7)
  road([-156,133],townPoint(0,-29),3.7)
  // Plaza del Solar before its early twentieth-century enlargement.
- path(-144,92,-86,164,.14,0xe6d6bd);
- path(-125,97,-91,154,.18,0xd7bf9c);
- path(-124,98,-92,153,.22,0xf3e3c9);
+ path(-144,92,-86,164,0xe6d6bd);
+ path(-125,97,-91,154,0xd7bf9c);
+ path(-124,98,-92,153,0xf3e3c9);
  for(const z of [98,153])box(-108,3.24,z,32,.09,.29,ashlar);
  for(const x of [-124,-92])box(x,3.24,125.5,.28,.09,55,ashlar);
  house(-137,130,16.8,38,3,'civic',2,0xa75538,.237);
@@ -466,8 +533,9 @@ export function town(scene,ground,obstacle){
  road([-385,254],[-464,240],4.8)
  for(let x=-320;x<=-297;x+=1.25){
    const z0=233+Math.max(0,-x-308)*.95,z1=277-Math.abs(x+310)*.63
-   const point=(x,z)=>[x,ground(x,z)+.147,z]
-   quad(paving,point(x,z0),point(x,z1),point(x+1.25,z1),point(x+1.25,z0),0xd3b58e,x/4,z0/4,(x+1.25)/4,z1/4)
+   const corners=[[x,z0],[x,z1],[x+1.25,z1],[x+1.25,z0]]
+   const tile=patch(corners)
+   tile(...corners,0xd3b58e,z0/4,x/4,z1/4,(x+1.25)/4)
  }
  road([-223,62],[-247,65],4.52)
  road([-229,63],[-231,76],2.6)
@@ -531,12 +599,12 @@ export function town(scene,ground,obstacle){
  function track(points,width=1.74){
    for(let i=1;i<points.length;i++)road(points[i-1],points[i],width,0xe3c790)
  }
- function bed(x,z,w,d,soil){
+ function bed(x,z,w,d,soil,plants=false){
    // Short sections step down with the terrace instead of floating above it.
    const n=Math.ceil(w/1.45)
    for(let k=0;k<n;k++){
      const u=x-w*.5+w*(k+.5)/n
-     box(u,ground(u,z)+.043,z,w/n+.03,.23,d,soil)
+     box(u,ground(u,z)+(plants ? .155 : .043),z,w/n+.03,plants ? .39 : .23,d,soil)
    }
  }
  boundary([[-140,-143],[-140,-164],[-199,-169],[-209,-132],[-206,-115],[-140,-115],[-140,-140]])
@@ -583,7 +651,7 @@ export function town(scene,ground,obstacle){
    for(let k=0;k<2;k++){
      const z=k?-21:-43,span=k?13:10
      bed(x,z,2.66,span,0x826342)
-     for(let r=0;r<span-1;r+=1.68)bed(x,z+(r-span*.5)+1,1.82,1.14,pick([0x56692d,0x969b4d,0x79873d]))
+     for(let r=0;r<span-1;r+=1.68)bed(x,z+(r-span*.5)+1,1.82,1.14,pick([0x56692d,0x969b4d,0x79873d]),true)
    }
  }
  for(let j=0;j<19;j++)groves.push([-199-rand()*21,-42+rand()*26])
@@ -597,7 +665,7 @@ export function town(scene,ground,obstacle){
    if(z<31+(-145-x)*.79||Math.abs(z-70)<3)continue
    groves.push([x,z])
  }
- for(const [x,z] of [[-222,-155],[-260,-92],[-255,-51],[-336,35],[-227,130],[-342,99],[-258,160],[-327,194],[-255,309],[-272,357],[-224,362],[-187,392],[-307,389]]){
+ for(const [x,z] of [[-442,60],[-456,98],[-403,15],[-336,35],[-227,130],[-342,99],[-258,160],[-327,194],[-255,309],[-272,357],[-224,362],[-187,392],[-307,389]]){
    house(x,z,9+rand()*5,10+rand()*8,pick([1,2,2,3]),'rural',pick([0,4,7,5]),pick(roofs),rand()*.92-.36);
    groves.push([x+11,z-8],[x-10,z+7])
  }
@@ -622,9 +690,7 @@ export function town(scene,ground,obstacle){
  }
  // The promenade is kept open in front of the bridge and the central square.
  const castings=[],skirts=[],bell=[];
- function streetLevel(x,z){
-   return z>98&&z<153&&x<-92?3.22:z>92&&z<164&&x<-86?3.14:x>-91&&x<-85?3.11:3.07;
- }
+ function streetLevel(x,z){return ground(x,z)+lift(x,z)}
  function cylinder(x,y,z,w,h,c){castings.push([x,y,z,w,h,w,c])}
  function person(x,z,dir=1){
    const base=streetLevel(x,z),s=.89+rand()*.17;
@@ -681,6 +747,7 @@ export function town(scene,ground,obstacle){
    if(rand()<.54)person(x-1.02,z+.25,dir)
  }
  for(let i=0;i<14;i++)person(-105+rand()*8,(i%2?99:135)+rand()*16);
+ pave()
  heritage(scene,ground,obstacle);
  terminus(scene,obstacle);
  for(const b of [faces,roof,paving,ornament]){
