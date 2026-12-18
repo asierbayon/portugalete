@@ -1,5 +1,6 @@
 import {wind} from './weather.js'
 import {tide} from './weather.js'
+import {parapet,quayEnd,bollardX} from './quay.js'
 import {waterside} from './tides.js'
 import {makeSails,sailPoint,hanks,robands,jibSheet} from './sails.js'
 import {circuit,vessel} from './vessels.js'
@@ -252,12 +253,16 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     [-49,410,464,11,1.72,48,.83]
   ]
   courses.forEach((route,i)=>sail(route,route[6],i))
-  const lines=[],skiffs=[]
+  const lines=[],skiffs=[],moorings=[]
   for(let sign of [-1,1]){
     for(let i=0;i<21;i++){
       let z=58+i*17.8+Math.cos(i*8)*5
-      origin(sign*79.16,3,z)
-      cyl(coal,0,.31,0,.23,.62,7);cyl(iron,0,.68,0,.31,.16,7)
+      const behindWall=sign<0&&z<quayEnd
+      if(behindWall)moorings.push(z)
+      else{
+        origin(sign*79.16,3,z)
+        cyl(coal,0,.31,0,.23,.62,7);cyl(iron,0,.68,0,.31,.16,7)
+      }
       if(i%4===0)continue
       let x=sign*(72+Math.sin(12.3*i)*2)
       commit()
@@ -279,7 +284,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
       skiff.scale.setScalar(s)
       // Swing about the bow eye, keeping the other end of the line on land.
       const eye=new T.Vector3(0,.83,-2),anchor=new T.Vector3(x,.83*s,z-2*s)
-      lines.push({anchor,x:sign*79.16,z})
+      lines.push({anchor,x:behindWall?bollardX:sign*79.16,z,behindWall})
       fleet.push(t=>{
         anchor.y=.83*s+tide(t)
         const q=t*1.72+z*.43
@@ -290,6 +295,7 @@ export function harbour(scene,ground,obstacle,chimneys=[]) {
     }
     commit()
   }
+  parapet(scene,obstacle,moorings)
   waterside(scene,lines)
   // The Borrell-Wagner tide gauge, installed in 1883, with its 800 mm dial.
   origin(-82.5,3,-191.6)

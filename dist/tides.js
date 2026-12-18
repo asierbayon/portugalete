@@ -19,11 +19,17 @@ export function waterside(scene,lines){
     b(-.109*sin(a),.109*cos(a),0,.021,.39,.014,0x25212a,0,a)
   })
   movingParts(scene,'Ría • amarras', (t,{place,b})=>{
-    for(const {anchor,x,z} of lines){
-      const dx=x-anchor.x,dz=z-anchor.z,d=Math.hypot(dx,dz)
+    for(const {anchor,x,z,behindWall} of lines){
+      // Lead the rope over the lip and through the opening to the noray.
+      const lip=-79.58,hitch=behindWall?3.17:3.45
+      if(behindWall){
+        place(x,3.45,z,PI/2)
+        b(0,(hitch-3.45)/2,(lip-x)/2,.044,.044,Math.hypot(lip-x,3.45-hitch),0x75563b,0,0,Math.atan2(3.45-hitch,lip-x))
+      }
+      const dx=(behindWall?lip:x)-anchor.x,dz=z-anchor.z,d=Math.hypot(dx,dz)
       place(anchor.x,anchor.y,anchor.z,Math.atan2(dx,dz))
       const slack=.1+.08*sin(t*1.72+z*.43)
-      const height=u=>(3.45-anchor.y)*u-4*slack*u*(1-u)
+      const height=u=>(hitch-anchor.y)*u-4*slack*u*(1-u)
       for(let i=0;i<6;i++){
         const y=height(i/6),h=height((i+1)/6)
         b(0,(y+h)/2,d*(i+.5)/6,.044,.044,Math.hypot(d/6,h-y)+.01,0x75563b,0,0,-Math.atan2(h-y,d/6))
