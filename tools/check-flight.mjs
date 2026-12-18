@@ -16,23 +16,23 @@ const ground=x=>x>=300&&x<320?3:0
 const paving=[300,3.08,100, 300,3.08,110, 310,3.18,100]
 const surfaceAt=walkingSurface({geometry:{attributes:{position:{array:paving}}}},ground)
 const camera=new PerspectiveCamera(),gull={model:new Object3D(),update(){}}
-const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
+const {spawn,advance,frame,clear,view}=runInNewContext(
  section('const {sin,cos','const skyPhoto')+
  section('let mode=','const perches=')+
  section('function spawn','const requested=')+
  section('const flightKeys','function setMode')+
- section('function setFreeFlight',"$('#home').onclick")+
+ section('function stationary',"$('#home').onclick")+
  section("addEventListener('keydown'","addEventListener('blur'")+
  section('function stickAxis',"$('#sound').onclick")+
  section('function floorAt','const map=')+`
  mode='fly'
- ;({spawn,clear,setFreeFlight,view,frame(start,end){
+ ;({spawn,clear,view,frame(start,end){
    flyFrame(start,end,Math.min(.125,(end-start)/1000))
    return {yaw,bank}
  },advance(seconds,input={},dt=.01){
    keys=input
    for(let i=0;i<Math.round(seconds/dt);i++){time+=dt;fly(dt)}
-   return {...pos,yaw,bank,pitch,speed,turnHome,viewPitch,wing,freeFlight,pace,grounded,swimming,perch,walkBlend,stride,walkYaw}
+   return {...pos,yaw,bank,pitch,speed,viewPitch,wing,pace,grounded,swimming,perch,walkBlend,stride,walkYaw}
  }})`,{
    pos:{set(x,y,z){Object.assign(this,{x,y,z})}},
    addEventListener:(name,fn)=>events[name]=fn,go:{},tips:{},journal:{},canvas,
@@ -46,60 +46,14 @@ const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
 const cruise=[0,60,200,0]
 spawn(cruise)
 const resting=advance(1)
-assert.ok(resting.freeFlight&&resting.speed===0&&resting.wing>.4,'vuelo libre al despegar')
+assert.ok(resting.speed===0&&resting.wing>.4,'vuelo libre al despegar')
 const forward=advance(1,{KeyW:true})
 assert.ok(forward.wing>resting.wing,'aleteo más amplio al avanzar')
 const climb=advance(1,{Space:true})
 assert.ok(climb.pitch>.4&&climb.wing>forward.wing,'subir con el pico levantado y aletear con fuerza')
 assert.ok(advance(1,{ShiftLeft:true}).wing<resting.wing,'suavizar el aleteo al descender')
 assert.ok(advance(1,{KeyA:true}).bank<-.3,'inclinarse al desplazarse de lado')
-setFreeFlight(false)
-for(const dt of [.008,.01,.016]){
- spawn(cruise)
- const strokes=Array.from({length:50},()=>advance(.1,{},dt).wing)
- assert.ok(Math.max(...strokes)>.4&&Math.min(...strokes)<.05,'alternar aleteos y planeo')
- assert.equal(advance(0).speed,50/3.6,'aletear sin acelerar durante el planeo')
- assert.ok(advance(1,{Space:true},dt).wing>.9,'aleteo sostenido al acelerar')
- spawn(cruise)
- const turn=advance(1,{ArrowRight:true},dt)
- assert.ok(turn.yaw>.73 && turn.yaw<.84)
- const glide=advance(.5,{},dt)
- assert.ok(glide.yaw>turn.yaw && glide.yaw-turn.yaw<.08,'giro excesivo')
- assert.ok(Math.abs(glide.bank)<.01,'nivelación de las alas')
- spawn(cruise)
- advance(1,{KeyA:true},dt)
- assert.ok(advance(.1,{KeyD:true},dt).bank>0,'inversión del alabeo')
- for(const key of ['KeyW','ArrowDown']){
-   spawn(cruise)
-   const vertical=advance(1,{[key]:true},dt)
-   assert.ok(key==='KeyW'?vertical.y>66:vertical.y<51)
-   const level=advance(.5,{},dt)
-   assert.ok(Math.abs(level.y-vertical.y)<1.25,'desplazamiento vertical excesivo')
-   assert.ok(Math.abs(level.pitch)<.01,'nivelación del cabeceo')
- }
-}
-console.log('Alabeo, cambio de dirección y cabeceo verificados.')
-
 const halfPi=Math.PI/2
-for(const [x,z,heading] of [[603,100,halfPi],[-1139,100,-halfPi],[-268,-924,0],
-                            [-268,1124,Math.PI],[554,-866,halfPi/2]]){
- for(const input of [{},{Space:true}]){
-   spawn([x,60,z,heading])
-   assert.ok(advance(.1,input).turnHome,'inicio del regreso')
-   assert.equal(advance(3.9,input).turnHome,0,'devolución del control al girar hacia el interior')
-   const home=advance(2,input)
-   assert.ok(((home.x+268)/870)**12+((home.z-100)/1023)**12<1,'regreso al interior del mapa')
- }
- spawn([x,60,z,heading+Math.PI])
- const inward=advance(.2,{KeyA:true})
- assert.ok(!inward.turnHome && inward.bank<-.6,'vuelo hacia el interior sin intervención automática')
-}
-for(const key of ['KeyA','KeyD']){
- spawn([603,60,100,halfPi])
- assert.equal(advance(.1,{[key]:true}).turnHome,key==='KeyA'?-1:1)
-}
-console.log('Regreso desde el borde del mapa y control del giro verificados.')
-
 const stick={style:{},firstElementChild:{style:{}}}
 const drag=runInNewContext(section('const {sin,cos','const skyPhoto')+
  section('function stickAxis','function movePad')+`
@@ -130,7 +84,6 @@ function thumb(id,pointerId){
  pad.onpointerdown(event(0,0))
  return (x,y)=>pad.onpointermove(event(x,y))
 }
-setFreeFlight(true)
 spawn(cruise)
 const move=thumb('movePad',1),pan=thumb('lookPad',2)
 move(3,-55)
@@ -149,11 +102,9 @@ clear()
 assert.equal(advance(.2).speed,0)
 assert.equal(advance(0).yaw,turning.yaw)
 for(const pad of ['#lookPad','#movePad'])assert.equal(controls[pad].lastElementChild.style.transform,'')
-setFreeFlight(false)
 console.log('Movimiento y vista simultáneos, cancelación y reinicio verificados.')
 
 for(const [button,direction] of [['#rise',1],['#sink',-1]]){
- setFreeFlight(true)
  clear()
  spawn(cruise)
  controls[button].onpointerdown({currentTarget:{setPointerCapture(){}},pointerId:8,timeStamp:20})
@@ -162,7 +113,6 @@ for(const [button,direction] of [['#rise',1],['#sink',-1]]){
  frame(100,200)
  assert.ok(Math.abs(advance(0).y-(60+direction*.6))<1e-6,'toque de altura entre fotogramas')
 }
-setFreeFlight(false)
 
 function tap(frames){
  clear()
@@ -175,7 +125,7 @@ function tap(frames){
  return frame(100,200)
 }
 const single=tap(false),split=tap(true)
-assert.ok(single.yaw>.02 && single.yaw<.05,'pulsación breve registrada')
+assert.ok(Math.abs(single.yaw-.06*1.85)<1e-6,'pulsación breve registrada')
 assert.ok(Math.abs(split.yaw-single.yaw)<.002,'respuesta uniforme entre fotogramas')
 events.keydown({code:'KeyA',timeStamp:210,preventDefault(){}})
 clear()
@@ -185,7 +135,6 @@ console.log('Pulsaciones breves entre fotogramas y reinicio de los controles ver
 
 const locationOf=({x,y,z})=>[x,y,z].map(n=>Math.round(n*1e6)/1e6)
 spawn(cruise)
-setFreeFlight(true)
 const still=advance(2)
 assert.equal(still.speed,0)
 assert.deepEqual(locationOf(still),[0,60,200])
@@ -216,19 +165,8 @@ bodies.push([0,195,20,2,80,1,0])
 spawn(cruise)
 const wall=advance(1,{KeyW:true,KeyD:true})
 assert.ok(wall.z>=197&&wall.x>7&&wall.y===60,'deslizarse junto a una fachada')
-setFreeFlight(false)
-assert.deepEqual(locationOf(advance(0)),locationOf(wall))
-assert.equal(advance(0).speed,50/3.6)
 console.log('Vuelo estacionario, desplazamiento libre y límites verificados.')
 
-events.keydown({code:'KeyW',timeStamp:40,preventDefault(){}})
-events.keydown({code:'KeyF'})
-frame(0,100)
-const stopped=advance(0)
-assert.ok(stopped.freeFlight&&stopped.speed===0)
-assert.deepEqual(locationOf(stopped),locationOf(wall),'frenar sin avanzar con las teclas anteriores')
-events.keydown({code:'KeyF',repeat:true})
-assert.ok(advance(0).freeFlight)
 spawn(cruise)
 const adjust=key=>events.keydown({key,preventDefault(){}})
 adjust('+')
@@ -246,9 +184,6 @@ assert.equal(advance(0).pace,86)
 assert.ok(advance(1,{KeyW:true}).wing>resting.wing,'mantener el aleteo a velocidad máxima')
 for(let i=0;i<4;i++)canvas.onwheel({deltaY:8,deltaMode:0,preventDefault(){}})
 assert.equal(advance(0).pace,85)
-events.keydown({code:'KeyF'})
-assert.ok(!advance(0).freeFlight)
-assert.equal(advance(0).pace,50)
 const slider=controls['#pace']
 for(const valueAsNumber of [33,12,2,0])slider.oninput({currentTarget:{valueAsNumber}})
 slider.onchange({currentTarget:{valueAsNumber:0}})
@@ -258,11 +193,11 @@ assert.equal(hover.speed,0)
 assert.deepEqual(locationOf(hover),locationOf(before))
 assert.ok(hover.yaw>before.yaw&&hover.viewPitch>before.viewPitch)
 controls['#resume'].onclick()
-assert.equal(advance(0).pace,50,'recuperar la velocidad anterior al arrastre')
+assert.equal(advance(0).pace,85,'recuperar la velocidad anterior al arrastre')
 spawn(cruise)
 slider.onchange({currentTarget:{valueAsNumber:1}})
-const slow=advance(1,{ArrowUp:true})
-assert.ok(slow.speed>0&&slow.speed<=1/3.6&&slow.z<200&&slow.z>199.7)
+const slow=advance(1,{KeyW:true})
+assert.ok(slow.speed>0&&slow.speed<1/3.6+1e-9&&slow.z<200&&slow.z>199.7)
 events.keydown({code:'Space',timeStamp:20,preventDefault(){}})
 adjust('0')
 events.keydown({key:'0',repeat:true})
@@ -270,15 +205,12 @@ frame(0,100)
 assert.deepEqual(locationOf(advance(2)),locationOf(slow))
 adjust('0')
 assert.equal(advance(0).pace,1)
-assert.ok(advance(2).z<slow.z)
-setFreeFlight(true)
-assert.equal(advance(0).pace,85)
-console.log('Frenado, vuelo estacionario y ajuste de velocidad en ambos modos verificados.')
+assert.deepEqual(locationOf(advance(2)),locationOf(slow),'recuperar velocidad sin avanzar')
+console.log('Frenado, vuelo estacionario y ajuste de velocidad con y sin bloqueo de movimiento verificados.')
 
-for(const free of [true,false]){
- setFreeFlight(free)
+for(const locked of [false,true]){
  spawn(cruise)
- if(!free)adjust('0')
+ if(locked)adjust('0')
  const start=advance(.1)
  view(0)
  const origin=camera.position.clone(),direction=camera.quaternion.clone()
@@ -300,16 +232,15 @@ for(const free of [true,false]){
  assert.equal(camera.zoom,1)
  assert.ok(gull.model.visible)
  events.keydown({code:'KeyZ'})
- if(free)events.keydown({code:'KeyD',timeStamp:100,preventDefault(){}})
- else adjust('0')
+ if(locked)adjust('0')
+ events.keydown({code:'KeyD',timeStamp:100,preventDefault(){}})
  frame(100,200)
  view(.4)
  assert.equal(camera.zoom,1,'restablecer el zoom al volver a moverse')
  clear()
 }
-console.log('Zoom sin desplazamiento ni cambios de velocidad verificado en ambos modos.')
+console.log('Zoom sin desplazamiento ni cambios de velocidad verificado con y sin bloqueo de movimiento.')
 
-setFreeFlight(true)
 slider.onchange({currentTarget:{valueAsNumber:36}})
 spawn([302,6,102,0])
 const landed=advance(1,{ShiftLeft:true})
@@ -340,8 +271,7 @@ spawn([305,12,102,0])
 assert.ok(!advance(2,{ShiftLeft:true}).grounded,'no aterrizar en el volumen de un obstáculo')
 spawn([312,6,102,0])
 assert.ok(advance(1,{ShiftLeft:true}).grounded)
-setFreeFlight(false)
-assert.ok(!advance(.5).grounded,'despegar al cambiar a planeo')
+assert.ok(advance(.5).grounded,'seguir posada sin intervención')
 
 const bird=createGull(),feet=bird.model.getObjectsByProperty('name','Webbed foot')
 assert.equal(feet.length,2)

@@ -20,13 +20,13 @@ Para cargar el [vapor de La Benedicta](https://portugalete-zeta.vercel.app/?view
 
 ## Controles de vuelo
 
-En el móvil, toca **?** antes de empezar o durante la pausa para consultar los controles del modo elegido. Toca la velocidad para abrir la barra de ajuste.
+En el móvil, toca **?** antes de empezar o durante la pausa para consultar los controles de vuelo. Toca la velocidad para abrir la barra de ajuste.
 
 ### Vuelo libre
 
-Es el modo inicial. Al soltar los controles, la gaviota se detiene. Puedes mirar en cualquier dirección sin cambiar de altura. Para pasar por encima de un tejado, sube antes de avanzar.
+Al soltar los controles, la gaviota se detiene. Puedes mirar en cualquier dirección sin cambiar de altura. Para pasar por encima de un tejado, sube antes de avanzar.
 
-Para aterrizar, mantén pulsada Mayús o la flecha de bajada sobre una calle, la playa o el paseo. La gaviota pliega las alas y camina con los mismos controles de movimiento. Pulsa Espacio o la flecha de subida para despegar. Sobre el agua se queda en el aire.
+Para aterrizar, mantén pulsada Mayús o la flecha de bajada sobre una calle, la playa o el paseo. La gaviota pliega las alas y camina con los mismos controles de movimiento. Pulsa Espacio o la flecha de subida para despegar. Si aterrizas sobre el agua, la gaviota nada.
 
 | Acción | Teclado y ratón | Pantalla táctil |
 | --- | --- | --- |
@@ -34,19 +34,9 @@ Para aterrizar, mantén pulsada Mayús o la flecha de bajada sobre una calle, la
 | Mirar alrededor | Arrastra el ratón o usa las flechas | Usa la palanca del ojo para girar sin soltar o arrastra en la mitad derecha |
 | Subir o bajar | Espacio / Mayús | Mantén pulsada la flecha correspondiente |
 
-### Planeo
+### Velocidad y zoom
 
-La gaviota avanza sola y gana altura para esquivar obstáculos.
-
-| Acción | Teclado | Pantalla táctil |
-| --- | --- | --- |
-| Girar a la izquierda o a la derecha | ← / → o A / D | Mueve la palanca izquierda hacia un lado |
-| Subir o bajar | ↑ / ↓ o W / S | Mueve la palanca izquierda hacia arriba o abajo |
-| Aletear para ganar velocidad | Mantén pulsada la barra espaciadora | Mantén pulsado el botón de las alas |
-
-### Controles comunes
-
-La barra permite elegir entre 0 y 86 km/h. En vuelo libre indica la velocidad máxima. En planeo marca la velocidad de crucero, que puede variar al subir, bajar o aletear. El indicador junto a la altura muestra la velocidad real. Cada modo recuerda su propio ajuste durante la partida.
+La barra regula la velocidad máxima entre 0 y 86 km/h. El indicador junto a la altura muestra la velocidad real.
 
 Para observar un lugar sin moverte, pulsa **0** o lleva la barra al extremo izquierdo. Puedes mirar alrededor con las flechas o arrastrando el ratón o el dedo. Pulsa **0** otra vez o toca «Seguir» para recuperar la velocidad anterior.
 
@@ -57,7 +47,6 @@ Cuando estés en reposo, centra la vista en el edificio y usa la rueda del rató
 | Ajustar la velocidad | Teclas − y + (1 km/h por pulsación) o rueda del ratón en movimiento | Arrastra la barra o toca − y + |
 | Acercar o alejar la vista en reposo | Rueda del ratón o Z y X | Separa o junta dos dedos, o toca las lupas |
 | Detenerse y recuperar la velocidad anterior | 0 | Toca la velocidad y pulsa ■ para parar. Toca «Seguir» para reanudar |
-| Alternar entre vuelo libre y planeo | F | Toca «Planear» o «Frenar» |
 | Pausar el vuelo | Esc o P | Toca el botón de pausa |
 | Reiniciar el vuelo | R | Pausa el vuelo y toca el botón de reinicio |
 

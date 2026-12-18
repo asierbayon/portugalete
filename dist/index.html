@@ -5,13 +5,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230d5861' d='M0 8Q10 6 16 14Q24 4 32 8L21 15L16 22L12 16Z'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="flight.jpg"><link rel="stylesheet" href="style.css">
 </head>
-<body data-mode="start" data-flight="free">
+<body data-mode="start">
 <img id="loading" alt="" src="flight.jpg" fetchpriority="high"><canvas id="world" aria-label="Portugalete y la ría del Nervión en 1900"></canvas>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3 2 4v15q6-1 10 1 4-2 10-1V4q-5-1-10 2Zm0 0v14"/></symbol>
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="wing" viewBox="0 0 32 28"><path stroke="none" fill="currentColor" d="M1 7Q8 5 15 12Q18 8 24 6L32 5Q27 8 25 11L19 15L16 20L13 17L12 14Q5 8 1 7Z"/></symbol>
-<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></symbol>
 <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5.5 5.5M6.5 10h7"/></symbol>
 <symbol id="up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 5v15"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22C10 19 4 14 4 10a8 8 0 1 1 16 0c0 4-6 9-8 12Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
@@ -32,19 +31,12 @@
 <div id="placeName"></div>
 <div id="paused">Vuelo en pausa</div>
 <div class="launch">
-<div class="glass styles" role="group" aria-label="Modo de vuelo">
-<button id="free" aria-pressed="true"><svg><use href="#compass"/></svg>Vuelo libre</button>
-<button id="glide" aria-pressed="false"><svg><use href="#wing"/></svg>Planeo</button>
-</div>
 <div class="actions">
 <button class="glass circle" id="help" aria-label="Cómo jugar" aria-haspopup="dialog">?</button>
 <button id="go" disabled><span>Preparando el vuelo…</span></button>
 <button class="glass circle" id="home" aria-label="Reiniciar el vuelo" title="Reiniciar el vuelo"><svg><use href="#reset"/></svg></button></div>
 </div>
-<div class="glideHelp">
-<div class="keys"><div><kbd>←</kbd><kbd>→</kbd> Girar</div><div><kbd>↑</kbd><kbd>↓</kbd> Subir y bajar</div><div><kbd>Espacio</kbd> Aletear</div><div><kbd>−</kbd><kbd>+</kbd> Velocidad</div><div><kbd>0</kbd> Detenerse</div></div>
-</div>
-<div class="freeHelp">
+<div>
 <div class="keys"><div><kbd>WASD</kbd> Moverse</div><div><kbd>Espacio</kbd> Subir</div><div><kbd>Shift</kbd> Bajar</div><div>Arrastra para mirar</div><div><kbd>−</kbd><kbd>+</kbd> Velocidad</div><div><kbd>0</kbd> Detenerse</div></div>
 </div>
 </section>
@@ -52,14 +44,11 @@
 <div class="play hud">
 <aside id="controls" aria-label="Controles de juego">
 <div class="shortcuts">
-<div class="freeHelp moving"><kbd>WASD</kbd><span class="airborne">Moverse</span><span class="onFoot">Caminar</span></div>
-<div class="freeHelp moving"><kbd>Espacio</kbd><span class="airborne">Subir</span><span class="onFoot">Despegar</span></div>
-<div class="freeHelp moving airborne"><kbd>Shift</kbd>Bajar<span class="detail"> y aterrizar</span></div>
-<div class="glideHelp moving"><kbd>← →</kbd>Girar</div>
-<div class="glideHelp moving"><kbd>↑ ↓</kbd>Subir y bajar</div>
-<div class="glideHelp moving"><kbd>Espacio</kbd>Aletear</div>
-<div class="lookHelp"><kbd>Flechas</kbd>Mirar</div>
-<div class="lookHelp"><kbd>Ratón</kbd>Arrastrar<span class="detail"> la vista</span></div>
+<div class="moving"><kbd>WASD</kbd><span class="airborne">Moverse</span><span class="onFoot">Caminar</span></div>
+<div class="moving"><kbd>Espacio</kbd><span class="airborne">Subir</span><span class="onFoot">Despegar</span></div>
+<div class="moving airborne"><kbd>Shift</kbd>Bajar<span class="detail"> y aterrizar</span></div>
+<div><kbd>Flechas</kbd>Mirar</div>
+<div><kbd>Ratón</kbd>Arrastrar<span class="detail"> la vista</span></div>
 <div><kbd>− +</kbd>Velocidad</div>
 <div><kbd>0</kbd><span class="moving">Detenerse</span><span class="stopped">Seguir</span></div>
 <div><kbd>Z X</kbd>Zoom<span class="detail"> en reposo</span></div>
@@ -75,7 +64,6 @@
 <button class="glass" id="loadOre" title="Cargar el vapor de La Benedicta (E)" hidden><kbd>E</kbd><span>Cargar mineral</span></button>
 <div class="instruments">
 <div class="telemetry">
-<button class="glass" id="switchFlight" title="Cambiar de modo de vuelo (F)"><kbd>F</kbd><span class="freeHelp">Planear</span><span class="glideHelp">Frenar</span></button>
 <button class="glass" id="resume" title="Recuperar la velocidad anterior (0)"><kbd>0</kbd>Seguir</button>
 <div class="readings"><span id="alt">2</span> m <i></i> <span id="speed">0</span> km/h<button id="adjust" aria-label="Ajustar velocidad" aria-controls="throttle" aria-expanded="false"><svg><path d="m6 9 6 6 6-6"/></svg></button></div>
 </div>
@@ -84,10 +72,9 @@
 <button id="slower" aria-label="Reducir velocidad" title="Reducir velocidad (−)">−</button>
 <input type="range" id="pace" min="0" max="86" value="36" aria-label="Velocidad de vuelo" aria-valuetext="36 km/h" title="Ajustar velocidad · 0 para detenerse">
 <button id="faster" aria-label="Aumentar velocidad" title="Aumentar velocidad (+)">+</button>
-<label for="pace"><small class="freeHelp">Máxima</small><small class="glideHelp">Crucero</small><span><b id="target">36</b> km/h</span></label>
+<label for="pace"><small>Máxima</small><span><b id="target">36</b> km/h</span></label>
 </div></div>
 <canvas id="chart" width="300" height="300" aria-label="Mapa de vuelo con puntos de interés"></canvas>
-<button id="flap" class="glass circle" aria-label="Aletear"><svg><use href="#wing"/></svg></button>
 <div id="height"><button id="rise" class="glass circle" aria-label="Subir"><svg><use href="#up"/></svg></button>
 <button id="sink" class="glass circle" aria-label="Bajar"><svg><use href="#up"/></svg></button></div>
 <div class="pad" id="movePad" aria-hidden="true"><svg><use href="#chevrons"/></svg><div></div></div>
@@ -95,13 +82,9 @@
 <div id="stick"><div></div></div></div>
 <dialog id="tips" aria-labelledby="tipsTitle">
 <form method="dialog"><h2 id="tipsTitle">Cómo jugar</h2><button class="circle" aria-label="Cerrar ayuda"><svg><use href="#cross"/></svg></button></form>
-<div class="freeHelp">
+<div>
 <p>Mueve la palanca izquierda para avanzar o caminar. Usa la derecha para mirar. Suelta para detenerte.</p>
 <p>Mantén pulsada ↓ para aterrizar y caminar. Pulsa ↑ para despegar o subir.</p>
-</div>
-<div class="glideHelp">
-<p>La gaviota avanza sola. Desliza hacia los lados para girar o hacia arriba y abajo para cambiar de altura.</p>
-<p>Mantén pulsado el botón del ala para acelerar.</p>
 </div>
 <p>Toca la velocidad para ajustarla o detenerte. En reposo, separa dos dedos para acercar la vista.</p>
 </dialog>

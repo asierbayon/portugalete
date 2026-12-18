@@ -104,11 +104,8 @@ function entries(){
 entries()
 let mode='start', keys={}, finger=null, dx=0,dy=0
 let zoom=1,pinch=null,panX=0,panY=0
-// Keep the settings in the same units as the controls. Zero holds position
-// without overwriting the last moving speed of either flight mode.
-const cruising={free:36,glide:50}
-let freeFlight=true,look=null,pace=cruising.free,lastMode,wheelDelta=0
-let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, turnHome=0,  viewPitch=0, sound=null,toastTimer
+let look=null,pace=36,lastPace=pace,lastMode,wheelDelta=0
+let time=0, last=0, yaw=0, bank=0,pitch=0, speed=0, wing=0, ferryX=0, viewPitch=0, sound=null,toastTimer
 let swimming=false,perch=null
 const standingHeight=.32
 let grounded=false,walkBlend=0,walkYaw=0,stride=0
@@ -120,7 +117,7 @@ function spawn([x,y,z,a,tilt]){
  swimming=false;perch=null
  grounded=false;walkBlend=stride=0;walkYaw=a
  setZoom(1)
- pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=freeFlight?0:pace/3.6;turnHome=0;viewPitch=tilt??(y<9?.015:-.165)
+ pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=0;viewPitch=tilt??(y<9?.015:-.165)
 }
 // Start at the requested landmark while preserving the normal restart point.
 const requested=new URLSearchParams(location.search).get('view')
@@ -148,7 +145,7 @@ function message(str){
 }
 const flightKeys=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space','Enter'])
 function flightKey(code){
- return flightKeys.has(code)||freeFlight&&(code==='ShiftLeft'||code==='ShiftRight')
+ return flightKeys.has(code)||code==='ShiftLeft'||code==='ShiftRight'
 }
 const keyChanges=[],heldButtons=new Map()
 function resetPad(point){
@@ -168,22 +165,8 @@ function setMode(m){
  last=performance.now()
 }
 go.onclick=()=>{go.blur();setMode('fly')}
-function setFreeFlight(free){
- if(freeFlight===free)return
- grounded=false;swimming=false;perch=null
- freeFlight=free
- document.body.dataset.flight=free?'free':'glide'
- $('#free').setAttribute('aria-pressed',String(free))
- $('#glide').setAttribute('aria-pressed',String(!free))
- clear()
- pitch=bank=turnHome=0
- resumePace()
- speed=free?0:pace/3.6
- if(!free)viewPitch=pos.y<9?.015:-.165
- lastMode=null
-}
 function stationary(){
- return speed===0&&(freeFlight||!pace)
+ return speed===0
 }
 function setZoom(value){
  // Opposite wheel steps can leave a tiny rounding error above 1×.
@@ -200,25 +183,21 @@ $('#zoomIn').onclick=()=>stepZoom(1)
 $('#zoomOut').onclick=()=>stepZoom(-1)
 $('#zoomReset').onclick=()=>setZoom(1)
 function resumePace(){
- setPace(freeFlight?cruising.free:cruising.glide)
+ setPace(lastPace)
 }
 function setPace(value,remember=true){
  const next=clamp(value,0,86)
  if((next===0)!==(pace===0)){
   clear()
-  speed=bank=pitch=turnHome=0
+  speed=bank=pitch=0
   document.body.classList.toggle('hovering',next===0)
  }
- if(!freeFlight&&next<pace)speed=min(speed,next/3.6)
  pace=next
- if(remember&&pace)cruising[freeFlight?'free':'glide']=pace
+ if(remember&&pace)lastPace=pace
  $('#pace').value=pace
  $('#pace').setAttribute('aria-valuetext',pace+' km/h')
  $('#target').textContent=pace
 }
-$('#free').onclick=()=>setFreeFlight(true)
-$('#glide').onclick=()=>setFreeFlight(false)
-$('#switchFlight').onclick=e=>{e.currentTarget.blur();setFreeFlight(!freeFlight)}
 $('#resume').onclick=resumePace
 $('#slower').onclick=e=>{e.currentTarget.blur();setPace(pace-1)}
 $('#faster').onclick=e=>{e.currentTarget.blur();setPace(pace+1)}
@@ -281,7 +260,6 @@ addEventListener('keydown',e=>{
   return
  }
  if(e.code==='KeyE'&&!e.repeat){loadOre();return}
- if(e.code==='KeyF'&&mode==='fly'&&!e.repeat){setFreeFlight(!freeFlight);return}
  if(mode==='fly'&&e.key==='0'){
   if(!e.repeat){
    if(pace)setPace(0)
@@ -364,7 +342,7 @@ canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId)
   return
  }
- if(!pace||freeFlight&&(e.pointerType==='mouse'||e.clientX>=innerWidth/2)){
+ if(!pace||e.pointerType==='mouse'||e.clientX>=innerWidth/2){
   if(look)return
   look={id:e.pointerId,x:e.clientX,y:e.clientY}
   canvas.setPointerCapture(e.pointerId)
@@ -403,7 +381,7 @@ canvas.onwheel=e=>{
  if(steps){wheelDelta-=steps;setPace(pace+steps)}
 }
 // Share the keyboard timeline so a short tap between frames still counts.
-for(const code of ['flap','rise','sink']){
+for(const code of ['rise','sink']){
  $('#'+code).onpointerdown=e=>{
   if(heldButtons.has(code))return
   heldButtons.set(code,e.pointerId)
@@ -446,23 +424,6 @@ function floorAt(x,z,y){
 }
 function boundaryDistance(x,z){
  return ((x+268)/870)**12+((z-100)/1023)**12
-}
-// The gradient of the rounded map boundary points outwards, even at the corners.
-function boundaryTurn(turn){
- const u=(pos.x+268)/870,v=(pos.z-100)/1023
- if(boundaryDistance(pos.x,pos.z)<=1){turnHome=0;return turn}
- const inward=atan2(-(u**11)/870,v**11/1023)-yaw
- const alignment=cos(inward)
- // Give control back on an inward heading, without waiting to fly inland.
- if(alignment>.65)turnHome=0
- if(!turnHome&&alignment<=0){
-  // On a head-on approach, continue the pilot's turn in either direction.
-  const side=sin(inward)
-  const preference=abs(side)<.2 ? turn||bank||side : side
-  turnHome=preference<0?-1:1
-  message('De vuelta a la ría')
- }
- return turnHome||turn
 }
 // Ease into a bank or climb, but level promptly on release or reversal.
 function steer(current,target,response,dt){
@@ -517,7 +478,8 @@ function walk(dt,forward,side){
 }
 // Translate in the horizontal plane independently of the viewing angle.
 // Test each axis separately to slide along walls without climbing over them.
-function explore(dt){
+function fly(dt){
+ walkBlend=clamp(walkBlend+(grounded?4:-6)*dt,0,1)
  yaw+=(panX+Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85/zoom
  viewPitch=clamp(viewPitch+(panY+Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5/zoom,-1.5,1.5)
  if(!pace){
@@ -537,7 +499,6 @@ function explore(dt){
  const {x,y,z}=pos
  const X=x+step*(forward*sin(yaw)+side*cos(yaw))
  const Z=z+step*(side*sin(yaw)-forward*cos(yaw))
- // A gull may already be banking just outside the map when switching.
  const limit=max(1,boundaryDistance(x,z))
  // Just after takeoff keep low lateral movement available over level land.
  const gap=clamp(y-floorAt(x,z,y),standingHeight,.9)
@@ -570,37 +531,6 @@ function explore(dt){
  const effort=clamp(.54+.015*speed+.04*vy,.04,.92)
  wing=steer(wing,effort,6,dt)
 }
-function fly(dt){
- walkBlend=clamp(walkBlend+(grounded?4:-6)*dt,0,1)
- if(freeFlight||!pace)return explore(dt)
- const turn=clamp(dx+Number(!!(keys.ArrowRight||keys.KeyD))-Number(!!(keys.ArrowLeft||keys.KeyA)),-1,1)
- const rise=clamp(dy+Number(!!(keys.ArrowUp||keys.KeyW))-Number(!!(keys.ArrowDown||keys.KeyS)),-1,1)
- const boost=keys.Space||keys.flap
- bank=steer(bank,boundaryTurn(turn)*.93,7.5,dt)
- yaw+=bank*dt*(1.11-speed*.011)
- // Scale the climb penalty at low speeds so a steep ascent can't reverse flight.
- const cruise=pace/3.6
- const target=cruise+(boost?9:0)-pitch*min(9,cruise*.65)
- speed+=(target-speed)*(1-exp(-1.4*dt))
- const vx=sin(yaw),vz=-cos(yaw)
- let needed=-20
- for(let k=1;k<=8;k++){
-  const x=pos.x+vx*k*2.5,z=pos.z+vz*k*2.5
-  needed=max(needed,(floorAt(x,z,pos.y)+2.6-pos.y)/(2.5*k))
- }
- const climb=max(rise*.77,min(1.55,needed))
- pitch=steer(pitch,clamp(climb,-.8,.88),6,dt)
- const step=dt*speed*cos(pitch)
- pos.x+=vx*step;pos.z+=vz*step
- let top=165
- if(abs(pos.x)<76&&abs(pos.z)<10&&pos.y<=42)top=41
- pos.y=max(floorAt(pos.x,pos.z,pos.y)+1.65,min(top,pos.y+dt*speed*max(sin(pitch),min(1.9,needed))))
- // A few strokes between level glides, without applying the manual speed boost.
- const cruiseBeat=climb<0?0:max(0,sin(time*1.6)-.5)*1.2
- const effort=boost?.95:climb>.1?.74:cruiseBeat
- wing+=(effort-wing)*(1-exp(-5*dt))
- viewPitch+=(.015-.18*clamp((pos.y-3)/28,0,1)+pitch*.57-viewPitch)*(1-exp(-3.8*dt))
-}
 function flyFor(dt){
  while(dt>.016){fly(.016);dt-=.016}
  if(dt>0)fly(dt)
@@ -626,26 +556,25 @@ function view(t){
  const a=yaw+(mode==='start'?sin(t*.115)*.008:0)
  const blend=walkBlend*walkBlend*(3-2*walkBlend)
  const p=viewPitch+blend*(clamp(viewPitch-.115,-1.2,.02)-viewPitch),ratio=innerWidth/innerHeight
- const hovering=freeFlight||!pace
- camera.aspect=ratio;camera.fov=clamp(55+max(0,1.32-ratio)*31+(hovering?0:(speed-14)*.43),47,86)
+ camera.aspect=ratio;camera.fov=clamp(55+max(0,1.32-ratio)*31,47,86)
  // Change the projection only. The chase camera keeps its unzoomed framing
  // so the detail at the centre stays put as the field of view narrows.
  camera.zoom=zoom
  camera.updateProjectionMatrix()
  const f=Math.tan(camera.fov*Math.PI/360)
- const airborne=max(freeFlight&&mode==='fly'?5.5:4.45,2.32/(2*f*ratio*.43))
+ const airborne=max(mode==='fly'?5.5:4.45,2.32/(2*f*ratio*.43))
  const dist=airborne+(2.28-airborne)*blend
  const framing=mode==='fly'?.276:innerHeight<650?-.085:.225
  const tilt=p-Math.atan(f*(framing+(.13-framing)*blend))
  const h=mode==='start'?sin(t*1.2)*.09:0
  const v=dist*cos(tilt)
  camera.position.set(pos.x-sin(a)*v,pos.y-dist*sin(tilt)+h,pos.z+cos(a)*v)
- camera.rotation.set(p,-a,freeFlight?0:-bank*.19,'YXZ')
+ camera.rotation.set(p,-a,0,'YXZ')
  // Looking up from water level or backing against a wall can put the
  // chase camera underground. Use the bird's viewpoint until it clears.
  const behind=camera.position
  if(grounded)behind.y=max(behind.y,surfaceAt(behind.x,behind.z)+.4,tide(t)+.33)
- const close=hovering&&behind.y<floorAt(behind.x,behind.z,pos.y)+.35
+ const close=behind.y<floorAt(behind.x,behind.z,pos.y)+.35
  if(close)camera.position.copy(pos)
  camera.updateMatrixWorld()
  gull.model.visible=!close&&zoom===1
