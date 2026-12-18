@@ -63,7 +63,7 @@ function dryingNet(parts,x,z,u,v,y,h){
 export function sardineras(scene,surface,obstacle){
   const lamps=scene.userData.quayLights=[new T.Vector3(-567.1,9.638,-1215)]
   fixedParts(scene,'Santurce • Faroles',({place,b,add,disk})=>{
-    for(const [x,z] of [[-645,-1198],[-655,-1235],[-650,-1264],[-620,-1296],[-596,-1322],
+    for(const [x,z] of [[-645,-1198],[-655,-1235],[-650,-1264],[-612.8,-1295],[-596,-1322],
       [-661.77,-1176],[-650.3,-1145],[-675,-1246],[-686,-1283],[-694,-1320],[-569,-1241],
       torrePoint(19.4,17),torrePoint(19.6,-9),[-724.4,-1452],[-753,-1532],[-777,-1590],
       [-791,-1644],[-799,-1690],[-815,-1713],[-800,-1759],[-836,-1741]]){

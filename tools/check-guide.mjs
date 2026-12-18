@@ -9,7 +9,7 @@ const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let 
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
 assert.match(html,/<html lang="es">/)
-for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','pretil','barandilla','santurce','san-jorge','murrieta','sardineras','coscojales','andenes','casa-torre','calle-mayor','mamariga','virgen-del-mar','tranvia','arana','sangines','bellamar','fortuna','pasarela','llano','unknown','']){
+for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','pretil','barandilla','santurce','san-jorge','murrieta','sardineras','coscojales','andenes','casa-torre','calle-mayor','mamariga','virgen-del-mar','tranvia','arana','sangines','bellamar','fortuna','pasarela','llano','isabelon','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
   const state={localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],

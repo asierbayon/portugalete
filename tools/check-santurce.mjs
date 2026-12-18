@@ -10,7 +10,7 @@ import {launches} from '../dist/lanchas.js'
 import {sardineras} from '../dist/sardineras.js'
 import {animate} from '../dist/motion.js'
 import {tide} from '../dist/weather.js'
-import {shoreline,quayLevel,villas,torre,torrePoint} from '../dist/santurce-plan.js'
+import {shoreline,quayLevel,villas,torre,torrePoint,isabelon} from '../dist/santurce-plan.js'
 import {santurceStreets} from '../dist/santurce-streets.js'
 import {marqueses,mac,ermita} from '../dist/mamariga.js'
 import {parish} from '../dist/san-jorge.js'
@@ -37,7 +37,7 @@ santurceStreets({route,track:(points,w=1.74)=>route(w,...points),
   house(x,z,d,w,floors,style,tone,color,a=0){houses.push(rect(x,z,d,w,a))}
 })
 assert.ok(houses.length>=110)
-const gardens=[torre,marqueses,mac,ermita,...villas]
+const gardens=[torre,isabelon,marqueses,mac,ermita,...villas]
 for(const {x,z,w,d,a} of gardens)houses.push(rect(x,z,w,d,a))
 houses.push(rect(parish.x,parish.z,22.7,35.4,parish.a),rect(-690,-1250,10,15,.25))
 for(const [i,a] of houses.entries()){

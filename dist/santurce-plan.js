@@ -6,7 +6,7 @@ export const coast=[
   [-975,-412],[-1025,-449],[-1080,-482],[-1107,-498],[-1132,-534],
   [-1138,-581],[-1155,-612],[-1178,-638],[-1198,-648],[-1212,-651],
   [-1228,-650],[-1236,-642],[-1250,-637],[-1267,-631],[-1274,-618],
-  [-1300,-617],[-1310,-589],[-1336,-570],[-1360,-563],[-1388,-581],
+  [-1289,-618],[-1301,-605],[-1314,-584],[-1336,-570],[-1360,-563],[-1388,-581],
   [-1442,-565],[-1486,-573],[-1543,-596],[-1592,-595],[-1650,-625],
   [-1695,-637],[-1750,-658],[-1789,-653],[-1843,-647],[-1920,-639],
   [-1984,-640],[-2048,-704],[-2112,-704],[-2240,-773],[-2400,-840],[-2600,-900],
@@ -33,6 +33,9 @@ export const quayLevel=3.35
 // With the bridge at 55.5° this is a bearing of 125.6°, towards the SE.
 // The long street runs beside the eastern corner, parallel to this axis.
 export const torre={x:-711.65,z:-1380,w:21.6,d:21.6,a:.348,y:4.7}
+// The old Quintana house overlooked the mouth of the square. Its
+// glazed corner looks between the fishing harbour and the bathing pier.
+export const isabelon={x:-602.6,z:-1347.1,w:17,d:13.6,a:1.725}
 export const torrePoint=(u,v)=>villaPoint(torre,u,v)
 // The two seaside estates sit between the cliff path and the tram.
 // Bellamar is on the uphill side of the road.

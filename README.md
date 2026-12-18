@@ -20,7 +20,7 @@ Para cargar el [vapor de La Benedicta](https://portugalete-zeta.vercel.app/?view
 
 En la carretera de Campo Grande quedan a un lado [Bellamar](https://portugalete-zeta.vercel.app/?view=bellamar) y al otro [el palacete Arana](https://portugalete-zeta.vercel.app/?view=arana) y [el chalet Sanginés](https://portugalete-zeta.vercel.app/?view=sangines). Desde el mar puedes seguir la línea de los arrecifes hasta Mamariga.
 
-Desde Peñota, sigue la [avenida de Cristóbal Murrieta](https://portugalete-zeta.vercel.app/?view=murrieta) hasta el [puerto de Santurce](https://portugalete-zeta.vercel.app/?view=santurce). Busca a [las sardineras](https://portugalete-zeta.vercel.app/?view=sardineras) en la rampa de las lanchas. Puedes caminar hasta entrar en el agua. Frente al muelle verás la [iglesia de San Jorge](https://portugalete-zeta.vercel.app/?view=san-jorge) y el antiguo ayuntamiento.
+Desde Peñota, sigue la [avenida de Cristóbal Murrieta](https://portugalete-zeta.vercel.app/?view=murrieta) hasta el [puerto de Santurce](https://portugalete-zeta.vercel.app/?view=santurce). Busca a [las sardineras](https://portugalete-zeta.vercel.app/?view=sardineras) en la rampa de las lanchas. Puedes caminar hasta entrar en el agua. Frente al muelle verás la [iglesia de San Jorge](https://portugalete-zeta.vercel.app/?view=san-jorge) y el antiguo ayuntamiento. Desde la plaza de la Constitución puedes rodear el mirador de madera de la [casa de Isabelón](https://portugalete-zeta.vercel.app/?view=isabelon).
 
 Los dos coches del [tranvía de Santurce](https://portugalete-zeta.vercel.app/?view=tranvia) se cruzan en el apartadero de Murrieta. Sigue uno de ellos junto a la línea aérea hasta la plaza o, en sentido contrario, hacia Peñota, El Cristo y Azeta.
 

@@ -59,8 +59,19 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   path(-681,-1239,-659,-1208,0xe6d3b1,squares)
   path(-666,-1210,-652,-1187,0xdac6a5,squares)
   path(-664,-1188,-645,-1179,0xdac6a5,squares)
-  route(4.8,[-672,-1242],[-658,-1262],[-638,-1273],[-624,-1298],[-606,-1317],[-577,-1349])
-  route(3.8,[-691.33,-1324],[-659,-1330],[-606,-1317])
+  // Plaza de la Constitución, cut off from the harbour by a row of
+  // houses. Leave the old public lane between their doors and the portico.
+  route(4.8,[-672,-1242],[-658,-1262],[-638,-1273],[-638,-1291],[-644,-1301],
+    [-630,-1317],[-603,-1329],[-580,-1330])
+  route(3.8,[-691.33,-1324],[-659,-1326],[-630,-1317])
+  path(-654,-1326,-618,-1306,0xe8d6b8,squares)
+  path(-634,-1334,-597,-1313,0xe8d6b8,squares)
+  path(-602,-1339,-586,-1316,0xd7c6a8,squares)
+  path(-592,-1340,-582,-1324,0xd7c6a8,squares)
+  path(-625,-1342,-597,-1334,0xe8d6b8,squares)
+  path(-609,-1361,-574,-1339,0xd7c6a8,squares)
+  path(-586,-1339,-578,-1328,0xd7c6a8,squares)
+  track([[-638,-1273],[-624.2,-1284]],3.92)
   route(3.1,[-664,-1160],[-642,-1154],[-618,-1123])
   route(4.2,[-669,-1205],[-657,-1204])
   // A street wall made up of unequal plots. The two ends describe the
@@ -129,7 +140,7 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   track([[-728,-1462],[-715,-1465],[-698.65,-1465]],3.2)
   route(3.7,[-731,-1475],[-760,-1471],[-784,-1471],[-804,-1452])
   track([[-762,-1472],[-762,-1476]],2.7)
-  route(3.4,[-685,-1352],[-660,-1360],[-640,-1375],[-613,-1362],[-590,-1345],[-577,-1349])
+  route(3.4,[-685,-1352],[-660,-1360],[-640,-1375],[-634,-1352],[-622,-1337],[-603,-1329])
   row([-680,-1348],[-683,-1335],[9,8],[3,4],10,-1)
   row(torrePoint(22,-9),torrePoint(22,20),[13,8],[3,2],13.3,-1)
   house(-653,-1392,12,16,3,'old',1,undefined,2.94)
@@ -141,6 +152,14 @@ export function santurceStreets({house,route,path,patch,tile,squares,quay,track,
   house(-724,-1504,14,14.9,3,'villa',6,undefined,-2.85)
   boundary([[-778,-1443],[-796,-1435],[-810,-1449],[-786,-1468]],1.16)
   boundary([[-741,-1481],[-744,-1498],[-762,-1502],[-787,-1503],[-793,-1476]],1.04)
+  // Front and rear of the terrace, the older house behind Isabelón,
+  // and the small buildings along the north side of the square.
+  row([-611,-1310],[-629,-1291],[9,8,9],[4,4,3],9.55,1,'LA RIBERA')
+  house(-616.9,-1349.8,10.38,13,2,'old',1,undefined,-.14)
+  house(-618.3,-1366.5,13.6,12,2,'rural',4,undefined,.1)
+  house(-646.2,-1339.4,10.41,14.1,3,'old',2,undefined,-.67)
+  house(-661.5,-1342.7,12.42,12.56,3,'old',4,undefined,-1.26)
+  house(-633.5,-1379.8,9.4,10.1,2,'rural',0,undefined,-.22)
   // At Balparda the carriage road divides from the path to the chapel.
   // Follow El Lugar up past the tobacconist into the two small squares.
   track(virgen,2.62)

@@ -1,3 +1,4 @@
+import {portalada} from './portalada.js'
 import {casaTorre} from './casa-torre.js'
 import {campoGrande} from './campo-grande.js'
 import {mamariga} from './mamariga.js'
@@ -900,6 +901,7 @@ export function landmarks(scene,ground,obstacle){
   sanJorge(kit)
   santurceQuay(kit)
   casaTorre(kit)
+  portalada(kit)
   mamariga(kit)
   campoGrande(kit)
   ridgePaths(kit)

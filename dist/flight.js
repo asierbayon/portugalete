@@ -142,7 +142,9 @@ const points=[
  ['La pasarela del fuerte',-2172.2,-2867.65,12,'Mira por el arco del cuerpo de guardia. Al otro lado hay una calle entre los cuarteles. Puedes recorrerla a pie o pasar volando muy bajo sobre la pasarela de madera.',[-2188.33,360.05,-2888.92,2.493,-.026],
   'El acceso al fuerte y la disposición de los pabellones (PDF)','https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=5','pasarela'],
  ['Batería de El Llano',-1624,-2282,17,'Entre El Mazo y el fuerte, el sendero se bifurca en el collado. Un corto ramal lleva a las dos plataformas de la batería proyectada en 1898. La disposición de los muros y el trazado del camino son aproximados.',[-1662,237,-2254,.936,-.36],
-  'Los restos de las baterías del Serantes','https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/','llano']
+  'Los restos de las baterías del Serantes','https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/','llano'],
+ ['Casa de Isabelón',-602.6,-1347.1,15,'El mirador de madera ocupa tres plantas en la esquina de la casa de Juan de la Quintana. Desde sus cristales se ven el puerto y el paseo de Lo Liso. Por detrás se entra en la plaza de la Constitución.',[-562,13.61,-1313,-.872,-.082],
+  'La casa de la Portalada de la Ribera en las primeras fotografías','https://santurtzihistorianzehar.net/la-casa-isabelon/','isabelon']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}

@@ -156,7 +156,7 @@ export function santurceQuay({scene,ground,obstacle,place,add,b,rock,cylinder,fi
   obstacle(-567.1,-1215,.35,.35,lip+6.6)
   // Pollarded plane trees line the walk above the reefs.
   for(const [x,z] of [[-622,-1159],[-611,-1154],[-601,-1149],[-590,-1144],
-    [-653,-1227],[-679,-1236],[-674,-1255],[-641,-1270],[-619,-1310],[-608,-1325]]){
+    [-653,-1227],[-679,-1236],[-674,-1255],[-641,-1270],[-616,-1318],[-606,-1315]]){
     place(x,ground(x,z),z)
     tree(0,0,0,5.25+.62*sin(z))
     obstacle(x,z,1.7,1.7,ground(x,z)+5.48)
