@@ -73,7 +73,6 @@ assert.equal(overlaps,0,'solapamientos de pavimento de más de un centímetro cu
 // Read the bottom edge of each opening from the rendered façade atlas.
 // Sample both jambs and the centre against the terrain and actual paving.
 const facade=scene.children.find(m=>m.material?.specularMap)
-const {position:wall,uv}=facade.geometry.attributes
 const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0)).ray
 const a=new Vector3(),b=new Vector3(),c=new Vector3(),hit=new Vector3()
 function pavingHeight(x,z){
@@ -86,19 +85,22 @@ function pavingHeight(x,z){
   return 0
 }
 let doors=0,shops=0
-for(let i=0;i<wall.count;i+=6){
-  const row=7-Math.floor(uv.getY(i)*8)
-  if((row!==0&&row!==6)||Math.abs(uv.getY(i)%.125-.001)>1e-5)continue
-  const half=row===0?.3:.44
-  if(row===0)doors++
-  else shops++
-  const y=wall.getY(i)
-  for(const t of [.5-half,.5,.5+half]){
-    const x=wall.getX(i)*(1-t)+wall.getX(i+1)*t,z=wall.getZ(i)*(1-t)+wall.getZ(i+1)*t
-    assert.ok(y>Math.max(ground(x,z),pavingHeight(x,z)),`umbral enterrado en (${x}, ${z})`)
+for(const mesh of scene.children.filter(m=>m.material?.specularMap)){
+  const {position:wall,uv}=mesh.geometry.attributes
+  for(let i=0;i<wall.count;i+=6){
+    const row=7-Math.floor(uv.getY(i)*8)
+    if((row!==0&&row!==6)||Math.abs(uv.getY(i)%.125-.001)>1e-5)continue
+    const half=row===0?.3:.44
+    if(row===0)doors++
+    else shops++
+    const y=wall.getY(i)
+    for(const t of [.5-half,.5,.5+half]){
+      const x=wall.getX(i)*(1-t)+wall.getX(i+1)*t,z=wall.getZ(i)*(1-t)+wall.getZ(i+1)*t
+      assert.ok(y>Math.max(ground(x,z),pavingHeight(x,z)),`umbral enterrado en (${x}, ${z})`)
+    }
   }
 }
-assert.ok(doors>500&&shops>100)
+assert.ok(doors>750&&shops>150)
 console.log(`Comprobados ${doors} portales y ${shops} escaparates.`)
 
 // Look through each arch from the square in the town hall's rotated axes.

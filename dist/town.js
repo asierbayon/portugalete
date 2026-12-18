@@ -1,3 +1,4 @@
+import {santurceStreets} from './santurce-streets.js'
 import {streets as shopfronts} from './streets.js'
 import {outfit,walker} from './people.js'
 import {movingParts,shuttle} from './motion.js'
@@ -207,14 +208,32 @@ export function town(scene,ground,obstacle){
  const quay=[],kerbEnds=[],kerbs=[],streetEnds=[],streets=[],squares=[]
  function patch(corners,layer){
    const cells=[],xs=corners.map(p=>p[0]),zs=corners.map(p=>p[1])
+   const margin=Math.max(...zs)< -714?1/8192:0
    const edges=corners.map(([x,z],i)=>{
      const [u,w]=corners[(i+1)%corners.length],k=1/Math.hypot(u-x,w-z)
-     return ([X,Z])=>((w-z)*(X-x)-(u-x)*(Z-z))*k
+     return ([X,Z])=>((w-z)*(X-x)-(u-x)*(Z-z))*k+margin
    })
    layer.push({cells,edges,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)})
    return cells
  }
  function tile(cells,a,b,c,d,col,u,v,U,V){
+   // Far from the origin, long edges meeting at a T can overlap after
+   // conversion to Float32. Split the wide streets across their width.
+   if(a[1]< -710){
+     const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2]
+     if(Math.hypot(a[0]-d[0],a[1]-d[1])>1.96){
+       const e=mid(a,d),f=mid(b,c),h=(v+V)/2
+       tile(cells,a,b,f,e,col,u,v,U,h)
+       tile(cells,e,f,c,d,col,u,h,U,V)
+       return
+     }
+     if(Math.hypot(a[0]-b[0],a[1]-b[1])>2.32){
+       const e=mid(a,b),f=mid(d,c),h=(u+U)/2
+       tile(cells,a,e,f,d,col,u,v,h,V)
+       tile(cells,e,b,c,f,col,h,v,U,V)
+       return
+     }
+   }
    cells.push({col,points:[[...a,u,v],[...b,U,v],[...c,U,V],[...d,u,V]]})
  }
  function subtract(poly,edges){
@@ -1060,12 +1079,35 @@ export function town(scene,ground,obstacle){
      for(const k of [-1,1])b(s*.082,.136,.179*k,.067,.273,.079,0x9b5f3a,0,0,s*k*.52*pace*Math.sin(distance*11))
    }
  })
- shopfronts(scene,fronts)
+ // Each town uses the same atlas and joinery but can be culled separately.
+ shopfronts(scene,fronts.slice())
+ fronts.length=0
+ const temp=new THREE.Object3D()
+ const boxGeometry=new THREE.BoxGeometry()
+ function finishHouses(name){
+   for(const b of [faces,roof,masonry,ornament])emit(b,name)
+   instances(boxGeometry,boxes,false,name)
+   boxes.length=0
+ }
+ finishHouses('Portugalete • casas')
+ const oldSeed=seed
+ seed=1901
+ santurceStreets({route,path,patch,tile,squares,quay,track,boundary,
+   house(x,z,d,w,floors,style,tone,color,rotation,front){
+     plot=front
+     house(x,z,d,w,floors,style,tone,color,rotation)
+     plot=null
+   }
+ })
+ seed=oldSeed
+ shopfronts(scene,fronts,'Santurce')
+ finishHouses('Santurce • casas')
  pave()
+ emit(paving,'Town paving')
  heritage(scene,ground,obstacle);
  terminus(scene,obstacle,chimneys);
- for(const b of [faces,roof,paving,masonry,ornament]){
-   if(!b.p.length)continue;
+ function emit(b,name){
+   if(!b.p.length)return
    const geo=new THREE.BufferGeometry();
    for(let [key,array,size] of [['position',b.p,3],['color',b.c,3],['uv',b.uv,2]])geo.setAttribute(key,new THREE.Float32BufferAttribute(array,size));
    geo.computeVertexNormals();
@@ -1073,10 +1115,10 @@ export function town(scene,ground,obstacle){
       map:b.map,vertexColors:true,envMap:env,specularMap:specular,
       specular:0x8b9698,shininess:48,reflectivity:.26,combine:THREE.MixOperation
    }):new THREE.MeshLambertMaterial({map:b.map,vertexColors:true,side:b===ornament?THREE.DoubleSide:THREE.FrontSide});
-   const mesh=new THREE.Mesh(geo,material);if(b===paving)mesh.name="Town paving";mesh.castShadow=b.shadow;mesh.receiveShadow=true;scene.add(mesh)
+   const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.castShadow=b.shadow;mesh.receiveShadow=true;scene.add(mesh)
+   b.p.length=b.c.length=b.uv.length=0
  }
- const temp=new THREE.Object3D();
- function instances(geo,list,tree){
+ function instances(geo,list,tree,name=''){
    const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({vertexColors:!!geo.attributes.color}),list.length);
    list.forEach(([x,y,z,w,h,d,c,r=0],i)=>{
      temp.position.set(x,y,z);temp.rotation.y=r;
@@ -1086,10 +1128,10 @@ export function town(scene,ground,obstacle){
      temp.updateMatrix();m.setMatrixAt(i,temp.matrix);
      m.setColorAt(i,color.set(tree?h:c));
    });
-   m.castShadow=m.receiveShadow=true;scene.add(m)
+   m.name=name;m.castShadow=m.receiveShadow=true;scene.add(m)
    if(tree)leafClusters(scene,m)
  }
- instances(new THREE.BoxGeometry(),boxes,false);
+
  instances(trunk(),trunks,false);
  instances(canopy(1,1),leaves.concat(twigs),true);
  instances(new THREE.CylinderGeometry(.5,.5,1,6),castings,false);

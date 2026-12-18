@@ -10,7 +10,7 @@ const lanes=['COSCOJALES','DEL MEDIO','SANTA MARÍA']
 
 // Paint every legend into a single atlas. Local +Z faces the lane, +X
 // follows the order of the bays. Numbers are illustrative.
-export function streets(scene,fronts){
+export function streets(scene,fronts,district='Casco Viejo'){
   const atlas=document.createElement('canvas')
   atlas.width=1024;atlas.height=1024
   const g=atlas.getContext('2d'),labels=new Map(),positions=[],uv=[]
@@ -31,14 +31,14 @@ export function streets(scene,fronts){
       uv.push((px+2+508*r)/1024,1-(py+126-124*s)/1024)
     }
   }
-  fixedParts(scene,'Casco Viejo • escaparates',({place,b,add,disk})=>{
+  fixedParts(scene,district+' • escaparates',({place,b,add,disk})=>{
     for(const f of fronts){
       const {x,y,z,a,bay,index,lane,number,balcony}=f
       place(x,y,z,a)
       const type=index%4,w=Math.min(bay*.84,2.46)
-      label(f,0,2.29,.49,w,.39,shops[type])
+      label(f,0,2.29,.49,w,.39,f.shop??shops[type])
       label(f,f.door,2.36,.04,.43,.24,String(number),true)
-      if(number<=2)label(f,0,2.77,.085,1.47,.34,lanes[lane])
+      if(number<=2)label(f,0,2.77,.085,1.47,.34,lanes[lane]??lane)
       // Recessed display with two rows of merchandise and narrow glazing bars.
       b(0,1.23,.06,w,2.43,.1,ink)
       for(const side of [-1,1]){
@@ -95,8 +95,8 @@ export function streets(scene,fronts){
   geo.computeVertexNormals()
   const map=new T.CanvasTexture(atlas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   const signs=new T.Mesh(geo,new T.MeshLambertMaterial({map}))
-  signs.name='Casco Viejo • placas';scene.add(signs)
-  movingParts(scene,'Casco Viejo • balcones',(t,parts)=>{
+  signs.name=district+' • placas';scene.add(signs)
+  movingParts(scene,district+' • balcones',(t,parts)=>{
     for(const {x,z,a,index,balcony} of fronts){
       if(!balcony)continue
       if(index%3===1){

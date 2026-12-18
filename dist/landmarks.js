@@ -1,3 +1,5 @@
+import {santurceQuay} from './santurce-quay.js'
+import {sanJorge} from './san-jorge.js'
 import {serantes} from './serantes.js'
 import {movingParts} from './motion.js'
 import {minutes} from './weather.js'
@@ -891,5 +893,7 @@ export function landmarks(scene,ground,obstacle){
   const oreLoader=azeta(kit,scene.getObjectByName('Portugalete and the western hills')?.material)
   estates(kit)
   serantes(kit)
+  sanJorge(kit)
+  santurceQuay(kit)
   return {oreLoader}
 }

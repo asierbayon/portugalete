@@ -1,3 +1,4 @@
+import {coast,shoreline,shoreHeight} from './santurce-plan.js'
 import {serantesHeight,paradeGround} from './serantes.js'
 import {threshold} from './threshold.js'
 import {trackX,grade} from './railway.js'
@@ -19,7 +20,12 @@ function noise(x,z){
   return mix(mix(p(a,b),p(a+1,b),u),mix(p(a,b+1),p(a+1,b+1),u),v)
 }
 const bend=z=>z<550?0:(z-550)*.102+100*(1-cos((z-550)*.004))+680*s(940,2700,z)
+// First unchanged row of the Peñota grid. Only the west bank extends
+// past the original 1152 m transition into the 64 m elevation data.
+const seam=-714.7058823529412
+const extent=(x,z)=>max(abs(x),x<0&&z<0?-z-896:abs(z))
 export function bank(z,side){
+  if(side<0&&z<seam)return shoreline(z)
   if(z>500)return bend(z)+side*(80+9*s(530,960,z)*sin(.011*z))
   if(side<0) {
     const a=max(0,-195-z),b=max(0,a-300)
@@ -57,7 +63,7 @@ function height(x,z,side,d){
   const cliff=s(0,w?mix(24,8,bluff):80,-dune+noise(x/47,z/27)*3)
   const local=mix(town,mix(sandh,terrace+(w?5:1)*noise(x/64,z/88)*s(15,170,hBack)
     +2.65*noise(x/13,z/22)*4*cliff*(1-cliff),cliff),s(0,55,a))
-  const edge = max(abs(x),abs(z))
+  const edge = extent(x,z)
   const apron = min(d*.138,21)*(1+.19*noise(x/23,z/49))
   const inland = s(0,w?340:430,d)
   const relief = mix(apron,max(0,elevation(x,z)),inland)
@@ -67,6 +73,7 @@ function height(x,z,side,d){
   // the first two metres to within 2 cm of the sea, causing depth shimmer.
   const wet = coast-soft*(1-s(0,7.5,d))*max(0,coast-.047*d)
   let y = mix(wet,elevation(x,z),s(915,1140,edge))
+  if(w&&z<seam)y=mix(y,shoreHeight(x,z,d,elevation(x,z)),s(-seam,818,-z))
   // Cut the uphill side of Santa María's forecourt into the slope. Allow
   // for terrain triangles that span the edge of the rotated paving.
   if(w && y>22.6){
@@ -114,21 +121,21 @@ const districts=[
 ]
 function mountains(scene,earth){
   const green=new THREE.Color(0x50714e),rock=new THREE.Color(0x77715e)
-  const coast=new THREE.Color(0x748451),tint=new THREE.Color(),gravel=new THREE.Color(0xbca378)
+  const grass=new THREE.Color(0x748451),tint=new THREE.Color(),gravel=new THREE.Color(0xbca378)
   function build({name,xs,zs,h},outer=false){
     const geo=new THREE.BufferGeometry(),pos=[],col=[],uv=[],idx=[]
     const n=xs.length
     for(let i=0;i<zs.length;i++)for(let j=0;j<n;j++){
-      const x=xs[j],z=zs[i],k=i*n+j,r=max(abs(x),abs(z))
+      const x=xs[j],z=zs[i],k=i*n+j,r=extent(x,z)
       const y=(h[k]||-3)-55*(1-s(1024,1152,r))
       const variation=noise(x/235,z/264)*.17+noise(x/544,z/519)*.21
-      tint.copy(coast).lerp(green,s(24,195,y)).lerp(rock,s(365,820,y)).multiplyScalar(1+variation)
+      tint.copy(grass).lerp(green,s(24,195,y)).lerp(rock,s(365,820,y)).multiplyScalar(1+variation)
       if(!outer){
         const wear=paradeGround(x,z)
         tint.lerp(gravel,wear).multiplyScalar(1+noise(x/6,z/7)*.19)
       }
       pos.push(x,y,z);col.push(tint.r,tint.g,tint.b);uv.push(.5+x/1740,.5-z/1740)
-      if(!i||!j||max(abs(zs[i-1]),abs(xs[j-1]),r)<=1024)continue
+      if(!i||!j||max(extent(xs[j-1],zs[i-1]),r)<=1024)continue
       if(outer&&x<0&&z<0&&districts.some(d=>d.contains((x+xs[j-1])/2,(z+zs[i-1])/2)))continue
       const a=k-n-1,b=k-n,c=k-1
       if(h[k]||h[a]||h[b]||h[c])idx.push(a,c,k,k,b,a)
@@ -162,7 +169,7 @@ function triangle(h,k,n,u,v){
 }
 const relief={xs:coord,zs:coord,h:heights}
 export function ground(x,z){
-  if(max(abs(x),abs(z))>1152){
+  if(extent(x,z)>1152){
     const {xs,zs,h}=districts.find(d=>d.contains(x,z))??relief
     const i=lower(zs,z),j=lower(xs,x)
     const u=(x-xs[j])/(xs[j+1]-xs[j]),v=(z-zs[i])/(zs[i+1]-zs[i])
@@ -170,7 +177,7 @@ export function ground(x,z){
   }
   const side=x<bend(z)?-1:1
   if(!grid)return height(x,z,side,side*(x-bank(z,side)))
-  const {ds,zs}=grid, row=grid[side],i=lower(zs,z)
+  const {ds}=grid, row=grid[side],{zs}=row,i=lower(zs,z)
   const fracZ=clamp((z-zs[i])/(zs[i+1]-zs[i]))
   const d=side*(x-mix(row.x[i],row.x[i+1],fracZ))
   if(d<0)return 0
@@ -278,16 +285,20 @@ function axis(start,knots){
 }
 
 export function terrain(scene,obstacle=()=>{}){
-  const rand=rng(911)
+  // Preserve the colour and planting sequence from Peñota upriver.
+  const rand=rng(-1708126723),extension=rng(1898)
   const field=tex2D('field'),wall=tex2D('wall')
   const build=(geo,mat,name)=>{
     const mesh=new THREE.Mesh(geo,mat)
     mesh.name=name;mesh.receiveShadow=true;scene.add(mesh);return mesh
   }
   const material=opts=>new THREE.MeshLambertMaterial(opts)
-  const zs=axis(-1360,[[-1200,40],[-650,34],[-441,16],[-366,3],[-300,3],[-245,4],[-195,7],[-105,10],[-60,9],[0,10],[500,14],[700,12],[1200,36],[1360,40]])
+  const oldRows=axis(-1360,[[-1200,40],[-650,34],[-441,16],[-366,3],[-300,3],[-245,4],[-195,7],[-105,10],[-60,9],[0,10],[500,14],[700,12],[1200,36],[1360,40]])
   const ds=axis(0,[[8,2],[47,4],[69,2],[160,6],[223,10],[346,10],[630,22],[1200,36],[1640,43]])
-  grid={ds,zs}
+  const extra=axis(-2240,[[-1950,24],[-1600,9],[-1400,6],[-1140,5],[-1130,1],[-1100,5],[seam,9]])
+  const westRows=[...new Set([...extra,...oldRows.filter(z=>z>=seam),
+    ...coast.map(([z])=>z).filter(z=>z<seam&&z>=-2240)])].sort((a,b)=>a-b)
+  grid={ds}
   const palette = {}
   const color=hex=>palette[hex]||(palette[hex]=new THREE.Color(hex))
   const spare=new THREE.Color()
@@ -304,12 +315,13 @@ export function terrain(scene,obstacle=()=>{}){
   mountains(scene,earth)
   for(const side of [-1,1]){
     const west=side<0
-    const row=grid[side]={x:[],h:[]}
+    const zs=west?westRows:oldRows
+    const row=grid[side]={x:[],h:[],zs}
     const geo=new THREE.BufferGeometry()
     const pos=[],uv=[],col=[],idx=[]
     const quay=west?-195:-300
     for(let i=0;i<zs.length;i++){
-      const z=zs[i],bankX=bank(z,side)
+      const z=zs[i],bankX=bank(z,side),draw=west&&z<seam?extension:rand
       row.x.push(bankX)
       for(let j=0;j<ds.length;j++){
         const d=ds[j],x=bankX+side*d
@@ -336,7 +348,7 @@ export function terrain(scene,obstacle=()=>{}){
           const onSand=1-s(e-6,e+2,abs(x))
           v.lerp(color(0xf3d196),sand*onSand)
           v.lerp(color(0xa48e72),sand*onSand*(1-s(1,8+2*noise(z/16,7),d)))
-          v.lerp(color(0xa8a08c),sand*shale*(.72+.27*rand()))
+          v.lerp(color(0xa8a08c),sand*shale*(.72+.27*draw()))
           v.lerp(color(0x765d42),sand*shale*(1-s(2,15,y))*.45)
         }
         if(green<1){
@@ -346,9 +358,13 @@ export function terrain(scene,obstacle=()=>{}){
         }
         if(west&&z<25&&x<-128&&y>6){
           const wt=s(5,29,-x-128)*s(22,-5,z)*s(5,12,y)
-          v.lerp(color(0x496a35),wt*(.49+.32*noise(x/33,z/40)+.14*rand()))
+          v.lerp(color(0x496a35),wt*(.49+.32*noise(x/33,z/40)+.14*draw()))
         }
-        v.multiplyScalar(.998+.066*rand()+.093*noise(x/26,z/27))
+        if(west&&z< -1080){
+          const town=s(1080,1156,-z)*(1-s(1360,1500,-z))*(1-s(698,771,-x))
+          v.lerp(color(0xbca37b),town*.9)
+        }
+        v.multiplyScalar(.998+.066*draw()+.093*noise(x/26,z/27))
         pos.push(x,y,z);col.push(v.r,v.g,v.b)
         uv.push(.5+x/1740,.5-z/1740)
         if(i&&j){
@@ -383,7 +399,7 @@ export function terrain(scene,obstacle=()=>{}){
     build(curb,material({color:0xdac7a4}),'Quay coping')
   }
   rockFace(scene,obstacle)
-  surf(scene,zs)
+  surf(scene,oldRows)
   populate(scene,rand,field)
 }
 
@@ -470,7 +486,8 @@ function populate(scene,rand,field){
   // Hand-placed districts supersede the scenery generator. Consume the same
   // random choices even in reserved plots so distant scenery stays in place.
   function district(x,z){
-    return (x>-1190&&x< -912&&z> -685&&z< -398)||
+    return (x< -235&&x> -1058&&z< -709)||
+      (x>-1190&&x< -912&&z> -685&&z< -398)||
       (x> -455&&x< -214&&z> -710&&z< -40)||
       (x> -364&&x<22&&z>484&&z<1105)
   }

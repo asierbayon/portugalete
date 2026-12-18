@@ -18,6 +18,8 @@ Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https:
 
 Para cargar el [vapor de La Benedicta](https://portugalete-zeta.vercel.app/?view=vapor), elige «Alzar el vuelo» y pulsa **E** o toca «Cargar mineral». El porcentaje indica cuánto se ha llenado la bodega desde que cayó la primera piedra. Para volver a empezar con la bodega vacía, toca «Repetir carga».
 
+Desde Peñota, sigue la [avenida de Cristóbal Murrieta](https://portugalete-zeta.vercel.app/?view=murrieta) hasta el [puerto de Santurce](https://portugalete-zeta.vercel.app/?view=santurce). Puedes caminar por la rampa hasta entrar en el agua. Frente al muelle verás la [iglesia de San Jorge](https://portugalete-zeta.vercel.app/?view=san-jorge) y el antiguo ayuntamiento.
+
 Para subir al Serantes, despega junto al [polvorín de El Mazo](https://portugalete-zeta.vercel.app/?view=polvorin). Reconocerás el [fuerte](https://portugalete-zeta.vercel.app/?view=fuerte) por el foso de cinco lados. Desde allí puedes seguir la cresta hasta el [torreón de la cima](https://portugalete-zeta.vercel.app/?view=serantes) y posarte en su parapeto.
 
 ## Un paseo por la villa
