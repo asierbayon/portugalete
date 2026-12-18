@@ -16,6 +16,8 @@
 <symbol id="up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 5v15"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22C10 19 4 14 4 10a8 8 0 1 1 16 0c0 4-6 9-8 12Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
 <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="chevrons" viewBox="0 0 100 100"><path stroke-width="2.8" d="m43 16 7-6 7 6M43 84l7 6 7-6M16 43l-6 7 6 7M84 43l6 7-6 7"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.4" d="M8 5V19M16 5V19"/></symbol>
 <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></symbol>
 </defs></svg>
@@ -75,9 +77,10 @@
 <div class="telemetry">
 <button class="glass" id="switchFlight" title="Cambiar de modo de vuelo (F)"><kbd>F</kbd><span class="freeHelp">Planear</span><span class="glideHelp">Frenar</span></button>
 <button class="glass" id="resume" title="Recuperar la velocidad anterior (0)"><kbd>0</kbd>Seguir</button>
-<div class="readings"><span id="alt">2</span> m <i></i> <span id="speed">0</span> km/h</div>
+<div class="readings"><span id="alt">2</span> m <i></i> <span id="speed">0</span> km/h<button id="adjust" aria-label="Ajustar velocidad" aria-controls="throttle" aria-expanded="false"><svg><path d="m6 9 6 6 6-6"/></svg></button></div>
 </div>
-<div class="glass throttle">
+<div class="glass throttle" id="throttle">
+<button id="stop" aria-label="Detenerse"><svg><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>
 <button id="slower" aria-label="Reducir velocidad" title="Reducir velocidad (−)">−</button>
 <input type="range" id="pace" min="0" max="86" value="36" aria-label="Velocidad de vuelo" aria-valuetext="36 km/h" title="Ajustar velocidad · 0 para detenerse">
 <button id="faster" aria-label="Aumentar velocidad" title="Aumentar velocidad (+)">+</button>
@@ -87,18 +90,20 @@
 <button id="flap" class="glass circle" aria-label="Aletear"><svg><use href="#wing"/></svg></button>
 <div id="height"><button id="rise" class="glass circle" aria-label="Subir"><svg><use href="#up"/></svg></button>
 <button id="sink" class="glass circle" aria-label="Bajar"><svg><use href="#up"/></svg></button></div>
+<div class="pad" id="movePad" aria-hidden="true"><svg><use href="#chevrons"/></svg><div></div></div>
+<div class="pad" id="lookPad" aria-hidden="true"><svg><use href="#chevrons"/></svg><div><svg><use href="#eye"/></svg></div></div>
 <div id="stick"><div></div></div></div>
 <dialog id="tips" aria-labelledby="tipsTitle">
 <form method="dialog"><h2 id="tipsTitle">Cómo jugar</h2><button class="circle" aria-label="Cerrar ayuda"><svg><use href="#cross"/></svg></button></form>
 <div class="freeHelp">
-<p>Desliza el pulgar izquierdo para moverte y el derecho para mirar. Suelta para detenerte.</p>
+<p>Mueve la palanca izquierda para avanzar o caminar. Usa la derecha para mirar. Suelta para detenerte.</p>
 <p>Mantén pulsada ↓ para aterrizar y caminar. Pulsa ↑ para despegar o subir.</p>
 </div>
 <div class="glideHelp">
 <p>La gaviota avanza sola. Desliza hacia los lados para girar o hacia arriba y abajo para cambiar de altura.</p>
-<p>Mantén pulsada el ala para acelerar.</p>
+<p>Mantén pulsado el botón del ala para acelerar.</p>
 </div>
-<p>Con la velocidad a cero, arrastra para mirar o separa dos dedos para acercar la vista.</p>
+<p>Toca la velocidad para ajustarla o detenerte. En reposo, separa dos dedos para acercar la vista.</p>
 </dialog>
 <dialog id="journal"><div class="sheethead"><div><div class="kicker">PORTUGALETE &nbsp; / &nbsp; 1900</div><h2>Guía de campo</h2></div>
 <button class="circle" id="close" aria-label="Cerrar la guía de campo"><svg><use href="#cross"/></svg></button></div>

@@ -22,7 +22,7 @@ const {spawn,advance,frame,clear,setFreeFlight,view}=runInNewContext(
  section('const flightKeys','function setMode')+
  section('function setFreeFlight',"$('#home').onclick")+
  section("addEventListener('keydown'","addEventListener('blur'")+
- section('canvas.onwheel=',"$('#flap').onpointerdown")+
+ section('function stickAxis',"$('#sound').onclick")+
  section('function floorAt','const map=')+`
  mode='fly'
  ;({spawn,clear,setFreeFlight,view,frame(start,end){
@@ -101,7 +101,7 @@ console.log('Regreso desde el borde del mapa y control del giro verificados.')
 
 const stick={style:{},firstElementChild:{style:{}}}
 const drag=runInNewContext(section('const {sin,cos','const skyPhoto')+
- section('function stickAxis','canvas.onpointerdown=')+`
+ section('function stickAxis','function movePad')+`
  let dx,dy
  const finger={id:1,x:70,y:530}
  ;(clientX,clientY,pointerId=1)=>{
@@ -112,12 +112,44 @@ assert.equal(drag(74,527).dx,0)
 const swipe=drag(290,526)
 assert.equal(swipe.dx,1)
 assert.ok(swipe.dy===0)
-assert.equal(stick.style.left,'225px')
+assert.equal(stick.style.left,'245px')
 assert.equal(drag(100,600,2).dx,1,'ignorar otros punteros')
-assert.ok(drag(222,530).dx===0,'centrar tras un deslizamiento largo')
-assert.equal(drag(190,465).dx,-.5)
-assert.equal(drag(190,465).dy,1)
+assert.ok(drag(242,530).dx===0,'centrar tras un deslizamiento largo')
+assert.equal(drag(220,485).dx,-.5)
+assert.equal(drag(220,485).dy,1)
 console.log('Zona muerta del control táctil, centrado e independencia de los ejes verificados.')
+
+// Start with both thumbs at rest. They must not become a pinch gesture.
+function thumb(id,pointerId){
+ const pad=Object.assign(controls['#'+id],{
+  id,setPointerCapture(){},lastElementChild:{style:{}},
+  getBoundingClientRect:()=>({left:0,top:0,width:100,height:100})
+ })
+ const event=(x,y)=>({currentTarget:pad,pointerId,clientX:50+x,clientY:50+y})
+ pad.onpointerdown(event(0,0))
+ return (x,y)=>pad.onpointermove(event(x,y))
+}
+setFreeFlight(true)
+spawn(cruise)
+const move=thumb('movePad',1),pan=thumb('lookPad',2)
+move(3,-55)
+pan(55,2)
+const both=advance(.5)
+assert.ok(both.z<196&&both.yaw>.9&&both.y===60)
+events.pointercancel({pointerId:1})
+const turning=advance(.2)
+assert.equal(turning.z,both.z)
+assert.ok(turning.yaw>both.yaw)
+events.lostpointercapture({pointerId:2})
+assert.equal(advance(.2).yaw,turning.yaw)
+thumb('movePad',3)(0,-50)
+thumb('lookPad',4)(-50,0)
+clear()
+assert.equal(advance(.2).speed,0)
+assert.equal(advance(0).yaw,turning.yaw)
+for(const pad of ['#lookPad','#movePad'])assert.equal(controls[pad].lastElementChild.style.transform,'')
+setFreeFlight(false)
+console.log('Movimiento y vista simultáneos, cancelación y reinicio verificados.')
 
 function tap(frames){
  clear()

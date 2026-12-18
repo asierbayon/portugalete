@@ -97,7 +97,7 @@ function entries(){
 }
 entries()
 let mode='start', keys={}, finger=null, flapId=null, dx=0,dy=0
-let zoom=1,pinch=null
+let zoom=1,pinch=null,panX=0,panY=0
 // Keep the settings in the same units as the controls. Zero holds position
 // without overwriting the last moving speed of either flight mode.
 const cruising={free:36,glide:50}
@@ -140,11 +140,17 @@ function flightKey(code){
  return flightKeys.has(code)||freeFlight&&(code==='ShiftLeft'||code==='ShiftRight')
 }
 const keyChanges=[]
+function resetPad(point){
+ if(point?.pad)point.pad.lastElementChild.style.transform=''
+}
 function clear(){
+ resetPad(finger);resetPad(look)
+ panX=panY=0
  pinch=null
  keyChanges.length=0;keys={};dx=dy=wheelDelta=0;finger=flapId=look=riseId=sinkId=null;stick.style.display='none';stick.firstElementChild.style.transform=''
 }
 function setMode(m){
+ showThrottle(false)
  mode=m;document.body.dataset.mode=m;clear();document.activeElement?.blur()
  $('#go span').textContent=m==='pause'?'Reanudar el vuelo':'Alzar el vuelo'
  $('#toast').classList.remove('show');if(sound)sound.level(m==='fly'?speed:0)
@@ -173,6 +179,7 @@ function setZoom(value){
  const next=value<1.000001?1:min(8,value)
  if(next===zoom)return
  zoom=next
+ document.body.classList.toggle('zoomed',zoom!==1)
  $('#zoomReset').textContent=Number(zoom.toFixed(1)).toLocaleString('es')+'×'
 }
 function stepZoom(direction){
@@ -208,6 +215,15 @@ $('#faster').onclick=e=>{e.currentTarget.blur();setPace(pace+1)}
 $('#pace').oninput=e=>setPace(e.currentTarget.valueAsNumber,false)
 $('#pace').onchange=e=>setPace(e.currentTarget.valueAsNumber)
 $('#pace').onpointerup=e=>e.currentTarget.blur()
+function showThrottle(open){
+ $('.instruments').classList.toggle('open',open)
+ $('#adjust').setAttribute('aria-expanded',String(open))
+}
+$('#adjust').onclick=()=>showThrottle(!$('.instruments').classList.contains('open'))
+$('#stop').onclick=()=>{setPace(0);showThrottle(false)}
+addEventListener('pointerdown',e=>{
+ if($('.instruments.open')&&!e.target.closest('.throttle,#adjust'))showThrottle(false)
+})
 $('#home').onclick=restart
 const loadButton=$('#loadOre')
 function loadOre(){
@@ -283,18 +299,45 @@ addEventListener('keyup',e=>{
 })
 addEventListener('blur',()=>{clear();if(mode==='fly'&&!journal.open)setMode('pause')})
 // Keep a little slack on each axis so a sideways swipe doesn't change height.
-function stickAxis(distance){
- return Math.sign(distance)*max(0,(abs(distance)-5)/60)
+function stickAxis(distance,range=45){
+ return Math.sign(distance)*max(0,(abs(distance)-5)/(range-5))
 }
 function moveStick(e){
  if(e.pointerId!==finger?.id)return
  // Follow drags past full deflection so reversing never needs a long swipe back.
- const x=clamp(e.clientX-finger.x,-65,65),y=clamp(e.clientY-finger.y,-65,65)
+ const x=clamp(e.clientX-finger.x,-45,45),y=clamp(e.clientY-finger.y,-45,45)
  finger.x=e.clientX-x;finger.y=e.clientY-y
  dx=stickAxis(x);dy=stickAxis(-y)
  stick.style.left=finger.x+'px';stick.style.top=finger.y+'px'
  const radius=31/max(1,hypot(dx,dy))
  stick.firstElementChild.style.transform='translate('+dx*radius+'px,'+(-dy*radius)+'px)'
+}
+// The fixed pads accept a press anywhere on their rim. Pointer capture
+// keeps each thumb in its original role even if it drifts over another control.
+function movePad(e){
+ const point=e.pointerId===finger?.id?finger:e.pointerId===look?.id?look:null
+ if(!point?.pad)return
+ const x=e.clientX-point.x,y=e.clientY-point.y
+ const scale=point.range/max(point.range,hypot(x,y))
+ const a=stickAxis(x*scale,point.range),b=stickAxis(-y*scale,point.range)
+ if(point===finger){dx=a;dy=b}
+ else{panX=a;panY=b}
+ const travel=point.range*.72
+ point.pad.lastElementChild.style.transform='translate('+a*travel+'px,'+(-b*travel)+'px)'
+}
+function startPad(e){
+ const pad=e.currentTarget,move=pad.id==='movePad'
+ if(mode!=='fly'||pinch||(move?finger:look))return
+ const rect=pad.getBoundingClientRect()
+ const point={id:e.pointerId,pad,x:rect.left+rect.width/2,y:rect.top+rect.height/2,range:rect.width*.38}
+ if(move)finger=point
+ else look=point
+ pad.setPointerCapture(e.pointerId)
+ movePad(e)
+}
+for(const pad of [$('#movePad'),$('#lookPad')]){
+ pad.onpointerdown=startPad
+ pad.onpointermove=movePad
 }
 canvas.onpointerdown=e=>{
  if(mode!=='fly')return
@@ -302,7 +345,7 @@ canvas.onpointerdown=e=>{
  // Two resting fingers can start on either side. Leave an active stick
  // alone so the second thumb can still steer during flight.
  const first=look||finger
- if(e.pointerType==='touch'&&first&&stationary()&&!dx&&!dy){
+ if(e.pointerType==='touch'&&first&&!first.pad&&!(look&&finger)&&stationary()&&!dx&&!dy){
   pinch={first,second:{id:e.pointerId,x:e.clientX,y:e.clientY},zoom,
    distance:max(1,hypot(first.x-e.clientX,first.y-e.clientY))}
   look=finger=null
@@ -353,14 +396,15 @@ $('#rise').onpointerdown=e=>{riseId=e.pointerId;e.currentTarget.setPointerCaptur
 $('#sink').onpointerdown=e=>{sinkId=e.pointerId;e.currentTarget.setPointerCapture(sinkId)}
 function release(e){
  if(e.pointerId===pinch?.first.id||e.pointerId===pinch?.second.id)pinch=null
- if(e.pointerId===finger?.id){finger=null;dx=dy=0;stick.style.display='none';stick.firstElementChild.style.transform=''}
+ if(e.pointerId===finger?.id){resetPad(finger);finger=null;dx=dy=0;stick.style.display='none';stick.firstElementChild.style.transform=''}
  if(e.pointerId===flapId)flapId=null
- if(e.pointerId===look?.id)look=null
+ if(e.pointerId===look?.id){resetPad(look);look=null;panX=panY=0}
  if(e.pointerId===riseId)riseId=null
  if(e.pointerId===sinkId)sinkId=null
 }
 addEventListener('pointerup',release);addEventListener('pointercancel',release)
 addEventListener('lostpointercapture',release)
+addEventListener('resize',()=>{if(finger?.pad||look?.pad)clear()})
 $('#sound').onclick=e=>{
  e.currentTarget.blur()
  if(!sound){
@@ -457,8 +501,8 @@ function walk(dt,forward,side){
 // Translate in the horizontal plane independently of the viewing angle.
 // Test each axis separately to slide along walls without climbing over them.
 function explore(dt){
- yaw+=(Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85/zoom
- viewPitch=clamp(viewPitch+(Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5/zoom,-1.5,1.5)
+ yaw+=(panX+Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft))*dt*1.85/zoom
+ viewPitch=clamp(viewPitch+(panY+Number(!!keys.ArrowUp)-Number(!!keys.ArrowDown))*dt*1.5/zoom,-1.5,1.5)
  if(!pace){
   if(!grounded)wing=steer(wing,.54,6,dt)
   return
