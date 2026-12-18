@@ -58,3 +58,17 @@ export function movingParts(scene,name,draw){
     }
   })
 }
+
+// A return journey with a short stop at each end. Integrate a trapezoidal
+// speed profile so wheels and footsteps can follow distance, even on braking.
+export function shuttle(time,length,speed,stop,ramp){
+  const travel=length/speed+ramp,half=travel+stop
+  const phase=time%(2*half),t=phase%half,back=phase>=half
+  const remaining=Math.max(0,travel-t)
+  const distance=t<ramp?speed*t*t/(2*ramp):remaining<ramp?
+    length-speed*remaining*remaining/(2*ramp):speed*(t-ramp/2)
+  const u=Math.max(0,(t-travel)/stop)
+  return {distance:back?length-distance:distance,
+    pace:Math.min(1,t/ramp,remaining/ramp),
+    turn:Math.PI*((back?1:0)+u*u*(3-2*u))}
+}

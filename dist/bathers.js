@@ -50,7 +50,8 @@ export function bathers(scene,ground){
     }
     return {part,end}
   }
-  const beach=group('El Salto • bathing parties',false),active=group('El Salto • swimmers and games',true)
+  const beach=group('El Salto • towels',false),active=group('El Salto • swimmers and games',true)
+  const guests=[],shore=group('El Salto • bathing parties',true)
   let batch=beach
   function origin(x,y,z,a,s=1){
     base.makeRotationY(a).scale(pose.scale.setScalar(s)).setPosition(x,y,z)
@@ -81,7 +82,7 @@ export function bathers(scene,ground){
     }
   }
   function person(p,seated,dressed,gesture,t=0){
-    const pelvis=seated?.21:.876, shoulder=pelvis+.531
+    const pelvis=seated?.21:.876, shoulder=pelvis+.531+.018*sin(t*1.78)
     const {skin,suit}=p,shirt=dressed?linen:suit
     for(const s of [-1,1]){
       const hip=[s*.095,pelvis,0],knee=[s*.142,seated?.43:.46,seated?.354:.065+.075*s]
@@ -90,9 +91,10 @@ export function bathers(scene,ground){
       limb(dressed?suit:skin,knee,ankle,.124)
       form(ball,dressed?navy:skin,ankle[0],.069,ankle[2]+.065,.148,.113,.28)
       const arm=[s*.205,shoulder,0]
-      const lift=gesture==='catch'?.74+.24*cos(t):gesture==='wave'&&s===1?.97:0
+      const lift=gesture==='catch'?.74+.24*cos(t):gesture==='wave'&&s===1?.81+.17*sin(3*t):
+        gesture==='chat'?.22+.22*sin(1.84*t+s)*(.6+.4*cos(t*.65)):0
       const elbow=[s*(.264+.09*lift),shoulder-.294+.46*lift,.08+.12*lift]
-      const hand=[s*(.237-.112*lift),shoulder-.446+.89*lift,.22+.07*lift]
+      const hand=[s*(.237-.112*lift)+(gesture==='wave'&&s===1?.16*sin(t*5):0),shoulder-.446+.89*lift,.22+.07*lift]
       limb(shirt,arm,elbow,.142);limb(skin,elbow,hand,.1)
       form(ball,skin,...hand,.116,.148,.119)
     }
@@ -101,7 +103,7 @@ export function bathers(scene,ground){
     form(ball,shirt,0,shoulder-.045,0,.569,.25,.32)
     for(const dy of [.129,.33,.432])form(rod,dressed?suit:linen,0,pelvis+dy,0,.433,.052,.297)
     form(rod,skin,0,shoulder+.093,0,.14,.144,.138)
-    head(p,shoulder+.216,.026,dressed)
+    head(p,shoulder+.216,.026+.038*cos(t*1.3),dressed)
   }
   // Leave open corridors between each party and the cabins.
   const parties=[[-110,-268,5],[-115,-277,5],[-120,-288,4],[-118,-297,5],
@@ -111,20 +113,19 @@ export function bathers(scene,ground){
     for(let i=0;i<n;i++){
       const a=i*2*PI/n+rand()*.29,p=visitor()
       const u=x+r*sin(a),v=z+r*cos(a),sit=rand()<.34
-      origin(u,ground(u,v),v,PI+a+rand()*.58-.29,p.scale)
+      const y=ground(u,v),angle=PI+a+rand()*.58-.29
+      origin(u,y,v,angle,p.scale)
       if(sit)form(fabric,p.cap,0,.015,.17,.88,.041,1.48)
-      person(p,sit,rand()<.52,rand()<.21?'wave':'chat')
+      guests.push({p,x:u,y,z:v,angle,sit,dressed:rand()<.52,gesture:rand()<.21?'wave':'chat'})
     }
   }
   for(let i=0;i<13;i++){
     const z=-265-i*6+rand()*2,x=beachStart(z)+rand()*3.6
-    origin(x,-.24-rand()*.62,z,rand()*PI*2)
-    person(visitor(),false,false,i%3?'chat':'wave')
+    guests.push({x,y:-.24-rand()*.62,z,angle:rand()*PI*2,p:visitor(),gesture:i%3?'chat':'wave'})
   }
   // The shore turns sharply west under Saltillo. Follow it into the cove.
   for(const z of [-348,-354,-357]){
-    origin(beachStart(z)+1.82,-.48,z,.56)
-    person(visitor(),false,false,z===-354?'wave':'chat')
+    guests.push({x:beachStart(z)+1.82,y:-.48,z,angle:.56,p:visitor(),gesture:z===-354?'wave':'chat'})
   }
   beach.end()
   const swimmers=Array.from({length:10},(_,i)=>({...visitor(),x:-92.5-i%3*4.3,z:-275-i*6.2,pace:.143+.035*rand()}))
@@ -155,6 +156,14 @@ export function bathers(scene,ground){
     }
   }
   function update(t){
+    batch=shore
+    for(const {p,x,y,z,angle,sit,dressed,gesture} of guests){
+      const phase=t*(.87+.046*p.phase)+p.phase
+      const wade=y<0?.32*sin(phase*.83):0
+      origin(x+wade*cos(angle),y,z-wade*sin(angle),angle+.16*sin(phase),p.scale)
+      person(p,sit,dressed,gesture,phase)
+    }
+    shore.end()
     batch=active
     for(const p of swimmers)swim(p,t)
     // Short parabolic throws, reversing hands on each catch.

@@ -1,3 +1,4 @@
+import {movingParts} from './motion.js'
 import * as THREE from './three.js';
 
 // Vizcaya transporter, before the 1937 loss of the original girder.
@@ -192,16 +193,25 @@ export function bridge(scene) {
       box((i-8)*.47,5.71,s*2.14,.471,.13,1.96,c);
       box((i-8)*.47,5.54,s*3.08,.471,.25,.085,c);
     }
-    // Seated figures with straw boaters
-    for(const i of [-3,-2,1,3]){
-      const x=i*.91;
-      box(x,4.1,s*1.8,.38,.65,.35,i===1?cream:0x343a43);
-      box(x,4.56,s*1.84,.24,.28,.24,0xc3875d);
-      box(x,4.71,s*1.84,.42,.057,.41,cream);
-      box(x,4.79,s*1.84,.26,.14,.26,stone);
-    }
   }
   const ferry=flush('La barquilla · 1893');
+  // Keep the passengers separate from the cached beams and cables.
+  movingParts(scene,'Puente Bizkaia • viajeros',(t,{place,b})=>{
+    for(const s of sides)for(const i of [-3,-2,1,3]){
+      const phase=t*(1.2+.08*i)+i+2*s
+      const lean=.073*Math.sin(phase),turn=.51*Math.sin(.83*phase)
+      place(ferry.position.x+i*.91,3.8,s*1.8,s>0?0:Math.PI)
+      const coat=i===1?cream:0x343a43
+      b(0,.3,.3*lean,.38,.65,.35,coat,0,0,lean)
+      b(0,.76,.04+.7*lean,.24,.28,.24,0xc3875d,turn)
+      b(0,.91,.04+.7*lean,.42,.057,.41,cream,turn)
+      b(0,.99,.04+.7*lean,.26,.14,.26,stone,turn)
+      for(const side of sides){
+        const reach=.63+.53*Math.sin(phase*1.6+side)
+        b(.23*side,.52-.21*Math.cos(reach),.21*Math.sin(reach),.12,.46,.14,coat,0,0,-reach)
+      }
+    }
+  })
   return t=>{
     // Constant travel speed with smooth deceleration and a pause at either landing.
     const phase=(t+16)%84;

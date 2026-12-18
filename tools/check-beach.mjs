@@ -7,10 +7,11 @@ import {bathers} from '../dist/bathers.js'
 const scene=new Scene()
 const update=bathers(scene,ground)
 const animated=scene.children.filter(m=>m.userData.bathers)
-const parties=scene.children.filter(m=>!m.userData.bathers)
+const parties=animated.filter(m=>m.name.endsWith('parties'))
+const towels=scene.children.filter(m=>!m.userData.bathers)
 assert.ok(animated.length && parties.length)
 const snapshot=meshes=>meshes.map(m=>m.instanceMatrix.array.slice())
-const initial=snapshot(animated), still=snapshot(parties)
+const initial=snapshot(animated), guests=snapshot(parties),still=snapshot(towels)
 const spray=animated.find(m=>m.geometry.type==='OctahedronGeometry')
 assert.ok(spray)
 for(let i=1;i<=240;i++){
@@ -27,7 +28,8 @@ for(let i=1;i<=240;i++){
   }
 }
 assert.notDeepEqual(snapshot(animated),initial)
-assert.deepEqual(snapshot(parties),still)
+assert.notDeepEqual(snapshot(parties),guests)
+assert.deepEqual(snapshot(towels),still)
 update(0)
 assert.deepEqual(snapshot(animated),initial)
 console.log('Animación de la playa, distancia a la orilla y repetibilidad verificadas.')

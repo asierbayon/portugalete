@@ -1,3 +1,5 @@
+import {bridge} from '../dist/bridge.js'
+import {town} from '../dist/town.js'
 import assert from 'node:assert/strict'
 import {Scene} from '../dist/three.js'
 import {animate} from '../dist/motion.js'
@@ -33,3 +35,23 @@ const end=centers()
 // Each cow has a body, four patches, two ears, a tail, neck, head and muzzle.
 for(let i=0;i<=8;i++)assert.notEqual(start[i*11],end[i*11])
 console.log('Movimiento de las ocho vacas y del burro verificado.')
+
+const ferry=bridge(scene)
+checkParts('Puente Bizkaia • viajeros',1)
+for(const t of [0,19,33,61,82]){
+  const x=ferry(t)
+  animate(scene,t)
+  const passengers=scene.getObjectByName('Puente Bizkaia • viajeros')
+  for(let i=12;i<passengers.instanceMatrix.array.length;i+=16)
+    assert.ok(Math.abs(passengers.instanceMatrix.array[i]-x)<3.2)
+}
+const gradient=()=>({addColorStop(){}})
+const brush=new Proxy({
+  createLinearGradient:gradient,createRadialGradient:gradient,
+  createImageData:()=>({data:new Uint8ClampedArray(0)}),
+  getImageData:()=>({data:new Uint8ClampedArray(0)})
+},{get:(g,key)=>g[key]??(()=>{})})
+globalThis.document={createElement:()=>({getContext:()=>brush})}
+town(scene,ground,()=>{})
+checkParts('Portugalete • paseo',4)
+console.log('Paseantes y pasajeros de la barquilla verificados.')

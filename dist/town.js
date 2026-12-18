@@ -1,3 +1,4 @@
+import {movingParts,shuttle} from './motion.js'
 import {canopy,leafClusters,trunk} from './foliage.js'
 import {terminus} from './terminus.js'
 import * as THREE from './three.js';
@@ -856,38 +857,53 @@ export function town(scene,ground,obstacle){
    }
  }
  // The promenade is kept open in front of the bridge and the central square.
- const castings=[],skirts=[],bell=[];
+ const castings=[],bell=[],walkers=[];
  function streetLevel(x,z){return ground(x,z)+lift(x,z)}
  function cylinder(x,y,z,w,h,c){castings.push([x,y,z,w,h,w,c])}
- function person(x,z,dir=1){
-   const base=streetLevel(x,z),s=.89+rand()*.17;
-   const coat=pick([0x544944,0x24282d,0x3d4946,0x544f43,0xf3ddba,0x754938]),linen=0xfff2d7;
-   const dress=rand()>.51;
-   const skin=pick([0xdd9563,0xbc7855,0xe6ac79]);
-   const part=(dy,w,h,d,c,dx=0,dz=0)=>box(x+dx*s,base+s*dy,z+dz*s*dir,w*s,h*s,d*s,c);
-   if(dress){
-     const frock=pick([0x864335,0x364d50,0x5b6855,0x40414c,0xe1ae76,0x46697b]);
-     skirts.push([x,base+.535*s,z,.73*s,.91*s,.71*s,frock]);
-     part(1.17,.36,.53,.29,rand()<.58?linen:frock);
-     part(.97,.38,.11,.32,wood);
-     for(const j of [-1,1])part(1.22,.15,.34,.25,linen,.203*j);
-   }else{
-     for(const j of [-1,1]){
-       part(.45,.163,.83,.2,metal,j*.107,j*.11);
-       part(.085,.168,.13,.33,wood,j*.107,j*.11+.045);
-       part(1.14,.13,.57,.22,coat,j*.25,-.08*j);
-     }
-     part(1.1,.41,.74,.31,coat);
-     part(1.36,.13,.23,.03,linen,0,.16);
-     part(1.37,.05,.17,.03,wood,0,.18);
+ function person(x,z,route){
+   const s=.89+rand()*.17
+   const coat=pick([0x544944,0x24282d,0x3d4946,0x544f43,0xf3ddba,0x754938])
+   const dress=rand()>.51,skin=pick([0xdd9563,0xbc7855,0xe6ac79])
+   const frock=dress&&pick([0x864335,0x364d50,0x5b6855,0x40414c,0xe1ae76,0x46697b])
+   const blouse=dress&&rand()<.58
+   const hat=dress?pick([wood,0xffdfac,0xd8a169]):pick([0x2a2521,0xe0c48c,metal])
+   const parasol=dress&&rand()<.24&&pick([0xf2d7b3,0xa95143,0x6d6457])
+   walkers.push({x,z,route,s,coat,dress,skin,frock,blouse,hat,parasol})
+ }
+ const skirt=new THREE.CylinderGeometry(.21,.5,1,7),canopyTop=new THREE.ConeGeometry(.5,1,8)
+ function stroll({x,z,route,s,coat,dress,skin,frock,blouse,hat,parasol},time,{place,b,add,disk}){
+   const linen=0xfff2d7,phase=x*2+z
+   const {distance,turn,pace}=shuttle(time+route.offset,route.length,route.speed,1.8,.55)
+   z+=distance
+   const step=distance*5.48/s+phase
+   const swing=.33*Math.sin(step)*pace
+   const bounce=.036*pace*Math.cos(step)**2
+   const glance=.35*Math.sin(time*1.32+phase)
+   place(x,streetLevel(x,z),z,turn,0,s)
+   for(const j of [-1,1]){
+     const lift=.116*pace*Math.max(0,j*Math.cos(step)*Math.cos(turn))
+     if(!dress)b(j*.107,.47+lift/2,j*swing*.42,.163,.82-lift,.2,metal,0,0,-j*swing)
+     b(j*.107,.075+lift,j*swing*.82+.045,.168,.13,.33,wood)
+     const reach=parasol&&j===1?.39:.11-j*swing+.09*Math.sin(time*2+phase)
+     b(j*.247,1.14+bounce,.25*Math.sin(reach),.13,.54,.2,dress?linen:coat,0,0,-reach)
+     b(j*.247,.89+bounce,.49*Math.sin(reach),.13,.14,.13,skin)
    }
-   part(1.58,.235,.28,.245,skin);
-   const hat=dress?pick([wood,0xffdfac,0xd8a169]):pick([0x2a2521,0xe0c48c,metal]);
-   cylinder(x,base+1.717*s,z,(dress?.65:.44)*s,.052*s,hat);
-   cylinder(x,base+1.805*s,z,.295*s,.157*s,hat);
-   if(dress&&rand()<.24){
-     cylinder(x+.4,base+1.7*s,z,.032,1.32*s,wood);
-     bell.push([x+.4,base+2.26*s,z,1.26,.34,1.26,pick([0xf2d7b3,0xa95143,0x6d6457])]);
+   if(dress){
+     add(skirt,0,.535+bounce,0,.73,.91,.71,frock,0,0,.11*swing)
+     b(0,1.17+bounce,0,.36,.53,.29,blouse?linen:frock)
+     b(0,.97+bounce,0,.38,.11,.32,wood)
+   }else{
+     b(0,1.1+bounce,0,.41,.74,.31,coat)
+     b(0,1.36+bounce,.16,.13,.23,.03,linen)
+     b(0,1.37+bounce,.18,.05,.17,.03,wood)
+   }
+   b(0,1.58+bounce,0,.235,.28,.245,skin,glance)
+   const brim=dress?.65:.44
+   add(disk,0,1.717+bounce,0,brim,.052,brim,hat,glance)
+   add(disk,0,1.805+bounce,0,.295,.157,.295,hat,glance)
+   if(parasol){
+     add(disk,.31,1.55+bounce,.19,.032,1.32,.032,wood,0,-.091)
+     add(canopyTop,.375,2.19+bounce,.19,1.26,.34,1.26,parasol)
    }
  }
  for(let z of [175,196,218,232,253,267,289,306,329,340]){
@@ -908,12 +924,25 @@ export function town(scene,ground,obstacle){
    bell.push([x,y+4.96,z,.83,.4,.83,metal]);
    cylinder(x,y+5.19,z,.11,.25,metal);
  }
+ // Keep companions together and give each group a clear stretch between
+ // the bridge, pilot station and station forecourt.
  for(let i=0;i<28;i++){
-   const z=-186+rand()*526,x=z>158?-106.35:pick([-84,-89,-95])+rand()*1.1,dir=rand()>.5?1:-1;
-   person(x,z,dir);
-   if(rand()<.54)person(x-1.02,z+.25,dir)
+   const z=i<10?-176+i*16.5:i<18?14+(i-10)*17:164+(i-18)*18
+   const offset=rand()*28
+   // Maintain the seeded stream used by the trees after this loop.
+   const lane=-186+offset/28*526>158?0:rand()*1.2+rand()*.4
+   const route={offset,length:13,speed:.86+rand()*.32}
+   const x=i>=18?-106.8:i%2?-84.1-lane:-88.3-lane
+   person(x,z,route)
+   if(rand()<.54)person(x-1.36,z+.25,route)
  }
- for(let i=0;i<14;i++)person(-105+rand()*8,(i%2?99:135)+rand()*16);
+ for(let i=0;i<14;i++){
+   const z=i%2?100:136
+   person(-105+Math.floor(i/2)*1.39,z,{offset:rand()*21,length:12,speed:.72+rand()*.38})
+ }
+ movingParts(scene,'Portugalete • paseo',(time,parts)=>{
+   for(const walker of walkers)stroll(walker,time,parts)
+ })
  pave()
  heritage(scene,ground,obstacle);
  terminus(scene,obstacle);
@@ -946,7 +975,6 @@ export function town(scene,ground,obstacle){
  instances(trunk(),trunks,false);
  instances(canopy(1,1),leaves.concat(twigs),true);
  instances(new THREE.CylinderGeometry(.5,.5,1,6),castings,false);
- instances(new THREE.CylinderGeometry(.21,.5,1,7),skirts,false);
  instances(new THREE.ConeGeometry(.5,1,8),bell,false)
  return chimneys
 }
