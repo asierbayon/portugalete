@@ -5,6 +5,7 @@ import {town} from './town.js'
 import {harbour} from './harbour.js'
 import {landmarks} from './landmarks.js'
 import {terrain,ground,bank as riverBank} from './terrain.js'
+import {trackX,buffers} from './railway.js'
 import {pier} from './pier.js'
 import {fishing} from './fishing.js'
 import {sky} from './sky.js'
@@ -44,8 +45,8 @@ const points=[
   'Fotografía de la playa, 1900 · AL0014/0130',shorePhotos],
  ['Muelle de Hierro',-80,-655,105,'El largo muelle de Evaristo de Churruca facilitó a los barcos el paso por la cambiante barra de arena de la desembocadura del Nervión. Síguelo hasta el faro.',[-16,38,-500,-.38],
   'Fotografía del muelle, 1900 · AL0014/0131',shorePhotos],
- ['Estación de Portugalete',-86,198,45,'Busca el reloj que sobresale del tejado de la estación. En 1900, los trenes de Bilbao terminaban el recorrido junto a la plaza. Sigue las vías ría arriba por el Muelle Viejo.',[-52,20,144,-2.57],
-  'Fotografía de Gustavo Gillman, 1902','https://mareometro.blogspot.com/2013/11/ria-y-estacion-del-ferrocarril-1902-de.html'],
+ ['Estación de Portugalete',-86,198,45,'En 1900 el tren terminaba junto a la plaza, bajo el reloj de la estación. Sigue las vías del Muelle Viejo ría arriba. Pasados los andenes se unen en una sola vía hacia Sestao y Bilbao.',[-104,20,124,3.04],
+  'Fotografía de Gustavo Gillman, 1902','https://mareometro.blogspot.com/2013/11/ria-y-estacion-del-ferrocarril-1902-de.html','estacion'],
  ['Palacio de Epalza',-108,-84,49,'En la cuarta manzana del Muelle Nuevo, la capilla ocupa el espacio entre las dos alas del palacio. Sobrevuela el tejado para ver la pasarela que lleva al jardín al otro lado de la calleja.',[-19,24,-69,-1.41],
   'Fotografías de las cinco manzanas','https://mareometro.blogspot.com/2014/01/el-primer-ensanche-del-muelle-nuevo.html'],
  ['Casco Viejo',-197,195,39,'Tres calles estrechas suben en diagonal desde los muelles hacia el interior. Mira entre los tejados para descubrir los cantones que las comunican.',[-135,36,160,-2.073],
@@ -66,7 +67,9 @@ const points=[
  ['Azeta',-246,868,95,'Sigue la carretera del tranvía junto a las casas obreras, la escuela y el lavadero. Ladera abajo, busca la villa de John Browne sobre las vías del ferrocarril minero de Galdames.',[-75,72,952,-1.12],'Azeta en 1891 · Hauser y Menet','https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html','azeta'],
  ['Lexarza · Palacio de los Perros',-244,-332,38,'Pasa junto a la capilla y el pabellón hexagonal del té. Dos perros de piedra guardan la entrada de la parte alta de la finca de los Martínez de las Rivas.',[-186,43,-298,-1.04],'Lexarza · Fotografías e historia del palacio','https://mareometro.blogspot.com/2013/12/el-palacio-de-los-perros-de-martinez.html','lexarza'],
  ['Miraflores · Peñota',-399,-556,33,'Fíjate en la cubierta abuhardillada y los dos miradores de la casa de Juan Bailey, conocida más tarde como Mugakoa. El proyecto se remonta a 1895 aproximadamente. Se desconoce si las obras habían terminado en 1900.',[-351,54,-537,-1.18],'Miraflores · Historia de la finca y fotografías posteriores','https://mareometro.blogspot.com/2026/09/el-desaparecido-palacio-de-mugakoa-en.html','miraflores'],
- ['Chalet de Mazas',-302,-667,27,'La torre roja se alza en Santurtzi, al otro lado del límite de Peñota. Vuelve por el antiguo paseo del acantilado hacia El Saltillo y la playa.',[-262,32,-642,-1.04],'El Salto · Plano de la costa y fotografías','https://mareometro.blogspot.com/2010/02/la-playa-del-salto-en-1900.html','mazas']
+ ['Chalet de Mazas',-302,-667,27,'La torre roja se alza en Santurtzi, al otro lado del límite de Peñota. Vuelve por el antiguo paseo del acantilado hacia El Saltillo y la playa.',[-262,32,-642,-1.04],'El Salto · Plano de la costa y fotografías','https://mareometro.blogspot.com/2010/02/la-playa-del-salto-en-1900.html','mazas'],
+ ['La Benedicta',-57,920,57,'Aquí se cruzan dos ferrocarriles. Por abajo circulaban los trenes de viajeros hacia Bilbao. Por arriba llegaban las vagonetas de Galdames. Sigue la vía elevada desde el túnel hasta los cargaderos de mineral de la ría.',[-87,35,806,2.89],
+  'La formación de la dársena y el plano de 1873','https://mareometro.blogspot.com/2014/11/el-origen-del-actual-paseo-de-la.html','benedicta']
 ]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
@@ -305,6 +308,12 @@ function chart(){
  for(const [x,z,w,d,,c,s] of bodies)if(w>4&&d>4&&abs(x)>99&&abs(pos.x-x)<650&&abs(pos.z-z)<650){
    ctx.save();ctx.transform(c,-s,s,c,x,z);ctx.fillRect(-w,-d,w*2,d*2);ctx.restore()
  }
+ // Follow the passenger line beyond the town, even when it curves out of sight.
+ ctx.beginPath()
+ for(let z=buffers;z<=1740;z+=12)ctx.lineTo(trackX(z),z)
+ ctx.strokeStyle='#453f37';ctx.lineWidth=8;ctx.stroke()
+ ctx.strokeStyle='#f5e3c1';ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.stroke()
+ ctx.setLineDash([])
  ctx.setTransform(1,0,0,1,0,0)
  points.forEach(([,x,z],i)=>{
   const a=x0+x*.245,b=z0+z*.245

@@ -9,7 +9,7 @@ const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let 
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
 assert.match(html,/<html lang="es">/)
-for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','unknown','']){
+for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
   const state={localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
@@ -38,12 +38,17 @@ for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','az
     continue
   }
   if(view==='unknown'){assert.equal(start,state.preview);continue}
-  const matches=points.slice(10).filter(item=>item[8]===view)
+  const matches=points.filter(item=>item[8]===view)
   assert.equal(matches.length,1)
   const [name,x,z,r]=matches[0]
   assert.equal(dom['#placeName'].textContent,name)
   const [sx,sy,sz,yaw]=start,d=Math.hypot(sx-x,sz-z)
   assert.ok(sy>0&&d>r)
+  if(view==='estacion'){
+    assert.equal(points.indexOf(matches[0]),6)
+    assert.ok(Math.abs(sx+Math.sin(yaw)*d-x)<15)
+    continue
+  }
   state.pos.x=sx+Math.sin(yaw)*d
   state.pos.z=sz-Math.cos(yaw)*d
   state.discover()

@@ -39,6 +39,12 @@ Vuela ría arriba por el Muelle Viejo o empieza en [Azeta](https://portugalete-z
 
 Pérez de la Peña, en la obra citada, págs. 92–93, 118 y 131–133, documenta once casas entre 1874 y 1904, el matadero de 1891, el lavadero de 1893 y el colegio. Para 1900 estimamos que ya había nueve casas. El modelo incluye la [carretera del tranvía](https://mareometro.blogspot.com/2013/06/el-tranvia-de-hace-un-siglo-su-paso-por.html). El trazado de las vías, los cargaderos de mineral, la distancia de cada casa a la calle, la vegetación y la galería de la villa son interpretaciones.
 
+### De la estación a La Benedicta
+
+Desde la [estación de Portugalete](https://portugalete-zeta.vercel.app/?view=estacion), las dos vías de los andenes se unen a la salida del Muelle Viejo. En 1900 se viajaba a Bilbao por Sestao y Desierto, como describe el [Boletín de la Sociedad Española de Excursiones de 1898](https://upload.wikimedia.org/wikipedia/commons/2/2a/Bolet%C3%ADn_de_la_Sociedad_Espa%C3%B1ola_de_Excursiones_%28IA_boletindelasocie06soci%29.pdf#page=195). La [historia de la línea Bilbao–Portugalete](https://www.spanishrailway.com/bilbao-a-portugalete-y-san-julian-de-musques/) fecha la entrada en servicio de la doble vía entre Sestao y Portugalete en 1903. La [prolongación por túnel hacia Santurtzi](https://portugalete700.eus/wp-content/uploads/2023/02/CUADERNO-PORTUGALUJO-31.pdf#page=19) llegó en 1925.
+
+En [La Benedicta](https://portugalete-zeta.vercel.app/?view=benedicta), la vía de viajeros discurría por el relleno entre el antiguo acantilado y el muelle minero. El [ferrocarril de Galdames](https://www.visitbiscay.eus/es/iron-river/ruta-3-portugalete-santurtzi-zierbena/ferrocarril-minero-galdames/historia) salía del [túnel de La Benedicta](https://www.ensestao.com/articulo/cultura/libro-pone-valor-historia-tunel-benedicta/20260710092516016760.html) hacia los cargaderos. El plano de 1873 citado arriba es anterior a la línea de viajeros. El desvío, el perfil del terreno, la boca de piedra y el cruce a distinta altura son interpretaciones. Se representa la entrada al túnel y el trazado de viajeros hasta más allá del límite de vuelo. Sestao y Bilbao quedan fuera de la zona detallada.
+
 ### Los Hoyos
 
 Empieza en [Los Hoyos](https://portugalete-zeta.vercel.app/?view=hoyos) o sigue el camino que parte de Abaro hacia el interior. La reseña de 1897 citada más arriba describe el barrio ganadero y recoge ocho caseríos. Una [fotografía familiar sin fecha](https://mareometro.blogspot.com/2013/07/la-explotacion-ganadera-en-portugalete.html) sirve de referencia para las fachadas de piedra, el pastizal y las vacas lecheras. El [cuadro de Mendieta de 1961](https://mareometro.blogspot.com/2012/01/el-antiguo-barrio-rural-de-los-hoyos.html) muestra el grupo de tres caseríos en una época posterior. El [mapa militar de 1838](https://mareometro.blogspot.com/2018/04/portugalete-en-la-cartografia-militar.html) da una idea general de la zona alta. Se desconocen los límites exactos de las parcelas, el trazado del camino que las comunicaba, la disposición de los cercados y el estado de la pequeña ermita en 1900.
@@ -51,6 +57,8 @@ Empieza en [Los Hoyos](https://portugalete-zeta.vercel.app/?view=hoyos) o sigue 
 * La [panorámica de 1921](https://mareometro.blogspot.com/2020/07/las-mansiones-de-la-burguesia-hace-un.html) ayuda a determinar el orden de las fincas. Dueñas, las villas de Butrón y el castillo de Chávarri son posteriores a 1900 y quedan fuera de la reconstrucción. Algunas casas y parcelas ajardinadas siguen modelos genéricos.
 
 ## Pruebas de regresión
+
+Ejecuta `node tools/check-railway.mjs` para comprobar la altura de los carriles, los topes, el paso bajo el ferrocarril minero y la boca del túnel.
 
 Ejecuta `node tools/check-guide.mjs` para comprobar las visitas guardadas y los enlaces directos de vuelo, `node tools/check-beach.mjs` para revisar la animación de los bañistas y su distancia a la costa, y `node tools/check-paving.mjs` para verificar la malla del pavimento de la villa y de Abaro.
 

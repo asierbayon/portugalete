@@ -1,6 +1,6 @@
 # Portugalete 1900
 
-Sobrevuela la ría del Nervión como una gaviota, pasa a ras del agua bajo el Puente Bizkaia o remonta el vuelo sobre el Casco Viejo. La guía de campo guarda en tu navegador cuáles de los veinte lugares has visitado y te permite empezar un vuelo cerca de cualquiera de ellos.
+Sobrevuela la ría del Nervión como una gaviota, pasa a ras del agua bajo el Puente Bizkaia o remonta el vuelo sobre el Casco Viejo. La guía de campo guarda en tu navegador cuáles de los veintiún lugares has visitado y te permite empezar un vuelo cerca de cualquiera de ellos.
 
 ![Una gaviota se acerca al Puente Bizkaia desde el mar](dist/flight.jpg)
 
@@ -13,6 +13,8 @@ python3 -m http.server 8000 --directory dist
 ```
 
 Abre [localhost:8000](http://localhost:8000). En `dist/` están los módulos del juego, las fuentes, las texturas y la biblioteca Three.js. Puedes jugar sin instalar paquetes ni compilar el código. Para publicar el juego en otro servidor, usa ese directorio como raíz del sitio.
+
+Para seguir el tren ría arriba, empieza en la [estación de Portugalete](https://portugalete-zeta.vercel.app/?view=estacion). También puedes volar directamente a [La Benedicta](https://portugalete-zeta.vercel.app/?view=benedicta), donde el ferrocarril minero cruza sobre la vía de viajeros.
 
 ## Controles de vuelo
 
