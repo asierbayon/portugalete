@@ -39,6 +39,10 @@ export function createGull(){
     paint.map.colorSpace=THREE.SRGBColorSpace
     paint.map.anisotropy=4
   }
+  // Short down and bare skin should not carry the stripes or shafts
+  // of the much longer flight feathers.
+  const smooth=paint.clone();
+  smooth.map=null;
   const c = new THREE.Color();
   function builder() {
     const xyz=[], colors=[], indices=[], uv=[];
@@ -62,8 +66,8 @@ export function createGull(){
         const [z,y,w,h,shade=1,x0=0]=rows[i], a=2*pi*v;
         return [x0+w*sin(a),y+h*cos(a),z,
           typeof color==='function'?color(i,cos(a),sin(a)):color,
-          shade*(crown?.85-.24*ease((i-3)/4):1),
-          crown?1.8*ease((cos(a)-.74)/.26)*(1-ease((i-3)/1.35))+.45*ease((-sin(a)-.89)/.11):0];
+          shade*(crown?.98-.04*ease((i-4)/5):1),
+          crown?.54*ease((cos(a)-.55)/.45)*(1-ease((i-4)/4)):0];
       });
     }
     function oval(x,y,z,w,h,d,color){
@@ -74,13 +78,13 @@ export function createGull(){
       }
       loft(rows,color,8);
     }
-    function build(parent,name){
+    function build(parent,name,material=paint){
       const g=new THREE.BufferGeometry();
       g.setIndex(indices);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       g.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
       g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
       g.computeVertexNormals();
-      const obj=new THREE.Mesh(g,paint);
+      const obj=new THREE.Mesh(g,material);
       obj.name=name;
       obj.castShadow=false;obj.receiveShadow=true;
       parent.add(obj);
@@ -92,9 +96,9 @@ export function createGull(){
   // Each row gives z, y, width and depth in flight, then z, y and
   // inclination on foot. The last ring stays fixed between the wings.
   const rings=[
-    [-.342,.067,.045,.045,-.255,.19,1.38],
-    [-.315,.061,.062,.062,-.247,.156,1.35],
-    [-.282,.043,.067,.069,-.241,.115,1.27],
+    [-.342,.067,.045,.045,-.273,.19,1.28],
+    [-.315,.061,.062,.062,-.254,.156,1.28],
+    [-.282,.043,.067,.069,-.236,.115,1.23],
     [-.246,.022,.074,.076,-.233,.076,1.11],
     [-.208,.007,.084,.087,-.215,.04,.81],
     [-.17,-.004,.095,.097,-.179,.007,.41],
@@ -106,7 +110,7 @@ export function createGull(){
     [.036,-.009,.111,.107],[.115,-.003,.101,.093],[.194,.005,.084,.072],
     [.259,.008,.068,.051],[.325,.01,.052,.033],[.37,.009,.004,.006]
   ],(i,up)=>i>=6 && i<=10 && up>(i===6?.72:.35)?(i===6?cloud:slate):paper,sides);
-  const skin=breast.build(torso,'Breast and neck').geometry;
+  const skin=breast.build(torso,'Breast and neck',smooth).geometry;
   skin.boundingSphere=new THREE.Sphere(new THREE.Vector3(),.52);
   skin.attributes.position.setUsage(THREE.DynamicDrawUsage);
   skin.attributes.normal.setUsage(THREE.DynamicDrawUsage);
@@ -147,30 +151,51 @@ export function createGull(){
   }
   const tuckedFeet=tucked.build(torso,'Tucked feet');
   const head=builder();
-  head.loft([
+  const skull=[
     [-.413,.061,.003,.012],[-.4,.062,.044,.043],[-.377,.065,.066,.065],
-    [-.342,.067,.075,.076],[-.312,.066,.071,.071],[-.287,.064,.057,.057],
-    [-.269,.063,.035,.034],[-.261,.062,0,0]
-  ],white,28,true);
-  head.loft([
+    [-.36,.067,.073,.074],[-.342,.067,.075,.076],[-.325,.067,.074,.075],[-.312,.066,.071,.071],[-.287,.064,.057,.057],
+    [-.277,.063,.047,.046],[-.269,.063,.035,.034],[-.261,.062,0,0]
+  ];
+  const crownSides=28;
+  head.loft(skull,white,crownSides,true);
+  const bill=[
     [-.511,.033,.001,.002],[-.506,.047,.008,.012],[-.499,.056,.013,.017],
     [-.479,.057,.017,.021],[-.452,.058,.018,.017],[-.409,.062,.024,.021],
     [-.382,.064,.032,.026]
-  ],(i,up)=>i===3 && up<-.3?0xe25325:up<-.2?0xf59c21:0xffc445,16);
+  ];
+  head.loft(bill,(i,up)=>i===3 && up<-.3?0xe25325:up<-.2?0xf59c21:0xffc445,16);
+  const eyes=builder();
   for(const s of [-1,1]){
-    head.oval(.071*s,.077,-.352,.006,.013,.013,0xcc521b);
-    head.oval(.073*s,.077,-.352,.006,.010,.010,0xffcd55);
-    head.oval(.077*s,.077,-.354,.004,.007,.007,0x121720);
-    head.oval(.08*s,.08,-.356,.0015,.002,.002,white);
+    // A slim gape follows the hooked tip of the bill.
+    head.patch(bill.length-1,1,(u,v,i)=>{
+      const [z,y,w,h]=bill[i];
+      return [s*w,y-.2*h+(v-.5)*.003*sin(pi*u),z,0x804221];
+    });
     head.oval(.019*s,.064,-.437,.0015,.003,.009,0x7d4930);
+    eyes.oval(.071*s,0,0,.006,.015,.015,0xb74a20);
+    eyes.oval(.074*s,0,0,.006,.012,.012,0xffce64);
+    eyes.oval(.078*s,0,-.002,.004,.0085,.0085,0x0c1724);
+    eyes.oval(.082*s,.003,-.005,.0015,.0026,.0026,white);
   }
-  const face=head.build(torso,'Head and bill');
+  const face=head.build(torso,'Head and bill',smooth);
   // Turn around the skull centre. Even at full yaw the top ring of
   // the neck stays inside the head, independent of the bill direction.
   face.geometry.translate(0,-.067,.342);
+  // Round the crown across the UV seam and soften the junction with
+  // the nape using the same radial normals on both surfaces.
+  const radial=new THREE.Vector3(),surface=new THREE.Vector3();
+  const crown=face.geometry.attributes;
+  for(let i=0;i<skull.length*(crownSides+1);i++){
+    radial.fromBufferAttribute(crown.position,i).normalize();
+    crown.normal.setXYZ(i,radial.x,radial.y,radial.z);
+  }
+  const gaze=eyes.build(face,'Eyes',smooth);
+  gaze.position.set(0,.01,-.01);
   let lastUpright,lastDX,lastDY,lastDZ;
   function headPose(t,fold,stride,motion,bank,pitch,flap,rest){
     const cycle=t%15;
+    const blink=t%6.7;
+    gaze.scale.y=1-.95*ease(1-Math.min(Math.abs(blink-2),Math.abs(blink-4.85))/.093);
     const peck=rest*ease(1-Math.abs(cycle-3)*2.4);
     const preen=rest*ease(1-Math.abs(cycle-8)*.61);
     const shake=rest*ease(1-Math.abs(cycle-12)*1.6)*sin(t*34);
@@ -205,6 +230,13 @@ export function createGull(){
     }
     pos.needsUpdate=true;
     skin.computeVertexNormals();
+    const normal=skin.attributes.normal;
+    for(let i=0;i<3*(sides+1);i++){
+      radial.fromBufferAttribute(pos,i).sub(face.position);
+      const blend=ease((.111-radial.length())/.04);
+      surface.fromBufferAttribute(normal,i).lerp(radial.normalize(),blend).normalize();
+      normal.setXYZ(i,surface.x,surface.y,surface.z);
+    }
   }
   const tail=builder();
   for(let i=0;i<12;i++){
@@ -234,19 +266,31 @@ export function createGull(){
   // At rest the primaries cross above the tail and the coverts wrap the flanks.
   const folded=builder(),legs=[];
   for(const s of [-1,1]){
-    folded.loft([
+    const flank=[
       [-.16,.02,.006,.009,1,s*.077],[-.11,.018,.038,.063,1,s*.088],
       [0,.021,.043,.079,1,s*.093],[.14,.035,.041,.067,1,s*.082],
       [.28,.048,.034,.043,1,s*.066],[.38,.051,.033,.025,1,s*.048],
       [.47,.047,.028,.015,1,s*.031],[.53,.042,.009,.006,1,s*.018]
-    ],(i,up)=>i===7?white:i>=5?black:up<-.68?pearl:slate);
-    for(let j=0;j<9;j++){
+    ];
+    folded.loft(flank,(i,up)=>i===7?white:i>=5?black:up<-.68?pearl:slate);
+    // Wrap rows of overlapping feathers around the same oval sections
+    // as the folded wing, from white-tipped primaries up to the shoulder.
+    for(let row=0;row<3;row++)for(let j=0;j<9;j++){
       const k=j/8;
-      folded.patch(10,5,(u,v)=>{
-        const a=2*v-1,z=-.12+k*.28+u*(.235+.10*k);
-        const x=.126-.096*ease((z-.055)/.51)+.004*sin(pi*u)-.003*a*a;
-        const y=.045+.026*sin(pi*u)-.061*u*(1-k)+a*.022*(1-u**5);
-        return [s*x,y,z,z>.466?white:z>.35?black:u>.9?pearl:cloud,.86-.24*a*a];
+      const start=[.09,-.044,-.136][row]+.05*k;
+      const end=[.514,.303,.117][row]-.115*k+.008*sin(j*16);
+      folded.patch(9,4,(u,v)=>{
+        const a=2*v-1,z=mix(start,end,u);
+        let i=1;
+        while(flank[i][0]<z)i++;
+        const l=flank[i-1],r=flank[i],q=(z-l[0])/(r[0]-l[0]);
+        const angle=.39+1.91*k+.22*u+.24*a*(1-.95*ease((u-.72)/.28));
+        const raise=.002+row*.002+.003*sin(pi*u)-.002*a*a;
+        const x=mix(l[5],r[5],q)+s*(mix(l[2],r[2],q)+raise)*sin(angle);
+        const y=mix(l[1],r[1],q)+(mix(l[3],r[3],q)+raise)*cos(angle);
+        const color=row===0?(u>.91?white:z>.308?black:slate):
+          u>.95?pearl:row===1?cloud:0x8692a0;
+        return [x,y,z,color,.76+.22*u-.23*a*a-.17*k];
       });
     }
     const leg=new THREE.Group();
@@ -265,7 +309,7 @@ export function createGull(){
     }
     foot.patch(4,6,(u,v)=>[.041*u*(2*v-1),.006+.005*(1-u),
       -u*(.076+.024*(1-Math.abs(2*v-1))-.018*Math.abs(sin(2*pi*v))),0xe99922]);
-    legs.push({leg,upper:upper.build(leg,'Thigh'),lower:lower.build(leg,'Shin'),foot:foot.build(leg,'Webbed foot')});
+    legs.push({leg,upper:upper.build(leg,'Thigh',smooth),lower:lower.build(leg,'Shin',smooth),foot:foot.build(leg,'Webbed foot',smooth)});
   }
   const back=folded.build(torso,'Folded wings');
   // The town's shadow map is static. Fade a small contact shadow out to the
@@ -475,7 +519,7 @@ export function createGull(){
     headPose(t,fold,stride,motion,bank,pitch,.009*sin(phase)*f,fold*(1-activity));
     fan.rotation.x=-pitch*.21+.027*sin(t*2.6)+f*.048*cos(phase)-.036*fold;
     fan.rotation.y=.18*bank;
-    fan.scale.x=(1+.19*Math.abs(bank)+.18*pitch)*(1-.48*fold);
+    fan.scale.x=(1+.19*Math.abs(bank)+.18*pitch)*(1-.64*fold);
   }
   update(0);
   return {model,update};
