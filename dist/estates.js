@@ -13,11 +13,11 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
   const spire=new T.ConeGeometry(.5,1,6)
   const drum=new T.CylinderGeometry(.5,.5,1,6)
   const ball=new T.SphereGeometry(.5,9,6)
-  function terrace(x,z,w,d,a){
+  function terrace(x,z,w,d,a,cut=0){
     let y=0
     for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
       y=Math.max(y,ground(x+u*cos(a)+v*sin(a),z-u*sin(a)+v*cos(a)))
-    y+=.22
+    y+=.22-cut
     place(x,y,z,a)
     add(rock(w,7,d),0,-3.52,0,w,7,d,base)
     b(0,-.06,0,w+.35,.22,d+.35,stone)
@@ -68,7 +68,8 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
       const a=2.4*i, r=Math.sqrt((i+.3)/count)
       const u=x+rx*r*cos(a),v=z+rz*r*sin(a)
       place(u,ground(u,v),v)
-      tree(0,0,0,h*(.63+random()*.53),slim)
+      if(h<=4)add(S,0,h*.28,0,h*.76,h*(.61+random()*.3),h*.85,0x596c36,a)
+      else tree(0,0,0,h*(.63+random()*.53),slim)
     }
   }
   function lodge(x,z,w,d,cover=tile){
@@ -229,5 +230,185 @@ export function estates({ground,obstacle,place,offset,add,b,rock,wall,H,G,S,tree
   grove(-248,-149,19,7,8,10,true)
   for(let i=0;i<4;i++)for(let j=0;j<6;j++)grove(-295+6.4*i,-113+5.8*j,1,1,1,4.67)
   for(let i=0;i<5;i++)border([[-274-2*i,-191],[-272-2*i,-222]],true)
+  finish()
+
+  // Bailey's Miraflores, later Mugakoa. The c.1895 design and two later
+  // photographs guide the two polygonal bays, high basement and mansard.
+  const bevel=new T.CylinderGeometry(.5412,.5412,1,8).rotateY(PI/8)
+  const cap=new T.CylinderGeometry(.333,.5412,1,8).rotateY(PI/8)
+  const mansard=new T.CylinderGeometry(.548,.7071,1,4).rotateY(PI/4)
+  const white=0xf6e9d1, lead=0x4e535d
+  const home=terrace(-399,-556,22,20,east,1.94)
+  function dormer(x,z){
+    b(x,12.63,z,1.65,2.19,1.81,cream)
+    add(G,x,13.67,z,2.21,.77,2.19,lead)
+    inlay(x,12.68,z+.93,1.12,1.74,glass)
+    for(const s of [-1,1])b(x+s*.47,14.03,z+1.08,1.21,.16,.18,white,0,-s*.59)
+  }
+  add(rock(17,3,13),0,1.41,0,17,2.82,13,base)
+  add(rock(17,8.5,13),0,7.05,0,17,8.46,13,white)
+  for(const h of [2.81,7.03,11.21]){
+    b(0,h,0,17.42,.33,13.46,cream)
+    b(0,h+.25,0,17.71,.17,13.65,stone)
+  }
+  add(mansard,0,13.05,0,18.13,3.24,14.27,slate)
+  add(H,0,14.64,0,11.25,1.75,14.09,lead,east)
+  for(let i=0;i<4;i++){
+    offset(0,0,0,i*east)
+    const z=i%2?8.55:6.55
+    for(let j=-1;j<=1;j++){
+      const x=j*(i%2?3.88:5.92)
+      if(!i&&j)continue
+      for(const h of [1.52,5.03,9.05]){
+        if(!i&&h===5.03)opening(0,3.01,z,1.99,3.57,wood)
+        else sash(x,h,z,h<2?.85:1.53,h<2?1:2.63)
+      }
+      dormer(x,z-1.09)
+    }
+    for(let j=-7;j<=7;j++)b(j*(i%2?.86:1.13),10.89,z+.12,.16,.51,.46,stone)
+  }
+  for(const sign of [-1,1]){
+    const x=sign*5.92
+    offset(x,0,6)
+    add(bevel,0,1.4,0,5.57,2.8,5.57,base)
+    add(bevel,0,7.02,0,5.57,8.44,5.57,white)
+    for(const h of [2.88,6.98,11.27]){
+      add(bevel,0,h,0,5.96,.38,5.96,stone)
+      add(bevel,0,h+.24,0,6.23,.15,6.23,cream)
+    }
+    if(sign===1){
+      add(cap,0,13.03,0,6.31,3.29,6.31,slate)
+      add(bevel,0,14.7,0,3.93,.14,3.93,lead)
+      dormer(0,1.63)
+    }
+    for(let j=-2;j<=2;j++){
+      const a=j*PI/4
+      offset(x+2.82*sin(a),0,6+2.82*cos(a),a)
+      sash(0,1.54,0,.64,.9)
+      for(const h of [5.02,9.05])sash(0,h,0,1.39,2.55)
+      if(sign===-1)rail(0,11.56,.06,2.27)
+      if(j===0&&sign===1){
+        b(0,7.02,.46,2.62,.23,1.14,cream)
+        rail(0,7.14,.94,2.51)
+      }
+    }
+  }
+  offset(0,0,0)
+  for(const s of [-1,1]){
+    cylinder(1.96*s,1.53,9,.43,3,cream)
+    b(1.96*s,3.08,9,.81,.37,.76,stone)
+    b(5.93*s,14.86,-1.81,.82,3.94,.93,white)
+    b(5.93*s,16.84,-1.81,1.09,.31,1.16,base)
+    cylinder(6.89*s,15.51,4.8,.089,2.76,iron)
+    add(ball,6.89*s,16.49,4.8,.31,.31,.31,iron)
+  }
+  b(0,3,8.28,4.47,.31,3.65,stone)
+  for(const sign of [-1,1])b(1.96*sign,3.62,8.31,.15,.9,3.45,white)
+  // Small rear turret and its steep roof.
+  add(wall,6,6.3,-6.77,5.11,12.6,5.18,white)
+  add(pyramid,6,14.99,-6.77,5.9,4.89,5.93,slate)
+  cylinder(6,17.73,-6.77,.12,1.39,iron)
+  obstacle(-399,-556,20,22,home+11.6)
+  obstacle(-400,-556,17.1,18.3,home+17.27)
+  steps(-388.9,home+3.16,-556,3.92)
+  // Trimmed shrubs, a palm, and masonry flanking the front steps.
+  for(const s of [-1,1]){
+    grove(-386,-556+7*s,2.23,4.05,9,3.96)
+    grove(-392,-556+12.6*s,5,1.56,7,3.61)
+    const end=ground(-380.4,-556)+.14
+    for(let i=0;i<25;i++){
+      const x=-388.9+.34*i,h=home+3.16+(end-home-3.16)*i/25
+      place(x,h,-556+s*2.06)
+      b(0,.28,0,.36,.89,.41,cream)
+      if(i%6===0){
+        b(0,.47,0,.48,1.1,.57,stone)
+        add(ball,0,1.24,0,.52,.52,.52,white)
+      }
+    }
+    border([[-382,-556+3*s],[-376,-556+5*s],[-376,-556+13*s]],true)
+  }
+  place(-378,ground(-378,-572),-572)
+  cylinder(0,3.21,0,.65,6.72,wood)
+  for(let i=0;i<21;i++){
+    offset(0,6.23,0,i*2.4)
+    const a=i*.078-.42,r=1.92*cos(a)
+    add(S,0,1.92*sin(a),r,1.18,.62,4.72,i%2?0x4e672b:0x364a23,0,0,-a)
+    add(S,0,3.69*sin(a)-.64,2*r,.78,.37,2.25,0x52682d,0,0,.84-a)
+  }
+  lodge(-425,-606,18,8)
+  lodge(-370,-498,9,7,slate)
+  border([[-335,-557],[-352,-626],[-411,-645],[-451,-596],[-448,-491],[-353,-475],[-337,-547]])
+  for(const s of [-1,1]){
+    grove(-382,-556+38*s,9,12,5,10,true)
+    grove(-413,-556+25*s,17,10,6,12)
+    border([[-338,-552+4*s],[-352,-554+6*s],[-362,-556+14*s],[-374,-556+14*s]],true)
+    for(let i=0;i<3;i++){
+      const x=-365+(i-1)*5,z=-556+s*(8-Math.abs(i-1))
+      place(x,ground(x,z),z,s<0?0:PI)
+      b(0,.55,0,2.26,.13,.59,wood)
+      for(const j of [-1,1]){
+        b(j*.91,.53,-.25,.14,1.3,.14,wood)
+        b(j*.91,.23,.16,.12,.49,.13,wood)
+      }
+      b(0,1,-.25,2.17,.28,.11,wood)
+    }
+  }
+  grove(-428,-534,11,28,16,14)
+  grove(-399,-625,18,6,7,8)
+  grove(-361,-594,6,14,7,8)
+  grove(-297,-467,15,37,19,10.2)
+  grove(-323,-438,6,31,9,11,true)
+  grove(-318,-562,7,27,9,8.5)
+  border([[-336,-476],[-324,-523],[-301,-528],[-286,-515]],true)
+  grove(-279,-427,9,12,6,8)
+  grove(-251,-396,9,7,4,9)
+  finish()
+
+  // Chalet de Mazas (1882), beyond the Peñota stream on the Santurtzi side.
+  // The shoreline plan inset shows a low white wing and a red corner tower.
+  const maz=terrace(-302,-667,28,13,east)
+  add(wall,0,2.87,0,25,5.74,9.6,white)
+  add(H,0,5.82,0,10.91,2.15,26.52,tile,east)
+  for(let s of [-1,1]){
+    offset(0,0,0,s>0?0:PI)
+    for(let j=-2;j<=2;j++)sash(j*3.48,3.17,4.88,1.29,2.89)
+  }
+  offset(-10,0,0)
+  add(wall,0,3.65,0,6.03,7.3,10.81,plaster)
+  add(pyramid,0,9.37,0,7.38,4.28,11.91,tile)
+  sash(0,4.93,5.45,1.4,2.71)
+  offset(9,0,0)
+  add(rock(8,6,11),0,3.07,0,8,6.14,11,plaster)
+  b(0,9.51,0,8,6.85,11,0xbd6040)
+  for(let h of [5.69,6.19,12.41,12.87])b(0,h,0,8.74,.28,11.73,cream)
+  add(mansard,0,14.43,0,8.93,3.07,11.82,tile)
+  add(pyramid,0,17.22,0,7.5,2.79,9.58,tile)
+  for(let i=0;i<4;i++){
+    offset(9,0,0,i*east)
+    const v=i%2?4.05:5.55
+    for(let j of [-1,1]){
+      sash(j*1.69,9.23,v,1.53,3.23)
+      opening(j*1.69,.43,v,1.71,3.47,wood)
+      b(j*(i%2?5.25:3.75),9.42,v,.46,6.29,.26,stone)
+    }
+    b(0,7.11,v+.55,5.78,.28,1.42,cream)
+    rail(0,7.23,v+1.18,5.57)
+  }
+  for(const s of [-1,1]){
+    offset(9,0,0,s<0?PI:0)
+    b(0,14.27,5.02,1.87,2.3,1.13,plaster)
+    opening(0,13.19,5.61,1.21,1.93,wood)
+    add(G,0,15.39,5.1,2.17,.81,1.53,tile)
+    for(const k of [-1,1]){
+      b(k*3.96,14.57,5.14,.21,3.26,.28,cream,0,k*.31,-.41)
+      cylinder(k*3.94,13.49,5.53,.16,1.49,iron)
+      add(ball,k*3.94,14.11,5.53,.34,.34,.34,iron)
+    }
+  }
+  obstacle(-302,-667,13,28,maz+11.82)
+  obstacle(-302,-676,13,9,maz+18.63)
+  grove(-308,-640,5,13,9,11)
+  grove(-331,-669,10,21,16,12)
+  border([[-281,-623],[-290,-660],[-299,-691],[-316,-698]])
   finish()
 }
