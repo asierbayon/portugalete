@@ -1,3 +1,4 @@
+import {collier} from './collier.js'
 import {movingParts,movingObstacle,shuttle} from './motion.js'
 import {outfit,walker} from './people.js'
 
@@ -161,6 +162,7 @@ export function loaders(kit,chutes,walkways){
     const site={...station,mid,lip:mid+station.reach*c*.5}
     const active=station===chutes[0]||station===chutes[3]
     chute(kit,site,active)
+    if(station===chutes[1])collier(kit,site)
     if(active){
       lighter(kit,site,posts.length)
       posts.push({...site,p:worker(posts.length)})
