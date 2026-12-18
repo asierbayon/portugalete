@@ -2,7 +2,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ink:#12383a;--paper:#fff9e9;--pad:clamp(18px,3.4vw,58px)}
 body{margin:0;overflow:hidden;background:linear-gradient(#4e99c8,#f1e5cc 43%,#286574);color:var(--paper);font:16px Sans,Arial,sans-serif}
-body>:not(dialog){-webkit-user-select:none;user-select:none}
+body>:not(dialog){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #loading{object-fit:cover;transition:opacity .28s}#loading,#world,.veil{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .veil{background:linear-gradient(#0b23329c,transparent 24%,transparent 62%,#081a2999 100%);pointer-events:none}
 header,nav,.year,button,.launch,.keys,.keys div,.sheethead,.readings{display:flex;align-items:center}
