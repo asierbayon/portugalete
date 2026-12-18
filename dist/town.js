@@ -622,11 +622,14 @@ export function town(scene,ground,obstacle){
  route(2.76,[-287,-215],[-256,-215],[-218,-237])
  route(2.32,[-265,-68],[-257,-70],[-257,-121],[-223,-116])
  road([-132,14],[-196,52],5.4);
- road([-196,52],[-284,149],5.4);
+ // Bend outside Santa Clara's enclosure, with a fork to the high road.
+ route(5.4,[-196,52],[-217,75],[-224,96],[-227,111])
+ route(4.25,[-227,111],[-273,109],[-322,117])
  road([-284,149],[-301,178],4.2)
  road([-301,178],[-301,220],4.2)
- road([-140,98],[-156,133],3.7)
- road([-156,133],townPoint(0,-29),3.7)
+ const rear=-46
+ // Pass the farm on its uphill side on the way to the middle cantón.
+ route(3.55,[-241,120.33],[-241,141],townPoint(67,rear))
  // Plaza del Solar before its early twentieth-century enlargement.
  path(-144,92,-86,164,0xe6d6bd,squares);
  path(-125,97,-91,154,0xd7bf9c,squares);
@@ -652,22 +655,26 @@ export function town(scene,ground,obstacle){
  house(-118,-83.77,8.25,18.42,2,'chapel',4,0x545662);
  terrace(-166.54,-116.54,Array(5).fill('urizar'),[6,4,0,4,6]);
  // The three uphill streets and the short passages between blocks.
- for(const v of [-29,-2,25])road(townPoint(v===25?-17:v===-2?-29:-22,v),townPoint(115,v),5.15);
- for(const u of [0,67,115])road(townPoint(u,-41),townPoint(u,34),4.7);
- road(townPoint(0,-41),townPoint(115,-41),3.86)
- road(townPoint(115,-41),[-301,178],4.25)
+ // The deepest plots reach v=-42.9. Leave room for the back lane.
+ const low=townPoint(-25,-29)
+ const quayLane=z=>[-127-(z-167)/45,z]
+ road(low,townPoint(115,-29),5.15)
+ road(townPoint(-29,-2),townPoint(115,-2),5.15)
+ road(quayLane(187),townPoint(115,25),5.15)
+ for(const u of [0,67,115])road(townPoint(u,rear),townPoint(u,u===67?25:34),4.7)
+ road(townPoint(0,rear),townPoint(115,rear),3.86)
+ road(townPoint(115,rear),[-301,178],4.25)
  road(townPoint(115,25),[-307,240],3.8)
- road(townPoint(-17,25),[-128,206],4.45)
- road(townPoint(115,28),[-218,282],5.3);
- road([-121,156],[-143,185],6.1);
- road([-143,185],[-165,237],5.7);
- road([-165,237],[-162,254],3.9);
- road([-162,254],[-170,282],4.8);
+ route(4.2,townPoint(115,-2),[-271,232],[-304,231])
+ // Stay outside the last row of houses on the descent past Salazar.
+ route(6.1,[-121,156],[-143,185],townPoint(0,25))
+ route(4.3,townPoint(0,34),[-143,214],[-151,229],[-165,237])
+ route(3.9,[-165,237],[-162,254],[-163.5,259],[-170,282])
  // The Caminillo, above the houses on Muelle Viejo.
- const turns=[[-162,254],[-157,269],[-150,241],[-143,262],[-130,241.5]]
+ const turns=[[-162,254],[-157,269],[-150,241],[-143,262],quayLane(241.5)]
  for(let i=1;i<turns.length;i++)road(turns[i-1],turns[i],3.05,0xe3d2b6)
- road(townPoint(115,-29),[-273,195],4.2);
- road([-273,195],[-301,195],4.2);
+ // Keep the approach north of the last plot and the barracks.
+ road(townPoint(115,rear),[-301,195],4.2)
  // Plazuela and the three approaches on the 1891 plan.
  road([-301,220],[-309,254],7.8)
  road([-309,254],[-310,277],8.1)
@@ -675,9 +682,10 @@ export function town(scene,ground,obstacle){
  road([-282,327],[-284,388],6.2)
  road([-306,253],[-385,254],6.1)
  road([-385,254],[-464,240],4.8)
+ const top=u=>233+Math.max(0,-u-308)*.95,bottom=u=>277-Math.abs(u+310)*.63
  for(let x=-320;x<=-297;x+=1.25){
-   const z0=233+Math.max(0,-x-308)*.95,z1=277-Math.abs(x+310)*.63
-   const corners=[[x,z0],[x,z1],[x+1.25,z1],[x+1.25,z0]]
+   const z0=top(x),z1=bottom(x),u=x+1.25
+   const corners=[[x,z0],[x,z1],[u,bottom(u)],[u,top(u)]]
    const cells=patch(corners,squares)
    tile(cells,...corners,0xd3b58e,z0/4,x/4,z1/4,(x+1.25)/4)
  }
@@ -685,9 +693,8 @@ export function town(scene,ground,obstacle){
  road([-229,63],[-231,76],2.6)
  road([-294,213],[-301,213],4.6)
  road([-353,246],[-353,254],3)
- road([-223,62],[-227,111],4.83)
- road([-222,62],[-197,54],3.6)
- road([-150,116],[-150,155],4.18);
+ route(3.6,[-223,62],[-214,62],[-196,52])
+ route(4.18,[-154,100.25],low,[-149,155],townPoint(-29,-2))
  // The harbour chart gives block limits. Individual party walls are inferred.
  // Hold each row's street line while allowing shallow plots and rear courts.
  function plots(v,u,side,widths,levels){
@@ -719,12 +726,15 @@ export function town(scene,ground,obstacle){
      next+=width
    }
  }
- road([-121,156],[-127,167],5.8)
- road([-127,167],[-131,347],5.8)
-
- road([-131,277],[-170,282],4.23)
- road([-132,316],[-158,339],4.11)
- for(const z of [206,241.5,277,316])road([-104,z],[-135,z],4.85)
+ route(5.8,[-121,156],quayLane(167),quayLane(347),[-122,354])
+ for(const z of [206,241.5,277,316])road([-104,z],quayLane(z),4.85)
+ road(quayLane(277),[-170,282],4.23)
+ // Continue around the outside of Santa María's retaining wall. The
+ // upper lane branches to the Bilbao road, the lower to Muelle Viejo.
+ route(5.3,townPoint(115,34),[-218,282],[-224,301],[-208,323])
+ route(4.11,[-208,323],[-190,345],[-168,348],[-158,339],quayLane(316))
+ route(4.6,[-208,323],[-248,336],[-282.7,348])
+ route(3.25,[-218,282],[-208,273],[-182,260],[-163.5,259])
 
  // Different parcels behind María Díaz de Haro. Wall runs leave gates at
  // the paths and respect the diagonal road and both transporter anchorages.
