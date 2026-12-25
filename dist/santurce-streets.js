@@ -9,6 +9,16 @@ export const murrieta=[[-391,-750],[-425,-802],[-462,-857],[-509,-921],
   [-670,-1218],[-672,-1242]]
 export const tramRoad=[[-284,388],[-282,327],[-310,277],[-309,254],[-301,220],
   ...abaro.slice(0,-1),...murrieta.slice(0,-1),[-671.6,-1239]]
+export function nearTramRoad(x,z,margin){
+  for(let i=1;i<tramRoad.length;i++){
+    const [a,b]=tramRoad[i-1],[u,v]=tramRoad[i]
+    if(z>b+margin||z<v-margin)continue
+    const dx=u-a,dz=v-b
+    const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
+    if(Math.hypot(x-a-t*dx,z-b-t*dz)<margin)return true
+  }
+  return false
+}
 export const mayor=[[-672,-1242],[-684,-1261],[-692,-1281],[-694,-1316],[-689,-1331],
   [-685,-1352],torrePoint(16.9,-16),[-710,-1425],[-730,-1473],[-749,-1530],[-757,-1555],
   [-779,-1588],[-785,-1634],[-799,-1679],[-805,-1701],[-807,-1747]]

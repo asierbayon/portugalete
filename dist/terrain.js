@@ -1,4 +1,5 @@
 import {coast,shoreline,shoreHeight} from './santurce-plan.js'
+import {nearTramRoad} from './santurce-streets.js'
 import {serantesHeight,paradeGround} from './serantes-plan.js'
 import {threshold} from './threshold.js'
 import {trackX,grade} from './railway.js'
@@ -571,8 +572,9 @@ function populate(scene,rand,field){
     // Keep the convent, the Cristo junction and the Ojillo clear of hillside trees.
     if(x< -220&&x> -320&&z>6&&z<106||x< -262&&x> -401&&z>185&&z<299)return
     const h=between(5,10.5)*size,y=ground(x,z),a=rand()*Math.PI
-    shadeGround(x,z,h*(cypress?.52:.83),.64)
     const tint=cypress?pick([0x304d36,0x324d34,0x30462f]):pick(leaf)
+    if(nearTramRoad(x,z,2+h*(cypress?.22:.72)))return
+    shadeGround(x,z,h*(cypress?.52:.83),.64)
     // Leave the Epalza gate and the two Abaro junctions clear.
     if(district(x,z)||hypot(x+214,z+84)<5||hypot(x+204,z+237)<7||
       (abs(x+325)<4&&abs(z)<35))return

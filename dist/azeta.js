@@ -212,8 +212,11 @@ export function azeta({scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,S,
   cellar(10.83,4.11,5)
   steps(0,10.91,5.55,27,.31)
   path([[-239,747],[-235,746]],5.7)
-  for(const s of [-1,1])for(let i=0;i<7;i++)
-    plant(-247+3*i+Math.sin(i)*2,749+Math.cos(i)*2+s*(13+i*.63),8+Math.sin(i)*2,i%3===0)
+  // Turn the ends of the school garden rows along the verge.
+  for(const s of [-1,1])for(let i=0;i<7;i++){
+    const z=749+Math.cos(i)*2+s*(13+i*.63+Math.max(0,i-3)*3)
+    plant(Math.min(-247+3*i+Math.sin(i)*2,tramX(z)-7),z,8+Math.sin(i)*2,i%3===0)
+  }
   for(let i=0;i<12;i++)plant(-276+4*Math.sin(i),724+i*5.1,9+Math.cos(i)*2,true)
   // Covered communal washhouse facing the school across the road, 1893.
   const wx=tramX(sz)+10

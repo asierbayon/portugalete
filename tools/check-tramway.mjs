@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {Scene} from '../dist/three.js'
+import {Matrix4,Scene,Vector3} from '../dist/three.js'
 import {tramSpec} from '../dist/traffic.js'
 import {tramway} from '../dist/tramway.js'
 import {animate} from '../dist/motion.js'
@@ -31,6 +31,23 @@ const {trams,routes,half}=tramway(scene,(x,z,w,...rest)=>{
   if(w<1)obstacle(x,z,w,...rest)
 },floor)
 const {abs,hypot}=Math
+// Vines, shrubs and tree crowns use instanced icosahedra. They aren't
+// registered as solid obstacles, so check their horizontal extent too.
+const matrix=new Matrix4(),scale=new Vector3()
+for(const mesh of map.children){
+  if(!mesh.isInstancedMesh||mesh.geometry.type!=='IcosahedronGeometry')continue
+  mesh.geometry.computeBoundingSphere()
+  for(let i=0;i<mesh.count;i++){
+    mesh.getMatrixAt(i,matrix)
+    const x=matrix.elements[12],z=matrix.elements[14]
+    scale.setFromMatrixScale(matrix)
+    const margin=1.65+mesh.geometry.boundingSphere.radius*Math.max(scale.x,scale.z)
+    for(const track of routes)for(const p of track){
+      if(abs(p.z-z)>margin)continue
+      assert.ok(hypot(p.x-x,p.z-z)>margin,'vegetación en la vía en '+[x,z])
+    }
+  }
+}
 // Previously a seam in the two long streets under the tram dropped
 // straight to the terrain between the two halves of the pavement.
 for(const [x,z] of [[-404.381526,-770.465864],[-618.51,-1095.3925]])

@@ -1,4 +1,4 @@
-import {santurceStreets,abaro} from './santurce-streets.js'
+import {santurceStreets,abaro,nearTramRoad} from './santurce-streets.js'
 import {streets as shopfronts} from './streets.js'
 import {outfit,walker} from './people.js'
 import {movingParts,shuttle} from './motion.js'
@@ -976,7 +976,9 @@ export function town(scene,ground,obstacle){
  }
  for(const [x,z] of [[-442,60],[-456,98],[-403,15],[-336,35],[-227,130],[-342,99],[-258,160],[-327,194],[-255,309],[-272,357],[-224,362],[-187,392],[-307,389]]){
    house(x,z,9+rand()*5,10+rand()*8,pick([1,2,2,3]),'rural',pick([0,4,7,5]),pick(roofs),rand()*.92-.36);
-   groves.push([x+11,z-8],[x-10,z+7])
+   // Move roadside trees around the corner of the farmhouse.
+   groves.push(nearTramRoad(x+11,z-8,6)?[x,z-14]:[x+11,z-8],
+     nearTramRoad(x-10,z+7,6)?[x,z+14]:[x-10,z+7])
  }
  // The smaller frontages on both sides of the Ojillo.
  for(const [x,z,w,d,f] of [[-325,239,13,15,3],[-338,239,13,14,2],[-348,267,11,14,2],[-359,267,10.6,14,2],[-371,267,12.5,14,3],[-385,267,14.4,14,2]]){
