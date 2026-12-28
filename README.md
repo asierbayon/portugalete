@@ -32,6 +32,15 @@ Para subir al Serantes, sigue desde Mamariga el camino de tierra que aparece en 
 
 Para ver el ganado de cerca, empieza junto a las [vacas de El Llano](https://portugalete.asierbayon.com/?view=vacas). Más arriba, a ambos lados del camino de entrada al fuerte, pastan los [caballos de Nueve Cruces](https://portugalete.asierbayon.com/?view=caballos) y un [rebaño de ovejas con sus corderos](https://portugalete.asierbayon.com/?view=ovejas).
 
+## Cuatro recorridos por el Abra y el Barbadún
+
+Abre **Guía de campo** y toca el nombre de una localidad para ver sus lugares y las visitas que llevas. Toca otra vez el nombre o pulsa **Ver todos** para volver a la lista completa.
+
+- **Sestao**. Desde [La Vizcaya](https://portugalete.asierbayon.com/?view=sestao), sigue el [tren de maniobras](https://portugalete.asierbayon.com/?view=maniobras) y mira cómo la grúa carga [la gabarra](https://portugalete.asierbayon.com/?view=gabarra-sestao). Remonta la ladera por [Chávarri](https://portugalete.asierbayon.com/?view=txabarri) hasta [la casa consistorial](https://portugalete.asierbayon.com/?view=casco-sestao).
+- **Getxo**. Desde las [casetas de Las Arenas](https://portugalete.asierbayon.com/?view=getxo), vuela hacia [la grúa Titán](https://portugalete.asierbayon.com/?view=titan). Vuelve por [La Perla](https://portugalete.asierbayon.com/?view=ereaga) hasta el [Puerto Viejo de Algorta](https://portugalete.asierbayon.com/?view=algorta). Sube por la [fuente del Farol](https://portugalete.asierbayon.com/?view=farol) hasta [San Nicolás](https://portugalete.asierbayon.com/?view=san-nicolas-algorta).
+- **Zierbena**. Sigue [la trainera](https://portugalete.asierbayon.com/?view=trainera) hasta la bocana del [puerto](https://portugalete.asierbayon.com/?view=zierbena). Sube desde [el varadero](https://portugalete.asierbayon.com/?view=varadero) hasta las [viñas de La Cuesta](https://portugalete.asierbayon.com/?view=vinas) y [San Román](https://portugalete.asierbayon.com/?view=san-roman). El sendero de la cresta llega a [Punta Lucero](https://portugalete.asierbayon.com/?view=punta-lucero).
+- **Muskiz**. Desde el [castillo de Muñatones](https://portugalete.asierbayon.com/?view=muskiz), ve hacia [San Juan de Somorrostro](https://portugalete.asierbayon.com/?view=san-juan) y [la ferrería de El Pobal](https://portugalete.asierbayon.com/?view=el-pobal). Cruza el [puente](https://portugalete.asierbayon.com/?view=puente-pobal) por arriba o a nado. En la costa, visita [La Arena](https://portugalete.asierbayon.com/?view=la-arena), [Pobeña](https://portugalete.asierbayon.com/?view=pobena) y el [cargadero de El Castillo](https://portugalete.asierbayon.com/?view=kobaron).
+
 ## Un paseo por la villa
 
 Para ver a los vecinos de cerca, sube por [Coscojales](https://portugalete-zeta.vercel.app/?view=coscojales) entre los escaparates o acércate a los [andenes](https://portugalete-zeta.vercel.app/?view=andenes) mientras los viajeros esperan con sus maletas. También hay familias junto al tranvía de Azeta, trabajadores en los caminos de Los Hoyos y centinelas en el Serantes.
@@ -40,7 +49,7 @@ Empieza en el [mercado de las aldeanas](https://portugalete-zeta.vercel.app/?vie
 
 Baja sobre una cumbrera, una chimenea, la barandilla del Muelle de Hierro o el mástil de un bote de pesca para posarte. Despega para cambiar de sitio. En la playa puedes caminar, dejar huellas en la arena húmeda y entrar en el agua a nado. La gaviota picotea si descansa junto a las migas del mercado.
 
-Abre **Guía de campo → Hallazgos** para consultar las cinco pistas. Acércate a baja altura para registrar cada hallazgo. La guía guarda los hallazgos y las visitas por separado en el navegador.
+Abre **Guía de campo → Hallazgos** para consultar las nueve pistas. Acércate a baja altura para registrar cada hallazgo. La guía guarda los hallazgos y las visitas por separado en el navegador.
 
 En **Guía de campo → Fotografías de época y postales**, elige una vista de Portugalete o Santurce para compararla con una fotografía de archivo o usa **Mi encuadre actual** para fotografiar lo que tienes delante. **Guardar postal en PNG** descarga la vista de la reconstrucción sin controles. Las fotos originales requieren conexión. Puedes guardar tu postal sin conexión una vez cargado el juego.
 
@@ -90,6 +99,6 @@ El renderizador WebGL 2 utiliza reflejos planos, mapas de sombras e iluminación
 
 ## Alcance histórico
 
-El juego recrea las riberas de Portugalete y Santurce y el monte Serantes hacia 1900. El Muelle de Hierro es más corto que el original. El relieve, la distancia entre calles, las dimensiones de los edificios, los colores y la actividad cotidiana son aproximados. La guía de campo enlaza a fotografías de época, estudios de arquitectura y la historia técnica del puente. Las [notas sobre la reconstrucción](docs/portugalete-1900.md) detallan las fuentes y las decisiones tomadas en cada zona.
+El juego recrea Portugalete, Santurce, Sestao, Getxo, Zierbena y Muskiz hacia 1900. El Muelle de Hierro es más corto que el original. El relieve, la distancia entre calles, las dimensiones de los edificios, los colores y la actividad cotidiana son aproximados. La guía de campo enlaza a fotografías de época, estudios de arquitectura y la historia técnica del puente. Las [notas sobre la reconstrucción](docs/portugalete-1900.md) detallan las fuentes y las decisiones tomadas en cada zona.
 
 La [panorámica del cielo](https://polyhaven.com/a/evening_road_01_puresky) procede de Poly Haven. Las licencias de Three.js, DM Sans y Fraunces se incluyen junto a los archivos correspondientes.
