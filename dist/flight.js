@@ -72,11 +72,37 @@ function photoButton(id){
  const photo=photoFor(id)
  return photo?'<button class="compare" data-photo="'+id+'" aria-haspopup="dialog">Comparar con la foto · '+photo+'</button>':''
 }
+const towns=['Portugalete','Santurce','Sestao','Getxo','Zierbena','Muskiz']
+const localities=points.map(([,x,z])=>townAt(x,z))
+let district=''
 function entries(){
  $('#count').textContent=found.size+'/'+points.length
- $('#progress').textContent=found.size===points.length?'Ya has visitado todos los lugares. Elige uno para volver a volar desde allí.':'Has visitado '+found.size+' de '+points.length+' lugares. Vuela cerca de cada uno para marcarlo en la guía o elige dónde empezar el vuelo.'
- $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>'<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visitado':'Sin visitar')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Volar desde aquí</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a>'+photoButton(i)+'</section>').join('')
+ $('#towns').innerHTML=towns.map(name=>{
+  let seen=0,total=0
+  localities.forEach((place,i)=>{
+   if(place===name){total++;if(found.has(i))seen++}
+  })
+  return '<button data-town="'+name+'" aria-pressed="'+(district===name)+'">'+name+'<small>'+seen+' / '+total+'</small></button>'
+ }).join('')
+ const progress=$('#progress')
+ if(district)progress.innerHTML='Lugares de '+district+' · <button>Ver todos</button>'
+ else progress.textContent=found.size===points.length?'Ya has visitado todos los lugares. Elige uno para volver a volar desde allí.':'Has visitado '+found.size+' de '+points.length+' lugares. Vuela cerca de cada uno para marcarlo en la guía o elige dónde empezar el vuelo.'
+ // Always keep the original index, even when showing one locality.
+ $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>{
+  if(district&&localities[i]!==district)return ''
+  return '<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visitado':'Sin visitar')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Volar desde aquí</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a>'+photoButton(i)+'</section>'
+ }).join('')
 }
+function filterTown(name){
+ district=name===district?'':name
+ entries()
+ $('#towns').querySelector('[data-town="'+name+'"]')?.focus({preventScroll:true})
+}
+$('#towns').onclick=e=>{
+ const button=e.target.closest('button')
+ if(button)filterTown(button.dataset.town)
+}
+$('#progress').onclick=e=>{if(e.target.closest('button'))filterTown(district)}
 entries()
 let mode='start', keys={}, finger=null, dx=0,dy=0
 let zoom=1,pinch=null

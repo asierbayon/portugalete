@@ -1,3 +1,4 @@
+import {townAt} from '../dist/santurce-plan.js'
 import {points as guide} from '../dist/guide.js'
 // Prueba la guía con una partida anterior a la ampliación del recorrido.
 // Se ejecuta sin WebGL, servidor ni navegador.
@@ -14,7 +15,7 @@ assert.match(html,/<html lang="es">/)
 for(const view of [...guide.slice(45).map(p=>p[8]),'salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','pretil','barandilla','santurce','san-jorge','murrieta','sardineras','coscojales','andenes','casa-torre','calle-mayor','mamariga','virgen-del-mar','tranvia','arana','sangines','bellamar','fortuna','pasarela','llano','isabelon','lo-liso','docke','canon','caballos','vacas','ovejas','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
-  const state={points:guide,photoFor,localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
+  const state={townAt,points:guide,photoFor,localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
     $:key=>dom[key]??={},spawn:p=>start=p,sound:null,hypot:Math.hypot,pos:{},message:()=>{}}
   const points=runInNewContext(data+entry+discover+'\npoints',state)
   const total=points.length
@@ -32,6 +33,15 @@ for(const view of [...guide.slice(45).map(p=>p[8]),'salazar','cristo','santa-cla
     assert.equal(photoFor(30),photoFor(38))
     assert.equal(entries.match(/class="compare"/g).length,points.filter((p,i)=>photoFor(i)).length)
     assert.equal(photoFor(-1),undefined)
+    dom['#towns'].querySelector=()=>null
+    for(const town of ['Sestao','Getxo','Zierbena','Muskiz','Portugalete','Santurce']){
+      state.filterTown(town)
+      const list=dom['#entries'].innerHTML
+      assert.ok(list.includes('Volar desde aquí'),town)
+      points.forEach(([,x,z],i)=>assert.equal(list.includes('data-id="'+i+'"'),townAt(x,z)===town))
+    }
+    state.filterTown('Santurce')
+    assert.equal(dom['#entries'].innerHTML,entries)
     let notice
     state.message=text=>notice=text
     for(const [,x,z] of points.slice(10)){

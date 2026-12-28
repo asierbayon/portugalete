@@ -94,9 +94,11 @@
 <p>Toca el botón de la derecha para cambiar de velocidad. Una flecha indica velocidad normal y dos, rápida.</p>
 <p>En reposo, separa dos dedos para acercar la vista.</p>
 </dialog>
-<dialog id="journal"><div class="sheethead"><div><div class="kicker">PORTUGALETE &nbsp; / &nbsp; 1900</div><h2>Guía de campo</h2></div>
+<dialog id="journal"><div class="sheethead"><div><div class="kicker">EL ABRA &nbsp; / &nbsp; 1900</div><h2>Guía de campo</h2></div>
 <button class="circle" id="close" aria-label="Cerrar la guía de campo"><svg><use href="#cross"/></svg></button></div>
-<div class="pages"><p id="progress"></p><button id="openAlbum" aria-haspopup="dialog">Fotografías de época y postales <span>↗</span></button>
+<div class="pages">
+<div id="towns" role="group" aria-label="Filtrar lugares por localidad"></div>
+<p id="progress" aria-live="polite"></p><button id="openAlbum" aria-haspopup="dialog">Fotografías de época y postales <span>↗</span></button>
 <div id="nearPhoto"></div>
 <details id="hunt"><summary id="objects">Hallazgos</summary><p>Acércate a ras de suelo para descubrir cinco detalles. Las piezas pequeñas son recreaciones.</p><ol id="clues"></ol></details>
 <div id="entries"></div>
