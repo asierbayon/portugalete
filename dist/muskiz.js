@@ -12,12 +12,12 @@ const pale=0xe6d7b6,cream=0xffefcb,stone=0xbfae94,grey=0x9a927f,red=0xb27556,
 
 export function buildMuskiz(kit){
   const {scene,ground,place,offset,obstacle,b,add,rock,coat,cutStone,wall,
-    cylinder,tree,H,G,S,finish,glass,inlay,gardenPath}=kit
+    cylinder,tree,H,G,S,finish,glass,inlay}=kit
   const perches=scene.userData.perches??=[]
   let seed=12749
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
   const masonry=(x,y,z,w,h,d,c=stone,a=0)=>add(rock(w,h,d),x,y,z,w,h,d,c,a)
-  const rubble=coat(new T.DodecahedronGeometry(.5),cutStone,2,2)
+  const rubble=new T.DodecahedronGeometry(.5)
   const drum=coat(new T.CylinderGeometry(.5,.5,1,18),cutStone,3,1)
   const gable=new T.BufferGeometry()
   gable.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,0,1,0],3))
@@ -40,9 +40,38 @@ export function buildMuskiz(kit){
     set()
     return {set,point,block,perch}
   }
-  function track(site,u,v,width,length,yaw=0){
-    site.set(u,v,yaw)
-    add(gardenPath,0,-.08,0,width,.24,length,0xc3ac84)
+  // Gently curve the country lanes across the DEM. Use the same triangles
+  // for the texture and for walking, including on the steeper approaches.
+  const pathTexture=kit.paint(128,(fill,grey,shade,patch)=>{
+    shade(0,0,128,128,[[0,'#7f8647'],[.12,'#ba9b69'],[.29,'#d4b683'],
+      [.5,'#b39866'],[.72,'#d4b584'],[.9,'#b69861'],[1,'#818653']],true)
+    for(let i=0;i<100;i++)patch(i*31%128,i*71%128,i%5+1,'#6f482e54')
+  },27)
+  const pathMaterial=new T.MeshLambertMaterial({map:pathTexture.map,color:pathTexture.map?0xffffff:0xbba375,
+    side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+  function lanes(site,name,paths){
+    const deck=walkway(scene,'Muskiz • '+name,pathMaterial)
+    for(const [index,[width,...points]] of paths.entries()){
+      const curve=new T.CatmullRomCurve3(points.map(([u,v])=>{
+        const [x,z]=site.point(u,v)
+        return new T.Vector3(x,0,z)
+      }))
+      const list=curve.getSpacedPoints(Math.ceil(curve.getLength()/1.24))
+      let prev
+      for(const [i,p] of list.entries()){
+        const a=list[i-1]||p,b=list[i+1]||p
+        const dx=b.x-a.x,dz=b.z-a.z
+        const row=[]
+        for(let j=-1;j<=1;j++){
+          const r=j*width*(.5+.03*sin(i*.27+j))/hypot(dx,dz)
+          const x=p.x-r*dz,z=p.z+r*dx
+          row.push([x,ground(x,z)+.047+.008*index,z,(j+1)/2,i/4])
+        }
+        if(prev)for(let k=0;k<2;k++)deck.quad(prev[k],prev[k+1],row[k+1],row[k])
+        prev=row
+      }
+    }
+    deck.finish()
   }
   function grove(site,count,inner,span){
     for(let i=0;i<count;i++){
@@ -118,7 +147,11 @@ export function buildMuskiz(kit){
             const along=((j+.5)/n-.5)*len,chip=.11+random()*(outer?.59:.2)
             b(along,H+chip/2,0,len/n-.038,chip,depth-.08,j%3?stone:grey)
             if(j%3===1)b(along,H-1.11,depth/2,.13,.83,.09,dark)
-            if(random()<.36)add(S,along,H-.47,depth*.53,1.9,2.44,1.04,0x556541)
+            if(random()<.29){
+              add(S,along,H-.63,depth*.52,2.31,2.35,.61,0x50663b)
+              add(S,along+.26,H*.41,depth*.52,1.07,H,.62,0x5d713d)
+              add(S,along-.69,H*.69,depth*.52,1.36,1.55,.59,0x657f41)
+            }
           }
         }
         if(!k){
@@ -163,7 +196,11 @@ export function buildMuskiz(kit){
         keep.perch(0,V,7.5)
       }
     }
-    track(keep,0,28.2,4.34,42.6)
+    lanes(keep,'Camino de San Martín',[
+      [4.1,[0,7.3],[0,20],[0,33],[0,49],[-4,70],[-17,76]],
+      [4.9,[177,44],[121,67],[63,81],[3,80],[-17,76],[-68,61],[-116,55],[-171,57]],
+      [2.4,[0,12],[12,12],[16,8],[16,-6],[13,-13],[-12,-13],[-16,-8],[-16,9],[-11,12],[0,12]]
+    ])
     for(let i=0;i<76;i++){
       const s=i%2?1:-1,z=random()*51-25.5,x=s*(26.4+random()*8.55)
       keep.set(x,z)
@@ -232,7 +269,9 @@ export function buildMuskiz(kit){
     masonry(-5.41,1.57,-3.18,3.18,3.58,5.38,pale)
     b(-5.46,3.51,-3.18,3.79,.22,6,roof,0,.26)
     hill.block(-5.46,-3.18,3.79,6,4.1)
-    track(hill,0,9.21,2.72,4.72)
+    lanes(hill,'Senda de la ermita',[
+      [2.4,[0,7.25],[0,12],[-7,17],[-17,15],[-26,6],[-36,-2],[-68,-4]]
+    ])
     grove(hill,26,12,17)
     for(let i=0;i<95;i++){
       const a=i*2.39996,r=18+random()*27
@@ -360,13 +399,52 @@ export function buildMuskiz(kit){
   function forgeBridge(site){
     const v=28,u=stream(v)
     site.set(u,v)
-    const river=walkway(scene,'Muskiz • Barbadún',new T.MeshLambertMaterial({color:0x538781,side:T.DoubleSide}))
+    const riffles=kit.paint(256,(fill,grey,shade,patch)=>{
+      shade(0,0,256,256,[[0,'#506657'],[.21,'#67897a'],[.45,'#4e7473'],
+        [.6,'#54797d'],[.78,'#6a8c7c'],[1,'#506657']],true)
+      for(let i=0;i<950;i++){
+        const x=random()*256,y=random()*256
+        const hue=i%6?'#9ecec246':'#caf3e7ae'
+        patch(x,y,random()*14+6,i%2?'#344e4333':'#d7e4c916')
+        fill(x,y,random()*11+2,.25+random(),hue)
+      }
+    },18)
+    const river=walkway(scene,'Muskiz • Barbadún',new T.MeshLambertMaterial({
+      map:riffles.map,color:riffles.map?0xffffff:0x538781,side:T.DoubleSide}))
     const edge=(z,s)=>{
       const [x,t]=site.point(stream(z)+9*s,z)
-      return [x,32.36,t]
+      return [x,32.36,t,(s+1)/2,z/13]
     }
     for(let i=-136;i<110;i+=2)river.quad(edge(i,-1),edge(i+2,-1),edge(i+2,1),edge(i,1))
-    river.finish()
+    const water=river.finish()
+    delete water.userData.walkway
+    if(riffles.map)onFrame(scene,t=>{riffles.map.offset.y=-(t*.047)%1})
+    // The flume is foreshortened. The outlet is low enough to see the
+    // tailwater falling into the channel from beneath the bridge.
+    site.set()
+    b(14.65,-.79,3.14,.11,1.79,3.78,0x83b4ab)
+    for(let i=0;i<24;i++)b(14.73,-.84,1.34+.155*i,.079,1.81,.064,i%2?0xaacabe:0x89b6b3)
+    const foam=new T.IcosahedronGeometry(.5)
+    movingParts(scene,'Muskiz • Salpicaduras del canal',(t,{place,add})=>{
+      const [x,z]=site.point(14.73,3.14)
+      place(x,32.36,z)
+      for(let j=0;j<31;j++){
+        const phase=(t*.94+j*.736)%1
+        add(foam,phase*.83,.067+.1*sin(phase*PI),sin(7*j)*1.78+phase*.28,
+          .67-phase*.34,.23-phase*.12,.3,j%3?0xb5ddd5:0xeff5e3,j)
+      }
+    })
+    for(let i=0;i<260;i++){
+      const sign=i%2?1:-1,z=random()*186-106
+      if(abs(z-28)<4.5||sign<0&&z> -31&&z<7)continue
+      const x=stream(z)+sign*(5.64+random()*3.92)
+      const [X,Z]=site.point(x,z),y=ground(X,Z)
+      place(X,y-.13,Z,i)
+      if(i%5===1&&y>33&&abs(z)>34)tree(0,0,0,5+random()*6,true)
+      else if(i%3)add(S,0,.16,0,1.41+random(),1.42,1.59,i%2?0x657337:0x48703f,i)
+      else add(rubble,0,.23,0,2.1,1.42,1.33,i%2?0x737167:0x88816a,i)
+    }
+    site.set(u,v)
     // Follow the arch on the flight surface, including both approaches.
     const deck=walkway(scene,'Muskiz • Puente de El Pobal',
       new T.MeshLambertMaterial({color:0xc9ae83,side:T.DoubleSide}))
@@ -387,11 +465,12 @@ export function buildMuskiz(kit){
         if(abs(x)<7.25)b(x,y+.2,s*1.79,.511,.4,.21,i%2?pale:stone)
       }
     }
-    deck.finish().userData.underside=35.1
+    deck.finish().userData.underside=33.12
     for(const s of sides)for(let i=-3;i<=3;i++)
       site.block(u+i*3.72,v+s*1.69,3.72,.38,height(i*3.72)+.71,0,1.08)
     for(const s of sides)site.block(u+s*10.15,v,5.72,3.55,0)
-    site.block(u,v,14.4,3.55,1.38,0,1.07)
+    site.block(u,v,12,3.55,1.38,0,1.07)
+    for(const s of sides)site.block(u+s*6.86,v,1.72,3.55,1.05)
     site.perch(u,v+1.69,2.84)
   }
   function wheel(site){
@@ -476,10 +555,13 @@ export function buildMuskiz(kit){
     wheel(works)
     cottage(works,-34,-7,14,14,9.7,.01,cream,0x98462f,true)
     cottage(works,-34,-19.53,10.26,10,4.43,-PI/2,stone,roof)
-    track(works,-12,28,4.2,48,PI/2)
-    track(works,-34,14,3.97,27)
-    track(works,.15,18,3.68,19)
-    track(works,-11.3,19.5,3.68,16)
+    lanes(works,'Caminos de la ferrería',[
+      [3.8,[stream(28)-12.8,28],[-1,28],[-21,29],[-34,28],[-36,16],[-34,0]],
+      [3.4,[0,8.5],[0,14],[-1,28]], [3.25,[-11.3,11],[-11.3,19],[-9,28]],
+      [3.54,[stream(28)+12.85,28],[49,28],[63,38],[77,58],[112,81]],
+      [3,[-34,28],[-57,29],[-83,32],[-130,44]],
+      [2.5,[-34,8],[-25,8],[-20,10],[-18,23],[-16,29]]
+    ])
     // Bread ovens, split logs and two charcoal heaps on the service court.
     for(const s of sides){
       works.set(-24,4+s*2.27)

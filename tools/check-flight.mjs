@@ -1,3 +1,4 @@
+import {muskizWater} from '../dist/muskiz-plan.js'
 import {perchAt} from '../dist/flock.js'
 import {tide} from "../dist/weather.js"
 // Exercise the shipped physics at fixed time steps, without a renderer.
@@ -39,7 +40,7 @@ const {spawn,advance,frame,clear,view}=runInNewContext(
    document:{body:{dataset:{},classList:{toggle(){}}}},
    $:key=>controls[key]??={setAttribute(name,value){this[name]=value},blur(){}},
    stick:{style:{},firstElementChild:{style:{}}},
-   perches:[{x:312,y:6,z:108}],perchAt,bodies,tide,ground,surfaceAt,message(){},
+   perches:[{x:312,y:6,z:108}],perchAt,bodies,muskizWater,tide,ground,surfaceAt,message(){},
    camera,gull,innerWidth:1080,innerHeight:680
  })
 
@@ -383,3 +384,9 @@ for(const [index,foot] of feet.entries()){
  }
 }
 console.log('Apoyos sin saltos ni deslizamiento al caminar verificados.')
+
+// A river 32 m above the sea must use its own free surface at both tides.
+spawn([-8880,34,-2627,0])
+const riverSwim=advance(3,{ShiftLeft:true})
+assert.ok(riverSwim.swimming&&riverSwim.grounded&&Math.abs(riverSwim.y-32.4)<.02)
+assert.ok(advance(1,{Space:true}).y>33)

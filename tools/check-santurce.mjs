@@ -1,3 +1,4 @@
+import {muskizWater} from '../dist/muskiz-plan.js'
 // The plots are rotated. Check their real footprints, not world-axis boxes.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -123,7 +124,7 @@ const advance=runInNewContext(section('const {sin,cos','const skyPhoto')+
    time=t;yaw=angle
    for(let i=0;i<steps;i++)walk(.016,forward,0)
    return swimming
- }`,{pos,bodies,ground,surfaceAt,tide})
+ }`,{pos,bodies,ground,surfaceAt,muskizWater,tide})
 // Walk up between the lions, round the sculpture and back down.
 function follow(u,v,U,V){
   const [x,z]=torrePoint(U,V),length=hypot(U-u,V-v)

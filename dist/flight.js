@@ -1,3 +1,4 @@
+import {muskizWater} from './muskiz-plan.js'
 import {coastRoad} from './zierbena.js'
 import {points} from './guide.js'
 import {coastalChart} from './chart.js'
@@ -425,7 +426,7 @@ $('#sound').onclick=e=>{
  $('#sound').setAttribute('aria-label',sound.enabled?'Desactivar el sonido':'Activar el sonido')
 }
 function floorAt(x,z,y,space){
- let h=max(surfaceAt(x,z,y),tide(time))
+ let h=max(surfaceAt(x,z,y),waterAt(x,z))
  if(abs(z)<6){
   if(y>42&&abs(x)<82)h=max(h,48.5+14.85*(x/80)**2)
   if(abs(x-ferryX)<6)h=max(h,7)
@@ -441,6 +442,9 @@ function floorAt(x,z,y,space){
  }
  return h
 }
+function waterAt(x,z,t=time){
+ return max(tide(t),muskizWater(x,z))
+}
 function boundaryDistance(x,z){
  // The Abra, Sestao and the Barbadun valley share one continuous area.
  // Leave turning room beyond El Pobal, Pobeña and the yards of the Nervión.
@@ -455,7 +459,7 @@ function steer(current,target,response,dt){
 // their own contact points, separate from the padded flight obstacles.
 function landingHeight(x,z,y){
  const surface=surfaceAt(x,z,y)
- return surface>tide(time)+.04&&floorAt(x,z,y)<=surface+.01?surface+standingHeight:null
+ return surface>waterAt(x,z)+.04&&floorAt(x,z,y)<=surface+.01?surface+standingHeight:null
 }
 function walk(dt,forward,side){
  if(perch){
@@ -463,7 +467,7 @@ function walk(dt,forward,side){
   speed=0
   return
  }
- const sea=tide(time)
+ const sea=waterAt(pos.x,pos.z)
  const dry=landingHeight(pos.x,pos.z,pos.y)
  if(swimming&&dry!==null){
   swimming=false;pos.y=dry
@@ -477,6 +481,7 @@ function walk(dt,forward,side){
  // Follow gentle slopes and low kerbs but stop at a drop or a wall.
  const limit=max(1,boundaryDistance(x,z))
  function stepTo(u,v){
+  const sea=waterAt(u,v)
   if(boundaryDistance(u,v)>limit)return false
   if(surfaceAt(u,v,y)<=sea+.04&&floorAt(u,v,y)<=sea+.05){
    if(y>sea+.56)return false
@@ -542,8 +547,9 @@ function fly(dt){
   speed=bank=pitch=wing=0
   return
  }
- const wet=floor<=tide(time)+.04&&surfaceAt(pos.x,pos.z,pos.y)<=tide(time)+.04
- const land=y<floor+1.3?(wet?tide(time)+.041:landingHeight(pos.x,pos.z,y)):null
+ const sea=waterAt(pos.x,pos.z)
+ const wet=floor<=sea+.04&&surfaceAt(pos.x,pos.z,pos.y)<=sea+.04
+ const land=y<floor+1.3?(wet?sea+.041:landingHeight(pos.x,pos.z,y)):null
  pos.y=clamp(y+rise*step,land??(floor+gap),space.top)
  if(land!==null&&pos.y===land&&rise<0){
   swimming=wet
@@ -602,8 +608,9 @@ function view(t){
  // Looking up from water level or backing against a wall can put the
  // chase camera underground. Use the bird's viewpoint until it clears.
  const behind=camera.position
- if(grounded)behind.y=max(behind.y,surfaceAt(behind.x,behind.z,pos.y)+.4,tide(t)+.33)
- if(!grounded&&behind.y<tide(t)+.15)behind.y=tide(t)+.15
+ const water=waterAt(behind.x,behind.z,t)
+ if(grounded)behind.y=max(behind.y,surfaceAt(behind.x,behind.z,pos.y)+.4,water+.33)
+ if(!grounded&&behind.y<water+.15)behind.y=water+.15
  const close=behind.y<floorAt(behind.x,behind.z,pos.y)+(swimming?.15:.35)
  if(close)camera.position.copy(pos)
  camera.updateMatrixWorld()
@@ -615,12 +622,12 @@ function view(t){
  gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch,blend,stride,grounded?speed:0,swimming)
 }
 const map=$('#chart'),ctx=map.getContext('2d')
-const coastline=coastalChart(ground)
+const coastline=coastalChart((x,z)=>ground(x,z)-muskizWater(x,z))
 function chart(){
  ctx.setTransform(1,0,0,1,0,0)
  ctx.fillStyle='#1a5361';ctx.fillRect(0,0,300,300)
- const x0=150-pos.x*.245,z0=150-pos.z*.245
- ctx.setTransform(.245,0,0,.245,x0,z0)
+ const x0=Math.round(150-pos.x*.25),z0=Math.round(150-pos.z*.25)
+ ctx.setTransform(.25,0,0,.25,x0,z0)
  coastline(ctx,pos)
  ctx.fillStyle='#f5e3c1';ctx.fillRect(-82,-846,6,655);ctx.fillRect(-98,-4,196,8)
  if(pos.z< -121){
@@ -654,7 +661,7 @@ function chart(){
  ctx.setLineDash([])
  ctx.setTransform(1,0,0,1,0,0)
  points.forEach(([,x,z],i)=>{
-  const a=x0+x*.245,b=z0+z*.245
+  const a=x0+x*.25,b=z0+z*.25
   ctx.fillStyle=found.has(i)?'#2d6964':'#e69a3a';ctx.strokeStyle='#fff6d9';ctx.lineWidth=3
   ctx.beginPath();ctx.arc(a,b,8,0,2*Math.PI);ctx.fill();ctx.stroke()
  })

@@ -24,6 +24,14 @@ function castle(x,z,h){
   return h+(11-h)*(1-ease((hypot(x+6043,z+4432)-54)/76))
 }
 export const stream=z=>19+sin(z/24)*6
+// Shared water footprint for the renderer and for swimming below the bridge.
+export function muskizWater(x,z){
+  const v=z+2627
+  if(v< -136||v>110||abs(x+8880)>16)return 0
+  const i=Math.min(108,Math.floor(v/2)*2)
+  const center=stream(i)+(stream(i+2)-stream(i))*(v-i)/2
+  return abs(x+8899-center)<=9?32.36:0
+}
 function forge(x,z,h){
   const u=x+8899,v=z+2627
   const bank=abs(u-stream(v))
@@ -47,6 +55,6 @@ export const muskizPoints=[
     'El Socorro y San Pantaleón · Ermitas de Bizkaia','https://ermitasdebizkaia.com/ermita-de-nuestra-senora-del-socorro-y-san-pantaleon-muskiz/','pobena'],
   ['Playa de La Arena',-5010,-6873,34,'Sigue la curva de la orilla hacia Pobeña. En el extremo occidental de esta playa compartida por Muskiz y Zierbena, el agua del río se mezcla con la del Cantábrico.',[-4970,10,-6894,-2.054,-.193],
     'La Arena · Turismo Euskadi','https://turismo.euskadi.eus/contenidos/recurso_tecnico/aa30_folletos/es_def/folletos/2015/costa_CAS.pdf#page=23','la-arena'],
-  ['Ferrería de El Pobal',-8899,-2627,36,'Baja a la orilla del Barbadún para ver las ruedas hidráulicas. La fuerza del agua permitía trabajar el hierro y también moler el grano. Los ferrones vivían junto al taller.',[-8861,53,-2598,-.919,-.357],
+  ['Ferrería de El Pobal',-8899,-2627,36,'Baja a la orilla del Barbadún para ver la rueda hidráulica. La fuerza del agua permitía trabajar el hierro y también moler el grano. Los ferrones vivían junto al taller.',[-8861,53,-2598,-.919,-.357],
     'La ferrería y el molino · Bizkaikoa','https://museoak.bizkaia.eus/detalleContenido.asp?ID=60&Idioma=CA&Tem_Codigo=0&o=w2&t=1','el-pobal']
 ]

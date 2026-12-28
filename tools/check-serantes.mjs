@@ -1,3 +1,4 @@
+import {muskizWater} from '../dist/muskiz-plan.js'
 // Verify the terrain that actually gets rendered, independently of ground().
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -120,7 +121,7 @@ const {advance,floorAt}=runInNewContext(section('const {sin,cos','const skyPhoto
    keys=input
    for(let i=0;i<n;i++)fly(.01)
  },floorAt})`,{pos,origin,target,bodies:bodies.map(([x,z,w,d,h,a=0,b])=>
-    [x,z,w/2+1.1,d/2+1.1,h,Math.cos(a),Math.sin(a),b]),surfaceAt,tide:()=>0})
+    [x,z,w/2+1.1,d/2+1.1,h,Math.cos(a),Math.sin(a),b]),surfaceAt,muskizWater,tide:()=>0})
 advance({KeyW:true},Math.round(50/.0145))
 assert.ok(Math.hypot(pos.x-target[0],pos.z-target[1])<.04,'paso bajo el cuerpo de guardia')
 const door=fortPoint(-31.7,12.6)
