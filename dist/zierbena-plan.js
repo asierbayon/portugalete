@@ -22,7 +22,17 @@ export function zierbenaDistricts(detail,axis){
     const d=hypot(x+3379,z+5467)
     return h+(96-h)*(1-ease((d-50)/82))
   }
+  // Restore the narrow crest lost to the 128 m spacing near the cape.
+  function summit(x,z,h){
+    const dx=x+3584,dz=z+7168
+    const u=dx*Math.cos(luceroYaw)-dz*Math.sin(luceroYaw)
+    const v=dx*Math.sin(luceroYaw)+dz*Math.cos(luceroYaw)
+    const d=hypot(max(0,abs(u)-57),max(0,abs(v)-29))
+    return h+(307-h)*(1-ease(d/94))
+  }
   return [
+    detail('Zierbena • Punta Lucero',axis(-3840,[[-3670,16],[-3500,4],[-3328,16]]),
+      axis(-7424,[[-7250,16],[-7084,4],[-6912,16]]),summit),
     detail('Zierbena • La ensenada',axis(-2816,[[-2630,20],[-2552,6],[-2511,4],[-2510,1],[-2410,5],[-2176,20]]),
       axis(-5888,[[-5730,20],[-5653,6],[-5539,3],[-5450,7],[-5376,16]]),harbour),
     detail('Zierbena • La Cuesta',axis(-3584,[[-3440,16],[-3320,5],[-3200,16]]),
@@ -37,4 +47,15 @@ export const zierbenaPoints=[
    'La memoria de las familias del puerto · Deia','https://www.deia.eus/bizkaia/2010/10/11/zierbena-historia-contada-5611268.amp.html','bolintxes'],
   ['San Román de La Cuesta',-3379,-5467,28,'Busca el reloj bajo las campanas y la cruz del tejado. La parroquia de Zierbena se reconstruyó en 1880. Desde el atrio puedes seguir el camino que baja entre prados hasta el puerto.',[-3325,124,-5438,-1.078,-.294],
    'Patrimonio de Zierbena · Bizkaia 21 (PDF)','https://www.bizkaia21.eus/fitxategiak/09/bizkaia21/Territorio_Sostenible/dokumentuak/20130226171004241_Zierbena-sabor%20a%20mar%20cast.pdf#page=13','san-roman']
+]
+
+export const luceroYaw=2.16
+export const luceroPoint=(u,v)=>[-3584+u*Math.cos(luceroYaw)+v*Math.sin(luceroYaw),
+  -7168-u*Math.sin(luceroYaw)+v*Math.cos(luceroYaw)]
+export const luceroTrail=[[-3394,-5486],[-3399,-5540],[-3414,-5669],[-3321,-5812],[-3236,-5863],
+  [-3144,-5927],[-3060,-6012],[-3026,-6236],[-3106,-6398],[-3210,-6520],
+  [-3294,-6680],[-3373,-6810],[-3477,-6915],[-3524,-7043],luceroPoint(-55,-5),luceroPoint(0,-5),luceroPoint(44,-5)]
+export const luceroPoints=[
+  ['Batería de Punta Lucero',-3584,-7168,53,'Desde la cresta se domina la entrada al Abra. Cuenta los seis emplazamientos circulares de la batería antigua. El montaje de las piezas y la disposición de los abrigos hacia 1900 son conjeturales.',[-3492,345,-7200,-1.906,-.36],
+   'La batería del siglo XIX · Museo de Las Encartaciones (PDF)','https://www.enkarterrimuseoa.eus/EnkarterrietakoMuseoa/ficherospublicaciones/archivos/gerrazibila_enkarterri.pdf?hash=75009f913c2d3366a900a9e14384ef02.#page=34','punta-lucero']
 ]

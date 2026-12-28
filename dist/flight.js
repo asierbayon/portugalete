@@ -1,3 +1,4 @@
+import {luceroTrail} from './zierbena-plan.js'
 import {muskizWater} from './muskiz-plan.js'
 import {coastRoad} from './zierbena.js'
 import {points} from './guide.js'
@@ -622,6 +623,7 @@ function view(t){
  gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch,blend,stride,grounded?speed:0,swimming)
 }
 const map=$('#chart'),ctx=map.getContext('2d')
+const mapTrails=[...ridgeTrails,[4,coastRoad],[2,luceroTrail]]
 const coastline=coastalChart((x,z)=>ground(x,z)-muskizWater(x,z))
 function chart(){
  ctx.setTransform(1,0,0,1,0,0)
@@ -643,7 +645,7 @@ function chart(){
  }
  if(pos.z< -1080){
   ctx.beginPath()
-  for(const [,path] of [...ridgeTrails,[4,coastRoad]]){
+  for(const [,path] of mapTrails){
    ctx.moveTo(...path[0])
    for(const [x,z] of path)ctx.lineTo(x,z)
   }

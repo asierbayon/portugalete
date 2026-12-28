@@ -1,5 +1,6 @@
+import {lucero} from './lucero.js'
 import * as T from './three.js'
-import {quay,slip} from './zierbena-plan.js'
+import {quay,slip,luceroTrail} from './zierbena-plan.js'
 import {walkway} from './walkway.js'
 import {planking,fittings,oars} from './lanchas.js'
 import {vessel} from './vessels.js'
@@ -66,6 +67,7 @@ function harbour(kit){
     b(u,h-.09,v,w+.12,.15,d+.12,0xdbbc91)
     path.quad(pt(u-w/2,v-d/2,h),pt(u-w/2,v+d/2,h),pt(u+w/2,v+d/2,h),pt(u+w/2,v-d/2,h))
   }
+  path.quad(pt(-54,-8.6,3.038),pt(-54,-4.5,3.038),pt(54,-4.5,3.038),pt(54,-8.6,3.038))
   pier(0,-2.16,108,4.68,3.04)
   pier(48,21,5.5,42,3.04)
   pier(31,42,39.5,5,3.04)
@@ -124,7 +126,7 @@ function harbour(kit){
   fixedParts(scene,'Zierbena • El desembarco',parts=>{
     for(const [i,[u,v,a]] of [[-42,-4,1],[-40.5,-4,-1],[-12,-2,1.7],[1,-4,.4],[8,-6,-2],[21,-8,2],[31,-9,3],[38,-14,2],[-17,6,0],[-16,6,-1.7]].entries()){
       const [x,z]=quay(u,v)
-      parts.place(x,v>0?slip(v)+.02:v< -4.5?3:3.04,z,yaw+a)
+      parts.place(x,v>0?slip(v)+.02:v< -8.6?3:3.04,z,yaw+a)
       const person=villager(i,i%3!==0)
       walker(parts,{...person,style:1,workshirt:true,headscarf:coats[i%5]},0,.08,0,.22,0)
       if(i%2===0){
@@ -188,6 +190,12 @@ function boats({scene,obstacle}){
 function sanRoman(kit){
   const {scene,obstacle,place,offset,add,b,rock,opening,cylinder,H,finish,tree,ground}=kit
   const x=-3379,z=-5467,y=96
+  const square=walkway(scene,'Zierbena • Atrio de San Román',kit.cutStone)
+  const pt=(u,v)=>[x+v,y+.042,z-u]
+  for(const [a,b,c,d] of [[-22,22,10,26],[-23,-8,-21,10],[8,23,-21,10],[-23,23,-23,-21]]){
+    square.quad(pt(a,c),pt(a,d),pt(b,d),pt(b,c))
+  }
+  square.finish()
   place(x,y,z,yaw)
   const block=(u,h,v,w,t,d,c)=>add(rock(w,t,d),u,h,v,w,t,d,c)
   block(0,5.6,-4,14,11.4,26,0xd4b997)
@@ -208,12 +216,13 @@ function sanRoman(kit){
     b(s*8.46,3.86,-3,3.9,.27,24,0xa8533d,0,-.31*s)
     obstacle(x-3,z-s*8.5,3.9,24,y+4.5,yaw,y+3.1)
   }
+  const bell=new T.CylinderGeometry(.31,.77,1,12)
   for(let i=0;i<4;i++){
     offset(0,0,10,i*yaw)
     opening(0,15,3.34,2.81,4.77,0x38322f)
     b(0,18.64,3.46,2.11,.22,.21,oak)
     b(0,18,3.46,.17,1.25,.18,iron)
-    add(new T.CylinderGeometry(.31,.77,1,12),0,17.1,3.49,1,1.21,.69,0xb68746)
+    add(bell,0,17.1,3.49,1,1.21,.69,0xb68746)
     b(0,16.35,3.49,.22,.3,.22,iron)
   }
   offset(0,0,0)
@@ -254,13 +263,13 @@ function sanRoman(kit){
 export const coastRoad=[[-3363,-5467],[-3336,-5467],[-3270,-5417],[-3160,-5340],
   [-3060,-5305],[-2960,-5306],[-2860,-5354],[-2815,-5400],[-2720,-5493],
   [-2682,-5503],[-2630,-5502],[-2594,-5519],[-2567,-5551],[-2553,-5590],[-2555,-5632],[-2538,-5646],[-2516,-5645]]
-function road({scene,ground,place,tree,finish,paint}){
+function road({scene,ground,place,tree,finish,paint},route,width,woodland){
   const gravel=paint(64,(r,g,fade)=>{
     fade(0,0,64,64,[[0,'#908557'],[.24,'#dfc392'],[.49,'#b3a576'],[.77,'#eacda0'],[1,'#928857']],true)
   },35)
   const path=walkway(scene,'Zierbena • Camino del puerto',new T.MeshLambertMaterial({
     map:gravel.map,side:T.DoubleSide,color:gravel.map?0xffffff:0xd9bf8d,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))
-  const line=new T.CatmullRomCurve3(coastRoad.map(([x,z])=>new T.Vector3(x,0,z)))
+  const line=new T.CatmullRomCurve3(route.map(([x,z])=>new T.Vector3(x,0,z)))
   const n=Math.ceil(line.getLength()),tangent=new T.Vector3()
   let prev
   for(let i=0;i<=n;i++){
@@ -268,12 +277,12 @@ function road({scene,ground,place,tree,finish,paint}){
     const {x:dx,z:dz}=line.getTangentAt(i/n,tangent)
     const row=[]
     for(let j=-1;j<=1;j++){
-      const u=x-1.9*j*dz,v=z+1.9*j*dx
+      const u=x-width*j*dz,v=z+width*j*dx
       row.push([u,ground(u,v)+.048,v,(j+1)*.5,i/4])
     }
     if(prev)for(let k=0;k<2;k++)path.quad(prev[k],prev[k+1],row[k+1],row[k])
     prev=row
-    if(i>75&&i<n-90&&i%13===0){
+    if(i>75&&i<woodland&&i<n-90&&i%13===0){
       const d=(i%2?1:-1)*(6+3*sin(i*.36))
       const u=x-d*dz,v=z+d*dx
       place(u,ground(u,v),v);tree(0,-.32,0,6+i%4,i%3===0)
@@ -286,5 +295,7 @@ export function buildZierbena(kit){
   harbour(kit)
   boats(kit)
   sanRoman(kit)
-  road(kit)
+  road(kit,coastRoad,1.9,Infinity)
+  road(kit,luceroTrail,1.04,450)
+  lucero(kit)
 }
