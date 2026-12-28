@@ -1,6 +1,7 @@
 // Portu Zaharra, Ereaga and the bathing beach. The relief fixes the rise
 // of the village. Street widths, individual plots and pier lengths are estimates.
 import * as T from './three.js'
+import {arriluze,arriluzePoints} from './getxo-arriluze.js'
 import {walkway} from './walkway.js'
 import {fixedParts,movingParts} from './motion.js'
 import {walker} from './people.js'
@@ -19,6 +20,7 @@ export const getxoPoints=[
   ['Etxetxu y Erriberamune',1763,-2380,14,'La Cofradía de Mareantes levantó el Etxetxu en el siglo XVIII para celebrar sus reuniones. Pasa bajo el soportal y mira al Abra desde el pretil de Erriberamune. Desde aquí se vigilaba el paso de los barcos.',[1741,14.4,-2377,1.435,-.11],
     'Ayuntamiento de Getxo · Del puerto a San Nicolás',portRoute,'etxetxu']
 ]
+export const getxoExtras=[...arriluzePoints]
 const linen=0xfff0d7,oak=0x74452f,tar=0x382e28,stone=0xb9a382,iron=0x353c3b
 const red=0x963c33,green=0x235c52,blue=0x30526c
 const paints=[green,red,blue,0x697944,0x733738,0x3f696a]
@@ -29,6 +31,7 @@ export function buildGetxo(kit){
   beach(kit,perch)
   ereaga(kit,perch)
   oldPort(kit,perch)
+  arriluze(kit,perch)
 }
 
 // The short upper floor spans an open porch. The centre of the passage
@@ -273,7 +276,7 @@ function visitors(scene,level,name,people){
     for(const [i,[x,z,a,size=1]] of people.entries()){
       parts.place(x,level(x,z),z,a,0,size)
       const p=villager(i+3,i%3!==1)
-      if(p.dress&&i%2===0&&size===1)p.parasol=true
+      if(p.dress&&i%2===0&&size===1)p.parasol=i%4?red:blue
       walker(parts,p,0,.08*sin(i),0,.29*cos(i),0)
     }
   })
