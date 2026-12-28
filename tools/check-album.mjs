@@ -1,12 +1,9 @@
 // Check that the portrait and landscape plates work without a network or
 // WebGL. Only the locally rendered frame may be drawn onto the export.
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
-import {runInNewContext} from 'node:vm'
+import {points} from '../dist/guide.js'
 import {album,photoFor} from '../dist/album.js'
 import {torrePoint} from '../dist/santurce-plan.js'
-const flight=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
-const points=runInNewContext(flight.slice(flight.indexOf('const shorePhotos'),flight.indexOf('let found='))+'\npoints')
 const options=[],requests=[],labels=[],frame={width:1440,height:900}
 const ctx={filter:'',fillRect(){},strokeRect(){},fillText(s){labels.push(s)},drawImage(image){assert.equal(image,frame)}}
 const ui={

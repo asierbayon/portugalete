@@ -1,3 +1,5 @@
+import {buildSestao} from './sestao.js'
+import {buildZierbena} from './zierbena.js'
 import {portalada} from './portalada.js'
 import {casaTorre} from './casa-torre.js'
 import {campoGrande} from './campo-grande.js'
@@ -20,7 +22,7 @@ import * as THREE from './three.js';
 // Estuary landmarks circa 1900. A modelling interpretation, dimensions approximate.
 // Santa María after the 19th-century tower repairs; the medieval Torre de
 // Salazar is still encased in its 1890s residence (before the 1934 fire).
-export function landmarks(scene,ground,obstacle){
+export function landmarks(scene,ground,obstacle,chimneys=[]){
   let seed = 541, rnd=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
   const pick=a=>a[Math.floor(rnd()*a.length)], pi=Math.PI;
   const B=new THREE.BoxGeometry(), C=new THREE.CylinderGeometry(.5,.5,1,12),
@@ -893,7 +895,7 @@ export function landmarks(scene,ground,obstacle){
     }
   }
   finish();
-  const kit={scene,ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox,paint,coat,cutStone,tile}
+  const kit={scene,chimneys,ground,obstacle,place,offset,add,b,rock,wall,H,G,tree,cylinder,opening,inlay,glass,finish,S,gardenPath,lawnBox,paint,coat,cutStone,tile}
   hill(kit)
   hoyos(kit)
   const oreLoader=azeta(kit,scene.getObjectByName('Portugalete and the western hills')?.material)
@@ -906,5 +908,7 @@ export function landmarks(scene,ground,obstacle){
   mamariga(kit)
   campoGrande(kit)
   ridgePaths(kit)
+  buildSestao(kit)
+  buildZierbena(kit)
   return {oreLoader,showPasture}
 }

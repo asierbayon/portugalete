@@ -1,3 +1,5 @@
+import {coastRoad} from './zierbena.js'
+import {points} from './guide.js'
 import {coastalChart} from './chart.js'
 import {tramway} from './tramway.js'
 import {sardineras} from './sardineras.js'
@@ -44,7 +46,7 @@ function obstacle(x,z,w,d,y,a=0,underside=0){
 }
 terrain(scene,obstacle)
 const chimneys=town(scene,ground,obstacle)
-const {oreLoader,showPasture}=landmarks(scene,ground,obstacle)
+const {oreLoader,showPasture}=landmarks(scene,ground,obstacle,chimneys)
 const surfaceAt=scene.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
  .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
 const {trams}=tramway(scene,obstacle,surfaceAt)
@@ -64,96 +66,6 @@ for(const s of [-1,1]){
 }
 obstacle(84,0,8,8,35)
 const preview=[-64,2.4,-177,Math.PI-.255]
-// The index is a saved discovery ID. Append new stops to preserve earlier flights.
-const shorePhotos='https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html'
-const harbourChart='https://monografiashistoricasdeportugalete.blogspot.com/2010/12/plano-de-portugalete-del-ultimo-cuarto.html'
-const points=[
- ['Puente Bizkaia',-23,0,66,'Una máquina de vapor movía la barquilla de una orilla a otra. Cuando se inauguró el puente en 1893, el tablero quedaba por encima de los mástiles de los barcos.',[55,38,193,-.433],
-  'Fotografía del puente, 1896',shorePhotos],
- ['Muelle Nuevo',-105,32,52,'Sigue las cinco manzanas del paseo desde la plaza hacia la playa. Justo antes del puente, fíjate en los miradores y la terraza de las casas de Urigüen, reformadas en 1899.',[8,28,106,-1.06],
-  'Fotografías del paseo, 1893 y 1902','https://mareometro.blogspot.com/2015/07/portugalete-en-los-ultimos-anos-del.html'],
- ['Plaza del Solar',-108,126,46,'Frente al ayuntamiento, la plaza se abre a la ría. El quiosco de hierro que ves aquí precedió al actual quiosco de música. Es posible que se le añadiera la cubierta hacia 1890.',[-39,31,105,-1.89],
-  'El mercado de las aldeanas · Archivo de Bizkaia, R.170','https://mareometro.blogspot.com/2010/05/portugalete-hace-un-siglo.html','solar'],
- ['Santa María',-184,306,45,'La iglesia se alza sobre las calles medievales. A su lado está la torre de Salazar, que en 1900 ya se había transformado en vivienda.',[-73,54,225,-2.15],
-  'El entorno de la iglesia en el plano del puerto',harbourChart],
- ['Playa del Salto',-142,-321,81,'Vuela a ras del agua entre los bañistas hacia las casetas de rayas. Por encima de ellas verás la linterna octogonal y el pórtico de arcos de El Salto. A la derecha se distingue el mirador de tres caras de El Saltillo.',[-89,8,-357,-2.04],
-  'Fotografía de la playa, 1900 · AL0014/0130',shorePhotos],
- ['Muelle de Hierro',-80,-655,105,'El largo muelle de Evaristo de Churruca facilitó a los barcos el paso por la cambiante barra de arena de la desembocadura del Nervión. Síguelo hasta el faro.',[-16,38,-500,-.38],
-  'Fotografía del muelle, 1900 · AL0014/0131',shorePhotos],
- ['Estación de Portugalete',-86,198,45,'En 1900 el tren terminaba junto a la plaza, bajo el reloj de la estación. Sigue las vías del Muelle Viejo ría arriba. Pasados los andenes se unen en una sola vía hacia Sestao y Bilbao.',[-104,20,124,3.04],
-  'Fotografía de Gustavo Gillman, 1902','https://mareometro.blogspot.com/2013/11/ria-y-estacion-del-ferrocarril-1902-de.html','estacion'],
- ['Palacio de Epalza',-108,-84,49,'En la cuarta manzana del Muelle Nuevo, la capilla ocupa el espacio entre las dos alas del palacio. Sobrevuela el tejado para ver la pasarela que lleva al jardín al otro lado de la calleja.',[-19,24,-69,-1.41],
-  'Fotografías de las cinco manzanas','https://mareometro.blogspot.com/2014/01/el-primer-ensanche-del-muelle-nuevo.html'],
- ['Casco Viejo',-197,195,39,'Tres calles estrechas suben en diagonal desde los muelles hacia el interior. Mira entre los tejados para descubrir los cantones que las comunican.',[-135,36,160,-2.073],
-  'Plano del puerto de finales del siglo XIX',harbourChart],
- ['Las Arenas',133,-94,55,'El plan de Amado de Lázaro de 1863 dividía la mayoría de las manzanas en dos o cuatro solares. Sigue las avenidas arboladas entre villas y huertas. Gira hacia la playa para ver Villa ABCD y el antiguo balneario.',[48,51,-150,2.12],
-  'Grandes villas de Getxo · Guía ilustrada (PDF)','https://turismo.euskadi.eus/contenidos/d_destinos_turisticos/0000208826_d6_rec_turismo/es_208826/adjuntos/GrandesvillasdesdeMonumentoaChurruca3.pdf#page=6'],
- ['Torre de Salazar',-186,241,31,'Busca los arcos y las galerías acristaladas junto a Santa María. En 1900, una casa señorial ya envolvía la torre medieval. Desde el arco bajo la casa, el Caminillo bajaba serpenteando hasta el Muelle Viejo.',[-122,39,219,-1.93],
-  'El arco en una fotografía de Luis Burgos, 1930','https://mareometro.blogspot.com/2024/12/portugalete-anos-30-fotos-de-luis-burgos.html','salazar'],
- ['Convento de Santa Clara',-266,53,44,'Sobre los jardines del Muelle Nuevo, busca la espadaña de dos vanos y el claustro. Las clarisas vivían aquí desde 1614. Dentro de la cerca se extienden las huertas y los frutales.',[-196,37,48,-1.8],
-  'Guía municipal del patrimonio, pág. 26 (PDF)','https://portugalete700.eus/wp-content/uploads/2021/03/PATRIMONIO-DE-PORTUGALETE-ayuntamiento.pdf#page=26','santa-clara'],
- ['Plazuela del Cristo',-310,256,34,'A la izquierda está la ermita y a la derecha, el palacio de Mier. Pasada la plazuela, busca El Cuartelón en el camino de Santurce y la Casa Vicuña subiendo por El Ojillo. La fachada de la ermita es una recreación hipotética.',[-326,57,309,.36],
-  'Cuatro edificios en el plano municipal de 1891','https://mareometro.blogspot.com/2013/07/la-plaza-del-cristo-en-la-entrada-del_9.html','cristo'],
- ['Torre del Piloto Mayor',-90,-188,24,'Al principio del Muelle de Hierro, junto al Mareómetro verde, se alza la torre circular del piloto con su galería de madera. La esfera del Mareómetro indicaba la altura de la marea. Mira hacia La Punta para ver el mástil de señales que se instaló más tarde.',[-60,13,-159,-.806],
-  'Fotografía de la torre del piloto, 1882','https://mareometro.blogspot.com/2013/03/la-torre-del-piloto-mayor-de-la-barra.html','piloto'],
- ['Faro de la Punta',-80,-838,26,'En el extremo del muelle, cuatro luces y un disco indicaban las condiciones de paso por la barra. En el juego, el muelle es más corto y las señales permanecen fijas.',[-46,15,-815,-.98],
-  'El faro y los esquemas de señales, 1900','https://mareometro.blogspot.com/2011/05/el-faro-de-la-punta-y-las-senales-del.html','punta'],
- ['Los Hoyos',-1055,-561,54,'Ocho caseríos formaban este barrio ganadero. Busca el grupo de tres al fondo del prado y las lecheras junto a la cancela. La ubicación de los caseríos es aproximada.',[-1022,107,-484,-.404],'Caseríos de Los Hoyos · Fotografías y nomenclátor de 1897','https://mareometro.blogspot.com/2013/07/el-barrio-de-los-hoyos-hace-un-siglo.html','hoyos'],
- ['Azeta',-246,868,95,'Sigue la carretera del tranvía junto a las casas obreras, la escuela y el lavadero. Ladera abajo, busca la villa de John Browne sobre las vías del ferrocarril minero de Galdames.',[-75,72,952,-1.12],'Azeta en 1891 · Hauser y Menet','https://mareometro.blogspot.com/2015/05/portugalete-en-los-ultimos-anos-del_13.html','azeta'],
- ['Lexarza · Palacio de los Perros',-244,-332,38,'Pasa junto a la capilla y el pabellón hexagonal del té. Dos perros de piedra guardan la entrada de la parte alta de la finca de los Martínez de las Rivas.',[-186,43,-298,-1.04],'Lexarza · Fotografías e historia del palacio','https://mareometro.blogspot.com/2013/12/el-palacio-de-los-perros-de-martinez.html','lexarza'],
- ['Miraflores · Peñota',-399,-556,33,'Fíjate en la cubierta abuhardillada y los dos miradores de la casa de Juan Bailey, conocida más tarde como Mugakoa. El proyecto se remonta a 1895 aproximadamente. Se desconoce si las obras habían terminado en 1900.',[-351,54,-537,-1.18],'Miraflores · Historia de la finca y fotografías posteriores','https://mareometro.blogspot.com/2026/09/el-desaparecido-palacio-de-mugakoa-en.html','miraflores'],
- ['Chalet de Mazas',-302,-667,27,'La torre roja se alza en Santurtzi, al otro lado del límite de Peñota. Vuelve por el antiguo paseo del acantilado hacia El Saltillo y la playa.',[-262,32,-642,-1.04],'El Salto · Plano de la costa y fotografías','https://mareometro.blogspot.com/2010/02/la-playa-del-salto-en-1900.html','mazas'],
- ['La Benedicta',-57,920,57,'Aquí se cruzan dos ferrocarriles. Por abajo circulaban los trenes de viajeros hacia Bilbao. Por arriba llegaban las vagonetas de Galdames. Sigue la vía elevada desde el túnel hasta los cargaderos de mineral de la ría.',[-87,35,806,2.89],
-  'La formación de la dársena y el plano de 1873','https://mareometro.blogspot.com/2014/11/el-origen-del-actual-paseo-de-la.html','benedicta'],
- ['Capilla anglicana',-97,898,16,'En 1878 se construyó esta capilla de madera en los terrenos de la compañía del ferrocarril de Galdames. Sigue el sendero cuesta arriba hasta la casa de su director, John Browne.',[-75,22,863,-2.58],
-  'British Church Portugalete · Félix Velasco','https://mareometro.blogspot.com/2023/05/british-church-portugalete.html','capilla'],
- ['Vapor de La Benedicta',-14,746,23,'El ferrocarril de Galdames traía el mineral de hierro hasta la ría. Acércate al vapor y pulsa «Cargar mineral» o la tecla E. Sigue la bandera del operario y mira cómo se llena la bodega.',[12,19,756,-1.2,-.46],
-  'Rialia · La Benedicta','https://rialia.eus/museo/exposicion-permanente/hierro/la-benedicta/','vapor'],
- ['Polvorín de El Mazo',-1509,-2071,38,'El recinto cuadrado protegía el almacén de pólvora. Busca los respiraderos altos y los dos tejados paralelos. Fuera del muro, una casa más pequeña alojaba a los soldados.',[-1465,272,-2045,-1.068,-.445],
-  'El Mazo y las baterías de El Llano','https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/','polvorin'],
- ['Fuerte del Serantes',-2143,-2850,59,'Sigue el perímetro del foso hasta la pasarela. Tras el arco del cuerpo de guardia, la calle separa los pabellones de la tropa de la casa de dos pisos de los oficiales. El fuerte se terminó en 1882.',[-2206,411,-2904,2.282,-.574],
-  'Plano y descripción del fuerte · Gobierno Vasco (PDF)','https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=4','fuerte'],
- ['Torreón del Serantes',-2335,-3121,14,'Desde la azotea se divisa el Abra y la entrada de la ría. Rodea la torre para encontrar la puerta elevada. Los vigías podían retirar la escala de madera que daba acceso al primer piso.',[-2327,464,-3100,-.367,-.458],
-  'Planos originales del torreón y fotografía de 1934 (PDF)','https://www.contratacion.euskadi.eus/webkpe00-kpeperfi/es/contenidos/anuncio_contratacion/expjaso11298/es_doc/adjuntos/otros1.pdf#page=7','serantes'],
- ['Puerto de Santurce',-635,-1262,42,'El agua llegaba hasta la plaza. Busca la rampa de las lanchas en el rincón del muelle, bajo la iglesia de San Jorge. Más allá de los arrecifes de Los Palos se distingue el Muelle de Hierro de Portugalete.',[-571,44,-1203,-.824,-.407],
-  'El puerto, las lanchas y el arrecife hacia 1900','https://elbolintxies.wordpress.com/2015/11/27/santurtzi-1900-los-pares-estereoscopicos-de-un-fotografo-anonimo/','santurce'],
- ['San Jorge y la plaza del Concejo',-663,-1293,27,'Sigue las columnas del pórtico hasta la torre. Sus cuatro relojes marcan la misma hora que el de Santa María. La casa blanca de dos pisos con balcón corrido es el antiguo ayuntamiento de 1827.',[-635,23,-1223,-.38,-.22],
-  'El pórtico de San Jorge en los planos de 1882','https://elbolintxies.wordpress.com/2017/10/20/la-reforma-del-portico-de-san-jorge-de-1882/','san-jorge'],
- ['Avenida de Cristóbal Murrieta',-668,-1185,25,'La calle del Barrio Nuevo tomó el nombre de Cristóbal Murrieta en 1899. Desde la fonda de León puedes seguir el camino de la costa hacia Peñota o adentrarte en las callejas de La Chicharra.',[-622,18,-1228,-2.324,-.36],
-  'Un paseo por el Santurce de fines del siglo XIX','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','murrieta'],
- ['Las sardineras',-619.7,-1267.5,10,'Las lanchas desembarcaban la pesca junto a la rampa del puerto. Fíjate en el rodete de tela sobre el que las sardineras apoyan la cesta. Tras la venta, sigue los paños de red tendidos en el muro del muelle.',[-631.6,6.78,-1254.5,.74,-.257],
-  'Cesta de sardinera · Museotik, Gobierno Vasco','https://museotik.euskadi.eus/titulo-cesta-de-sardinera/objeto-cesta/museotik-ca-177767/webmus00-contenedor/es/','sardineras'],
- ['Palacio de Casa Torre',-711.65,-1380,22,'La fachada mira al sureste. Sube entre los dos leones y sigue el paseo que rodea la estatua hasta la puerta central. Sobre la esquina que da a la calle Mayor asoma el escudo de los Hormaza.',[-693.55,10.8,-1336,-.398,-.158],
-  'Planta y fachada sureste del palacio · Gobierno Vasco (PDF)','https://www.euskadi.eus/bopv2/datos/2011/11/1105332a.pdf#page=4','casa-torre'],
- ['Los jardines de la calle Mayor',-690,-1465,21,'El palacio de los marqueses de Santurce se abre hacia la calle. Detrás crece el bosque sobre los acantilados. Al otro lado de la carretera se ven los tejados de La Portalada.',[-746,31,-1448,1.276,-.28],
-  'El camino de San Jorge a Mamariga','https://santurtzihistorianzehar.net/paseo-por-santurtzi-a-fines-del-siglo-xix/','calle-mayor'],
- ['Mamariga y el chalet Mac Lennan',-827.5,-1729,17,'Busca el mirador de dos pisos frente a la ermita. En el costado del chalet, una escalera baja desde la terraza al jardín. El estanquillo está calle abajo, pasada la plazuela de la Risquera.',[-792,59,-1761,-2.304,-.31],
-  'Plano y maqueta del chalet Mac Lennan de 1899','https://santurtzihistorianzehar.net/el-chalet-mac-lennan-en-mamariga-1899-1962/','mamariga'],
- ['Ermita de la Virgen del Mar',-820,-1776,15,'La antigua ermita de Mamariga tiene una sola campana en la espadaña. Desde el tejado, mira hacia el Abra. Al otro lado del muro empieza el camino de la Atalaya.',[-801,54,-1739,-.474,-.28],
-  'Historia e imágenes de la ermita de Mamariga','https://santurtzihistorianzehar.net/cuatro-siglos-de-historia-de-la-iglesia-de-la-virgen-del-mar/','virgen-del-mar'],
- ['El cambio del tranvía',-575.7,-1023.7,17,'Las dos vías de Murrieta se reúnen a la salida del apartadero. Sigue el hilo de contacto hasta la plaza de Santurce o vuela en dirección contraria por Peñota y El Cristo hasta Azeta.',[-557.5,12.72,-1011,-.962,-.245],
-  'El tranvía eléctrico de Bilbao a Santurce','https://santurtzihistorianzehar.net/santurtzi-entra-en-la-modernidad-con-el-tranvia-electrico/','tranvia'],
- ['Palacete Arana',-452,-894,19,'Busca la aguja de la torre que asoma por encima del tejado de pizarra. Al otro lado de la carretera del tranvía está Bellamar. Por la puerta del jardín se sale al paseo del acantilado.',[-394,36,-900,-1.674,-.256],
-  'Bellamar y Arana desde la carretera en 1896','https://elbolintxies.wordpress.com/2021/10/01/viajeros-por-santurtzi-xvi-don-luis-larranaga-1896/','arana'],
- ['Chalet Sanginés',-508,-966,17,'Desde el Abra se distingue la torre de ocho lados en la esquina del chalet de ladrillo. Sigue las bandas claras de la fachada hasta el balcón cubierto por un arco.',[-471,30,-990,-2.146,-.29],
-  'El chalet Sanginés visto desde el Abra','https://santurtzihistorianzehar.net/el-chalet-sangines-una-pequena-joya-perdida/','sangines'],
- ['Bellamar',-486,-843,18,'La galería de madera de Bellamar dobla la esquina sobre el jardín. Desde el mirador se ve pasar el tranvía entre las fincas de Campo Grande, camino de La Chicharra.',[-444,40,-867,-2.09,-.32],
-  'Campo Grande en las fotografías de principios de siglo','https://aureliogutierrez.blogspot.com/2024/04/imagenes-de-portugalete-y-santurtzi.html','bellamar'],
- ['La figura del jardín',-705.77,-1363.8,4.9,'Mira la proa bajo la rodilla de la figura y la pequeña cruz que sujeta entre las manos. La escultura aparece en una fotografía de 1904. Desconocemos la fecha exacta en que llegó al jardín.',[-702.1,6.73,-1357.8,-.55,-.16],
-  'La escultura y la antigua entrada de Casa Torre','https://santurtzihistorianzehar.net/fortuna-suerte-azar-o-fe-esperanza-y-caridad/','fortuna'],
- ['La pasarela del fuerte',-2172.2,-2867.65,12,'Mira por el arco del cuerpo de guardia. Al otro lado hay una calle entre los cuarteles. Puedes recorrerla a pie o pasar volando muy bajo sobre la pasarela de madera.',[-2188.33,360.05,-2888.92,2.493,-.026],
-  'El acceso al fuerte y la disposición de los pabellones (PDF)','https://www.euskadi.eus/bopv2/datos/2017/07/1703658a.pdf#page=5','pasarela'],
- ['Batería de El Llano',-1624,-2282,17,'Entre El Mazo y el fuerte, el sendero se bifurca en el collado. Un corto ramal lleva a las dos plataformas de la batería proyectada en 1898. La disposición de los muros y el trazado del camino son aproximados.',[-1662,237,-2254,.936,-.36],
-  'Los restos de las baterías del Serantes','https://santurtzihistorianzehar.net/proteccion-para-las-ruinosas-construcciones-del-monte-serantes/','llano'],
- ['Casa de Isabelón',-602.6,-1347.1,15,'El mirador de madera ocupa tres plantas en la esquina de la casa de Juan de la Quintana. Desde sus cristales se ven el puerto y el paseo de Lo Liso. Por detrás se entra en la plaza de la Constitución.',[-562,13.61,-1313,-.872,-.082],
-  'La casa de la Portalada de la Ribera en las primeras fotografías','https://santurtzihistorianzehar.net/la-casa-isabelon/','isabelon'],
- ['Los baños de Lo Liso',-575,-1339,20,'Las seis casetas tienen ruedas de madera para retirarlas con la marea. Al pie del paseo, varios pasos de piedra atraviesan las peñas. Sigue la rampa hasta entrar en el agua junto a los bañistas.',[-540,9.45,-1322,-1.124,-.234],
-  'El plano de 1877 y las casetas de baño de Lo Liso','https://elbolintxies.wordpress.com/2022/11/02/las-casetas-de-banos-de-lo-liso/','lo-liso'],
- ['El Docke',-654,-1243,13,'Desde la plaza, baja al muro que separa las dos dársenas. Las lanchas entraban en el Docke por la abertura bajo la pasarela. En 1905 se rellenó esta pequeña dársena para ampliar la plaza.',[-676.7,14.5,-1237.2,1.293,-.386],
-  'Las lanchas y la pasarela en las fotografías y el plano de 1888','https://elbolintxies.wordpress.com/2025/12/22/el-doque-y-el-ayuntamiento-en-construccion-una-fotografia/','docke'],
- ['El cañón del muelle',-617.35,-1241.61,5,'Fíjate en la boca redonda del hierro junto al farol. Los mareantes aprovecharon un antiguo cañón para amarrar las lanchas. Enfrente se ve la rampa donde se sacaban las embarcaciones para repararlas.',[-625.1,6.25,-1238.3,1.17,-.223],
-  'El puerto y el cañón en el fotograbado de Ángel Velasco de 1891','https://elbolintxies.wordpress.com/2018/02/06/nuestra-imagen-el-antiguo-puerto-pesquero-en-1891/','canon']
-]
 let found=new Set()
 try{found=new Set(JSON.parse(localStorage.pt1900||'[]').filter(i=>points[i]))}catch{}
 function photoButton(id){
@@ -185,7 +97,8 @@ function spawn([x,y,z,a,tilt]){
 }
 // Start at the requested landmark while preserving the normal restart point.
 const requested=new URLSearchParams(location.search).get('view')
-const destination=requested&&points.find(p=>p[8]===(requested==='santurtzi'?'santurce':requested))
+const aliases={santurtzi:'santurce',ciervana:'zierbena','ciérvana':'zierbena',stau:'sestao'}
+const destination=requested&&points.find(p=>p[8]===(aliases[requested]||requested))
 if(requested==='mercado'){
  spawn([-111,5.1,118,-1.57])
  $('#placeName').textContent='Mercado de las aldeanas'
@@ -697,7 +610,7 @@ function chart(){
  }
  if(pos.z< -1080){
   ctx.beginPath()
-  for(const [,path] of ridgeTrails){
+  for(const [,path] of [...ridgeTrails,[4,coastRoad]]){
    ctx.moveTo(...path[0])
    for(const [x,z] of path)ctx.lineTo(x,z)
   }

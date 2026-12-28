@@ -1,3 +1,4 @@
+import {points as guide} from '../dist/guide.js'
 // Prueba la guía con una partida anterior a la ampliación del recorrido.
 // Se ejecuta sin WebGL, servidor ni navegador.
 import assert from 'node:assert/strict'
@@ -6,14 +7,14 @@ import {runInNewContext} from 'node:vm'
 import {photoFor} from '../dist/album.js'
 const source=readFileSync(new URL('../dist/flight.js',import.meta.url),'utf8')
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
-const data=source.slice(source.indexOf('const shorePhotos'),source.indexOf('let mode='))
+const data=source.slice(source.indexOf('let found='),source.indexOf('let mode='))
 const discover=source.slice(source.indexOf('function discover()'),source.indexOf('const gpu='))
 const entry=source.slice(source.indexOf('const requested='),source.indexOf('function restart()'))
 assert.match(html,/<html lang="es">/)
-for(const view of ['salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','pretil','barandilla','santurce','san-jorge','murrieta','sardineras','coscojales','andenes','casa-torre','calle-mayor','mamariga','virgen-del-mar','tranvia','arana','sangines','bellamar','fortuna','pasarela','llano','isabelon','lo-liso','docke','canon','caballos','vacas','ovejas','unknown','']){
+for(const view of [...guide.slice(45).map(p=>p[8]),'salazar','cristo','santa-clara','piloto','punta','hoyos','azeta','lexarza','miraflores','mazas','estacion','benedicta','capilla','vapor','cargaderos','polvorin','fuerte','serantes','pretil','barandilla','santurce','san-jorge','murrieta','sardineras','coscojales','andenes','casa-torre','calle-mayor','mamariga','virgen-del-mar','tranvia','arana','sangines','bellamar','fortuna','pasarela','llano','isabelon','lo-liso','docke','canon','caballos','vacas','ovejas','unknown','']){
   let start
   const dom={},localStorage={pt1900:JSON.stringify(Array.from({length:10},(_,i)=>i))}
-  const state={photoFor,localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
+  const state={points:guide,photoFor,localStorage,URLSearchParams,location:{search:'?view='+view},preview:[0],
     $:key=>dom[key]??={},spawn:p=>start=p,sound:null,hypot:Math.hypot,pos:{},message:()=>{}}
   const points=runInNewContext(data+entry+discover+'\npoints',state)
   const total=points.length

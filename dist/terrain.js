@@ -1,3 +1,5 @@
+import {muskizDistricts,arenaSand} from './muskiz-plan.js'
+import {zierbenaDistricts} from './zierbena-plan.js'
 import {sestaoDistricts} from './sestao-plan.js'
 import {coast,shoreline,shoreHeight} from './santurce-plan.js'
 import {nearTramRoad} from './santurce-streets.js'
@@ -114,6 +116,8 @@ function detail(name,xs,zs,shape){
   return {name,xs,zs,h,contains:(x,z)=>x>=xs[0]&&x<=xs.at(-1)&&z>=zs[0]&&z<=zs.at(-1)}
 }
 const districts=[
+  ...muskizDistricts(detail,axis),
+  ...zierbenaDistricts(detail,axis),
   ...sestaoDistricts(detail,axis),
   detail('Serantes • cumbre',axis(-2432,[[-2354,8],[-2314,2],[-2240,8]]),
     axis(-3264,[[-3145,8],[-3097,2],[-3008,8]]),serantesHeight),
@@ -125,6 +129,7 @@ const districts=[
     axis(-2240,[[-2122,12],[-2020,4],[-1920,12]]),serantesHeight)
 ]
 function mountains(scene,earth){
+  const sand=new THREE.Color(0xf6d598)
   const green=new THREE.Color(0x50714e),rock=new THREE.Color(0x77715e)
   const grass=new THREE.Color(0x748451),tint=new THREE.Color(),gravel=new THREE.Color(0xbca378)
   function build({name,xs,zs,h},outer=false){
@@ -136,6 +141,7 @@ function mountains(scene,earth){
       const variation=noise(x/235,z/264)*.17+noise(x/544,z/519)*.21
       tint.copy(grass).lerp(green,s(24,195,y)).lerp(rock,s(365,820,y)).multiplyScalar(1+variation)
       if(!outer){
+        tint.lerp(sand,arenaSand(x,z))
         const wear=paradeGround(x,z)
         tint.lerp(gravel,wear).multiplyScalar(1+noise(x/6,z/7)*.19)
       }

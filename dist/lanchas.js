@@ -13,7 +13,7 @@ const ochre=0xbf8341,oak=0x784322,tar=0x362d25,linen=0xffe0a5
 const coats=[0x853729,0x235454,0xbc6933,0x30445a,0x5a4137]
 const beam=t=>1.08*max(0,1-abs(t)**2.18)**.77
 const sheer=t=>.794+.368*t*t-.065*t
-function planking(paint){
+export function planking(paint){
   const geometry=new T.BufferGeometry(),positions=[],colors=[],tint=new T.Color()
   function face(a,b,c,d,color,value=1){
     tint.setHex(color).multiplyScalar(value)
@@ -49,7 +49,7 @@ function planking(paint){
   geometry.computeVertexNormals()
   return geometry
 }
-function fittings({place,b,add,disk},boat,rowing=false){
+export function fittings({place,b,add,disk},boat,rowing=false){
   place(0,0,0,0,0,1,boat)
   for(let i=-3;i<=3;i++){
     const z=i*.973,t=z/4.36,w=beam(t)
@@ -73,7 +73,7 @@ function fittings({place,b,add,disk},boat,rowing=false){
 }
 // Resolve the blade from the moving palm through a fixed thole. As the
 // rower leans back and lifts the handle, the outer end dips into the water.
-function oars(phase){
+export function oars(phase){
   const lean=.073*sin(phase)
   return side=>({
     reach:.62+.56*sin(phase),bend:2.05+.46*cos(phase),
