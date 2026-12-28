@@ -16,7 +16,10 @@ export function zierbenaDistricts(detail,axis){
     const terrace=3+max(0,-v-34)*.19
     const level=v>-.6?-3:terrace
     const blend=(1-ease(dist/88))*(1-ease((v-90)/103))
-    return h+(level-h)*blend
+    const bank=h+(level-h)*blend
+    // Remove the modern infill across the mouth of the inlet.
+    const open=ease((v-2)/23)*(1-ease((v-305)/26))*ease((u+55)/23)*(1-ease((u-79)/32))
+    return bank+(-3-bank)*open
   }
   function parish(x,z,h){
     const d=hypot(x+3379,z+5467)
@@ -58,4 +61,8 @@ export const luceroTrail=[[-3394,-5486],[-3399,-5540],[-3414,-5669],[-3321,-5812
 export const luceroPoints=[
   ['Batería de Punta Lucero',-3584,-7168,53,'Desde la cresta se domina la entrada al Abra. Cuenta los seis emplazamientos circulares de la batería antigua. El montaje de las piezas y la disposición de los abrigos hacia 1900 son conjeturales.',[-3492,345,-7200,-1.906,-.36],
    'La batería del siglo XIX · Museo de Las Encartaciones (PDF)','https://www.enkarterrimuseoa.eus/EnkarterrietakoMuseoa/ficherospublicaciones/archivos/gerrazibila_enkarterri.pdf?hash=75009f913c2d3366a900a9e14384ef02.#page=34','punta-lucero']
+]
+export const galipoPoints=[
+  ['La trainera de Zierbena',-2326,-5623,23,'Sigue a los trece remeros y al patrón en su vuelta por la ensenada. En 1882 una tripulación de Zierbena ganó en el Abra una regata de traineras de pesca. Esta escena imagina una salida a remo.',[-2310,7.3,-5601,-.629,-.216],
+   'El remo en Zierbena · Liga de traineras','https://euskolabelliga.com/clubes/index.php?c=68&id=en&t=1','trainera']
 ]

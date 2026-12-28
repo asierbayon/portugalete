@@ -1,3 +1,4 @@
+import {trainera} from './trainera.js'
 import {buildGetxo} from './getxo.js'
 import {buildMuskiz} from './muskiz.js'
 import {buildSestao} from './sestao.js'
@@ -914,5 +915,6 @@ export function landmarks(scene,ground,obstacle,chimneys=[]){
   buildZierbena(kit)
   buildGetxo(kit)
   buildMuskiz(kit)
-  return {oreLoader,showPasture}
+  const showTrainera=trainera(kit)
+  return {oreLoader,showPasture,showTrainera}
 }

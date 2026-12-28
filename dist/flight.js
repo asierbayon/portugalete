@@ -48,7 +48,7 @@ function obstacle(x,z,w,d,y,a=0,underside=0){
 }
 terrain(scene,obstacle)
 const chimneys=town(scene,ground,obstacle)
-const {oreLoader,showPasture}=landmarks(scene,ground,obstacle,chimneys)
+const {oreLoader,showPasture,showTrainera}=landmarks(scene,ground,obstacle,chimneys)
 const surfaceAt=scene.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
  .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
 const {trams}=tramway(scene,obstacle,surfaceAt)
@@ -702,6 +702,7 @@ if(gpu){
 function render(t,flying){
  showPedestrians(t,camera)
  showPasture(t,camera)
+ showTrainera(t,camera)
  drawScene(t,flying)
 }
 // Read the canvas synchronously after rendering. WebGL may discard its
