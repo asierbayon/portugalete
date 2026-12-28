@@ -21,7 +21,11 @@ export function keepsakes(scene,surface){
     ['Reloj de bolsillo','Al pie del Mareómetro',-83.24,-191.6],
     ['Jarra de barro','Entre la fuente y los puestos',-112.5,144],
     ['Placa de Coscojales','Busca la panadería de la primera calle',-179,152],
-    ['Aguja de redes','Donde se remiendan las redes',-85,-109]
+    ['Aguja de redes','Donde se remiendan las redes',-85,-109],
+    ['Cuaderno del secretario','Sestao · Frente a los tres arcos del ayuntamiento',-201,1627],
+    ['Moneda de cobre','Algorta · A unos pasos de la fuente del Farol, cuesta abajo',1819,-2380],
+    ['Mazo de carpintero','Zierbena · Entre los bancos de trabajo y el borde del muelle',-2513,-5569],
+    ['Herradura','Muskiz · En lo alto del puente de El Pobal',-8874.5,-2599]
   ]
   const brass=0xd59636
   fixedParts(scene,'Portugalete • hallazgos',({place,add,disk,b})=>{
@@ -45,6 +49,33 @@ export function keepsakes(scene,surface){
     add(disk,0,.367,0,.11,.014,.11,0x4e2e21)
     for(let j=0;j<10;j++)b(.094+.109*Math.sin(j*.35),.211+.102*Math.cos(j*.35),0,.044,.041,.04,0xb65936,0,-j*.35)
   })
+  // Keep the new finds in their own batches, distant from the market.
+  for(let i=5;i<finds.length;i++){
+    const [,,x,z]=finds[i]
+    fixedParts(scene,finds[i][0],({place,add,disk,b})=>{
+      place(x,surface(x,z)+.034,z,.42)
+      if(i===5){
+        b(0,0,0,.26,.061,.356,0x793820)
+        b(.013,0,0,.25,.044,.34,0xf5dfaa)
+        b(0,.032,0,.156,.009,.093,brass)
+        b(-.104,.032,0,.013,.008,.35,brass)
+      }else if(i===6){
+        add(disk,0,.012,0,.18,.036,.18,0xb66b32)
+        add(disk,0,.032,0,.148,.014,.148,0xd78e50)
+        add(round,0,.044,0,.075,.017,.089,0xae622d)
+      }else if(i===7){
+        b(0,.04,0,.56,.054,.064,0xac6e38)
+        b(.214,.046,0,.145,.145,.275,0x694328)
+        for(const s of [-1,1])b(.214,.046,s*.105,.15,.15,.022,0x443832)
+      }else{
+        for(let j=-7;j<=7;j++){
+          const a=j*.29
+          b(.124*Math.sin(a),0,.147*Math.cos(a),.056,.045,.026,0x45403a,a)
+        }
+        for(const s of [-1,1])b(s*.11,0,-.116,.034,.045,.12,0x524b40,s*.15)
+      }
+    })
+  }
   let saved=new Set()
   try{saved=new Set(JSON.parse(localStorage.ptObjects||'[]').filter(i=>finds[i]))}catch{}
   function list(){
@@ -59,7 +90,7 @@ export function keepsakes(scene,surface){
   list()
   return (pos,message)=>{
     for(const [i,[name,,x,z]] of finds.entries()){
-      if(saved.has(i)||Math.hypot(pos.x-x,pos.z-z)>2.3||pos.y>surface(x,z)+3.4)continue
+      if(saved.has(i)||Math.hypot(pos.x-x,pos.z-z)>2.3||Math.abs(pos.y-surface(x,z))>3.4)continue
       saved.add(i);list();message('Hallazgo · '+name)
       try{localStorage.ptObjects=JSON.stringify([...saved])}catch{}
     }

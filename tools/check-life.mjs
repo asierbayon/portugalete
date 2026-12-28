@@ -61,6 +61,13 @@ for(const [x,z] of [[-91.77,102],[-83.24,-191.6],[-112.5,144],[-179,152],[-85,-1
   for(const y of [32,4,4])find({x,y,z},()=>hits++)
 }
 assert.equal(hits,4)
-assert.equal(ui['#objects'].textContent,'Hallazgos · 5 de 5')
-assert.deepEqual(JSON.parse(localStorage.ptObjects),[0,1,2,3,4])
+assert.equal(ui['#objects'].textContent,'Hallazgos · 5 de 9')
+for(const [x,z] of [[-201,1627],[1819,-2380],[-2513,-5569],[-8874.5,-2599]]){
+  const y=surface(x,z)
+  find({x,y:y-4,z},()=>assert.fail('bajo el puente'))
+  find({x,y:y+.32,z},()=>hits++)
+}
+assert.equal(hits,8)
+assert.equal(ui['#objects'].textContent,'Hallazgos · 9 de 9')
+assert.deepEqual(JSON.parse(localStorage.ptObjects),[0,1,2,3,4,5,6,7,8])
 console.log('Marea, reloj, huellas, pasajeros, actividad de la plaza y hallazgos verificados.')
