@@ -1,3 +1,5 @@
+import {oldSestao} from './sestao-casco.js'
+export {sestaoExtras} from './sestao-casco.js'
 import * as T from './three.js'
 import {walkway} from './walkway.js'
 import {outfit,walker} from './people.js'
@@ -436,13 +438,14 @@ export function buildSestao(kit){
     const a=atan2(dx,dz),n=Math.floor(hypot(dx,dz)/21)
     for(let j=0;j<n;j++)for(const s of halves){
       const k=i*23+j*7+s,u=x+(j+.5)*dx/n,v=z+(j+.5)*dz/n
+      if((u<-165&&v>1540&&v<1720)||(v>1248&&v<1342&&s<0))continue
       if(k%4===0||i>10)plant(u+cos(a)*s*8,v-sin(a)*s*8,6+k%6)
       else house(u+cos(a)*s*13,v-sin(a)*s*13,a-s*half,k)
     }
   }
   for(let i=0;i<=31;i++){
     const v=-309+i*18
-    if([105,218,-255,-102,45].some(a=>Math.abs(a-v)<15)||(v>9&&v<84))continue
+    if(Math.abs(v+172)<54||[105,218,-255,-102,45].some(a=>Math.abs(a-v)<15)||(v>9&&v<84))continue
     for(const s of halves)if((i+s)%4)house(...along(-351+s*13,v),heading-s*half,i+3+s)
     else plant(...along(-351+s*8,v),6+i%6)
   }
@@ -450,6 +453,7 @@ export function buildSestao(kit){
     const v=-48+i*11,u=-351+sin(i)*2
     person(u,v,i*1.52,i,ground(...along(u,v))+.104,i%3===0)
   }
-  road.finish()
   finish('Sestao • La Galana y las casas de la ladera')
+  oldSestao(kit,road,plant)
+  road.finish()
 }
