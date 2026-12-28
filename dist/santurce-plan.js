@@ -1,7 +1,15 @@
 // West bank before the harbour infill. In metres, +X seaward and –Z
 // towards Mamariga. The bend in front of San Jorge shelters the old dock.
 // See the 1888 and 1901 plans linked in docs/portugalete-1900.md.
-export const townAt=(x,z)=>z< -710&&x< -224?'Santurce':'Portugalete'
+// Approximate districts for the flight heading and the postcard caption.
+export function townAt(x,z){
+  if(x< -4550)return 'Muskiz'
+  if(z< -3980&&x< -1520)return 'Zierbena'
+  if(z>1080&&x<.58*z+220)return 'Sestao'
+  if(x>65&&z<1080)return 'Getxo'
+  if(z< -710&&x< -224)return 'Santurce'
+  return 'Portugalete'
+}
 // Oráa's 1888 sketch shows the Docke and fishing harbour divided by a
 // pier running out from San Jorge. +u follows the quay to the Fonda,
 // +v goes down the slip. The church quay is v=0, or x+z=-1918.

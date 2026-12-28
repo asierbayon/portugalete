@@ -1,3 +1,4 @@
+import {sestaoDistricts} from './sestao-plan.js'
 import {coast,shoreline,shoreHeight} from './santurce-plan.js'
 import {nearTramRoad} from './santurce-streets.js'
 import {serantesHeight,paradeGround} from './serantes-plan.js'
@@ -113,6 +114,7 @@ function detail(name,xs,zs,shape){
   return {name,xs,zs,h,contains:(x,z)=>x>=xs[0]&&x<=xs.at(-1)&&z>=zs[0]&&z<=zs.at(-1)}
 }
 const districts=[
+  ...sestaoDistricts(detail,axis),
   detail('Serantes • cumbre',axis(-2432,[[-2354,8],[-2314,2],[-2240,8]]),
     axis(-3264,[[-3145,8],[-3097,2],[-3008,8]]),serantesHeight),
   detail('Serantes • Nueve Cruces',axis(-2304,[[-2220,12],[-2066,1.5],[-1984,12]]),
@@ -139,7 +141,7 @@ function mountains(scene,earth){
       }
       pos.push(x,y,z);col.push(tint.r,tint.g,tint.b);uv.push(.5+x/1740,.5-z/1740)
       if(!i||!j||max(extent(xs[j-1],zs[i-1]),r)<=1024)continue
-      if(outer&&x<0&&z<0&&districts.some(d=>d.contains((x+xs[j-1])/2,(z+zs[i-1])/2)))continue
+      if(outer&&districts.some(d=>d.contains((x+xs[j-1])/2,(z+zs[i-1])/2)))continue
       const a=k-n-1,b=k-n,c=k-1
       if(h[k]||h[a]||h[b]||h[c])idx.push(a,c,k,k,b,a)
     }

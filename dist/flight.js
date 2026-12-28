@@ -1,3 +1,4 @@
+import {coastalChart} from './chart.js'
 import {tramway} from './tramway.js'
 import {sardineras} from './sardineras.js'
 import {launches} from './lanchas.js'
@@ -22,7 +23,7 @@ import {town} from './town.js'
 import {harbour} from './harbour.js'
 import {landmarks} from './landmarks.js'
 import {terrain,ground,bank as riverBank} from './terrain.js'
-import {trackX,buffers} from './railway.js'
+import {trackX,buffers,horizon} from './railway.js'
 import {pier} from './pier.js'
 import {fishing} from './fishing.js'
 import {trackMotion} from './resolution.js'
@@ -502,10 +503,9 @@ function floorAt(x,z,y,space){
  return h
 }
 function boundaryDistance(x,z){
- // Two overlapping flight areas keep the bridge and upstream limits intact.
- const river=((x+268)/870)**12+((z-100)/1023)**12
- const ridge=((x-.5*z+280)/1090)**8+((z+2050)/1540)**8
- return min(river,ridge)
+ // The Abra, Sestao and the Barbadun valley share one continuous area.
+ // Leave turning room beyond El Pobal, Pobeña and the yards of the Nervión.
+ return ((x+3100)/6550)**12+((z+2450)/5550)**12
 }
 // Ease into a bank or climb, but level promptly on release or reversal.
 function steer(current,target,response,dt){
@@ -676,17 +676,13 @@ function view(t){
  gull.update(t,mode==='start'?max(0,sin(t*1.22)-.78)*1.9:wing,-bank,pitch,blend,stride,grounded?speed:0,swimming)
 }
 const map=$('#chart'),ctx=map.getContext('2d')
+const coastline=coastalChart(ground)
 function chart(){
  ctx.setTransform(1,0,0,1,0,0)
  ctx.fillStyle='#1a5361';ctx.fillRect(0,0,300,300)
  const x0=150-pos.x*.245,z0=150-pos.z*.245
  ctx.setTransform(.245,0,0,.245,x0,z0)
- ctx.fillStyle='#9da983'
- for(const side of [-1,1]){
-  ctx.beginPath();ctx.moveTo(side*4500,pos.z-630)
-  for(let z=Math.floor(pos.z/6)*6-624;z<=pos.z+630;z+=6)ctx.lineTo(riverBank(z,side),z)
-  ctx.lineTo(side*4500,pos.z+630);ctx.fill()
- }
+ coastline(ctx,pos)
  ctx.fillStyle='#f5e3c1';ctx.fillRect(-82,-846,6,655);ctx.fillRect(-98,-4,196,8)
  if(pos.z< -121){
   ctx.beginPath()
@@ -713,7 +709,7 @@ function chart(){
  }
  // Follow the passenger line beyond the town, even when it curves out of sight.
  ctx.beginPath()
- for(let z=buffers;z<=1740;z+=12)ctx.lineTo(trackX(z),z)
+ for(let z=buffers;z<=horizon;z+=12)ctx.lineTo(trackX(z),z)
  ctx.strokeStyle='#453f37';ctx.lineWidth=8;ctx.stroke()
  ctx.strokeStyle='#f5e3c1';ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.stroke()
  ctx.setLineDash([])
