@@ -200,7 +200,7 @@ export function linkCoast(kit,perch){
   for(const sign of [-1,1])for(let i=0;i<15;i++){
     const x=1827+i*1.71+sign*1.17,z=-2385.23-.747*i+sign*2.7
     const y=ground(x,z)
-    place(x,y,z,-1.98)
+    place(x,y,z,-1.159)
     add(rock(.43,1.2,2),0,.12,0,.47,1.31,1.91,0xad977a)
     b(0,.84,0,.54,.16,1.94,0xdfc79e)
     if(i%3===0)plant(x+sign*2.1,z+sign*5,5.63+cos(i),true)

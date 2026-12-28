@@ -207,6 +207,8 @@ export function buildMuskiz(kit){
       keep.set(x,z)
       add(i%3?S:rubble,0,.23,0,1.8,.66+random(),1.24,i%3?0x728244:stone,i)
     }
+    cart(keep,-10,41,.93)
+    street(keep,[[-18,38],[22,40],[11,43],[33,37],[-32,44],[-42,15],[-41,-9],[42,-4]])
     grove(keep,78,50,73)
     finish('Muskiz • Castillo de Muñatones')
   }
@@ -459,14 +461,16 @@ export function buildMuskiz(kit){
     }
     for(let i=-26;i<26;i++){
       const x=(i+.5)*.5,h=height(x),slope=atan2(height(x+.25)-height(x-.25),.5)
-      const y=abs(x)<7.25?-2.94+4.32*Math.sqrt(1-(x/7.25)**2):-3.5
+      const arch=t=>-2.94+4.32*Math.sqrt(Math.max(0,1-(t/7.25)**2))
+      const y=abs(x)<7.25?arch(x): -3.5
+      const dy=arch(x+.25)-arch(x-.25)
       masonry(x,(y+h)/2-.045,0,.504,h-y-.09,3.54,grey)
       b(x,h-.16,0,.538,.22,3.56,stone,0,slope)
       deck.quad(paving(x-.25,-1),paving(x-.25,1),paving(x+.25,1),paving(x+.25,-1))
       for(const s of sides){
         b(x,h+.26,s*1.69,.526,.71,.36,stone,0,slope)
         b(x,h+.65,s*1.69,.516,.13,.42,pale,0,slope)
-        if(abs(x)<7.25)b(x,y+.2,s*1.79,.511,.4,.21,i%2?pale:stone)
+        if(abs(x)<=7.25)b(x,y+.13,s*1.79,hypot(.512,dy),.5,.21,i%2?pale:stone,0,atan2(dy,.5))
       }
     }
     deck.finish().userData.underside=33.12
@@ -589,11 +593,38 @@ export function buildMuskiz(kit){
       place(x,ground(x,z)-.13,z,a)
       tree(0,0,0,5.6+random()*8.61,i%4===0)
     }
+    cart(works,-23,23,.81)
+    street(works,[[-27,20],[-40,17],[-12,35],[-4,35],[5,21],[-23,-24],[-6,-28]])
     neighbours('Ferrones',[[-8897,-2616,1.3],[-8895.6,-2615.7,-1.7],[-8931,-2622,1.7]])
     finish('Muskiz • Ferrería de El Pobal')
   }
   pobal()
   // Housing along the two main lanes and the irrigated plots behind it.
+  function cart(site,u,v,turn){
+    site.set(u,v,turn)
+    for(let j=-4;j<=4;j++)b(j*.163,.89,0,.151,.13,2.85,ash)
+    b(0,.72,0,2.12,.16,.17,iron)
+    for(const s of sides){
+      for(let j=-2;j<=2;j++)b(s*.71,1.31,j*.62,.074,.88,.08,oak)
+      for(let j=0;j<3;j++)b(s*.71,1.08+.22*j,0,.071,.18,2.91,ash)
+      b(s*.57,.53,1.92,.1,.11,4.52,oak,0,0,.23)
+      for(let j=0;j<18;j++){
+        const a=j*PI/9
+        b(s*.94,.72+.66*cos(a),.66*sin(a),.14,.11,.25,iron,0,0,a)
+        if(j%2===0)b(s*.94,.72+.34*cos(a),.34*sin(a),.081,.68,.069,oak,0,0,a)
+      }
+      b(0,1.27,s*1.36,1.46,.65,.14,oak)
+    }
+    for(let j=0;j<9;j++)add(S,.36*sin(j),1.46+.21*sin(j*6.92),cos(j),.92,.77,.94,j%2?0xcaac67:0xc2a260,j)
+    site.block(u,v,1.93,2.84,1.91,turn)
+  }
+  function street(site,points){
+    for(const [i,[u,v]] of points.entries()){
+      site.set(u,v,i)
+      tree(0,-.08,0,5.6+random()*3.32)
+      for(let j=0;j<4;j++)add(S,sin(j),.26,cos(j),1.22,.84,1.33,j%2?0x5d7339:0x688344,j)
+    }
+  }
   function village(site,homes,plots){
     for(const [i,[u,v,a,w=11,d=12,h=6.8]] of homes.entries()){
       cottage(site,u,v,w,d,h,a,[cream,0xe7d2b1,0xd5b996,0xdca67c,0xeee0ca][i%5],
@@ -733,6 +764,8 @@ export function buildMuskiz(kit){
       [2.4,[38,17],[36,6],[36,-11],[37,-37],[37,-57]],
       [2.5,[-38,18],[-38,1],[-38,-19],[-35,-46]]
     ])
+    street(parish,[[-33,-5],[-31,13],[-11,14],[10,14],[23,-27],[19,27],[-38,27],[7,-14],[26,32]])
+    cart(parish,-19,14,1.12)
     grove(parish,86,74,89)
     neighbours('Pórtico de San Nicolás',[[-5773.8,-6834.3,1.51],[-5772.6,-6834.2,-1.62]])
     finish('Muskiz • San Nicolás de Pobeña')
@@ -862,6 +895,19 @@ export function buildMuskiz(kit){
       b(0,.87,-1.77,2.1,.54,.11,oak)
     }
     neighbours('Plaza de San Juan',[[-7145,-4768,.91],[-7144,-4767.2,-2.27],[-7156,-4766,.37],[-7128,-4750,1.06]])
+    cart(church,12,28,1.89)
+    cart(church,-40,28,-1.23)
+    street(church,[[-24,26],[-23,13],[-23,1],[-28,-35],[-38,-46],[24,-31],[25,-18],
+      [24,5],[24,18],[24,27],[42,26],[57,27],[64,17],[53,48],[-98,22],[-47,25],[-68,-9]])
+    // Stone benches and clipped verge on either side of the forecourt.
+    for(const s of sides){
+      church.set(17*s,25)
+      for(const t of sides)masonry(t, .21,0,.29,.45,.54,grey)
+      masonry(0,.52,0,2.74,.19,.64,pale)
+      church.block(17*s,25,2.74,.64,.62)
+      church.perch(17*s,25,.62)
+      for(let i=0;i<12;i++)add(S,(i-6)*.91,.43,-2,1.35,1.35,1.37,i%2?0x5e733a:0x577542)
+    }
     grove(church,103,127,83)
     finish('Muskiz • San Juan de Somorrostro')
   }
@@ -941,18 +987,68 @@ export function buildMuskiz(kit){
       for(let i=0;i<9;i++)add(rubble,-34+.46*sin(i),1.78,v+.75*cos(i*4),.84,.49,.84,ore,i)
     }
     site.block(-34,-33,1.82,15,2.13)
-    for(let i=0;i<185;i++){
+    // Jointed limestone follows the actual landing mesh. Use the darker
+    // tidal stain along the water and leave a gap behind the masonry foot.
+    const positions=[],colours=[]
+    function rockTriangle(a,b,c){
+      const shade=.77+random()*.29
+      for(const [u,h,v] of [a,b,c]){
+        positions.push(u,h,v)
+        const wet=Math.min(1,Math.max(0,h/4))
+        const tint=(.5+.5*wet)*shade*(.205+.04*sin(h*1.85+v*.21))
+        colours.push(tint,tint*.95,tint*.79)
+      }
+    }
+    let previous
+    for(let i=-133;i<=133;i++){
+      const v=i*.61,line=[]
+      const taper=Math.max(0,Math.min(1,(81-abs(v))/27))
+      const face=sin(v*1.3)*.51+sin(v*.45)*.38
+      for(let j=0;j<=13;j++){
+        const u=-2.21+j*.667
+        const rise=taper*Math.min(1,j/2,(13-j)/2)
+        const X=x+u,Z=z+v
+        line.push([X+rise*(.74+.61*face+random()*.43),ground(X,Z)-.27+rise*(.69+random()*.41),Z])
+      }
+      if(previous&&abs(v)>5)for(let j=0;j<13;j++){
+        rockTriangle(previous[j],line[j],line[j+1])
+        rockTriangle(previous[j],line[j+1],previous[j+1])
+      }
+      previous=line
+    }
+    const cliffs=new T.BufferGeometry()
+    cliffs.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+    cliffs.setAttribute('color',new T.Float32BufferAttribute(colours,3))
+    cliffs.computeVertexNormals()
+    const outcrop=new T.Mesh(cliffs,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+    outcrop.receiveShadow=true
+    outcrop.name='Muskiz • Roca de El Castillo'
+    scene.add(outcrop)
+    for(let i=0;i<142;i++){
       const v=random()*203-105
       if(abs(v)<9)continue
       const u=random()*11-5
       const h=ground(x+u,z+v)
       place(x+u,h-.66,z+v,i)
-      const w=2.2+random()*6.41
+      const w=1.6+random()*4.21
       add(rubble,0,0,0,w,w*1.06,w*1.37,i%2?0x7c7467:0x666356,i,.51,.45)
     }
+    lanes(site,'Acceso al cargadero',[
+      [3.1,[-19,27],[-14,27],[-8,21],[-7,12],[-4,3]],
+      [3.5,[-14,27],[-19,43],[-29,62],[-48,78],[-61,99]]
+    ])
+    for(let i=0;i<87;i++){
+      const u=-52-random()*59,v=random()*238-152
+      if(v>60&&v<105)continue
+      place(x+u,ground(x+u,z+v)-.11,z+v,i)
+      if(i%4===0)tree(0,0,0,6+random()*6)
+      else add(S,0,0,0,3.8,2.1,3.4,i%2?0x767a35:0x687746)
+    }
     finish('Muskiz • Cargadero de El Castillo')
-    const ship=collier(kit,{x,z,a:PI,lip:16.5})
-    scene.children.find(m=>m.position===ship).name='Muskiz • Vapor de Kobaron'
+    const ship=collier({...kit,scene:{add(hull){
+      hull.name='Muskiz • Vapor de Kobaron'
+      scene.add(hull)
+    }}},{x,z,a:PI,lip:16.5})
     place(ship.x,0,ship.z,PI)
     for(let i=0;i<52;i++)add(rubble,2.27*sin(i),1.64+.42*random(),3.64*cos(i*8),1.87,1.44,2.21,i%3?ore:0x7b3826,i)
     finish('Muskiz • Vapor de Kobaron')
