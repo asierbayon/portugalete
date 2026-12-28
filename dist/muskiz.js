@@ -3,7 +3,7 @@ import {walkway} from './walkway.js'
 import {tide} from './weather.js'
 import {onFrame,movingParts,fixedParts} from './motion.js'
 import {walker,outfit} from './people.js'
-import {stream,beachLine} from './muskiz-plan.js'
+import {stream,beachLine,barbadun} from './muskiz-plan.js'
 
 const {PI,cos,sin,hypot,abs,atan2}=Math
 const sides=[-1,1]
@@ -396,9 +396,7 @@ export function buildMuskiz(kit){
     site.block(u,v,width+1.18,depth+1.18,h+rise+.11,a)
     site.perch(u,v,h+rise+.106)
   }
-  function forgeBridge(site){
-    const v=28,u=stream(v)
-    site.set(u,v)
+  function riverReach(site,center,radius,level,start,end){
     const riffles=kit.paint(256,(fill,grey,shade,patch)=>{
       shade(0,0,256,256,[[0,'#506657'],[.21,'#67897a'],[.45,'#4e7473'],
         [.6,'#54797d'],[.78,'#6a8c7c'],[1,'#506657']],true)
@@ -412,16 +410,21 @@ export function buildMuskiz(kit){
     const river=walkway(scene,'Muskiz • Barbadún',new T.MeshLambertMaterial({
       map:riffles.map,color:riffles.map?0xffffff:0x538781,side:T.DoubleSide}))
     const edge=(z,s)=>{
-      const [x,t]=site.point(stream(z)+9*s,z)
-      return [x,32.36,t,(s+1)/2,z/13]
+      const [x,t]=site.point(center(z)+radius*s,z)
+      return [x,level,t,(s+1)/2,z/13]
     }
-    for(let i=-136;i<110;i+=2)river.quad(edge(i,-1),edge(i+2,-1),edge(i+2,1),edge(i,1))
+    for(let i=start;i<end;i+=2)river.quad(edge(i,-1),edge(i+2,-1),edge(i+2,1),edge(i,1))
     const water=river.finish()
     delete water.userData.walkway
     if(riffles.map)onFrame(scene,t=>{riffles.map.offset.y=-(t*.047)%1})
+  }
+  function forgeBridge(site){
+    const v=28,u=stream(v)
+    riverReach(site,stream,9,32.36,-136,110)
     // The flume is foreshortened. The outlet is low enough to see the
     // tailwater falling into the channel from beneath the bridge.
     site.set()
+    masonry(13.13,-1,3.14,2.88,2,4.27,grey)
     b(14.65,-.79,3.14,.11,1.79,3.78,0x83b4ab)
     for(let i=0;i<24;i++)b(14.73,-.84,1.34+.155*i,.079,1.81,.064,i%2?0xaacabe:0x89b6b3)
     const foam=new T.IcosahedronGeometry(.5)
@@ -589,4 +592,277 @@ export function buildMuskiz(kit){
     finish('Muskiz • Ferrería de El Pobal')
   }
   pobal()
+  // Housing along the two main lanes and the irrigated plots behind it.
+  function village(site,homes,plots){
+    for(const [i,[u,v,a,w=11,d=12,h=6.8]] of homes.entries()){
+      cottage(site,u,v,w,d,h,a,[cream,0xe7d2b1,0xd5b996,0xdca67c,0xeee0ca][i%5],
+        [0x9b4838,roof,0x854632,0x974f40][i%4],i%4===0)
+      if(i%4&&h>=6){
+        site.set(u,v,a)
+        const z=d/2+.63
+        b(0,3.28,z,w*.82,.23,1.31,oak)
+        b(0,4.19,z+.62,w*.82,.12,.12,oak)
+        for(let j=-12;j<=12;j++)b(w*.0335*j,3.76,z+.62,.063,.87,.062,ash)
+        for(const s of sides){
+          b(s*w*.4,3.76,z+.1,.071,.87,.071,oak)
+          b(s*w*.4,4.19,z,.12,.12,1.3,oak)
+          b(s*w*.33,2.77,z, .16,.16,1.53,oak,0,0,-.55)
+        }
+      }
+    }
+    for(const [u,v,a] of plots){
+      site.set(u,v,a)
+      for(let j=-3;j<=3;j++){
+        b(j*1.41,.006,0,1.1,.14,13.3,0x87623e)
+        for(let i=0;i<14;i++){
+          const c=[0x88a141,0x677a3d,0x477040,0x688344][(j+4)%4]
+          add(S,j*1.41,.25,i*.92-5.98,.86,.51+random()*.41,.83,c,i)
+        }
+      }
+      for(const s of sides){
+        for(let i=-4;i<=4;i++)b(s*5.2,.51,i*1.73,.14,1.1,.14,oak)
+        for(const h of [.41,.86])b(s*5.2,h,0,.11,.11,13.92,ash)
+        for(let i=-1;i<=1;i++)tree(s*7.46,-.08,i*5.72,4.6+random()*1.7)
+      }
+    }
+  }
+  function portico(site,u,v,length,turn=0){
+    site.set(u,v,turn)
+    b(0,4.27,0,length,.23,4.65,roof,0,0,.22)
+    b(0,3.68,1.69,length,.24,.31,oak)
+    for(let i=0;i<=4;i++){
+      const x=(i/4-.5)*(length-1)
+      masonry(x,.45,1.69,.55,.91,.55,stone)
+      b(x,2.2,1.69,.25,2.88,.25,oak)
+      for(const s of sides)b(x+s*.38,3.29,1.69,1.02,.16,.17,ash,0,s*.71)
+      site.block(u+x*cos(turn)+1.69*sin(turn),v-x*sin(turn)+1.69*cos(turn),.38,.38,3.66,turn)
+    }
+    site.block(u,v,length,4.62,4.89,turn,3.53)
+  }
+  const cap=coat(new T.ConeGeometry(.707,1,4).rotateY(PI/4),cutStone,2,2)
+  const bellShape=new T.CylinderGeometry(.28,.5,1,12)
+  function belfry(site,x,z,w,h,top,spire){
+    site.set(x,z)
+    masonry(0,h/2-.2,0,w,h+.4,w,stone)
+    for(const y of [.6,h*.55,h-.19])b(0,y,0,w+.43,.29,w+.43,pale)
+    for(const s of sides)for(const t of sides){
+      b(s*(w/2-.29),h*.5,t*(w/2-.29),.69,h,.69,pale)
+      masonry(s*(w/2-.43),h+top/2,t*(w/2-.43),.92,top,.92,stone)
+    }
+    for(let k=0;k<4;k++){
+      offset(0,0,0,k*PI/2)
+      const span=w/2-.89
+      for(let j=0;j<14;j++){
+        const x=(j-6.5)*span/7
+        const rise=span*Math.sqrt(1-(x/span)**2)
+        b(x,h+top-.89-.47*span+.5*rise,w/2-.44,span/7+.012,1.78+.94*span-rise,.89,stone)
+      }
+      for(let i=0;i<=12;i++){
+        const a=i*PI/12
+        b((span+.14)*cos(a),h+top-1.78-.94*span+(span+.14)*sin(a),
+          w/2+.04,.29,.29*span,.19,i%2?pale:stone,0,a)
+      }
+      for(const s of sides)b(s*(span+.14),h+1.12,w/2+.04,.32,2.24,.19,pale)
+      if(k!==2)kit.opening(0,h*.68,w/2,.67,1.56,dark)
+    }
+    site.set(x,z)
+    b(0,h+top-1.1,0,w-.51,.23,.31,oak)
+    b(0,h+3.18,0,.13,2.38,.13,iron)
+    add(bellShape,0,h+1.56,0,1.52,1.58,1.52,0xa7814d)
+    cylinder(0,h+.84,0,1.69,.17,0x9b7840)
+    cylinder(0,h+.54,0,.27,.39,iron)
+    b(0,h+top-.07,0,w+.55,.38,w+.55,pale)
+    if(spire){
+      add(cap,0,h+top+2.36,0,w+.33,4.62,w+.33,stone)
+      cylinder(0,h+top+4.71,0,.41,.42,grey)
+      b(0,h+top+5.68,0,.085,1.67,.085,iron)
+      b(0,h+top+5.98,0,1.07,.084,.085,iron)
+    }else{
+      add(H,0,h+top+.12,0,w+.81,2.21,w+.81,roof)
+      b(0,h+top+2.33,0,.22,.21,(w+.81)*.43,red)
+    }
+    site.block(x,z,w+.5,w+.5,h+top+(spire?4.8:2.45))
+    site.perch(x,z,h+top+(spire?6.51:2.43))
+  }
+  function sanNicolas(){
+    const parish=frame(-5773,12,-6851)
+    masonry(0,3.85,0,9.8,8.48,21.8,stone)
+    add(G,0,8.08,0,10.94,3.21,22.94,roof)
+    b(0,11.31,0,.24,.22,23.08,red)
+    parish.block(0,0,10.85,22.9,11.4)
+    parish.perch(0,0,11.42)
+    for(const side of sides){
+      offset(0,0,0,side<0?PI:0)
+      add(gable,0,8.04,11.48,10.94,3.25,1,pale)
+      for(const s of sides)b(s*4.74,4,10.8,.58,8.02,.52,pale)
+      if(side>0){
+        plankDoor(0,.1,10.9,2.06,2.72)
+        kit.opening(0,5.63,10.92,1.31,2.02,glass,true)
+      }
+      offset(0,0,0,side*PI/2)
+      for(const x of [-7,0,7])kit.opening(x,5.13,4.91,1.39,2.35,glass,true)
+      for(const x of [-9.88,-3.55,3.55,9.88])masonry(x,3.32,5,.82,6.69,.71,pale)
+    }
+    portico(parish,-.62,12.92,10.62)
+    portico(parish,-6.99,1.4,22.92,-PI/2)
+    belfry(parish,6.27,8.62,5.34,12.83,5.46,false)
+    // Triple sundial carved on the projecting corner stone.
+    parish.set(8.69,11.49)
+    b(0,9.74,0,1.21,.97,.83,pale)
+    for(let k=-1;k<=1;k++){
+      offset(0,0,0,k*PI/2)
+      const r=k?.615:.428
+      for(let j=-4;j<=4;j++){
+        const a=j*.26,f=k?.36:.47
+        b(f*sin(a),10.02-f*cos(a),r,.019,.29,.023,iron,0,a)
+      }
+      b(0,9.88,r+.23,.031,.034,.56,iron,0,0,.65)
+    }
+    village(parish,[
+      [-25,5,PI/2,11,13,7.22],[-25,-11,PI/2],[-24,-27,PI/2,12,10,6],
+      [-53,5,0,13,12],[-52,-11,PI/2,11,14,9.31],[-49,34,PI,13,10],
+      [26,-11,-PI/2,13,11,6.87],[43,-11,-PI/2,10,10],
+      [25,6,-PI/2,12,11,6.51],[49,8,-PI/2,13,11,9.31]
+    ],[[-5,-31,0],[47,34,0],[-46,-31,0]])
+    lanes(parish,'Calles de Pobeña',[
+      [4.1,[-102,21],[-61,19],[-31,18],[0,20],[23,19],[38,17],[66,21],[127,47]],
+      [3.2,[-15,18],[-14,-1],[-13,-21],[-20,-44],[-52,-116]],
+      [3.2,[0,20],[0,11]],[3.1,[16,19],[16,8],[14,-22],[23,-55],[59,-69],
+        [121,-80],[179,-113]],
+      [2.4,[38,17],[36,6],[36,-11],[37,-37],[37,-57]],
+      [2.5,[-38,18],[-38,1],[-38,-19],[-35,-46]]
+    ])
+    grove(parish,86,74,89)
+    neighbours('Pórtico de San Nicolás',[[-5773.8,-6834.3,1.51],[-5772.6,-6834.2,-1.62]])
+    finish('Muskiz • San Nicolás de Pobeña')
+  }
+  sanNicolas()
+  function townBridge(site){
+    riverReach(site,barbadun,19,4.42,-202,202)
+    const deck=walkway(scene,'Muskiz • Puente de Somorrostro',
+      new T.MeshLambertMaterial({color:0xc2aa85,side:T.DoubleSide}))
+    const v=35,u=barbadun(v)
+    site.set(u,v)
+    const edge=(x,s)=>{
+      const [X,Z]=site.point(u+x,v+s*2.7)
+      return [X,8.084,Z]
+    }
+    deck.quad(edge(-22,-1),edge(-22,1),edge(22,1),edge(22,-1))
+    deck.finish().userData.underside=6.57
+    for(const s of sides){
+      const x=s*8
+      for(let j=0;j<28;j++){
+        const dx=(j-13.5)*.51
+        const base=-4.85+4.07*Math.sqrt(1-(dx/7.15)**2)
+        b(x+dx,base*.5,0,.511,-base,5.4,stone)
+        for(const t of sides)b(x+dx,base+.24,t*2.72,.509,.49,.16,j%2?pale:stone)
+      }
+      masonry(s*18.49,-2.62,0,6.85,5.24,5.4,grey)
+      site.block(u+18.49*s,v,6.85,5.4,0)
+      site.block(u+x,v,14.26,5.4,0,0,-1.65)
+      masonry(0,.39,s*2.68,44,.8,.41,stone)
+      b(0,.86,s*2.68,44,.18,.51,pale)
+      site.block(u,v+s*2.68,44,.41,.95,0,-1.45)
+      site.perch(u,v+s*2.68,.95)
+      cylinder(0,-2.59,s*2.73,2.12,5.19,grey)
+    }
+    masonry(0,-2.72,0,1.81,5.44,5.48,grey)
+    site.block(u,v,1.92,7.24,0)
+    for(let i=0;i<263;i++){
+      const z=random()*313-151
+      if(abs(z-35)<6)continue
+      const x=barbadun(z)+(i%2?1:-1)*(13+random()*5.81)
+      const [X,Z]=site.point(x,z),y=ground(X,Z)
+      place(X,y-.16,Z,i)
+      if(y>6&&i%3===0)tree(0,0,0,6+random()*7,true)
+      else add(S,0,.36,0,2.46,1.81,1.96,i%2?0x71833e:0x58683f)
+    }
+  }
+  function sanJuan(){
+    const church=frame(-7143,8,-4793)
+    townBridge(church)
+    church.set()
+    // A cruciform plan with two lateral chapels, stepped buttresses and
+    // two square belfries framing the main portal of San Juan.
+    masonry(0,5.42,0,14.44,11.58,37.67,0xb6a28d)
+    add(G,0,11.18,0,15.58,4.07,38.74,roof)
+    b(0,15.26,0,.29,.26,38.84,red)
+    church.block(0,0,15.55,38.8,15.41)
+    church.perch(0,0,15.39)
+    masonry(0,4.91,-6,36,10.45,12.61,stone)
+    add(G,0,10.11,-6,13.66,3.83,37.09,roof,PI/2)
+    b(0,13.95,-6,37.1,.22,.26,red)
+    church.block(0,-6,37.14,13.66,14.12)
+    masonry(0,2.71,-21.6,12.15,5.71,6.24,stone)
+    add(H,0,5.55,-21.6,7.15,2.36,13.04,roof,PI/2)
+    church.block(0,-21.6,13,7.15,7.91)
+    for(const s of sides){
+      offset(0,0,0,s===1?0:PI)
+      add(gable,0,11.17,19.39,15.58,4.12,1,stone)
+      offset(0,0,-6,s*PI/2)
+      add(gable,0,10.08,18.55,13.68,3.86,1,pale)
+      kit.opening(0,5.98,18.03,1.67,2.92,glass,true)
+      for(const t of sides){
+        for(let i=0;i<3;i++)masonry(t*5.99,1.55+i*3,18.18-i*.28,1.02,3.1,1.78,pale)
+      }
+      offset(0,0,0,s*PI/2)
+      for(const j of [3.7,10.01])kit.opening(-j*s,7.22,7.24,1.41,2.73,glass,true)
+      for(const j of [1.01,6.84,13.09])for(let i=0;i<3;i++)
+        masonry(-j*s,1.67+3.28*i,7.71-i*.28,1.02,3.39,1.77,pale)
+      belfry(church,s*7.58,17.4,4.48,14.7,5.47,true)
+      church.set()
+    }
+    masonry(0,7.59,19.16,11.39,15.28,1.38,stone)
+    for(const y of [.51,8.04,13.54,15.36])b(0,y,19.83,11.41,.4,.61,pale)
+    for(const s of sides){
+      masonry(s*4.68,7.92,19.85,.88,14.91,.54,pale)
+      b(s*3.23,16.28,19.36,4.84,.49,1.52,pale,0,-s*.44)
+    }
+    kit.opening(0,.24,19.86,5.94,7.08,grey)
+    kit.opening(0,.24,19.98,4.72,6.35,pale)
+    kit.opening(0,.24,20.13,3.41,5.45,oak)
+    for(let i=-6;i<=6;i++)b(i*.24,2.13,20.22,.22,3.8,.132,i%2?oak:ash)
+    for(const y of [.6,1.91,3.67])for(const s of sides)b(s*.78,y,20.32,1.36,.121,.089,iron)
+    kit.opening(0,9.33,19.91,1.74,3.24,dark)
+    const figure=new T.CylinderGeometry(.28,.44,1,9)
+    add(figure,0,10.23,20.11,.98,1.72,.86,pale)
+    add(S,0,11.34,20.11,.57,.67,.56,pale)
+    b(.54,10.64,20.28,.062,2.42,.056,ash)
+    b(.54,11.47,20.28,.56,.054,.054,ash)
+    b(0,16.78,19.35,.157,3.14,.16,iron)
+    b(0,17.83,19.35,1.66,.154,.16,iron)
+    church.block(0,19.66,11.48,1.46,18.36)
+    church.perch(0,19.35,18.35)
+    portico(church,-10.65,7,12.31,-PI/2)
+    lanes(church,'Calzada de Somorrostro',[
+      [5.06,[-169,7],[-119,28],[-68,35],[-39,35],[-6,35],[35,35],[76,35]],
+      [5.06,[120,35],[157,35],[187,45],[241,82]],
+      [4.23,[-31,-160],[-32,-84],[-32,-23],[-31,35],[-25,78],[-7,111],[64,134]],
+      [3.74,[31,-153],[33,-91],[32,-42],[31,2],[31,35],[40,68],[49,121]],
+      [3.97,[-32,-46],[0,-46],[32,-46]],
+      [5.83,[0,20],[0,36]]
+    ])
+    church.set()
+    add(kit.gardenPath,0,-.076,27,42,.22,15.71,0xcebb95)
+    village(church,[
+      [-45,12,PI/2,13,11,9.71],[-46,-9,PI/2],[-47,-27,PI/2,10,14,9.1],
+      [-66,18,.12,14,16,6.66],[-85,18,.21,13,13,6.14],
+      [-54,49,PI,15,12,9.24],[-71,49,PI,13,11],[-87,52,PI],
+      [47,16,-PI/2,14,13,9.3],[47,-6,-PI/2],[53,-27,-PI/2,14,13],
+      [21,-59,PI/2,13,10],[44,-67,-PI/2,12,12,9.16],
+      [-49,-69,PI/2,12,13],[-50,-91,PI/2],[140,19,0,14,11,9.36],
+      [159,20,0,15,13,6.26],[153,54,PI,13,12],[-45,81,PI/2,11,13,6.88]
+    ],[[-68,-24,.12],[65,-4,.04],[-5,-72,.02],[143,81,0]])
+    for(const s of sides)for(let j=0;j<4;j++){
+      church.set(s*(19+j*7.1),49)
+      tree(0,0,0,6.65+j*.61)
+      for(const t of sides)b(.69*t,.264,-2,.19,.53,.44,iron)
+      b(0,.54,-2,2.1,.11,.52,oak)
+      b(0,.87,-1.77,2.1,.54,.11,oak)
+    }
+    neighbours('Plaza de San Juan',[[-7145,-4768,.91],[-7144,-4767.2,-2.27],[-7156,-4766,.37],[-7128,-4750,1.06]])
+    grove(church,103,127,83)
+    finish('Muskiz • San Juan de Somorrostro')
+  }
+  sanJuan()
 }
