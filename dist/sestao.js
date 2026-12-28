@@ -19,7 +19,7 @@ export const sestaoPoints=[
     [49,46,232,-.24],'La industria de los altos hornos · Museotik','https://museotik.euskadi.eus/historia/-/la-industria-de-los-altos-hornos/'),
   stop('iberia','La Iberia · Fábrica de hojalata',-62,26,47,
     'Entre el astillero y los hornos se fabricaba hojalata. Sigue la luz de los ventanales hasta los paquetes de chapa que esperan junto a los portones. Desde arriba se ven los respiraderos en las cumbreras.',
-    [-9,27,84,-.23],'La Iberia y la fusión de 1902 · Rialia',museum+'hierro/altos-hornos-de-vizcaya/'),
+    [-26,15,114,-.143],'La Iberia y la fusión de 1902 · Rialia',museum+'hierro/altos-hornos-de-vizcaya/'),
   stop('astilleros','Astilleros del Nervión',-55,-390,56,
     'Las tres gradas bajan hacia el agua. Entre 1890 y 1891 se botaron aquí los cruceros Infanta María Teresa, Vizcaya y Almirante Oquendo. Fíjate en las hileras de apoyos de madera y en las grúas de los talleres.',
     [43,38,-328,-.29],'Las tres botaduras en Sestao · Rialia',museum+'mar/astilleros-del-nervion/'),
@@ -36,9 +36,24 @@ export const sestaoPoints=[
 export function buildSestao(kit){
   const {scene,ground,obstacle,place,offset,b,add,rock,wall,S,G,H,cylinder,opening,
     glass,inlay,finish,tree,chimneys=[]}=kit
-  const road=walkway(scene,'Sestao • muelles y caminos',new T.MeshLambertMaterial({
-    color:0xad926f,map:scene.getObjectByName('Abra and the mountains of Bizkaia')?.material.map??null
-  }))
+  let seed=1889
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const gravel=kit.paint(256,(r,grey,shade,patch)=>{
+    r(0,0,256,256,'#af997f')
+    for(let i=0;i<120;i++)patch(256*rnd(),256*rnd(),rnd()*26,'#342c242e')
+    for(let i=0;i<980;i++)r(256*rnd(),256*rnd(),1.5+rnd()*2,1.3,rnd()>.5?'#5c453837':'#fbe4ba38')
+  },46)
+  const road=walkway(scene,'Sestao • muelles y caminos',gravel)
+  const clinker=kit.paint(128,(r,grey)=>{
+    r(0,0,128,128,'#bda793')
+    for(let j=0;j<16;j++)for(let i=-1;i<8;i++){
+      const x=i*16+j%2*8,y=j*8
+      r(x,y,15,7,grey(208+47*rnd()))
+      r(x,y+6,15,1,'#00000023')
+    }
+  },26)
+  const factoryWall=kit.coat(new T.BoxGeometry(),clinker,6,9)
+  const flue=kit.coat(new T.CylinderGeometry(.29,.5,1,16),clinker,9,24)
   const ring=new T.CylinderGeometry(.5,.5,1,14),stack=new T.CylinderGeometry(.29,.5,1,16)
   const dome=new T.SphereGeometry(.5,12,6,0,PI*2,0,half),parts={b,add,disk:ring}
   function origin(u,v,y=deck,a=0){
@@ -54,7 +69,7 @@ export function buildSestao(kit){
   }
   function pavement(u,v,y=deck){
     const [x,z]=along(u,v)
-    return [x,y,z,u/110,v/110]
+    return [x,y,z,u/26,v/26]
   }
   function yard(l,r,a,b,h=deck,k=h){
     road.quad(pavement(l,a,h),pavement(l,b,h),pavement(r,b,k),pavement(r,a,k))
@@ -79,7 +94,12 @@ export function buildSestao(kit){
   let end=-551
   for(const a of [dock,...slips,521]){
     const edge=a===521?497:a-(a===dock?15:12)
-    yard(-183,0,end,edge)
+    // Leave the passenger line unobstructed as its grade falls towards Bilbao.
+    if(edge>0){
+      yard(-183,0,end,0)
+      yard(-147,0,0,100)
+      yard(-110,0,100,edge)
+    }else yard(-183,0,end,edge)
     revetment(-8,(end+edge)/2,16,edge-end)
     for(let v=end+4;v<edge-2;v+=17){
       origin(-1,v)
@@ -105,7 +125,6 @@ export function buildSestao(kit){
   for(const a of slips){
     yard(-183,-110,a-12,a+12)
     yard(-110,2,a-12,a+12,deck,-.46)
-    origin(-54,a,1.91)
     for(const side of halves){
       revetment(-55,a+side*16.5,110,9)
       origin(-54,a,1.91)
@@ -145,7 +164,7 @@ export function buildSestao(kit){
   function chimney(u,v,h,w){
     origin(u,v)
     stone(0,3,0,w+1,6,w+1,0x92503b)
-    add(stack,0,h/2,0,w,h,w,0x984d35)
+    add(flue,0,h/2,0,w,h,w,0x984d35)
     for(let i=1;i<8;i++)cylinder(0,i*h/8,0,w*(1.024-.42*i/8),.19,iron)
     cylinder(0,h-1,0,w*.71,1.92,oxide)
     cylinder(0,h-.19,0,w*.78,.38,brick)
@@ -153,10 +172,10 @@ export function buildSestao(kit){
     block(u,v,w+1,w+1,h)
     smoke(u,v,h,1.7)
   }
-  function hall(u,v,w,d,h,c=brick){
-    origin(u,v)
+  function hall(u,v,w,d,h,c=brick,a=0){
+    origin(u,v,deck,a)
     stone(0,.66,0,w+.33,1.46,d+.33)
-    add(wall,0,h*.5,0,w,h,d,c)
+    add(factoryWall,0,h*.5,0,w,h,d,c)
     add(G,0,h,0,w+.61,w*.213,d+.81,slate)
     const top=h+w*.213
     b(0,top,0,3,1.84,d*.84,iron)
@@ -180,11 +199,11 @@ export function buildSestao(kit){
         inlay(x,h*.55,.08,3.69,h*.59,cream)
         inlay(x,h*.55,.11,3.26,h*.54,glass)
         b(x,h*.55,.15,.13,h*.56,.13,iron)
-        b(x,top,1.53,4,.84,.16,blue)
+        if(Math.abs(x)<d*.42-2)b(x,top+.3,1.53-w/2,4,.86,.16,blue)
       }
       b(0,h-.23,.11,d,.44,.49,cream)
     }
-    block(u,v,w,d,top+1.14)
+    block(u,v,w,d,top+1.14,deck,a)
     perch(u,v,deck+top+1.14)
   }
   for(const u of [-168,-141]){
@@ -192,6 +211,24 @@ export function buildSestao(kit){
     hall(u,-236,21,106,9,0xb98c68)
   }
   chimney(-153,-309,39,4.4)
+  hall(-122,-534,20,45,8,0x966149,half)
+  hall(-35,-534,22,44,7,brick,half)
+  chimney(-81,-533,34,4)
+  for(const s of halves){
+    origin(-74,dock+s*16.8)
+    for(const v of [-1,1])b(0,.15,v*.68,146,.24,.14,iron)
+    for(let i=-17;i<=17;i++)b(i*4,.081,0,.24,.16,2.44,wood)
+  }
+  for(const [u,v] of [[-56,-513],[-112,-466],[-102,-512],[-70,-462],[-38,-462],[-28,-203],[-11,22],[-10,330]]){
+    origin(u,v)
+    for(let j=0;j<4;j++)for(let i=0;i<5-j;i++){
+      const z=1.5*(i+j*.5-2),y=.7+1.25*j
+      add(ring,0,y,z,1.44,6,1.44,oxide,0,half)
+      for(const k of halves)add(ring,k*3,y,z,1.19,.1,1.19,soot,0,half)
+    }
+    block(u,v,6,7.44,5.2)
+  }
+  for(const v of [-472,-509])for(let i=0;i<4;i++)person(-93+i*2,v,.87*i,i)
   for(const u of [-104,-79,-54])hall(u,-229,22,133,10)
   for(const u of [-132,-103,-74,-45]){
     hall(u,-79,24,76,10,0xa76648)
@@ -330,6 +367,7 @@ export function buildSestao(kit){
   block(-364,48,11.8,38,15.1,g)
   for(let i=-2;i<=2;i++)perch(-365,48+i*8,g+15.1)
   origin(-365,48,g)
+  stone(5.83,-1.05,0,2.18,2.1,38,cream)
   for(let i=0;i<8;i++){
     const h=-.16*i
     stone(7+i*.36,h-.27,0,.38,.53,38,0xc3ac87)
@@ -345,7 +383,7 @@ export function buildSestao(kit){
         const next=halves.map(side=>{
           const u=x+j*dx/n+side*width*.5*dz/length
           const v=z+j*dz/n-side*width*.5*dx/length
-          return [u,ground(u,v)+.104,v,u/97,v/97]
+          return [u,ground(u,v)+.104,v,u/18,v/18]
         })
         if(prev)road.quad(prev[0],next[0],next[1],prev[1])
         prev=next

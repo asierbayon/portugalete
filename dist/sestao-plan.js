@@ -15,7 +15,7 @@ export function sestaoDistricts(detail,axis){
     let y=level
     // The stone retaining walls complete the last few metres of land.
     if(u>-9||u>-161&&Math.abs(v-dock)<23)y=-3
-    for(const a of slips)if(Math.abs(v-a)<16&&u>-114)y=Math.min(y,-.045*u-.9)
+    for(const a of slips)if(Math.abs(v-a)<19.8&&u>-115)y=Math.min(y,-.045*u-.9)
     y=h+(y-h)*apron
     const railway=fade((20-Math.abs(x-trackX(z)))/11)*fade((2180-z)/30)
     return h+edge*(y+(grade(z)-y)*railway-h)
