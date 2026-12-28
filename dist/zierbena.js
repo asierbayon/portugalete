@@ -1,3 +1,4 @@
+import {fields} from './zierbena-fields.js'
 import {lucero} from './lucero.js'
 import * as T from './three.js'
 import {quay,slip,luceroTrail} from './zierbena-plan.js'
@@ -142,6 +143,29 @@ function harbour(kit){
 function boats({scene,obstacle}){
   const paint=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   const hulls=coats.map(planking)
+  // Boat on chocks, leaving the middle of the slip clear down to the sea.
+  const repair=new T.Mesh(hulls[2],paint)
+  const [rx,rz]=quay(-22,8)
+  repair.position.set(rx,slip(8)+.53,rz)
+  repair.rotation.set(Math.atan(.145),yaw,.056,'YXZ')
+  repair.name='Zierbena • En reparación'
+  repair.castShadow=repair.receiveShadow=true
+  repair.updateMatrix()
+  scene.add(repair)
+  obstacle(rx,rz,2.18,8.94,repair.position.y+2.03,yaw)
+  fixedParts(scene,'Zierbena • Carpintería de ribera',parts=>{
+    fittings(parts,repair)
+    for(const z of [-2.4,0,2.4])parts.b(0,-.453,z,2.52,.23,.33,oak)
+    for(let i=0;i<2;i++){
+      const [x,z]=quay(-25.8-i*4.4,-5.7)
+      parts.place(x,3.04,z,yaw)
+      for(const s of [-1,1])for(const d of [-1,1])parts.b(s*1.12,.46,d*.35,.14,1,.14,oak,0,s*.14)
+      parts.b(0,1.02,0,3.22,.19,1.07,0xbb854a)
+      for(let j=0;j<4;j++)parts.b(0,1.15+.062*j,0,3.45,.058,.34,j%2?oak:0xa87849,.05*j)
+      parts.b(.79,1.44,.14,.08,.09,.67,oak,.36)
+      parts.b(.69,1.47,-.15,.42,.14,.135,iron,.36)
+    }
+  })
   const route=new T.CatmullRomCurve3([
     [6,14],[6,33],[2,62],[-9,106],[-25,122],[-41,114],[-39,88],
     [-17,55],[-6,29],[-4,13],[1,9]
@@ -293,6 +317,7 @@ function road({scene,ground,place,tree,finish,paint},route,width,woodland){
 }
 export function buildZierbena(kit){
   harbour(kit)
+  fields(kit,house)
   boats(kit)
   sanRoman(kit)
   road(kit,coastRoad,1.9,Infinity)
