@@ -1,10 +1,14 @@
 // Portu Zaharra, Ereaga and the bathing beach. The relief fixes the rise
 // of the village. Street widths, individual plots and pier lengths are estimates.
 import * as T from './three.js'
+import {linkCoast} from './getxo-streets.js'
 import {arriluze,arriluzePoints} from './getxo-arriluze.js'
 import {walkway} from './walkway.js'
-import {fixedParts,movingParts} from './motion.js'
-import {walker} from './people.js'
+import {fixedParts,movingParts,onFrame} from './motion.js'
+import {walker,passenger} from './people.js'
+import {planking,fittings,oars} from './lanchas.js'
+import {vessel} from './vessels.js'
+import {walkingSurface} from './walking.js'
 import {villager,round} from './market.js'
 import {tide} from './weather.js'
 
@@ -32,6 +36,7 @@ export function buildGetxo(kit){
   ereaga(kit,perch)
   oldPort(kit,perch)
   arriluze(kit,perch)
+  linkCoast(kit,perch)
 }
 
 // The short upper floor spans an open porch. The centre of the passage
@@ -157,6 +162,13 @@ function oldPort(kit,perch){
         if(i%4===1)for(let k=0;k<3;k++)b((k-1)*1.48,3.96,front+1.1,1.3,.99,.052,k===1?0xb7c9c4:linen)
       }
     }
+    for(const s of [-1,1]){
+      offset(0,0,0,s*PI/2)
+      for(let f=1;f<floors;f++)for(const u of [-2.46,1.98]){
+        inlay(u,1.57+f*2.79,w/2+.033,1.06,1.53,color)
+        inlay(u,1.57+f*2.79,w/2+.068,.84,1.31,glass)
+      }
+    }
   }
   for(const [x,start,n,space,gap] of [[1711,-2431,10,12,10],[1731,-2446,12,12,10],[1754,-2455,13,12,19],[1783,-2468,14,12,9],[1806,-2456,13,12,10]]){
     for(let i=0;i<n;i++){
@@ -191,25 +203,76 @@ function quayLife({scene,obstacle}){
       for(let i=0;i<8;i++)b(.3*sin(i*PI/4),.28,.3*cos(i*PI/4),.038,.6,.046,0xd6ac6c,i*PI/4,0,-.22)
     }
   })
-  // Tied launches with raised stems, separate gunwales, thwarts and oars.
+  // The pilot boat makes a passing run inside the breakwater. Match
+  // the rowlocks, sliding oars and boat dimensions to the Santurce crews.
+  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+  const hulls=paints.map(planking)
   const boats=[[1602,-2378,.16],[1611,-2386,-.36],[1625,-2391,.48],[1634,-2383,.57],[1599,-2343,-.69],[1622,-2350,.89]]
-  for(const [x,z,a] of boats)obstacle(x,z,2.04,8.35,1.53,a)
-  movingParts(scene,'Algorta • Lanchas de pesca',(t,{place,b})=>{
-    for(const [i,[x,z,a]] of boats.entries()){
-      place(x,tide(t)+.034*sin(1.7*t+i),z,a,.021*sin(t+i))
-      for(let k=-8;k<=8;k++){
-        const u=k/8,w=1.02-.93*u*u,v=.28*u*u
-        b(0,v-.08,k*.475,w*1.94,.37,.51,oak)
-        for(const s of [-1,1]){
-          b(s*w,v+.3,k*.475,.15,.69,.544,paints[i],-.458*s*u)
-          b(s*w,v+.64,k*.475,.18,.08,.56,linen,-.458*s*u)
-        }
-        if(k%3===0)b(0,v+.49,k*.475,w*2,.082,.35,0xbc8344)
-      }
-      for(const s of [-1,1]){
-        b(0,.57,s*4,.16,1.12,.19,oak,0,0,s*.18)
-        b(s*.34,.62,0,.062,.07,4.8,0x915630,.061*s)
-        b(s*.49,.62,2.21,.2,.089,.88,0xbb884a,.061*s)
+    .map(([x,z,a],i)=>{
+      const mesh=new T.Mesh(hulls[i],material)
+      mesh.name='Algorta • Lanchas de pesca'
+      scene.add(mesh)
+      const ship=vessel(mesh,obstacle,2.22,8.87,1.31)
+      onFrame(scene,t=>{
+        const phase=t*1.72+i
+        mesh.position.set(x,tide(t)+.041*sin(phase),z)
+        mesh.rotation.set(.013*sin(phase),a+.023*sin(phase*.4),.045*cos(phase),'YXZ')
+        ship.sync()
+      })
+      return mesh
+    })
+  const pilot=new T.Mesh(hulls[2],material)
+  pilot.name='Algorta • Lancha de prácticos'
+  scene.add(pilot)
+  const moving=vessel(pilot,obstacle,2.22,8.87,1.86)
+  const route=new T.CatmullRomCurve3([
+    [1617,-2364],[1640,-2375],[1644,-2391],[1634,-2392],[1617,-2380],[1607,-2354],
+    [1585,-2345],[1564,-2386],[1548,-2434],[1530,-2433],[1536,-2393],[1568,-2337],[1598,-2330]
+  ].map(([x,z])=>new T.Vector3(x,0,z)),true)
+  const length=route.getLength(),tangent=new T.Vector3()
+  onFrame(scene,t=>{
+    const f=(t*2.83%length)/length
+    route.getPointAt(f,pilot.position)
+    route.getTangentAt(f,tangent)
+    pilot.position.y=tide(t)+.055*sin(t*1.63)
+    pilot.rotation.set(.013*sin(t*1.12),atan2(-tangent.x,-tangent.z),.028*cos(t*1.76),'YXZ')
+    moving.sync()
+  })
+  const crew=[1,4,7,10].map(i=>({...villager(i,false),workshirt:true,style:1,coat:i%2?linen:blue}))
+  movingParts(scene,'Algorta • Prácticos y bogadores',(t,parts)=>{
+    for(const boat of boats)fittings(parts,boat)
+    fittings(parts,pilot,true)
+    for(const [i,z] of [-1.946,0,1.946].entries()){
+      const phase=t*3.48+i*.082
+      passenger(parts,crew[i],0,.619,z,0,phase,pilot,oars(phase))
+    }
+    passenger(parts,crew[3],0,.674,2.919,PI,t*1.23,pilot)
+  })
+  const beached=[[1681,-2391,1.36],[1682,-2387,1.43],[1687,-2354,-.78],[1684,-2357,-1.03]].map(([x,z,a],i)=>{
+    const mesh=new T.Mesh(hulls[(i+2)%6],material)
+    mesh.position.set(x,3.36,z)
+    mesh.rotation.set(0,a,.052*sin(i),'YXZ')
+    mesh.updateMatrix()
+    mesh.name='Algorta • Lanchas en reparación'
+    mesh.castShadow=mesh.receiveShadow=true
+    scene.add(mesh)
+    obstacle(x,z,2.22,8.87,4.76,a)
+    return mesh
+  })
+  fixedParts(scene,'Algorta • Varadero y tendederos de redes',parts=>{
+    const {b,place,add}=parts
+    for(const boat of beached){
+      fittings(parts,boat)
+      for(const s of [-1,1])b(0,-.394,s*2.47,2.52,.23,.26,oak)
+    }
+    for(const [i,[x,z,a]] of [[1671,-2360,.34],[1678,-2364,.29],[1693,-2391,1.64],[1694,-2366,-.81]].entries()){
+      place(x,2.86,z,a)
+      for(const s of [-1,1])b(s*2.88,1.32,0,.116,2.64,.12,oak)
+      b(0,2.33,0,6,.078,.073,oak)
+      for(let j=0;j<12;j++)b(0,.39+j*.166,0,5.48,.027,.039,i%2?0x4c574c:0x805939)
+      for(let j=-15;j<=15;j++){
+        b(j*.182,1.34,.016,.028,1.98,.036,0x444937)
+        if(j%2)add(round,j*.182,2.35,.03,.17,.13,.14,0xc1894e)
       }
     }
   })
@@ -306,7 +369,7 @@ function ereaga(kit,perch){
     }
     previous=row
   }
-  strand.finish()
+  const sandAt=walkingSurface(strand.finish(),ground)
   const X=1763,Z=-1930,Y=4.38
   place(X,Y,Z,-PI/2)
   // Two storeys of timber joinery stand clear of the sand on stone piers.
@@ -329,14 +392,19 @@ function ereaga(kit,perch){
         b(u,v,4.4,.067,1.99,.062,linen)
         b(u,v+.3,4.4,1.12,.071,.061,linen)
       }
-      b(u,3.17,5.51,.098,6.4,.095,green)
+      if(!j&&!a){
+        b(0,4.81,5.51,.098,3.12,.095,green)
+        b(0,1.31,4.47,2.13,2.61,.12,green)
+        for(const s of [-1,1])inlay(s*.52,1.83,4.55,.81,1.21,glass)
+      }else b(u,3.17,5.51,.098,6.4,.095,green)
       for(const s of [-1,1])b(u+s*.284,5.98,5.5,.088,.86,.084,green,0,-s*.8)
     }
     b(0,3.15,5,27.86,.17,1.39,oak)
     for(let k=0;k<2;k++){
       const y=k*3.16
-      b(0,y+.98,5.47,27.53,.089,.092,green)
-      for(let i=-38;i<=38;i++)b(i*.357,y+.51,5.47,.066,.95,.078,linen)
+      if(!a&&!k)for(const s of [-1,1])b(s*7.89,.98,5.47,11.73,.089,.092,green)
+      else b(0,y+.98,5.47,27.53,.089,.092,green)
+      for(let i=-38;i<=38;i++)if(k||a||Math.abs(i)>5)b(i*.357,y+.51,5.47,.066,.95,.078,linen)
     }
     b(0,6.33,5.48,28.67,.24,.46,green)
     for(let j=-20;j<=20;j++){
@@ -351,7 +419,45 @@ function ereaga(kit,perch){
     b(s*11.01,8.5,-1.8,.78,3.09,.81,stone)
     b(s*11.01,10.05,-1.8,.94,.22,.96,red)
   }
-  obstacle(X,Z,28.72,11.8,Y+9.27,-PI/2,Y-.35)
+  obstacle(X,Z,28.72,8.48,Y+9.27,-PI/2,Y-.35)
   perch(X,Y+9.27,Z)
+  // Wide steps and a timber platform on the seaward side of the gallery.
+  const stairs=walkway(scene,'Ereaga • Escalinata de La Perla',kit.cutStone)
+  const bottom=sandAt(1749,-1930),count=Math.ceil((Y-bottom)/.155)
+  for(let j=0;j<count;j++){
+    const u=1749+8.24*j/count,v=1749+8.24*(j+1)/count,h=bottom+(Y-bottom)*(j+1)/count
+    stairs.quad([u,h,-1932],[u,h,-1928],[v,h,-1928],[v,h,-1932])
+    place((u+v)/2,h,-1930)
+    b(0,-.121,0,v-u,.231,4,oak)
+    if(j%4===0)for(const a of [-1,1]){
+      const height=h-sandAt(u,-1930+a*1.93)
+      b(0,-height*.5+.53,a*1.93,.11,height+1.24,.11,green)
+    }
+  }
+  stairs.quad([1757.24,Y,-1932],[1757.24,Y,-1928],[1758.7,Y,-1928],[1758.7,Y,-1932])
+  stairs.finish()
+  for(const a of [-1,1]){
+    place(1753.12,(Y+bottom)/2,-1930+a*1.93)
+    b(0,1.16,0,hypot(8.24,Y-bottom),.111,.117,green,0,atan2(Y-bottom,8.24))
+  }
+  // Facing the sea, separate companies of striped changing tents.
+  for(const [i,[x,z]] of [[1747,-1908],[1746,-1904],[1745,-1900],[1743,-1896],
+    [1761,-1952],[1762,-1956],[1764,-1960],[1766,-1964],[1767,-1968],[1768,-1972]].entries()){
+    const color=i%3?blue:red,y=sandAt(x,z)
+    place(x,y,z,-1.87)
+    for(let k=0;k<4;k++){
+      offset(0,0,0,k*PI/2)
+      for(let j=-3;j<=3;j++)b(j*.243,1.04,.835,.244,2.19,.06,j%2?color:linen)
+    }
+    offset(0,0,0)
+    add(G,0,2.09,0,2.02,.66,1.98,color)
+    b(0,.027,0,1.96,.122,2.11,oak)
+    obstacle(x,z,1.89,1.87,y+2.75,-1.87)
+  }
+  visitors(scene,sandAt,'Ereaga • Familias en La Perla',[
+    [1747,-1931,1.7],[1748,-1931,-1.42,.65],[1744,-1921,-2.16],[1742,-1922,1.14],
+    [1749,-1948,-.81],[1749,-1949,2.62],[1739,-1913,-2.07],[1738,-1911,2.4,.74],
+    [1742,-1894,2.27],[1750,-1956,1.39],[1751,-1955,-1.86]
+  ])
   finish('Ereaga • Balneario de La Perla')
 }

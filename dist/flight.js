@@ -624,7 +624,7 @@ function view(t){
 }
 const map=$('#chart'),ctx=map.getContext('2d')
 const mapTrails=[...ridgeTrails,[4,coastRoad],[2,luceroTrail]]
-const coastline=coastalChart((x,z)=>ground(x,z)-muskizWater(x,z))
+const coastline=coastalChart((x,z)=>ground(x,z)-muskizWater(x,z),scene)
 function chart(){
  ctx.setTransform(1,0,0,1,0,0)
  ctx.fillStyle='#1a5361';ctx.fillRect(0,0,300,300)
