@@ -421,7 +421,7 @@ addEventListener('lostpointercapture',release)
 addEventListener('resize',()=>{if(finger||look||pinch)clear()})
 $('#sound').onclick=e=>{
  e.currentTarget.blur()
- sound??=soundscape(chimneys.filter(c=>c.train),trams)
+ sound??=soundscape(chimneys.filter(c=>c.train),trams,points)
  sound.enabled=!sound.enabled;sound.level(mode==='fly'?speed:null)
  $('#mute').style.display=sound.enabled?'none':''
  $('#sound').setAttribute('aria-label',sound.enabled?'Desactivar el sonido':'Activar el sonido')

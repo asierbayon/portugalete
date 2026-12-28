@@ -1,7 +1,7 @@
 import {minutes,wind} from './weather.js'
 
 // Spatial stereo mix. All cues follow simulation time, even after a pause.
-export function soundscape(trains,trams=[]){
+export function soundscape(trains,trams=[],points=[]){
  const ac=new AudioContext(),output=ac.createGain()
  output.gain.value=0;output.connect(ac.destination)
  const noise=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),samples=noise.getChannelData(0)
@@ -31,6 +31,14 @@ export function soundscape(trains,trams=[]){
    g.gain.exponentialRampToValueAtTime(.00001,start+h)
    o.connect(g).connect(dest);o.start(start);o.stop(start+h+.01)
  }
+ // Use the nearest actual landing, square or tower for each spatial cue.
+ const sites=(base,ids)=>[...base,...points.filter(p=>ids.includes(p[8])).map(p=>[p[1],p[2]])]
+ const towers=sites([[-184,306],[-671,-1303]],['san-roman','san-nicolas-algorta','san-juan','san-nicolas','casco-sestao'])
+ const squares=sites([[-115,118],[-639,-1226]],['bolintxes','san-roman','galana','casco-sestao','etxetxu','consistorio','san-juan','san-nicolas'])
+ const quays=sites([[-72,75],[-574,-1237]],['algorta','zierbena','gabarra-sestao','kobaron'])
+ const beaches=sites([],['la-arena','ereaga','getxo','zierbena','algorta','puente-pobal','pobena'])
+ const shops=sites([],['sestao','iberia','el-pobal','astilleros','titan','varadero'])
+ const hammer=source(39),works=source(43,340)
  let last=-1,previousZ
  return {enabled:false,
    level(v){
@@ -44,15 +52,35 @@ export function soundscape(trains,trams=[]){
      if(!this.enabled)return
      const {x,z}=pos
      air.at(0,0,yaw,.055+.005*v+.035*wind(t))
-     surf.at(bank-x,0,yaw,.19+.08*Math.sin(t*1.72))
-     const santurce=x< -250&&z< -660
-     const mx=(santurce?-639:-115)-x,mz=(santurce?-1226:118)-z
-     docks.at((santurce?-574:-72)-x,(santurce?-1237:75)-z,yaw,.7)
-     market.at(mx,mz,yaw,.33)
-     voices.at(mx,mz,yaw,.23+.073*Math.sin(t*4))
-     bell.at((santurce?-671:-184)-x,(santurce?-1303:306)-z,yaw,1)
+     function closest(places){
+       let best=Infinity,dx=0,dz=0
+       for(const [u,w] of places){
+         const d=(u-x)**2+(w-z)**2
+         if(d<best){best=d;dx=u-x;dz=w-z}
+       }
+       return [dx,dz]
+     }
+     const shore=closest(beaches)
+     if(z> -1900&&z<1100&&Math.abs(bank-x)<Math.hypot(...shore)){
+       shore[0]=bank-x;shore[1]=0
+     }
+     surf.at(...shore,yaw,.19+.08*Math.sin(t*1.72))
+     const santurce=x< -250&&x> -1300&&z< -660&&z> -2050
+     const crowd=closest(squares)
+     docks.at(...closest(quays),yaw,.7)
+     market.at(...crowd,yaw,.33)
+     voices.at(...crowd,yaw,.23+.073*Math.sin(t*4))
+     bell.at(...closest(towers),yaw,1)
+     const shop=closest(shops)
+     works.at(...shop,yaw,.17+.05*Math.sin(t*2.7))
+     hammer.at(...shop,yaw,.57)
      const engine=trains.find(p=>p.strength>.5)??trains[0]
      const tick=period=>last>=0&&Math.floor(t/period)!==Math.floor(last/period)
+     if(Math.hypot(...shop)<170&&tick(.83)&&Math.floor(t/.83)%6<4){
+       note(hammer.gain,151,.14,.23,0,66,'triangle')
+       note(hammer.gain,1067,.28,.053,.01,989)
+       note(hammer.gain,2317,.17,.027,.02,2230)
+     }
      if(engine){
        train.at(engine.x-x,engine.z-z,yaw,.75)
        if(tick(.27)&&Math.abs(previousZ-engine.z)>.04){
