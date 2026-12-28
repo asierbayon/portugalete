@@ -1,3 +1,4 @@
+import {shunter,lighter} from './sestao-work.js'
 import {oldSestao} from './sestao-casco.js'
 export {sestaoExtras} from './sestao-casco.js'
 import * as T from './three.js'
@@ -31,6 +32,15 @@ export const sestaoPoints=[
   stop('galana','La Galana · Sestao',-365,48,25,
     'Tres corredores de madera recorren la fachada. Desde cada uno se entra a varias viviendas obreras. Francisco Berriozabal proyectó esta casa de vecindad de 38 metros de largo en 1892.',
     [-332,17,67,-.10],'La casa de corredores · Gobierno Vasco','https://www.euskadi.eus/casa-la-galana/sestao/camino-de-santiago/web01-a2donjak/es/')
+]
+
+export const sestaoWork=[
+  stop('maniobras','El tren de maniobras',-17,91,10,
+    'Sigue a la pequeña locomotora de vapor por la vía del muelle. En los extremos se detiene y cambia de marcha sin dar la vuelta. La locomotora y el recorrido son una recreación.',
+    [-6,9.7,99,-.21],'El ferrocarril y la siderurgia · Museotik','https://museotik.euskadi.eus/historia/-/la-industria-de-los-altos-hornos/'),
+  stop('gabarra-sestao','La gabarra de Sestao',-3,151,18,
+    'Mira cómo se tensan los cables de la grúa al levantar el paquete de chapas. La plataforma gira un cuarto de vuelta y la carga desciende a la bodega. La maniobra es una interpretación.',
+    [19,14,165,-.194],'Transporte de mercancías por la ría','https://www.gabarra-athletic.eus/lagabarra.php')
 ]
 
 // The factories are compact interpretations of their separate, pre-1902
@@ -150,7 +160,7 @@ export function buildSestao(kit){
     b(0,9,0,.65,16,.65,wood)
     for(const s of halves){
       b(-1.6,8.7,s*.66,.32,15.4,.31,honey,0,-.21)
-      b(5.5,8,s*.41,.37,16,.34,honey,0,.81)
+      b(5.5,8,s*.41,.37,16,.34,honey,0,-.81)
       b(5.5,15,s*.41,11.73,.063,.063,iron,0,-.34)
       b(11,10,s*.22,.065,6.4,.065,iron)
       add(ring,-1.9,2.1,s*.74,1.52,.23,1.52,iron,0,0,half)
@@ -161,8 +171,18 @@ export function buildSestao(kit){
     for(let i=1;i<=5;i++)block(u+i*2,v,2,1.1,17,deck,0,deck+(i===5?6.24:i*2-.5))
     perch(u,v,deck+17)
   }
-  for(const v of [-454,-411,-369,-325,151,408])crane(-8,v)
+  for(const v of [-454,-411,-369,-325,408])crane(-8,v)
 
+  shunter(kit)
+  lighter(kit)
+  for(const s of halves){
+    origin(-.4,151+s*9.46)
+    cylinder(0,.27,0,.45,.54,iron)
+    cylinder(0,.55,0,.68,.14,soot)
+  }
+  origin(-8,140)
+  for(let i=0;i<12;i++)b(0,.06+.12*i,0,2.14,.117,3.62,i%2?slate:0x6a7074)
+  block(-8,140,2.14,3.62,1.44)
   function chimney(u,v,h,w){
     origin(u,v)
     stone(0,3,0,w+1,6,w+1,0x92503b)
@@ -293,7 +313,7 @@ export function buildSestao(kit){
     for(const s of halves)b(.73*s,.19,0,.14,.22,810,iron)
     for(let i=-80;i<81;i++)b(0,.13,i*5,2.7,.12,.28,wood)
     for(let j=0;j<7;j++){
-      const v=j*5.4+(u===-22?204:60)
+      const v=j*5.4+(u===-22?204:-150)
       b(0,.88,v,2.67,.29,4.94,iron)
       for(const s of halves){
         b(1.18*s,1.56,v,.23,1.3,4.8,wood)
