@@ -1,3 +1,4 @@
+import {trackX} from './railway.js'
 import {shunter,lighter} from './sestao-work.js'
 import {oldSestao} from './sestao-casco.js'
 export {sestaoExtras} from './sestao-casco.js'
@@ -396,11 +397,13 @@ export function buildSestao(kit){
   }
 
   // Roads sample both verges. Use their exact triangles in walkingSurface.
+  const streets=[],plots=[]
   function path(points,width){
     let prev
     for(let i=1;i<points.length;i++){
       const [x,z]=points[i-1],[X,Z]=points[i],dx=X-x,dz=Z-z
       const length=hypot(dx,dz),n=Math.ceil(length/2.5)
+      streets.push({x,z,dx,dz,width,length})
       for(let j=+!!prev;j<=n;j++){
         const next=halves.map(side=>{
           const u=x+j*dx/n+side*width*.5*dz/length
@@ -417,8 +420,36 @@ export function buildSestao(kit){
   path(main,8)
   path([along(-351,-331),along(-351,282)],7)
   for(const v of [-255,-102,105,218])path([along(-351,v),along(-247,v),along(-184,v)],5)
-  function house(x,z,a,j){
-    const w=12+j%4,d=9+j%3,storeys=2+j%3,h=storeys*3.13
+  // Connecting lanes and scattered smallholdings are illustrative. Keep
+  // gaps open at each junction, as well as over the railway formation.
+  const lanes=[
+    [[-158,1618],[-95,1593],[8,1537],[105,1532],[192,1594],[265,1634],along(-351,-331)],
+    [[-240,1385],[-104,1397],[-25,1442],[71,1480],[170,1486],[252,1548],along(-351,-331)],
+    [[-120,1780],[-45,1736],[41,1721],[138,1771],[238,1776],[357,1812],along(-351,-102)],
+    [[5,1930],[100,1892],[205,1879],[285,1900],[365,1961],[465,2000],along(-351,105)],
+    [[-314,1090],[-244,1158],[-174,1208],[-104,1298],[-25,1442],[8,1537],[41,1721],[100,1892],[94,1990]],
+    [[-241,1595],[-241,1570],[-303,1520],[-331,1446],[-335,1365],[-284,1300],[-274,1300]],
+    [[-251,1680],[-290,1778],[-244,1850],[-141,1890],[-55,1860]],
+    [[-183,1645],[-146,1645]], [[-317,1294],[-273,1294]],
+    [[192,1594],[202,1666],[238,1776],[205,1879],[190,2043]],
+    [[-174,1208],[-119,1221],[-45,1252],[25,1302],[104,1378],[170,1486]]
+  ]
+  for(const [i,lane] of lanes.entries())path(lane,i%3?4.5:6.4)
+  function clear(x,z,r){
+    if(x>trackX(z)-28&&z<1800)return false
+    if((x+369)**2+(z-1294)**2<72*72||Math.abs(x+218)<59&&Math.abs(z-1638)<61)return false
+    if(plots.some(([u,v,t])=>(u-x)**2+(v-z)**2<(t+r)**2))return false
+    for(const lane of streets){
+      const U=x-lane.x,V=z-lane.z
+      const t=Math.max(0,Math.min(1,(U*lane.dx+V*lane.dz)/(lane.length**2)))
+      if((U-lane.dx*t)**2+(V-lane.dz*t)**2<(r+lane.width/2)**2)return false
+    }
+    plots.push([x,z,r])
+    return true
+  }
+  function house(x,z,a,j,small=false){
+    if(!clear(x,z,small?7:8.6))return
+    const w=12+j%4,d=9+j%3,storeys=small?2:2+j%3,h=storeys*3.13
     const front=(u,v)=>[x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v]
     const corners=halves.flatMap(s=>halves.map(k=>ground(...front(s*w/2,k*d/2))))
     const y=ground(x,z)+.11,foot=y-Math.min(...corners)+.78
@@ -437,7 +468,7 @@ export function buildSestao(kit){
         const u=w*i*.29,v=k*3.13,door=!i&&!k
         inlay(u,v+1.49,.051,1.76,2.42,cream)
         inlay(u,v+(door?1.23:1.55),.09,1.35,door?2.45:1.89,door?wood:glass)
-        if(k>0&&!i&&s===1){
+        if(k>0&&!i&&s===1&&!small){
           b(0,v+.36,.43,2.4,.15,1.12,ash)
           b(0,v+1.29,.94,2.35,.094,.084,iron)
           for(let m=-4;m<=4;m++)b(m*.281,v+.85,.93,.051,.98,.061,iron)
@@ -468,6 +499,64 @@ export function buildSestao(kit){
     if(Math.abs(v+172)<54||[105,218,-255,-102,45].some(a=>Math.abs(a-v)<15)||(v>9&&v<84))continue
     for(const s of halves)if((i+s)%4)house(...along(-351+s*13,v),heading-s*half,i+3+s)
     else plant(...along(-351+s*8,v),6+i%6)
+  }
+  for(const [i,lane] of lanes.entries()){
+    if(i===7||i===8)continue
+    for(let j=1;j<lane.length;j++){
+      const [x,z]=lane[j-1],[X,Z]=lane[j],dx=X-x,dz=Z-z
+      const a=atan2(dx,dz),n=Math.ceil(hypot(dx,dz)/22)
+      for(let k=0;k<n;k++)for(const side of halves){
+        const d=side*(11+rnd()*4),t=(k+.5)/n,u=x+t*dx+d*cos(a),v=z+t*dz-d*sin(a)
+        if(u>319)continue
+        if(rnd()<.42)house(u,v,a-side*half,i*17+j*11+k,true)
+        else if(clear(u,v,3))plant(u,v,5+rnd()*7)
+      }
+    }
+  }
+  // Windbreaks and the little orchards behind the road-front houses.
+  for(const [x,z,n,m,a] of [[-113,1495,10,7,.25],[117,1661,8,7,.09],[293,1875,7,5,-.35],
+    [94,1330,8,5,.42],[-320,1651,8,10,.16],[-252,1761,7,7,.22],[-47,1830,9,6,.47],
+    [265,1994,8,9,.16],[-221,1284,7,7,.07],[96,1571,7,5,.37],[311,1740,8,7,.58]]){
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+      const X=x+8*(i*cos(a)+j*sin(a)-n*.5)+rnd()*2,Z=z+8*(j*cos(a)-i*sin(a)-m*.5)+rnd()*2
+      if(clear(X,Z,3.2))plant(X,Z,5.4+rnd()*2.58)
+    }
+  }
+  // Evening lamps, wheelbarrows and benches along the workers' road.
+  for(let i=0;i<30;i++){
+    const v=-303+i*19
+    if([105,218,-255,-102,-172,45].some(a=>Math.abs(a-v)<15))continue
+    const u=-351+4.25*(i%2?1:-1),y=ground(...along(u,v))
+    origin(u,v,y)
+    cylinder(0,1.51,0,.118,3.18,iron)
+    cylinder(0,.27,0,.32,.72,iron)
+    cylinder(0,3.18,0,.45,.12,iron)
+    b(0,3.55,0,.38,.59,.38,cream)
+    for(const s of halves)for(const k of halves)b(s*.19,3.55,k*.19,.043,.66,.043,iron)
+    b(0,3.91,0,.58,.14,.58,slate)
+    add(S,0,4.08,0,.17,.22,.17,iron)
+    block(u,v,.42,.42,4.2,y)
+    if(i%3)continue
+    origin(u,v+2,y)
+    b(0,.48,0,.67,.15,2.4,wood)
+    b(i%2?.31:-.31,.84,0,.12,.48,2.4,honey)
+    for(const s of halves)b(0,.23,s*.88,.58,.49,.21,iron)
+    block(u,v+2,.65,2.4,1.09,y)
+  }
+  for(const [u,v] of [[-45,80],[-81,95],[-78,-154],[-41,-516],[-30,291]]){
+    origin(u,v)
+    for(const s of halves){
+      b(s*.48,.62,0,.093,.13,2.74,wood)
+      b(s*.52,.91,-.41,.13,.61,1.37,honey,0,s*.12)
+      b(s*.48,.33,.31,.11,.62,.11,wood)
+      b(0,.88,-.41+s*.63,1.07,.6,.11,honey)
+    }
+    b(0,.65,-.41,1.04,.12,1.26,wood)
+    add(ring,0,.44,-1.15,.88,.13,.88,iron,0,half)
+    for(let i=0;i<5;i++)b(0,.44,-1.15,.16,.8,.046,honey,0,0,i*PI/5)
+    add(S,0,1.06,-.41,1.12,.52,1.35,soot)
+    block(u,v,1.11,2.96,1.35)
+    person(u,v+1.93,PI,3)
   }
   for(let i=0;i<16;i++){
     const v=-48+i*11,u=-351+sin(i)*2

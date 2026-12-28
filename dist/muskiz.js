@@ -1,7 +1,8 @@
 import * as T from './three.js'
 import {walkway} from './walkway.js'
 import {tide} from './weather.js'
-import {onFrame,movingParts,fixedParts} from './motion.js'
+import {collier} from './collier.js'
+import {onFrame,movingParts,fixedParts,shuttle} from './motion.js'
 import {walker,outfit} from './people.js'
 import {stream,beachLine,barbadun} from './muskiz-plan.js'
 
@@ -865,4 +866,134 @@ export function buildMuskiz(kit){
     finish('Muskiz • San Juan de Somorrostro')
   }
   sanJuan()
+  function kobaron(){
+    const x=-5378,z=-7392,y=20.8
+    const site=frame(x,y,z),ore=0x9d4b2f,steel=0x343e43
+    // The hand-pushed wagon stage, before the twin mechanised loading
+    // galleries of 1908. Interpret the stepped masonry and cantilever.
+    for(let i=0;i<4;i++){
+      masonry(-3.1+i*2.15,-11.22-i*1.83,0,6.12,21.88-i*3.58,15.93-1.6*i,grey)
+    }
+    site.block(-.23,0,11.9,15.94,-.22)
+    for(const s of sides){
+      const v=s*2.3
+      for(const h of [-.35,-3.49])b(8.35,h,v,20.54,.34,.34,steel)
+      for(let j=0;j<7;j++){
+        const u=j*3.27-1.46
+        b(u,-1.91,v,.21,3.38,.26,steel)
+        if(j<6)for(const incline of sides)
+          b(u+1.63,-1.91,v,4.52,.17,.19,steel,0,incline*.766)
+        for(const h of [-.48,-3.38])b(u,h,v+s*.17,.49,.43,.089,iron)
+        b(u,-.28,0,.26,.23,5.3,steel)
+        b(u,.69,v,.119,1.41,.119,steel)
+      }
+      b(8.34,1.37,v,20.41,.094,.108,steel)
+      b(8.34,.73,v,20.41,.084,.093,steel)
+      b(6.43,-6.47,v,13.69,.47,.44,steel,0,.5)
+      site.block(8.33,v,20.41,.12,1.44,0,-3.76)
+    }
+    site.block(8.3,0,20.24,4.75,.01,0,-3.76)
+    const deck=walkway(scene,'Muskiz • Tablero de El Castillo',
+      new T.MeshLambertMaterial({color:oak,side:T.DoubleSide}))
+    const edge=(u,v)=>[x+u,y+.062,z+v]
+    deck.quad(edge(-3,-2.5),edge(-3,2.5),edge(18.5,2.5),edge(18.5,-2.5))
+    deck.finish().userData.underside=y-3.77
+    for(let i=0;i<71;i++)b(-2.87+i*.302,-.057,0,.291,.263,5.1,i%3?oak:ash)
+    for(const s of sides)b(-1.3,.142,s*.55,38.04,.114,.081,steel)
+    for(let i=0;i<36;i++)b(-20.1+i*.485,.049,0,.23,.162,1.86,oak)
+    // The end hopper tips onto a sloping timber chute above the hatch.
+    for(const s of sides){
+      b(17.31,.63,s*.71,2.16,1.23,.12,iron)
+      b(21.33,-3.52,s*.72,9.78,.74,.12,oak,0,-.8)
+      b(19.77,-2.25,s*1.94,5.41,.13,.14,steel,0,-1.06)
+    }
+    b(21.33,-3.86,0,9.96,.21,1.59,ash,0,-.8)
+    site.block(21.33,0,6.95,1.59,.18,0,-7.3)
+    site.perch(10.47,2.3,1.421)
+    // Separate stone cells keep the ore graded. Leave the openings on
+    // the seaward face clear for the men at the wagon handles.
+    masonry(-24,2.98,0,10.22,6.12,34.34,stone)
+    for(let j=-2;j<=2;j++){
+      const v=j*6.53
+      for(const s of sides)masonry(-24+s*4.74,7.44,v,.83,3.29,6.51,grey)
+      masonry(-24,7.46,v+3.26,10.68,3.28,.72,grey)
+      b(-18.78,1.87,v,.32,2.27,2.76,dark)
+      for(const s of sides)b(-18.66,1.88,v+s*1.4,.37,2.42,.23,steel)
+      b(-18.51,1.31,v,1.62,.21,2.74,ash,0,-.34)
+      for(let k=0;k<23;k++)add(rubble,-24+random()*5.48-2.74,7.91+random()*.72,v+1.4*sin(k),3.7,2.38,2.61,k%2?ore:0x7d432f,k)
+    }
+    masonry(-24,7.46,-16.3,10.68,3.28,.72,grey)
+    site.block(-24,0,10.68,34.34,9.81)
+    site.perch(-19.26,3.21,9.09)
+    cottage(site,-25,27,9.6,11.5,5.81,PI/2,stone,roof)
+    // A shortened railway enters the rock cutting above the storage bins.
+    site.set()
+    for(const s of sides)b(-34+s*.56,.154,-71,.09,.13,167,steel)
+    for(let i=0;i<183;i++)b(-34,.045,12-i*.91,2.12,.166,.22,oak)
+    for(let j=0;j<5;j++){
+      const v=-27-j*3
+      b(-34,.72,v,1.66,.19,2.87,iron)
+      b(-34,1.22,v,1.62,1.06,2.34,0x765040)
+      for(const s of sides){
+        b(-34+s*.82,1.69,v,.12,.17,2.48,steel)
+        for(const t of sides)b(-34+s*.61,.47,v+t*.76,.18,.58,.61,steel)
+      }
+      for(let i=0;i<9;i++)add(rubble,-34+.46*sin(i),1.78,v+.75*cos(i*4),.84,.49,.84,ore,i)
+    }
+    site.block(-34,-33,1.82,15,2.13)
+    for(let i=0;i<185;i++){
+      const v=random()*203-105
+      if(abs(v)<9)continue
+      const u=random()*11-5
+      const h=ground(x+u,z+v)
+      place(x+u,h-.66,z+v,i)
+      const w=2.2+random()*6.41
+      add(rubble,0,0,0,w,w*1.06,w*1.37,i%2?0x7c7467:0x666356,i,.51,.45)
+    }
+    finish('Muskiz • Cargadero de El Castillo')
+    const ship=collier(kit,{x,z,a:PI,lip:16.5})
+    scene.children.find(m=>m.position===ship).name='Muskiz • Vapor de Kobaron'
+    place(ship.x,0,ship.z,PI)
+    for(let i=0;i<52;i++)add(rubble,2.27*sin(i),1.64+.42*random(),3.64*cos(i*8),1.87,1.44,2.21,i%3?ore:0x7b3826,i)
+    finish('Muskiz • Vapor de Kobaron')
+    neighbours('Cargadores',[[x-15,z+4,2.17],[x-8,z-3,.99]])
+    const metal=new T.IcosahedronGeometry(.5)
+    movingParts(scene,'Muskiz • Vagoneta de El Castillo',(t,parts)=>{
+      const {place,b,add,disk}=parts
+      const trip=shuttle(t,31.28,1.46,6,1.36),u=trip.distance-16.34
+      const pause=31.28/1.46+1.36,elapsed=t%(2*pause+12)-pause
+      const tip=Math.max(0,Math.min(1,elapsed,5.5-elapsed))
+      place(x+u,y,z)
+      b(0,.82,0,2.34,.24,1.39,oak)
+      for(const s of sides){
+        for(const j of sides)add(disk,j*.78,.47,s*.56,.62,.22,.62,iron,0,0,PI/2)
+        b(-1.42,1.04,s*.47,.88,.093,.104,ash,0,-.34)
+      }
+      const angle=-tip*1.17
+      const part=(x,h,v,w,H,d,c)=>b(.96+(x-.96)*cos(angle)-(h-.95)*sin(angle),
+        .95+(x-.96)*sin(angle)+(h-.95)*cos(angle),v,w,H,d,c,0,angle)
+      part(0,.98,0,2.07,.15,1.45,iron)
+      for(const s of sides){
+        part(0,1.4,s*.66,2.07,.87,.09,0x774231)
+        part(0,1.81,s*.66,2.19,.084,.145,steel)
+      }
+      part(-.99,1.41,0,.11,.86,1.39,steel)
+      const load=elapsed<1?1:elapsed<3?1-(elapsed-1)/2:Math.min(1,Math.max(0,elapsed-pause-7.9))
+      part(0,1.06+load*.34,0,1.91,.02+load*.71,1.21,ore)
+      const step=sin(trip.travelled*4.81)*trip.pace
+      place(x+u-2.11,y+.08,z,PI/2)
+      walker(parts,{...outfit(4),skin:0xd19a74,hat:iron,workshirt:true,coat:pale},0,.32*step,.17*step,0,0,
+        ()=>({reach:.91,bend:1.55,hold:()=>{}}))
+      place(x,y,z)
+      for(let i=0;i<63;i++){
+        const dt=elapsed-1-i*.036
+        const travel=Math.max(0,Math.min(1,dt/1.41))
+        const size=dt>=0&&dt<2.76?.16+.1*sin(i*7):.001
+        const fall=Math.max(0,dt-1.41)
+        add(metal,16.76+8*travel,dt>=0&&dt<2.76?1.26-8.47*travel-6.46*fall*fall:-2,
+          .46*sin(i*6.9),size,size,size,ore,i)
+      }
+    })
+  }
+  kobaron()
 }

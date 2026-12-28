@@ -55,8 +55,18 @@ function forge(x,z,h){
   const channel=34-3.1*(1-ease((bank-4)/5))
   return h+(channel-h)*(1-ease((max(abs(u),abs(v))-65)/95))
 }
+function cliff(x,z,h){
+  const u=x+5378,v=z+7392
+  // A cut for the mine tramway and a rock shelf above the open sea.
+  const rock=20.8-23.8*ease((u+1)/6)
+  const ledge=1-ease(max(-u-41,u-81,abs(v)-51)/48)
+  const rail=(1-ease((abs(u+34)-3)/16))*(1-ease((-v-145)/32))*ease(-v/21)
+  return h+(rock-h)*max(ledge,rail)
+}
 export function muskizDistricts(detail,axis){
   return [
+    detail('Muskiz • Acantilado de El Castillo',axis(-5504,[[-5428,6],[-5367,2],[-5248,14]]),
+      axis(-7680,[[-7550,18],[-7310,5],[-7168,19]]),cliff),
     detail('Muskiz • San Juan',axis(-7424,[[-7110,16],[-6995,3],[-6784,16]]),
       axis(-5120,[[-5000,22],[-4580,5],[-4480,20]]),sanJuan),
     detail('Muskiz • Muñatones',axis(-6272,[[-6120,24],[-5970,6],[-5888,24]]),
@@ -84,4 +94,8 @@ export const muskizExtras=[
     'El reloj de la torre · Pedro Novella (PDF)','https://relojesdesol.info/files/Relojes-de-sol-de-Vizcaya.pdf#page=143','san-nicolas'],
   ['Puente de El Pobal',-8874.5,-2599,13,'Cruza el puente que comunicaba la ferrería con la Calzada Real. En la otra orilla se distinguen los dos tejados del taller y las carboneras. En esta recreación se han acortado los canales.',[-8875,36.8,-2574,.02,-.102],
     'La ferrería y sus canales · Diputación Foral de Bizkaia (PDF)','https://www.bizkaia.eus/dokumentuak/04/ondarea_bizkaia/pdf/Ondare/1018%20C.pdf','puente-pobal']
+]
+export const kobaronPoints=[
+  ['Cargadero de El Castillo',-5378,-7392,32,'En este acantilado se embarcaba el mineral de Kobaron en mar abierto. Sigue la vagoneta hasta el extremo del tablero. Todavía se empujaban a mano. El trazado y la longitud de las vías son aproximados.',[-5310,36,-7354,-1.061,-.249],
+    'El ferrocarril y el cargadero · Diputación Foral de Bizkaia (PDF)','https://www.bizkaia21.eus/fitxategiak/09/bizkaia21/Territorio_Sostenible/dokumentuak/20130313110229781_Cargadero%20de%20mineral%2C%20Kobaron.pdf','kobaron']
 ]

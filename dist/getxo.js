@@ -1,6 +1,8 @@
 // Portu Zaharra, Ereaga and the bathing beach. The relief fixes the rise
 // of the village. Street widths, individual plots and pier lengths are estimates.
 import * as T from './three.js'
+import {sanNicolas} from './getxo-nicolas.js'
+export {getxoUplands} from './getxo-nicolas.js'
 import {linkCoast} from './getxo-streets.js'
 import {arriluze,arriluzePoints} from './getxo-arriluze.js'
 import {walkway} from './walkway.js'
@@ -36,7 +38,8 @@ export function buildGetxo(kit){
   ereaga(kit,perch)
   oldPort(kit,perch)
   arriluze(kit,perch)
-  linkCoast(kit,perch)
+  const walk=linkCoast(kit,perch)
+  sanNicolas(kit,perch,walk)
 }
 
 // The short upper floor spans an open porch. The centre of the passage
