@@ -1,3 +1,5 @@
+import {buildGetxo} from './getxo.js'
+import {buildMuskiz} from './muskiz.js'
 import {buildSestao} from './sestao.js'
 import {buildZierbena} from './zierbena.js'
 import {portalada} from './portalada.js'
@@ -910,5 +912,7 @@ export function landmarks(scene,ground,obstacle,chimneys=[]){
   ridgePaths(kit)
   buildSestao(kit)
   buildZierbena(kit)
+  buildGetxo(kit)
+  buildMuskiz(kit)
   return {oreLoader,showPasture}
 }

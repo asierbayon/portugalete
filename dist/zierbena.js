@@ -228,7 +228,7 @@ function sanRoman(kit){
     const a=PI*i/6
     b(1.13*sin(a),11.64+1.13*cos(a),13.622,.082,.29,.05,iron,0,-a)
   }
-  add(new T.ConeGeometry(.5,1,4,PI/4),0,23.12,10,10.1,4.62,10.1,0x4d565b)
+  add(new T.ConeGeometry(.5,1,4,1,false,PI/4),0,23.12,10,10.1,4.62,10.1,0x4d565b)
   b(0,26.06,10,.16,2.56,.16,iron)
   b(0,26.48,10,1.45,.16,.16,iron)
   obstacle(x+10,z,7,7,y+25.42,yaw)

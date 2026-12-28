@@ -1,0 +1,510 @@
+import * as T from './three.js'
+import {walkway} from './walkway.js'
+import {tide} from './weather.js'
+import {onFrame,movingParts,fixedParts} from './motion.js'
+import {walker,outfit} from './people.js'
+import {stream,beachLine} from './muskiz-plan.js'
+
+const {PI,cos,sin,hypot,abs,atan2}=Math
+const sides=[-1,1]
+const pale=0xe6d7b6,cream=0xffefcb,stone=0xbfae94,grey=0x9a927f,red=0xb27556,
+  roof=0xa35339,iron=0x393631,oak=0x704830,dark=0x352c28,ash=0x997253
+
+export function buildMuskiz(kit){
+  const {scene,ground,place,offset,obstacle,b,add,rock,coat,cutStone,wall,
+    cylinder,tree,H,G,S,finish,glass,inlay,gardenPath}=kit
+  const perches=scene.userData.perches??=[]
+  let seed=12749
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+  const masonry=(x,y,z,w,h,d,c=stone,a=0)=>add(rock(w,h,d),x,y,z,w,h,d,c,a)
+  const rubble=coat(new T.DodecahedronGeometry(.5),cutStone,2,2)
+  const drum=coat(new T.CylinderGeometry(.5,.5,1,18),cutStone,3,1)
+  const gable=new T.BufferGeometry()
+  gable.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,0,1,0],3))
+  gable.computeVertexNormals()
+  // All registrations use the same local coordinates as the kit's geometry.
+  function frame(X,Y,Z,a=0){
+    const point=(u,v)=>[X+u*cos(a)+v*sin(a),Z+v*cos(a)-u*sin(a)]
+    function set(u=0,v=0,turn=0){
+      const [x,z]=point(u,v)
+      place(x,Y,z,a+turn)
+    }
+    function block(u,v,w,d,h,turn=0,under=0){
+      const [x,z]=point(u,v)
+      obstacle(x,z,w,d,Y+h,a+turn,under?Y+under:0)
+    }
+    function perch(u,v,h){
+      const [x,z]=point(u,v)
+      perches.push({x,y:Y+h,z})
+    }
+    set()
+    return {set,point,block,perch}
+  }
+  function track(site,u,v,width,length,yaw=0){
+    site.set(u,v,yaw)
+    add(gardenPath,0,-.08,0,width,.24,length,0xc3ac84)
+  }
+  function grove(site,count,inner,span){
+    for(let i=0;i<count;i++){
+      const a=i*2.39996,r=inner+random()*span
+      const u=sin(a)*r,v=cos(a)*r
+      const [x,z]=site.point(u,v),y=ground(x,z)
+      if(y<1.6||abs(u)<5)continue
+      place(x,y,z,a)
+      tree(0,-.21,0,4.2+random()*6.5,i%6===1)
+    }
+  }
+  function plankDoor(x,y,z,w,h){
+    b(x,y+h/2,z,w+.45,h+.28,.24,pale)
+    for(let j=-4;j<=4;j++)b(x+w*j/9,y+h/2,z+.129,w/9-.012,h,.09,j%2?oak:ash)
+    for(const s of sides){
+      for(const f of [.18,.8])b(x+s*w*.34,y+h*f,z+.197,.3*w,.083,.05,iron)
+      b(x+s*.11,y+h*.45,z+.206,.064,.17,.1,iron)
+    }
+    b(x,y+.06,z+.17,w+.62,.15,.61,grey)
+    b(x,y+h+.16,z,w+.74,.23,.47,stone)
+  }
+  function lancet(x,y,z,w,h){
+    // Recessed pointed surrounds with a pair of meeting voussoirs.
+    b(x,y+h*.5,z,w+.33,h+.2,.14,red)
+    inlay(x,y+h*.5,z+.084,w,h,dark)
+    add(gable,x,y+h,z+.078,w+.35,w*.71,1,red)
+    for(const s of sides){
+      b(x+s*w*.25,y+h+.21*w,z+.115,w*.77,.15,.19,stone,0,-s*.81)
+    }
+    add(gable,x,y+h,z+.101,w,w*.52,1,dark)
+    b(x,y,z+.064,w+.43,.13,.31,stone)
+  }
+  // The keep predates the 1949–50 battlements. Its roof and the state
+  // of the enclosure here are conjectural. Wall sections after Arkeoikuska
+  // 1994, II campaña (p. 119), and EHU LDGP's survey of the central tower.
+  function munatones(){
+    const keep=frame(-6043,11,-4432,-.44)
+    const w=15,d=13.3,h=19.6
+    masonry(0,h/2-.16,0,w,h+.32,d,0xb7ad96)
+    masonry(0,.29,0,w+.34,.8,d+.34,grey)
+    add(H,0,h,0,w+1.12,3.8,d+1.12,0x854633)
+    b(0,h+3.8,0,.33,.23,6.17,roof)
+    keep.block(0,0,w+.8,d+.8,h+3.87)
+    keep.perch(0,0,h+3.92)
+    for(let k=0;k<4;k++){
+      offset(0,0,0,k*PI/2)
+      const r=(k%2?w:d)/2,span=k%2?d:w
+      b(0,h-.19,r,span+.56,.38,.55,oak)
+      for(let j=-5;j<=5;j++)b(j*span/12,h-.49,r+.12,.29,.26,.56,ash)
+      for(const s of sides){
+        for(let i=0;i<24;i++)b(s*(span/2-.36),.41+i*.795,r,i%2?.62:.87,.77,.13,i%3?stone:0xc39c7c)
+        for(let j=0;j<2;j++)lancet(s*3+(j-.5)*.81,14.4,r,.61,1.52)
+        lancet(3.9*s,8.43,r,.54,1.13)
+        for(const y of [2.4,11.87])b(s*2.74,y,r,.15,.98,.17,dark)
+        for(const y of [6.9,13,17.74])for(let i=1;i<=3;i++)
+          b(s*i*1.72,y,r,.23,.21,.076,0x554237)
+      }
+      if(!k)lancet(0,6.16,r,1.71,2.52)
+    }
+    // The aligned gaps in the two circuits lead to the foot of the keep.
+    for(const outer of [true,false]){
+      const U=outer?36:24.5,V=outer?30:20.5,depth=outer?1:2.85
+      for(let k=0;k<4;k++){
+        const yaw=k*PI/2,r=k%2?U:V,half=(k%2?V:U)+(k%2?-1:1)*depth/2
+        const panel=(a,e)=>{
+          const len=e-a,u=(e+a)/2,x=u*cos(yaw)+r*sin(yaw),z=r*cos(yaw)-u*sin(yaw)
+          keep.set(x,z,yaw)
+          const H=outer?1.87+.82*random():7.33
+          masonry(0,H/2-.21,0,len,H+.42,depth,outer?grey:0xb1a78f)
+          keep.block(x,z,len,depth,H+.17,yaw)
+          const n=Math.ceil(len/1.53)
+          for(let j=0;j<n;j++){
+            const along=((j+.5)/n-.5)*len,chip=.11+random()*(outer?.59:.2)
+            b(along,H+chip/2,0,len/n-.038,chip,depth-.08,j%3?stone:grey)
+            if(j%3===1)b(along,H-1.11,depth/2,.13,.83,.09,dark)
+            if(random()<.36)add(S,along,H-.47,depth*.53,1.9,2.44,1.04,0x556541)
+          }
+        }
+        if(!k){
+          panel(-half,-2.22);panel(2.22,half)
+        }else panel(-half,half)
+      }
+      keep.set()
+      if(outer){
+        for(const s of sides)for(const t of sides){
+          add(drum,s*U,1.78,t*V,6.8,4.04,6.8,stone)
+          cylinder(s*U,3.82,t*V,7.13,.24,grey)
+          keep.block(s*U,t*V,6.8,6.8,3.94)
+          keep.perch(s*U,t*V,3.94)
+          for(let i=0;i<10;i++){
+            offset(s*U,0,t*V,i*PI/5)
+            b(0,2.37,3.36,.19,.81,.11,dark)
+          }
+          keep.set()
+        }
+        for(const s of sides){
+          masonry(s*3.13,1.82,V+.5,1.83,4.31,4.11,stone)
+          keep.block(s*3.13,V+.5,1.83,4.11,3.98)
+        }
+        masonry(0,3.77,V+.5,4.46,1.34,4.09,red)
+        keep.block(0,V+.5,4.46,4.09,4.45,0,3.1)
+      }else{
+        // A clear, through passage, with the three shields above its point.
+        for(const s of sides)for(let i=0;i<7;i++)
+          b(s*2.47,.23+i*.45,V,.51,.433,3.21,red)
+        for(let i=0;i<24;i++){
+          const x=((i+.5)/24-.5)*4.44
+          const y=3.12+1.92*Math.sqrt(1-(abs(x)/2.23)**1.11)
+          b(x,(y+7.5)/2,V,.188,7.5-y,depth,stone)
+          b(x,y+.17,V,.215,.48,3.25,red)
+        }
+        keep.block(0,V,4.44,depth,7.5,0,3.1)
+        for(const i of [-1,0,1]){
+          b(i*.91,6.14,V+1.53,.74,.87,.32,pale)
+          b(i*.91,6.16,V+1.72,.5,.61,.094,red)
+          for(const s of sides)b(i*.91,6.16,V+1.781,.51,.071,.04,cream,0,.92*s)
+        }
+        keep.perch(0,V,7.5)
+      }
+    }
+    track(keep,0,28.2,4.34,42.6)
+    for(let i=0;i<76;i++){
+      const s=i%2?1:-1,z=random()*51-25.5,x=s*(26.4+random()*8.55)
+      keep.set(x,z)
+      add(i%3?S:rubble,0,.23,0,1.8,.66+random(),1.24,i%3?0x728244:stone,i)
+    }
+    grove(keep,78,50,73)
+    finish('Muskiz • Castillo de Muñatones')
+  }
+  munatones()
+  function neighbours(name,people){
+    fixedParts(scene,'Muskiz • '+name,parts=>{
+      for(const [i,[x,z,a]] of people.entries()){
+        parts.place(x,ground(x,z)+.02,z,a)
+        const p={...outfit(i+1),skin:0xd19a74,hat:0x282728,workshirt:true,
+          coat:i%2?0xa57e64:0xdedbc8}
+        walker(parts,p,0,.052,0,.19,.04)
+      }
+    })
+  }
+  // Coastal chapel, with the single-bell gable added in 1859.
+  function socorro(){
+    const hill=frame(-5527,17,-6965,.08)
+    masonry(0,2.1,0,7.88,5.02,14.4,cream)
+    masonry(0,.27,0,8.05,.74,14.55,grey)
+    add(G,0,4.6,0,8.93,2.37,15.43,roof)
+    b(0,6.98,0,.24,.21,15.45,red)
+    hill.block(0,0,8.89,15.42,7.08)
+    hill.perch(0,0,7.085)
+    for(const side of sides){
+      offset(0,0,0,side<0?PI:0)
+      add(gable,0,4.56,7.725,8.92,2.4,1,cream)
+      for(const s of sides){
+        b(s*2.15,5.69,7.755,5,.155,.14,oak,0,-s*.49)
+        b(s*3.86,2.31,7.16,.33,4.61,.3,pale)
+      }
+      offset(0,0,0,side*PI/2)
+      for(let j=-2;j<=2;j++){
+        b(j*3.2,4.47,4.12,.21,.23,.74,oak)
+        if(abs(j)===2)continue
+        b(j*3.2,3.01,3.94,1.08,1.72,.13,stone)
+        inlay(j*3.2,3.01,4.018,.81,1.47,glass)
+        for(const s of sides)b(j*3.2+s*.18,3.01,4.061,.049,1.5,.063,iron)
+        b(j*3.2,2.15,4,1.21,.16,.28,grey)
+      }
+    }
+    hill.set()
+    plankDoor(0,.08,7.21,1.74,2.52)
+    for(const s of sides){
+      b(2.42*s,1.85,7.21,1.02,1.09,.24,stone)
+      inlay(2.42*s,1.85,7.348,.81,.82,dark)
+      for(let i=-1;i<=1;i++)b(2.42*s+i*.22,1.85,7.39,.05,.87,.053,iron)
+      masonry(s*.72,7.44,7.18,.44,2.87,.79,cream)
+    }
+    masonry(0,6.83,7.18,2.18,.31,1.04,pale)
+    b(0,8.36,7.18,1.19,.152,.19,oak)
+    const bell=new T.CylinderGeometry(.27,.47,1,14)
+    add(bell,0,7.88,7.18,.87,.72,.87,0x80643b)
+    cylinder(0,7.55,7.18,.91,.11,0xb28e52)
+    cylinder(0,7.39,7.18,.15,.23,iron)
+    masonry(0,8.86,7.18,2.07,.38,.99,pale)
+    for(const s of sides)b(s*.55,9.3,7.18,1.45,.21,1.2,roof,0,-s*.48)
+    b(0,10.03,7.18,.078,1.28,.074,iron)
+    b(0,10.24,7.18,.74,.074,.073,iron)
+    hill.block(0,7.18,2.25,1.2,10.68)
+    hill.perch(0,7.18,10.67)
+    masonry(-5.41,1.57,-3.18,3.18,3.58,5.38,pale)
+    b(-5.46,3.51,-3.18,3.79,.22,6,roof,0,.26)
+    hill.block(-5.46,-3.18,3.79,6,4.1)
+    track(hill,0,9.21,2.72,4.72)
+    grove(hill,26,12,17)
+    for(let i=0;i<95;i++){
+      const a=i*2.39996,r=18+random()*27
+      const [x,z]=hill.point(sin(a)*r,cos(a)*r)
+      place(x,ground(x,z)-.48,z,a)
+      const scale=1.6+random()*5.13
+      add(rubble,0,0,0,scale,scale*.76,scale*.83,i%2?grey:0x716d5f,a,.3,.2)
+    }
+    finish('Muskiz • Ermita del Socorro')
+  }
+  socorro()
+
+  function boat(x,z,a,tint){
+    const y=ground(x,z)
+    const skiff=frame(x,y,z,a)
+    b(0,.14,0,.16,.28,7.92,oak)
+    b(0,.38,0,1.17,.23,5.87,ash)
+    const beam=v=>1.15*(1-(v/4)**2)
+    for(const s of sides){
+      for(let j=0;j<16;j++){
+        const v=-3.75+.5*j,u=beam(v)
+        const angle=atan2(s*(beam(v+.25)-beam(v-.25)),.5)
+        for(const [h,c] of [[.28,oak],[.49,tint],[.7,tint],[.91,cream]]){
+          const height=h+.023*v*v
+          b(s*u*(h*.3+.739),height,v,.111,.227,.54/cos(angle),c,angle,-s*.29)
+        }
+        b(s*u*1.03,1.05+.023*v*v,v,.148,.098,.54/cos(angle),oak,angle)
+      }
+      b(0,.93,s*4,.14,1.41,.2,ash,0,0,s*.14)
+      b(.47*s,1.01,0,.088,.088,4.54,ash,s*.078)
+      b(.65*s,1.01,2.41,.216,.075,.91,ash,s*.078)
+    }
+    for(let i=-2;i<=2;i++)b(0,.83+.02*i*i,1.21*i,2*beam(1.21*i),.14,.36,ash)
+    skiff.block(0,0,2.22,8,1.46)
+    skiff.perch(0,0,.9)
+    for(const s of sides)b(0,.02,1.76*s,3.26,.24,.32,oak)
+  }
+  function arena(){
+    boat(-5010,-6873,1.23,0x2d675c)
+    boat(-5024,-6869,1.71,0x8e4533)
+    neighbours('Pescadores',[[-5004,-6872,1.89],[-5002.8,-6872.46,-1.34]])
+    // Rack with hung nets and wooden floats above the high water mark.
+    place(-5014,ground(-5014,-6864),-6864,-.08)
+    for(let j=-1;j<=1;j++)b(j*4,.71,0,.12,2.16,.111,oak)
+    for(let j=0;j<=32;j++){
+      const x=j*.25-4,h=1.56-.27*abs(sin(x*PI/4))
+      b(x,h-.41,0,.024,.91,.02,iron)
+      if(j%2===0)b(x,h,0,.16,.086,.084,ash)
+      if(j===32)continue
+      const tilt=(h-1.56+.27*abs(sin((x+.25)*PI/4)))*4
+      for(let i=0;i<=4;i++)b(x+.125,h-.2*i-.125*tilt,0,.27,.023,.02,i?iron:oak,0,-tilt)
+    }
+    obstacle(-5014,-6864,8,.13,ground(-5014,-6864)+1.78,-.08)
+    for(let i=0;i<330;i++){
+      const x=-5370+random()*744,z=beachLine(x)+89+random()*81
+      const y=ground(x,z)
+      place(x,y-.07,z,i)
+      add(S,0,0,0,2+random()*5,.77+random(),3,i%3?0x9f9e52:0x888943)
+      for(let j=0;j<4;j++)b(j*.2,.36,-.2,.085,.93,.079,0xb3a966,0,j*.21-.56)
+    }
+    finish('Muskiz • La Arena')
+    // High-tide foam moves over the gently sloped intertidal strip.
+    const pos=[],col=[],idx=[]
+    for(let i=0;i<=360;i++){
+      const x=-5360+i*2,z=beachLine(x),w=1+.22*sin(i/8)+.14*sin(i/3)
+      const fade=Math.min(1,i/22,(360-i)/22)
+      for(const [d,c,alpha] of [[2,0xfdf4c8,0],[.1,0xffffea,.82],[-2,0xeefff3,.51],[-5,0xaedacc,.21],[-11,0xabc8ac,0]]){
+        const color=new T.Color(c)
+        pos.push(x,.022,z+d*w+.59*sin(i*1.7))
+        col.push(color.r,color.g,color.b,alpha*fade)
+      }
+      const k=i*5
+      if(i)for(let j=k;j<k+4;j++)idx.push(j,j+1,j-4,j-4,j-5,j)
+    }
+    const geometry=new T.BufferGeometry()
+    geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    geometry.setAttribute('color',new T.Float32BufferAttribute(col,4))
+    geometry.setIndex(idx)
+    const foam=new T.Mesh(geometry,new T.MeshBasicMaterial({transparent:true,vertexColors:true,
+      depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-2}))
+    foam.material.forceSinglePass=true
+    foam.name='Muskiz • Rompiente de La Arena'
+    foam.userData.gpu=true
+    scene.add(foam)
+    onFrame(scene,t=>{
+      foam.position.y=tide(t)
+      foam.position.z=foam.position.y/.044+.53*sin(t*1.7)
+    })
+  }
+  arena()
+  function cottage(site,u,v,width,depth,h,a,tone,colour,hip=false){
+    site.set(u,v,a)
+    const rise=width*.27,z=depth/2
+    add(wall,0,h/2-.69,0,width,h+1.38,depth,tone)
+    masonry(0,-.4,0,width+.14,2,depth+.14,grey)
+    add(hip?H:G,0,h,0,width+1.2,rise,depth+1.2,colour)
+    b(0,h+rise,0,.24,.21,(depth+1.2)*(hip?.42:1),red)
+    const floors=Math.floor(h/2.95)
+    for(let k=0;k<4;k++){
+      offset(0,0,0,k*PI/2)
+      const r=k%2?width/2:z,span=k%2?depth:width
+      b(0,h-.19,r,span+.56,.27,.39,oak)
+      if(!hip&&!(k%2)){
+        add(gable,0,h-.04,r+.61,width+1.22,rise+.03,1,tone)
+        b(0,h+.66,r+.63,.77,.62,.12,dark)
+        for(const s of sides)b(s*width*.24,h+rise*.5,r+.666,hypot(width*.5+.52,rise),.18,.13,oak,0,-s*.46)
+      }
+      for(const s of sides)b(s*(span/2-.2),h/2,r,.42,h,.16,pale)
+      for(let f=0;f<floors;f++)for(let j=-1;j<=1;j++){
+        const x=span*.294*j,y=(f+.57)*h/floors
+        if(!k&&!f&&!j){plankDoor(0,0,r,1.67,2.38);continue}
+        inlay(x,y,r+.022,1.23,1.62,stone)
+        inlay(x,y,r+.047,.97,1.33,glass)
+        b(x,y-.8,r+.087,1.38,.13,.26,pale)
+        if(!k&&f)for(const s of sides)b(x+s*.77,y,r+.08,.43,1.39,.13,0x405e4e)
+      }
+    }
+    site.set(u,v,a)
+    masonry(-width*.22,h+rise-.66,-depth*.27,.76,2.52,.8,pale)
+    b(-width*.22,h+rise+.61,-depth*.27,1,.19,.99,red)
+    b(-width*.22,h+rise+.72,-depth*.27,.61,.039,.65,dark)
+    site.block(u,v,width+1.18,depth+1.18,h+rise+.11,a)
+    site.perch(u,v,h+rise+.106)
+  }
+  function forgeBridge(site){
+    const v=28,u=stream(v)
+    site.set(u,v)
+    const river=walkway(scene,'Muskiz • Barbadún',new T.MeshLambertMaterial({color:0x538781,side:T.DoubleSide}))
+    const edge=(z,s)=>{
+      const [x,t]=site.point(stream(z)+9*s,z)
+      return [x,32.36,t]
+    }
+    for(let i=-136;i<110;i+=2)river.quad(edge(i,-1),edge(i+2,-1),edge(i+2,1),edge(i,1))
+    river.finish()
+    // Follow the arch on the flight surface, including both approaches.
+    const deck=walkway(scene,'Muskiz • Puente de El Pobal',
+      new T.MeshLambertMaterial({color:0xc9ae83,side:T.DoubleSide}))
+    const height=x=>.1+2.03*(1-(x/13)**2)
+    const paving=(x,s)=>{
+      const [X,Z]=site.point(u+x,v+s*1.78)
+      return [X,34+height(x),Z]
+    }
+    for(let i=-26;i<26;i++){
+      const x=(i+.5)*.5,h=height(x),slope=atan2(height(x+.25)-height(x-.25),.5)
+      const y=abs(x)<7.25?-2.94+4.32*Math.sqrt(1-(x/7.25)**2):-3.5
+      masonry(x,(y+h)/2-.045,0,.504,h-y-.09,3.54,grey)
+      b(x,h-.16,0,.538,.22,3.56,stone,0,slope)
+      deck.quad(paving(x-.25,-1),paving(x-.25,1),paving(x+.25,1),paving(x+.25,-1))
+      for(const s of sides){
+        b(x,h+.26,s*1.69,.526,.71,.36,stone,0,slope)
+        b(x,h+.65,s*1.69,.516,.13,.42,pale,0,slope)
+        if(abs(x)<7.25)b(x,y+.2,s*1.79,.511,.4,.21,i%2?pale:stone)
+      }
+    }
+    deck.finish().userData.underside=35.1
+    for(const s of sides)for(let i=-3;i<=3;i++)
+      site.block(u+i*3.72,v+s*1.69,3.72,.38,height(i*3.72)+.71,0,1.08)
+    for(const s of sides)site.block(u+s*10.15,v,5.72,3.55,0)
+    site.block(u,v,14.4,3.55,1.38,0,1.07)
+    site.perch(u,v+1.69,2.84)
+  }
+  function wheel(site){
+    site.set()
+    // One wheel drives the hammer. The flume is shortened and its near
+    // side opened to show the mechanism and the two rims from the river.
+    const water=0x6aada3
+    masonry(7.16,1.86,-14.5,3.2,6.42,29,grey)
+    for(const s of sides){
+      masonry(7.16+s*1.39,5.31,-14.5,.42,.71,29,stone)
+      masonry(7.16+s*1.39,2.31,.53,.42,5.02,1.21,stone)
+    }
+    b(7.16,5.21,-14.5,2.38,.11,29,water)
+    for(const s of sides)b(7.16+s*.78,5.15,.84,.15,.47,1.97,oak,0,0,.08)
+    b(7.16,5.14,1.01,1.47,.16,2.37,water,0,0,.09)
+    b(7.16,3.14,1.62,1.26,.19,4.12,water,0,0,1.31)
+    for(let j=0;j<7;j++)b(6.64+j*.17,3.12,1.75,.074,.11,4.15,0xbee0ca,0,0,1.31)
+    masonry(8.42,1.04,3.14,.75,2.52,1.21,stone)
+    b(8.42,2.34,3.14,.84,.27,1.34,oak)
+    b(7.09,2.66,3.14,4.7,.42,.42,oak)
+    b(10.21,.04,3.14,9.12,.15,3.9,water)
+    for(const s of sides)masonry(10.22,.13,3.14+s*2.08,9.14,.43,.28,grey)
+    site.block(7.16,-14.5,3.18,29,5.66)
+    site.block(7.16,3.14,3.24,6.29,5.21)
+    const [x,z]=site.point(7.16,3.14)
+    movingParts(scene,'Muskiz • Rueda del mazo',(time,{place,add,b,disk})=>{
+      const phase=time*.73
+      place(x,36.66,z,0,phase)
+      add(disk,0,0,0,.93,2.78,.93,ash,0,PI/2)
+      for(let j=0;j<20;j++){
+        const a=j*PI/10,c=cos(a),s=sin(a)
+        for(const t of sides){
+          b(t*.69,2.14*c,2.14*s,.15,.22,.71,oak,0,0,a)
+          if(j%2===0)b(t*.69,1.18*c,1.18*s,.146,2.04,.17,ash,0,0,a)
+          b(t*.78,2.14*c,2.14*s,.07,.092,.098,iron,0,0,a)
+        }
+        b(0,2.32*c,2.32*s,1.52,.46,.104,j%2?ash:oak,0,0,a+.16)
+      }
+    })
+  }
+  function pobal(){
+    const works=frame(-8899,34,-2627)
+    forgeBridge(works)
+    // Separate roof heights distinguish the workshop and charcoal stores.
+    for(const [x,w,d,h] of [[0,11,17,4.77],[-11.3,11.6,23,6.31]]){
+      works.set(x,0)
+      masonry(0,h/2-.53,0,w,h+1.06,d,0xb6a78e)
+      const rise=w*.256
+      add(G,0,h,0,w+1,rise,d+1,roof)
+      b(0,h+rise,0,.32,.28,d+1.04,red)
+      for(const s of sides){
+        offset(0,0,0,s===1?0:PI)
+        add(gable,0,h-.039,d/2+.52,w+.99,rise+.03,1,stone)
+        b(0,h+.73,d/2+.54,1.29,.58,.092,dark)
+        for(const t of sides){
+          b(t*w*.27,h-.96,d/2,.83,.68,.084,dark)
+          b(t*w*.27,h-1.36,d/2,.97,.14,.24,pale)
+          b(t*w*.24,h+rise/2,d/2+.57,hypot(w/2+.5,rise),.19,.18,oak,0,-t*.45)
+        }
+        plankDoor(0,.045,d/2,2.3,2.64)
+        offset(0,0,0,s*PI/2)
+        for(let j=-2;j<=2;j++){
+          b(j*d*.18,h-.91,w/2,1.3,.7,.074,dark)
+          for(const t of sides)b(j*d*.18+t*.24,h-.91,w/2+.078,.061,.72,.084,oak)
+        }
+      }
+      works.block(x,0,w+.94,d+.98,h+rise+.15)
+      works.perch(x,0,h+rise+.14)
+    }
+    works.set()
+    masonry(-5.47,4.18,0,.6,8.52,23.72,stone)
+    b(-5.47,8.51,0,.86,.27,23.89,red)
+    for(const s of sides){
+      b(-11.3+s*3.14,8.43,-2,7.08,.54,.73,stone,0,-s*.46)
+      b(-11.3+s*3.14,8.71,-2,7.14,.21,.9,red,0,-s*.46)
+    }
+    masonry(-10.68,9.6,5.61,1.51,5.2,1.61,0xaf7759)
+    b(-10.68,12.24,5.61,1.82,.38,1.95,red)
+    b(-10.68,12.45,5.61,1.21,.066,1.37,dark)
+    works.block(-10.68,5.61,1.82,1.95,12.5)
+    works.perch(-10.68,5.61,12.49)
+    wheel(works)
+    cottage(works,-34,-7,14,14,9.7,.01,cream,0x98462f,true)
+    cottage(works,-34,-19.53,10.26,10,4.43,-PI/2,stone,roof)
+    track(works,-12,28,4.2,48,PI/2)
+    track(works,-34,14,3.97,27)
+    track(works,.15,18,3.68,19)
+    track(works,-11.3,19.5,3.68,16)
+    // Bread ovens, split logs and two charcoal heaps on the service court.
+    for(const s of sides){
+      works.set(-24,4+s*2.27)
+      masonry(0,.46,0,3.24,1.08,3.3,grey)
+      add(rubble,0,1,0,3.24,2.8,3.27,red)
+      b(0,1.34,1.49,.87,.64,.21,dark)
+      b(0,1.04,1.74,1.15,.13,.71,stone)
+      works.block(-24,4+s*2.27,3.24,3.3,2.25)
+      works.set(-16.41,16.3+s*2.13)
+      for(let i=0;i<32;i++)
+        add(rubble,(random()-.5)*2.1,random()*.79,.94*sin(i),.95,.89,.92,i%2?iron:dark,i)
+    }
+    works.set(-23,12)
+    for(let j=0;j<5;j++)for(let i=0;i<7-j;i++)
+      b((i-3+j/2)*.24,.13+j*.22,random()*.27,.23,.22,2.66,i%2?ash:oak)
+    for(let i=0;i<148;i++){
+      const a=i*2.39996,r=58+random()*80
+      const u=sin(a)*r,v=cos(a)*r
+      if(abs(u-stream(v))<9||abs(v-28)<5||abs(u)<29&&v>0&&u>0&&r<72)continue
+      const [x,z]=works.point(u,v)
+      place(x,ground(x,z)-.13,z,a)
+      tree(0,0,0,5.6+random()*8.61,i%4===0)
+    }
+    neighbours('Ferrones',[[-8897,-2616,1.3],[-8895.6,-2615.7,-1.7],[-8931,-2622,1.7]])
+    finish('Muskiz • Ferrería de El Pobal')
+  }
+  pobal()
+}
