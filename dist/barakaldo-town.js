@@ -1,6 +1,7 @@
 import * as T from './three.js'
 import {movingParts} from './motion.js'
 import {minutes} from './weather.js'
+import {outfit,passenger} from './people.js'
 
 // Register the parish (43.29572, -2.99710), Herriko Plaza (43.29722,
 // -2.98624) and station (43.3000, -2.98417) in the axes in tools/relief.py.
@@ -87,7 +88,21 @@ export function barakaldoTown(k){
       }
     }
     offset(0,0,0)
-    if(!school){
+    if(school){
+      // Balustrade and window hoods after the later B.06.00.003 view.
+      // Keep the lower silhouette, since Acebal's works ran into 1902.
+      // https://argazkiak.barakaldo.eus/?lang=es&p=13679
+      // https://ezagutubarakaldo.net/wp-content/uploads/05barakaldoenelcambiodelossiglos.pdf#page=18
+      for(let i=-4;i<=4;i++){
+        const u=w*.454*i/4,v=Math.abs(i)<2?8.68:8.03
+        b(u,4.27,(7.5+v)/2,4.1,.22,v-7.25,cream)
+        b(u,5.19,v,4.1,.15,.22,Math.abs(i)<2?iron:cream)
+        for(let j=-5;j<=5;j++)b(u+j*.36,4.75,v,.093,.82,.1,Math.abs(i)<2?iron:stone)
+        b(u,7.99,7.69,2.46,.17,.43,stone)
+        for(const s of halves)b(u+s*.57,8.24,7.7,1.3,.15,.39,cream,0,-s*.34)
+      }
+      for(const s of halves)b(s*w*.454*1.5/4,4.75,8.34,.16,.92,.89,stone)
+    }else{
       for(const s of halves){
         b(s*6.33,6.8,7.69,.75,13.65,.55,stone)
         b(s*6.33,14.31,7.69,1.25,1.48,1.18,cream)
@@ -139,9 +154,21 @@ export function barakaldoTown(k){
     const x=820+j%3*12,z=3624+Math.floor(j/3)*14
     pos(x,z,0,5.169)
     b(0,.98,0,3.87,.21,1.37,oak)
-    for(const s of halves)for(const d of halves)b(s*1.72,1.31,d*.58,.114,2.62,.12,oak)
+    for(const d of halves){
+      const top=2.64-d*.58*Math.tan(.18)
+      b(0,top-.084,d*.58,4.27,.1,.1,oak)
+      for(const s of halves)b(s*1.72,top/2,d*.58,.114,top,.12,oak)
+    }
     for(let i=0;i<11;i++)b(.4*i-2,2.64,0,.403,.088,2.11,i%2?cream:j%2?green:rust,0,0,.18)
-    for(let i=0;i<7;i++)cylinder(.49*i-1.47,1.27,0,.42,.47,i%2?0xa57441:0x7d8b42)
+    // Imagined summer produce. Keep each display inside its original stall.
+    for(let i=0;i<7;i++){
+      const u=.49*i-1.47,c=[0x8caa53,0xb05538,0xe3b64c,0x697b36][(j+(i>>1))%4]
+      cylinder(u,1.19,0,.42,.22,0xa57441)
+      cylinder(u,1.29,0,.46,.05,0xd4ac70)
+      for(const s of halves)for(const d of halves)
+        add(k.S,u+.086*s,1.335,.084*d,.19,.17,.19,c,i+d)
+      add(k.S,u,1.43,0,.18,.17,.18,c,j)
+    }
     person(x+.55,z-1.18,.19,j+1,5.167,true)
     person(x-.28,z+1.58,3,j+7,5.167,j%2===0)
     obstacle(x,z,4.4,2.13,7.98)
@@ -153,6 +180,7 @@ export function barakaldoTown(k){
     const x=492+i*15
     for(const s of halves)home(x,3642-(x-492)*.226+s*16,(s>0?PI:0)+.22,i+5)
   }
+  promenade(k)
   finish('Barakaldo • Desierto, Rágeta y los Fueros')
 
   // Parish of San Vicente, before the twentieth-century tower works.
@@ -205,4 +233,45 @@ export function barakaldoTown(k){
     }
   }
   finish('Barakaldo • San Vicente')
+}
+
+// Páramo, A.05.01.008 (1904): guarded saplings alternating with two-rail
+// benches, including a seated pair. Spacing and planting in 1900 inferred.
+// https://argazkiak.barakaldo.eus/?lang=es&p=22135
+function promenade(k){
+  const {pos,b,cylinder,add,S,obstacle}=k,y=5.165
+  for(const s of halves)for(let i=0;i<=5;i++){
+    const x=832+s*22,z=3611+i*8,a=-s*half
+    pos(x,z,a,y)
+    cylinder(0,.022,0,.91,.05,0x67503c)
+    cylinder(0,1.56,0,.155,3.12,oak)
+    for(const d of halves){
+      for(const t of halves)b(d*.19,.81,t*.19,.04,1.62,.04,iron)
+      for(const h of [.26,1.52]){
+        b(0,h,d*.19,.43,.045,.045,iron)
+        b(d*.19,h,0,.045,.045,.43,iron)
+      }
+      b(d*.27,2.65,0,.096,1.27,.1,oak,0,-d*.55)
+      add(S,d*.62,3.43+.17*sin(i+d),0,2.34,2.22,2.71,d<0?0x546d39:0x728145,i+d)
+    }
+    add(S,0,4+.19*cos(i+s),.14,2.61,2.16,2.56,0x7b914a,i)
+    obstacle(x,z,.51,.51,y+3.1)
+    // Keep an open crossing between station and market.
+    if(i===2||i===5)continue
+    pos(x,z+4,a,y)
+    for(const d of halves){
+      b(d*.87,.46,0,.069,.081,.56,iron)
+      for(const t of halves)b(d*.87,.24,t*.23,.07,.5,.067,iron,0,0,-t*.31)
+      b(d*.87,.78,-.235,.06,.65,.065,iron,0,0,-.17)
+      b(0,.514,d*.116,2.64,.065,.217,oak)
+    }
+    for(const h of [.83,1.04])b(0,h,-.188-(h-.78)*.17,2.64,.135,.054,oak,0,0,-.17)
+    const occupied=s===1&&i===1||s===-1&&i===3
+    obstacle(x,z+4,2.64,.65,y+(occupied?1.56:1.11),a)
+    if(occupied)for(const d of halves){
+      const n=6+i+d
+      passenger(k,{...outfit(n),skin:0xcb946a,hat:ink,coat:d===1?slate:oak},
+        x+s*.06,y+.546,z+4+s*d*.48,a,-d*1.8)
+    }
+  }
 }
