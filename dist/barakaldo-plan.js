@@ -1,7 +1,7 @@
 // Bridge coordinates in metres. The El Carmen works occupy the flat between
 // the passenger line, the Galindo and the left bank of the estuary.
 const {abs,min,max,sin}=Math
-const banks=[[2450,1070],[3000,1330],[3450,1260],[3750,1090],[4096,1020],[4800,800],[5376,590]]
+const banks=[[2450,1070],[3000,1330],[3450,1260],[3750,1090],[4096,1020],[4800,971],[5376,806]]
 export function barakaldoBank(z){
   for(let i=1;i<banks.length;i++){
     const [v,u]=banks[i]
@@ -10,7 +10,7 @@ export function barakaldoBank(z){
       return b+(u-b)*(z-a)/(v-a)
     }
   }
-  return 590
+  return banks.at(-1)[1]
 }
 const fade=t=>min(1,max(0,t))
 export const galindo=x=>2660+max(0,690-x)*.175+43*sin(max(0,690-x)*.009)

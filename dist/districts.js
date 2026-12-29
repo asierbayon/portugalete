@@ -1,3 +1,4 @@
+import {buildLutxana,lutxanaPoints} from './lutxana.js'
 import {districtDetail} from './detail.js'
 import {buildDeusto,deustoPoints} from './deusto.js'
 import {buildZorroza,zorrozaPoints} from './zorroza.js'
@@ -24,6 +25,7 @@ export const newPoints=[
   ...leioaPoints,
   ...zorrozaPoints,
   ...deustoPoints,
+  ...lutxanaPoints,
 ]
 const builders=[
   buildBilbaoWest,
@@ -37,6 +39,7 @@ const builders=[
   buildLeioa,
   buildZorroza,
   buildDeusto,
+  buildLutxana,
 ]
 export function districts(kit){
   const updates=builders.map(build=>build(kit)).filter(fn=>typeof fn==='function')

@@ -7,6 +7,7 @@ import {bankLine,pavement} from '../dist/bilbao-quays.js'
 import {landmarks} from '../dist/landmarks.js'
 import {crossings,bridgePoint,roadHeight,bridgePoints} from '../dist/bilbao-bridges.js'
 import {armFrame,swingAngle,swingPoints} from '../dist/perro-chico.js'
+import {erandioRail} from '../dist/erandio.js'
 import {walkingSurface} from '../dist/walking.js'
 
 const scene=new Scene()
@@ -20,6 +21,12 @@ const q=scene.children.find(m=>m.name==='Bilbao • Muelles de la ría')
 const surface=walkingSurface(q,ground)
 const water=(x,z)=>assert.equal(ground(x,z),0,'cauce interrumpido en '+[x,z])
 for(let z=2432;z<5376;z+=3)water((left(z)+right(z))/2,z)
+const railway=erandioRail()
+for(let i=0;i<=500;i++){
+ const {x,z}=railway.getPoint(i/500)
+ assert.ok(x>right(z)+10&&ground(x,z)>0,'vía sobre el cauce en '+[x,z])
+}
+assert.ok(Math.abs(left(4852)-957)<2,'estribo nº 5 de la Orconera')
 for(let i=1;i<nervion.length;i++){
  const [x,z]=nervion[i-1],[u,v]=nervion[i]
  if(v>11900)break

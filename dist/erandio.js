@@ -40,6 +40,16 @@ export const erandioPoints=[
     [1554,22,2924,-.19],'La cantera y la curva de Axpe · Turismo de Erandio',route)
 ]
 
+// Keep the Lutxana end inland as the modelled river is aligned to the
+// Orconera survey on the opposite bank. The exact sidings are approximate.
+export function erandioRail(){
+  const path=new T.CatmullRomCurve3([[1498,2680],[1593,2880],[1664,3025],
+    [1690,3190],[1693,3400],[1662,3635],[1636,3703],[1598,3798],
+    [1495,3918],[1339,4000],...[4130,4450,4800,5100,5376].map(z=>[bank(z)+98,z])].map(([x,z])=>new T.Vector3(x,0,z)))
+  path.arcLengthDivisions=1200
+  return path
+}
+
 // Bridge-axis registration of today's sites, without their later structures:
 // town hall 43.30294,-2.97540; station 43.30388,-2.97447; chapel
 // 43.30442,-2.97336; washhouse 43.30829,-2.97381. Streets and industrial
@@ -191,11 +201,7 @@ export function buildErandio(kit){
 
   // Keep the steam line separate from the riverside electric tram.
   // Its gentle grade follows the vega, with an at-grade street crossing.
-  const path=new T.CatmullRomCurve3([[1498,2680],[1593,2880],[1664,3025],
-    [1690,3190],[1693,3400],[1662,3635],[1636,3703],[1598,3798],
-    [1495,3918],[1339,4000],[1261,4130],[1149,4450],[1043,4800],
-    [932,5100],[831,5376]].map(([x,z])=>new T.Vector3(x,0,z)))
-  path.arcLengthDivisions=1200
+  const path=erandioRail()
   const count=Math.ceil(path.getLength()/3)
   for(let i=1;i<=count;i++){
     const p=path.getPointAt((i-1)/count),q=path.getPointAt(i/count)
