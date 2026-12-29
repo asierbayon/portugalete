@@ -18,13 +18,14 @@ const tiles=[0xa95336,0xc26c4d,0x8e4a3c,0xb26242]
 
 // The local villages share joinery and masonry. Wide double doors, a
 // sheltered loft and open galleries face the lane or the landing stage.
-function house({scene,ground,place,offset,add,b,wall,rock,H,inlay,glass,obstacle},x,z,a,i,w=9,d=10){
+function house({scene,ground,place,offset,add,b,wall,rock,H,G,inlay,glass,obstacle},x,z,a,i,w=9,d=10,gallery=false){
   const y=ground(x,z),h=i%3===0?9.3:6.5,paint=coats[i%5]
   place(x,y,z,a)
   add(rock(w,3,d),0,-.96,0,w+.12,3,d+.12,stone)
   add(wall,0,h/2,0,w,h,d,plaster[i%5])
-  b(0,h,0,w+.72,.24,d+.76,oak)
-  add(H,0,h+.1,0,w+.85,2.1,d+.93,tiles[i%4])
+  const overhang=gallery ? .55 : 0
+  b(0,h,overhang,w+.72,.24,d+.76+2*overhang,oak)
+  add(gallery?G:H,0,h+.1,overhang,w+.85,2.1,d+.93+2*overhang,tiles[i%4])
   b(w*.23,h+1.91,-d*.22,.8,2.42,.73,0xd6bb92)
   b(w*.23,h+3.15,-d*.22,1.02,.18,.95,0x84533d)
   obstacle(x,z,w,d,y+h+2.2,a)
@@ -54,9 +55,62 @@ function house({scene,ground,place,offset,add,b,wall,rock,H,inlay,glass,obstacle
       for(const v of [3.58,4.36])b(0,v,face+1.12,w-.79,.094,.1,paint)
       for(let u=-w*.5+.44;u<w*.5-.3;u+=.34)b(u,3.94,face+1.12,.066,.83,.07,paint)
       for(let k=-2;k<=2;k++)b(k*w*.196,2.98,face+.5,.14,.14,1.39,oak,0,0,-.58)
+      if(gallery)balcony(b,face,w,h,i)
     }
   }
 }
+
+// Ciérvana, Casa de pescador, published in 1925. The roof shelters a
+// timber gallery with laundry folded over its rail. An analogy for 1900.
+// https://www.eusko-ikaskuntza.eus/PDFAnlt/mono/pesca1925/0391439.pdf#page=43
+function balcony(b,face,w,h,i){
+  const run=(w+.85)/2
+  b(0,h-.19,face+1.12,w-.46,.22,.21,oak)
+  for(const s of [-1,1]){
+    b(s*run/2,h+1.15,face+1.56,hypot(run,2.1),.14,.15,oak,0,-s*atan2(2.1,run))
+    const edge=s*(w/2-.45)
+    for(const x of [edge,s*1.52])b(x,(h+3.16)/2,face+1.12,.14,h-3.68,.14,oak)
+    for(const y of [3.58,4.36])b(edge,y,face+.56,.09,.09,1.14,oak)
+    for(const k of [1,2,3])b(edge,3.95,face+.28*k,.06,.82,.06,oak)
+  }
+  const linen=0xffefd4,indigo=0x48576d
+  const washing=i===1?[[-3.4,1.31,1.17,linen],[-2.15,.62,.75,indigo],[.26,1.68,1.43,linen]]:
+    i===4?[[-.52,.81,.82,0x964132],[.58,.85,.9,linen],[2.98,1.87,1.25,indigo]]:
+    [[-2.95,2.02,1.48,linen],[2.31,.86,.98,0x516961]]
+  for(const [x,width,length,dye] of washing){
+    b(x,4.42,face+1.12,width,.055,.23,dye)
+    b(x,4.23,face+1.026,width,.38,.043,dye)
+    for(let k=0;k<6;k++){
+      const u=x+width*((k+.5)/6-.5),h=length+.035*sin(i+2*k)
+      const fold=(k%2?1:-1)*.24
+      b(u,4.42-h/2,face+1.234,width*.176,h,.036,dye,fold)
+      b(u,4.51-h,face+1.256,width*.176,.046,.023,dye===linen?indigo:linen,fold)
+    }
+  }
+}
+
+// Galipos carried the crew's provisions out and their share of fish home.
+// https://hiznet.asmoz.org/wp-content/uploads/2018/09/Sakontze-Egitasmoa_Izaskun-Barbarias_Zuntzunegi.pdf#page=8
+const wicker=new T.CylinderGeometry(.5,.36,1,12)
+function galipo({add,disk,b},x,y,z){
+  add(wicker,x,y+.12,z,.47,.24,.31,0xc28b46)
+  for(let j=0;j<=4;j++){
+    const w=.36+j*.034
+    add(disk,x,y+.021+.054*j,z,w,.024,w*.67,j%2?0xa16435:0xe1b56c)
+  }
+  add(disk,x,y+.254,z,.43,.013,.284,oak)
+  for(let k=-1;k<=1;k++){
+    const v=z+.076*k,s=k?1:-1
+    add(round,x,y+.283,v,.298,.082,.084,0xd3ddd8)
+    add(round,x,y+.305,v,.276,.051,.07,0x557483)
+    for(const side of [-1,1])b(x+.145*s,y+.286,v+side*.019,.071,.022,.028,0x485e68,-side*s*.58)
+  }
+  for(let k=0;k<8;k++){
+    const a=PI*(k+.5)/8
+    b(x+.21*cos(a),y+.24+.21*sin(a),z,.029,.092,.03,0x946435,0,a)
+  }
+}
+const carry={reach:.74,bend:1.41,hold(parts,x,y,z){galipo(parts,x,y-.45,z)}}
 
 function harbour(kit){
   const {scene,obstacle,place,add,b,rock,cylinder,finish,cutStone,tree,ground}=kit
@@ -88,7 +142,7 @@ function harbour(kit){
   path.finish()
   // The straight section is kept free for unloading and hauling boats.
   for(const [i,u] of [-47,-36,-25,-14,-3,8,19,30,41].entries()){
-    house(kit,...quay(u,u>15?-28.4:-15-.82*cos(i)),yaw,i,9.52,10)
+    house(kit,...quay(u,u>15?-28.4:-15-.82*cos(i)),yaw,i,9.52,10,[1,4,7].includes(i))
   }
   for(const [i,u] of [-46,-34,-22,4].entries())house(kit,...quay(u,-29),yaw+.08,i+2,10,9)
   for(let i=0;i<34;i++){
@@ -129,11 +183,7 @@ function harbour(kit){
       const [x,z]=quay(u,v)
       parts.place(x,v>0?slip(v)+.02:v< -8.6?3:3.04,z,yaw+a)
       const person=villager(i,i%3!==0)
-      walker(parts,{...person,style:1,workshirt:true,headscarf:coats[i%5]},0,.08,0,.22,0)
-      if(i%2===0){
-        parts.add(parts.disk,.44,.47,.18,.55,.42,.55,0xb28243)
-        for(let k=0;k<5;k++)parts.add(round,.44+.15*cos(k*3),.69,.18+.14*sin(k*3),.31,.09,.11,0xadc2c0,k)
-      }
+      walker(parts,{...person,style:1,workshirt:true,headscarf:coats[i%5]},0,.08,0,.22,0,i%2?null:carry)
     }
   })
 }
@@ -198,6 +248,8 @@ function boats({scene,obstacle}){
     for(const [i,boat] of fleet.entries()){
       fittings(parts,boat,!i)
       if(!i)continue
+      // fittings leaves the frame on the hull. Rest the basket on a thwart.
+      if(i%4===0)galipo(parts,0,.625,.973)
       const {x,y,z}=boat.position
       const height=3.48-y-1.13,run=-2510.43-x+4.4
       parts.place(x-4.4,y+1.13,z)
