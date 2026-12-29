@@ -75,7 +75,9 @@ function photoButton(id){
  return photo?'<button class="compare" data-photo="'+id+'" aria-haspopup="dialog">Comparar con la foto · '+photo+'</button>':''
 }
 const localities=points.map(([,x,z])=>townAt(x,z))
-const towns=['Portugalete','Santurce','Sestao','Getxo','Zierbena','Muskiz','Barakaldo','Bilbao','Erandio','Leioa','Ortuella','Valle de Trápaga'].filter(name=>localities.includes(name))
+// Keep the familiar order at the mouth, then follow the upstream guide.
+const towns=[...new Set(['Portugalete','Santurce','Sestao','Getxo','Zierbena','Muskiz',
+ 'Barakaldo','Bilbao','Erandio','Leioa',...localities])].filter(name=>localities.includes(name))
 let district=''
 function entries(){
  $('#count').textContent=found.size+'/'+points.length
