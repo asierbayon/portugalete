@@ -17,8 +17,8 @@ import {tide} from './weather.js'
 const {PI,sin,cos,hypot,atan2}=Math
 const portRoute='https://www.getxo.eus/es/turismo/deapie/Miren-Larrea'
 export const getxoPoints=[
-  ['Casetas de Las Arenas · Getxo',143,-390,17,'Baja a la playa frente a las villas. Las casetas se llevaban hasta la orilla y las maromas servían de apoyo a quienes entraban al agua. Sigue la arena hacia Villa ABCD y el balneario de Aguirre.',[105,7.8,-409,2.035,-.13],
-    'Memorias de Getxo · Casetas y maromas','https://getxosarri.blogspot.com/2016/10/casetas-y-maromas-para-banos-de-mar.html','getxo'],
+  ['Casetas de Las Arenas · Getxo',143,-390,17,'Busca los caballos entre las casetas. En 1891 María Ruiz propuso llevarlas así hasta el agua. El Ayuntamiento autorizó las casetas, pero le negó la cuadra. Las maromas servían de apoyo al entrar en el mar. Los puestos junto al camino son una recreación.',[105,7.8,-409,2.035,-.13],
+    'Memorias de Getxo · Las casetas de María Ruiz, julio de 1891','https://getxosarri.blogspot.com/2020/02/aconteceres-del-ultimo-cuarto-del-siglo_20.html','getxo'],
   ['La Perla · Ereaga',1763,-1930,28,'Antes del actual Igeretxe, Antonio Arechavala levantó en 1887 un balneario sobre la playa. En la planta baja había duchas y bañeras. Arriba, más bañeras y vestidores. Busca los apoyos de piedra bajo el pabellón.',[1708,13.8,-1897,1.03,-.138],
     'La playa y el balneario en la década de 1890 · Autoridad Portuaria de Bilbao','https://hotel-igeretxe.com/2015-09-06-18-34-43/','ereaga'],
   ['Puerto Viejo de Algorta',1666,-2380,41,'Desde las lanchas se distinguen los tejados escalonados del barrio de pescadores. Sigue el muelle hasta la escalinata que sube entre las casas blancas. La forma del espigón y la distribución de las casas son aproximadas.',[1587,28,-2315,.882,-.18],
@@ -283,7 +283,8 @@ function quayLife({scene,obstacle}){
 
 // Separate the bather's hand ropes from the high, wheeled timber cabins.
 // Each post follows the sand all the way down to the sea.
-function beach({scene,ground,place,b,add,G,cylinder,finish,obstacle},perch){
+function beach(kit,perch){
+  const {scene,ground,place,b,add,G,cylinder,finish,obstacle}=kit
   const wheel=new T.CylinderGeometry(.5,.5,1,14)
   for(const [i,z] of [-362,-365,-368,-371,-385,-388,-391,-394,-397,-400,-413,-416,-419,-422].entries()){
     const x=143-(z+390)*.457+1.4*sin(i*.69)
@@ -311,6 +312,7 @@ function beach({scene,ground,place,b,add,G,cylinder,finish,obstacle},perch){
     b(.21,3.59,1.03,.4,.235,.026,color)
     obstacle(x,z,1.77,2.16,y+3.26,-2.015)
     perch(x,y+3.27,z)
+    if(z===-385||z===-416)draughtHorse(kit,x,y,z,-2.015,i===4?0x905135:0xbaa98c)
   }
   for(const [x,z] of [[138,-377],[151,-406]]){
     const a=-2.012
@@ -331,11 +333,84 @@ function beach({scene,ground,place,b,add,G,cylinder,finish,obstacle},perch){
     }
   }
   finish('Las Arenas • Maromas y casetas')
+  bathStalls(kit,perch)
   visitors(scene,ground,'Las Arenas • Familias en la orilla',[
     [129,-380,-1.9],[130.4,-379,-2.4],[131,-379.9,-1.73,.69],
     [138,-393,.79],[139,-392,-2.18],[147,-412,-2.12],[145,-413,1.7],
     [153,-427,-1.79],[154,-428,-1.53,.61],[155,-428,-1.25]
   ])
+}
+
+// María Ruiz proposed horse haulage in July 1891, but the council refused
+// the beach stable. Reconstructed harness on two of the existing machines.
+// https://getxosarri.blogspot.com/2020/02/aconteceres-del-ultimo-cuarto-del-siglo_20.html
+function draughtHorse({ground,place,add,b,obstacle},x,y,z,a,coat){
+  const X=x+3.1*sin(a),Z=z+3.1*cos(a),h=ground(X,Z)
+  place(X,h,Z,a)
+  const oval=(u,v,w,width,height,depth,color,pitch=0)=>add(round,u,v,w,width,height,depth,color,0,0,pitch)
+  oval(0,1.07,0,.81,.94,2.03,coat)
+  oval(0,1.14,-.57,.82,.87,.96,coat)
+  oval(0,.82,-.99,.22,1.19,.25,tar,.23)
+  oval(0,1.55,.75,.53,1.33,.68,coat,.53)
+  oval(0,1.73,.63,.24,1.15,.22,tar,.53)
+  oval(0,1.91,1.25,.43,.49,.86,coat,.71)
+  oval(0,1.68,1.54,.34,.32,.38,tar)
+  oval(0,1.77,1.43,.39,.39,.076,oak,.7)
+  for(const s of [-1,1]){
+    oval(.114*s,2.22,1.07,.095,.32,.14,coat,.12)
+    oval(.184*s,1.986,1.28,.074,.078,.073,tar)
+    for(const t of [-1,1]){
+      const u=.216*s,v=.56*t+.09*s*t
+      const foot=ground(X+u*cos(a)+v*sin(a),Z-u*sin(a)+v*cos(a))-h
+      oval(u,.87,v,.34,.89,.43,coat)
+      b(u,.34+foot/2,v,.118,.55-foot,.125,tar)
+      b(u,.064+foot,v+.015,.159,.14,.204,iron)
+    }
+    // Both shafts start on the cabin chassis and meet the breast collar.
+    const rise=.48+h-y
+    b(s*.45,1-rise/2,-.77,.093,.092,hypot(2.84,rise),oak,0,0,-atan2(rise,2.84))
+    oval(s*.374,1.22,.52,.163,.89,.153,tar,.16)
+    b(s*.45,1,.56,.117,.125,.133,0xd7ac61)
+  }
+  obstacle(X,Z,1,3.54,h+2.32,a)
+}
+
+// Seasonal kiosks and licensed plots. Keep the dune road clear and leave
+// out the timber platform first documented in 1905. Stall designs inferred.
+// https://getxosarri.blogspot.com/2013/05/las-casetas-de-bano-en-la-playa-de-las.html
+// https://getxosarri.blogspot.com/2026/03/aconteceres-del-ultimo-cuarto-del-siglo_01403838062.html
+function bathStalls({scene,ground,place,b,obstacle,finish},perch){
+  const a=-2.015,people=[]
+  for(const [x,z,color] of [[173,-390,green],[181,-415,red]]){
+    const y=ground(x,z)
+    place(x,y,z,a)
+    for(const s of [-1,1]){
+      for(const t of [-1,1])b(s*2.08,1.14,t*1.1,.115,3.04,.115,oak)
+      b(s*2.08,2.64,0,.13,.14,2.44,oak)
+      b(0,2.61,s*1.1,4.36,.129,.15,color)
+    }
+    for(let i=-8;i<=8;i++){
+      const dye=i%2?linen:color
+      for(const s of [-1,1]){
+        b(i*.27,2.93,s*.72,.271,.063,1.562,dye,0,0,s*.389)
+        b(i*.27,2.52,s*1.43,.269,.27,.055,dye)
+      }
+    }
+    b(0,3.235,0,4.71,.105,.119,oak)
+    b(0,.39,1.1,4.08,1.17,.54,color)
+    b(0,1.015,1.1,4.37,.095,.77,oak)
+    b(0,1.9,-1.09,4.21,.074,.081,oak)
+    for(let i=-3;i<=3;i++){
+      b(i*.535,1.43,-1.09,.473,1.042,.118,i%2?linen:blue)
+      b(i*.535,1.079,-1.022,.471,.075,.026,i%2?color:linen)
+      if(i<1)b(1.19,1.103+(3+i)*.079,1.08,.87,.079,.53,i%2?linen:blue)
+    }
+    obstacle(x,z,4.41,2.81,y+3.29,a)
+    perch(x,y+3.29,z)
+    people.push([x+2.55*sin(a),z+2.55*cos(a),a+PI],[x,z,a])
+  }
+  finish('Las Arenas • Puestos de los bañeros')
+  visitors(scene,ground,'Las Arenas • Bañeros y clientes',people)
 }
 function visitors(scene,level,name,people){
   fixedParts(scene,name,parts=>{
