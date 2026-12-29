@@ -1,11 +1,14 @@
+import {buildBilbaoOld,bilbaoOldPoints} from './bilbao-old.js'
 import {buildBilbaoWest,bilbaoWestPoints} from './bilbao-west.js'
 
 // Append new stops in release order. Earlier visits use their array index.
 export const newPoints=[
   ...bilbaoWestPoints,
+  ...bilbaoOldPoints,
 ]
 const builders=[
   buildBilbaoWest,
+  buildBilbaoOld,
 ]
 export function districts(kit){
   const updates=builders.map(build=>build(kit)).filter(fn=>typeof fn==='function')
