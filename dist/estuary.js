@@ -11,13 +11,15 @@ export const bilbaoReach=[
   [1860,8430,55],[2180,8690,50],[2390,9170,48],[2450,9390,46],
   [2420,9600,43],[2325,9815,41],[2180,9950,38],[1990,10080,34],
   [1892,10190,32],[1867,10300,29],[1885,10420,28],[1925,10530,29],
-  [1990,10620,29],[2200,10740,34]
+  // The river turns south past San Antón, between the Atxuri tracks
+  // and the ore yards of Urazurrutia.
+  [1990,10620,29],[1914,10870,34]
 ]
 export const nervion=[
   [876,5376,70],[754,5504,68],[622,5632,68],[550,5888,67],[423,6144,66],
   [294,6420,63],[283,6690,65],[414,7010,64],[401,7210,66],[273,7480,68],
   [259,7650,66],[309,7770,66],...bilbaoReach,
-  [2232,10828,35],[2156,10931,34],[2020,11020,32],[1900,11122,31],
+  [1898,10931,34],[1895,11020,32],[1900,11122,31],
   [1855,11304,32],[1894,11544,31],[1924,11809,29],[1860,12160,30]
 ]
 const {min,max,abs,hypot}=Math
@@ -60,9 +62,9 @@ function banks(x,z,h){
   if(shore<16)valley=max(-3,.29375*shore)
   // The quays cap the stepped grid right up to the water. Cut the DEM back
   // underneath the coping to keep grass clear of the vertical stone face.
-  const town=ease((z-7650)/170)*(1-ease((z-10760)/260))*
+  const town=ease((z-7650)/170)*(1-ease((z-10878)/260))*
     ease((x-40)/330)*(1-ease((x-2560)/380))
-  const pad=town+(1-town)*(1-ease((d-86)/125))*ease((z-7640)/185)*(1-ease((z-10730)/250))
+  const pad=town+(1-town)*(1-ease((d-86)/125))*ease((z-7640)/185)*(1-ease((z-10860)/250))
   const urban=d<6?-3:5.5
   const level=valley+(urban-valley)*pad
   const edge=min(x+1792,3584-x,12032-z)

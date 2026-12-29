@@ -200,7 +200,7 @@ export function buildVieja(kit){
   b(85,1.36,-6.97,1.85,2.53,.1,oak)
   for(const x of [81.6,88.4])inlay(x,1.91,-6.93,1.47,1.19,glass)
   solid(85,-10,11,6,5.22);perch(85,-10,5.22)
-  const road=[xy(mine,105,0),[1875,10641],[1924,10689],xy(wharf,111,16.8)]
+  const road=[xy(mine,105,0),[1875,10641],[1894,10689],xy(wharf,111,16.8)]
   for(let i=0;i<road.length-1;i++){
     set(frame(road,i));slab(site[3]/2,0,site[3]+3,5.3,.04+.006*i)
   }
