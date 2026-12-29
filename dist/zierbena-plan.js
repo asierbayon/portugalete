@@ -59,7 +59,7 @@ export const luceroTrail=[[-3394,-5486],[-3399,-5540],[-3414,-5669],[-3321,-5812
   [-3144,-5927],[-3060,-6012],[-3026,-6236],[-3106,-6398],[-3210,-6520],
   [-3294,-6680],[-3373,-6810],[-3477,-6915],[-3524,-7043],luceroPoint(-55,-5),luceroPoint(0,-5),luceroPoint(44,-5)]
 export const luceroPoints=[
-  ['Batería de Punta Lucero',-3584,-7168,53,'Desde la cresta se domina la entrada al Abra. Cuenta los seis emplazamientos circulares de la batería antigua. El montaje de las piezas y la disposición de los abrigos hacia 1900 son conjeturales.',[-3492,345,-7200,-1.906,-.36],
+  ['Batería de Punta Lucero',-3584,-7168,53,'Desde la cresta de Luzuero se domina la entrada al Abra. Busca los seis obuses Ordóñez de 24 cm, modelo de 1891. Sus tubos cortos asoman por encima del parapeto de cada barbeta. El montaje de las piezas y los edificios en 1900 son una recreación aproximada.',[-3492,345,-7200,-1.906,-.36],
    'La batería del siglo XIX · Museo de Las Encartaciones (PDF)','https://www.enkarterrimuseoa.eus/EnkarterrietakoMuseoa/ficherospublicaciones/archivos/gerrazibila_enkarterri.pdf?hash=75009f913c2d3366a900a9e14384ef02.#page=34','punta-lucero']
 ]
 export const galipoPoints=[
