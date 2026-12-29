@@ -26,7 +26,7 @@ export const barakaldoPoints=[
     'La acería contaba con dos grandes convertidores. Acércate por el lado abierto de la nave y mira cómo bascula uno de los recipientes. En el suelo, una fila de lingoteras espera la colada.',
     [1213,15.6,3252,-.18],'El informe de Alexandre Pourcel · K Barakaldo (PDF)',industrial),
   stop('franco-belga','Los cargaderos de la Franco-Belga',barakaldoBank(3532),3532,31,
-    'Tres embarcaderos de madera recibían el mineral que bajaba por ferrocarril. Pasa entre las cruces de los postes y busca las vertederas que sobresalen del tablero. Los cargaderos se adaptaron a barcos mayores entre 1889 y 1893.',
+    'Sigue los raíles hasta el castillete de madera. Allí basculaba la plataforma con el vagón y el mineral caía por la vertedera hasta la bodega. Entre 1889 y 1893 se elevaron los tres cargaderos y se alargaron las vertederas para alcanzar el centro de los barcos mayores.',
     [barakaldoBank(3532)+60,23,3584,-.17],'Patrimonio industrial de Bizkaia · La Franco-Belga (PDF)','https://www.bizkaia.eus/dokumentuak/04/ondarea_bizkaia/pdf/Ondare/1029%20C.pdf'),
   stop('desierto','Estación de Desierto',776.3,3620,18,
     'El edificio de viajeros tenía una sola planta. Desde el andén, mira las piezas de hierro que sostienen la marquesina. La segunda planta que conocemos hoy llegó más de dos décadas después.',
@@ -269,8 +269,10 @@ function quay(k){
     if(j%2===0)person(x+3,z+2,j*2.1,j,deck)
     obstacle(x,z,5.62,9.63,deck+2.42)
   }
-  // Franco-Belga. The 1875 proposal included three timber piers.
-  for(const z of [3477,3532,3587]){
+  // Franco-Belga after the 1889–93 alterations, before the 1914 belt project.
+  // The Diputación inventory linked above describes a tipping rail table
+  // under a headframe. Rigging and grade inferred. Three stages, riverward +X.
+  for(const [z,tilt] of [[3477,0],[3532,.83],[3587,.34]]){
     const x=barakaldoBank(z)
     pos(x,z)
     for(let j=0;j<15;j++){
@@ -283,35 +285,70 @@ function quay(k){
         }
         b(u,2.21,s*2.41,.51,.24,.52,iron)
         b(u,5.13,s*2.41,.47,2,.48,ochre)
+        obstacle(x+u,z+s*2.41,.47,.48,deck+6.24)
       }
       b(u,5.61,0,.73,.68,5.88,wood)
-      if(j<6)obstacle(x+u,z,.5,.5,deck+6.32,0,deck+5.23)
     }
-    b(-12.5,6.11,0,75,.38,5.88,wood)
+    b(-15,6.11,0,70,.38,5.88,wood)
     for(const s of sides){
-      b(-12.5,6.44,s*.57,75,.19,.16,iron)
+      b(22.5,6.11,s*2.15,5,.38,1.58,wood)
+      b(-15,6.31,s*.57,70,.25,.31,wood,0,-.003)
+      b(-15,6.51,s*.57,70,.19,.16,iron,0,-.003)
       b(-12.5,7.21,s*2.53,75,.15,.13,wood)
       for(let j=0;j<24;j++)b(22-3*j,6.74,s*2.53,.145,1.31,.17,ochre)
     }
-    b(27.29,4.83,0,7.81,.32,2.42,iron,0,-.42)
-    for(const s of sides)b(27.41,5.28,s*1.14,7.81,.66,.14,wood,0,-.42)
-    for(let j=0;j<5;j++){
-      const u=15-j*4.63
-      for(const s of sides)for(const d of sides)add(k.disk,u+d*.91,6.88,s*.57,.73,.22,.73,iron,0,0,half)
-      b(u,7.27,0,3.55,.29,1.83,iron)
-      b(u,7.88,0,3.2,1.01,1.77,wood)
-      for(const d of sides)b(u+1.23*d,7.86,0,.18,1.12,1.8,iron)
-      add(S,u,8.35,0,3.19,.91,1.71,0x873f27)
+    b(28.45,4.45,0,7.81,.32,2.42,iron,0,-.42)
+    for(const s of sides){
+      b(28.63,4.86,s*1.14,7.81,.66,.14,wood,0,-.42)
+      b(25.5,4.85,s*1.16,6.4,.22,.21,steel,0,-.22)
     }
-    for(const s of sides)for(let j=0;j<7;j++){
-      const u=22.5-j*5
-      obstacle(x+u,z+2.41*s,.47,.48,deck+6.11)
+    // Pivot about the outboard end of the table. The hoist ropes run
+    // from the two inboard corners to the sheaves on the cross shaft.
+    const c=cos(tilt),t=sin(tilt),tail=25-5*c,lift=6.3+5*t
+    b(25-2.5*c,6.3+2.5*t,0,5,.19,2.52,steel,0,-tilt)
+    add(k.disk,25,6.3,0,.42,3.46,.42,iron,0,0,half)
+    add(k.disk,21,12.21,0,.28,4.28,.28,iron,0,0,half)
+    for(const s of sides){
+      b(25-2.5*c+.105*t,6.3+2.5*t+.105*c,s*.57,5,.19,.16,iron,0,-tilt)
+      b(21,9.28,s*1.83,.4,6.35,.4,wood)
+      b(22.66,9.07,s*1.83,.31,6.58,.31,wood,0,.53)
+      b(21,12.12,s*1.83,.56,.58,.54,iron)
+      add(k.disk,21,12.21,s*1.21,.85,.23,.85,steel,0,0,half)
+      b((tail+21)/2,(lift+12.21)/2,s*1.21,.073,hypot(tail-21,12.21-lift),.073,iron,0,atan2(tail-21,12.21-lift))
+      obstacle(x+21,z+s*1.83,.5,.5,deck+12.5,0,deck+6.3)
+    }
+    b(21,12.65,0,.57,.4,4.42,ochre)
+    obstacle(x+21,z,.75,4.42,deck+12.85,0,deck+11.77)
+    perch(x+21,z,deck+12.85)
+    for(let j=0;j<=5;j++){
+      const a=j ? .003 : tilt,C=cos(a),T=sin(a)
+      const u=j?15-(j-1)*4.63:25-2.5*C,y=j?6.3+.003*(20-u):6.3+2.5*T
+      function part(dx,h,v,w,H,d,color){
+        b(u+dx*C+h*T,y-dx*T+h*C,v,w,H,d,color,0,-a)
+      }
+      part(0,.92,0,3.55,.29,1.83,iron)
+      for(const s of sides){
+        if(!j)part(1.33,.35,s*.57,.21,.33,.31,iron)
+        part(0,1.54,s*.83,3.2,1.01,.12,wood)
+        for(const d of sides){
+          const dx=d*.91
+          add(k.disk,u+dx*C+.565*T,y-dx*T+.565*C,s*.57,.73,.22,.73,iron,0,0,half)
+          part(1.23*d,1.54,s*.9,.16,1.12,.09,steel)
+        }
+        if(j||!tilt||s<0)part(1.54*s,1.54,0,.12,1.01,1.65,wood)
+      }
+      if(j||!tilt){
+        part(0,1.54,0,3,.94,1.58,0x814128)
+        add(S,u+2*T,y+2*C,0,3.19,.91,1.71,0x873f27,0,-a)
+      }else b(u+1.6*C+2*T,y-1.6*T+2*C-.5,0,.12,1,1.65,wood)
     }
     obstacle(x-12.5,z,75,5.88,deck+7.29,0,deck+5.22)
-    obstacle(x+27.29,z,7.81,2.42,deck+6.52,0,deck+2.96)
-    obstacle(x+5.74,z,22.17,1.81,deck+8.81)
+    obstacle(x+28.45,z,7.81,2.42,deck+6.8,0,deck+2.66)
+    obstacle(x+5.74,z,22.17,1.9,deck+8.98,0,deck+6.3)
+    obstacle(x+22.9,z,5.8,2.56,deck+6.3+4.2*t+2.47*c,0,deck+6.2)
     perch(x+20,z+2.53,deck+7.28)
     perch(x+20,z-2.53,deck+7.28)
+    person(x+18.47,z+1.6,half+.39,z%7,deck+6.3)
   }
   finish('Barakaldo • Muelles y cargaderos de la Franco-Belga')
 }
