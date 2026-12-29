@@ -131,7 +131,7 @@ export function buildBilbaoOld(kit){
     for(const y of [1.12,6.74,16.9,20.9,23.3])cylinder(u,y,v,11.59,.48,beige)
     add(dome,u,23.47,v,11.43,15.46,11.43,slate)
     cylinder(u,31.42,v,2.03,1.54,iron)
-    add(cap,u,32.89,v,2.62,1.64,slate)
+    add(cap,u,32.89,v,2.62,1.64,2.62,slate)
     cylinder(u,34.41,v,.17,2.16,gold)
     add(round,u,35.56,v,.55,.55,.55,gold)
     for(let j=-3;j<=3;j++){
