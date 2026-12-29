@@ -105,32 +105,83 @@ export function buildMuskiz(kit){
     add(gable,x,y+h,z+.101,w,w*.52,1,dark)
     b(x,y,z+.064,w+.43,.13,.31,stone)
   }
-  // The keep predates the 1949–50 battlements. Its roof and the state
-  // of the enclosure here are conjectural. Wall sections after Arkeoikuska
-  // 1994, II campaña (p. 119), and EHU LDGP's survey of the central tower.
+  // DFB, Muñatones, biografía de un castillo medieval, pp. 20–22.
+  // https://www.bizkaia.eus/home2/Archivos/DPTO4/Temas/BOHS2008/2.1-Biografiadeuncastillomedieval.pdf?idioma=CA#page=21
+  // The 1846 roof was gone after the Carlist war. The front right corner
+  // fell first. The break lines and extent of later rear loss by 1900 are
+  // conjectural. No parapet from the 1950 restoration.
   function munatones(){
     const keep=frame(-6043,11,-4432,-.44)
-    const w=15,d=13.3,h=19.6
-    masonry(0,h/2-.16,0,w,h+.32,d,0xb7ad96)
-    masonry(0,.29,0,w+.34,.8,d+.34,grey)
-    add(H,0,h,0,w+1.12,3.8,d+1.12,0x854633)
-    b(0,h+3.8,0,.33,.23,6.17,roof)
-    keep.block(0,0,w+.8,d+.8,h+3.87)
-    keep.perch(0,0,h+3.92)
+    // González Cembellín, Kobie 9, pp. 250–252, fig. 11. Keep the existing
+    // shortened depth for the approach lane. The original pointed entrance
+    // and much of the front window had fallen before the 1950 repairs.
+    const w=13.37,d=13.3,h=19.6,thick=2.8,sideEnd=d/2-thick
+    // Each run starts at a surviving corner. Shorter returns between the
+    // two full-width walls leave the tower hollow, also for gliding.
+    const breaks=[
+      [[2.03,h],[2.48,17.4],[2.97,13.7],[3.73,11.9],[4.08,7.1],[4.9,5.8],[5.7,2.4],[w/2,1.3]],
+      [[.24,19.1],[1.22,16.3],[1.74,11.8],[2.16,9.3],[2.82,5.4],[sideEnd,1.3]],
+      [[4.32,19.3],[5.12,18.1],[5.76,16.4],[6.15,13.2],[w/2,12.7]],
+      [[2.33,19.25],[3.22,17.8],[sideEnd,12.7]]
+    ]
     for(let k=0;k<4;k++){
-      offset(0,0,0,k*PI/2)
-      const r=(k%2?w:d)/2,span=k%2?d:w
-      b(0,h-.19,r,span+.56,.38,.55,oak)
-      for(let j=-5;j<=5;j++)b(j*span/12,h-.49,r+.12,.29,.26,.56,ash)
-      for(const s of sides){
-        for(let i=0;i<24;i++)b(s*(span/2-.36),.41+i*.795,r,i%2?.62:.87,.77,.13,i%3?stone:0xc39c7c)
-        for(let j=0;j<2;j++)lancet(s*3+(j-.5)*.81,14.4,r,.61,1.52)
-        lancet(3.9*s,8.43,r,.54,1.13)
-        for(const y of [2.4,11.87])b(s*2.74,y,r,.15,.98,.17,dark)
-        for(const y of [6.9,13,17.74])for(let i=1;i<=3;i++)
-          b(s*i*1.72,y,r,.23,.21,.076,0x554237)
+      const side=k%2,sign=side?-1:1,a=k*PI/2,r=(side?w:d)/2
+      const half=side?sideEnd:w/2,mid=r-thick/2
+      offset(0,0,0,a)
+      let start=-half
+      for(const [end,top] of breaks[k]){
+        const u=sign*(start+end)/2,len=end-start
+        // The 1.10 m original wall is visible within the later 1.70 m casing.
+        masonry(u,top/2-.16,r-.85,len,top+.32,1.7,0xb7ad96)
+        masonry(u,top/2-.21,r-2.25,len,top+.22,1.1,0x948974)
+        keep.block(u*cos(a)+mid*sin(a),mid*cos(a)-u*sin(a),len,thick,top,a)
+        // Frayed stone edges, with no regular battlements.
+        for(let j=0;j<Math.ceil(len/.64);j++){
+          const x=sign*(start+(j+.5)*len/Math.ceil(len/.64))
+          add(rubble,x,top-.08,mid+.68*sin(j*4+k),.78,.5,.94,j%3?grey:stone,j)
+        }
+        start=end
       }
-      if(!k)lancet(0,6.16,r,1.71,2.52)
+      const limit=y=>breaks[k].findLast(([,top])=>top>=y)[0]
+      for(const s of sides){
+        const x=s*(side?2.45:3)
+        if(k===1&&s===1||k===2&&s===-1)
+          for(const j of sides)lancet(x+j*.405,14.4,r,.61,1.52)
+        if(k&&s===1&&sign*x+.55<limit(10))lancet(x,8.43,r,.54,1.13)
+        if(k!==3&&sign*x<limit(12.37))b(x,11.87,r,.15,.98,.17,dark)
+        if(!side)for(let i=0;i<24;i++){
+          const y=.41+i*.795
+          if(sign*s<0||limit(y+.39)===half)
+            b(s*(half-.36),y,r,i%2?.62:.87,.77,.13,i%3?stone:0xc39c7c)
+        }
+      }
+      // Sockets and surviving stone corbels for the lost adjoining wings.
+      for(const y of [3.3,6.9,11.1,17.74])for(let i=-3;i<=3;i++){
+        const x=i*1.72
+        if(abs(x)+.28>=half||sign*x+.28>=limit(y+.25)||(!k&&!i))continue
+        b(x,y,r,.23,.21,.076,0x554237)
+        if(k!==3&&y<17)b(x,y-.22,r+.09,.38,.27,.54,grey)
+      }
+      if(!k){
+        // Broken jamb and sill on the exposed edge of the opening.
+        b(2.27,7.53,r,.37,2.65,.23,red)
+        b(3.21,6.15,r,1.95,.27,.54,stone)
+        b(1.43,14.4,r,1.18,.21,.56,stone)
+        b(1.02,14.93,r,.27,1.12,.27,red)
+      }
+      if(k===3)b(0,2.4,r,.32,1.04,.17,dark)
+      for(let j=0;j<10;j++){
+        const x=-sign*(half-.87+.55*sin(j*2.7))
+        add(S,x,1+j*.94,r,1.6+.7*cos(j),2.56,.84,j%3?0x4c6038:0x697b43)
+      }
+    }
+    keep.perch(-3.4,d/2-thick/2,h+.03)
+    keep.set()
+    // Fallen stone at the breach, clear of the lane around the keep.
+    for(let i=0;i<47;i++){
+      const a=i*2.4,r=3.67*Math.sqrt(i/47)
+      add(rubble,5.88+r*sin(a),.18,5.66+r*cos(a),1.6,2.8-r*.61,1.39,
+        i%5?i%2?stone:grey:0x68763f,a,.3*sin(a))
     }
     // The aligned gaps in the two circuits lead to the foot of the keep.
     for(const outer of [true,false]){
