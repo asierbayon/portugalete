@@ -79,6 +79,13 @@ const localities=points.map(([,x,z])=>townAt(x,z))
 const towns=[...new Set(['Portugalete','Santurce','Sestao','Getxo','Zierbena','Muskiz',
  'Barakaldo','Bilbao','Erandio','Leioa',...localities])].filter(name=>localities.includes(name))
 let district=''
+const search=$('#guideSearch')
+// Accept historical spellings, modern names and unaccented keyboard input.
+const placeNames={Sestao:'Stau',Barakaldo:'Baracaldo',Getxo:'Guecho',Zierbena:'Ciérvana',Muskiz:'Musques',
+ Santurce:'Santurtzi',Leioa:'Lejona',Bilbao:'Bilbo',Deusto:'Deustu',Begoña:'Begoña'}
+const fold=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+const subjects=points.map(([name,,,,text,,,,id],i)=>
+ fold([name,localities[i],placeNames[localities[i]],id,text].join(' ')))
 function entries(){
  $('#count').textContent=found.size+'/'+points.length
  $('#towns').innerHTML=towns.map(name=>{
@@ -89,14 +96,23 @@ function entries(){
   return '<button data-town="'+name+'" aria-pressed="'+(district===name)+'">'+name+'<small>'+seen+' / '+total+'</small></button>'
  }).join('')
  const progress=$('#progress')
+ const query=fold(search.value||'').split(' ').filter(Boolean)
+ let matches=0
  if(district)progress.innerHTML='Lugares de '+district+' · <button>Ver todos</button>'
  else progress.textContent=found.size===points.length?'Ya has visitado todos los lugares. Elige uno para volver a volar desde allí.':'Has visitado '+found.size+' de '+points.length+' lugares. Vuela cerca de cada uno para marcarlo en la guía o elige dónde empezar el vuelo.'
  // Always keep the original index, even when showing one locality.
  $('#entries').innerHTML=points.map(([name,x,z,r,text,,label,url],i)=>{
   if(district&&localities[i]!==district)return ''
+  if(query.some(term=>!subjects[i].includes(term)))return ''
+  matches++
   return '<section class="entry '+(found.has(i)?'seen':'')+'"><div><svg aria-label="'+(found.has(i)?'Visitado':'Sin visitar')+'"><use href="#pin"/></svg><h3>'+name+'</h3><button data-id="'+i+'" class="visit">Volar desde aquí</button></div><p>'+text+'</p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' <span aria-hidden="true">↗</span></a>'+photoButton(i)+'</section>'
  }).join('')
+ if(query.length){
+  const count=matches===0?'Sin resultados':matches===1?'1 lugar':matches+' lugares'
+  progress.innerHTML=count+(district?' en '+district:'')+' · <button>Ver todos</button>'
+ }
 }
+search.oninput=entries
 function filterTown(name){
  district=name===district?'':name
  entries()
@@ -106,7 +122,11 @@ $('#towns').onclick=e=>{
  const button=e.target.closest('button')
  if(button)filterTown(button.dataset.town)
 }
-$('#progress').onclick=e=>{if(e.target.closest('button'))filterTown(district)}
+$('#progress').onclick=e=>{
+ if(!e.target.closest('button'))return
+ search.value=''
+ filterTown(district)
+}
 entries()
 let mode='start', keys={}, finger=null, dx=0,dy=0
 let zoom=1,pinch=null
@@ -126,8 +146,9 @@ function spawn([x,y,z,a,tilt]){
  pos.set(x,y,z);yaw=a;pitch=bank=wing=0;speed=0;viewPitch=tilt??(y<9?.015:-.165)
 }
 // Start at the requested landmark while preserving the normal restart point.
-const requested=new URLSearchParams(location.search).get('view')
-const aliases={santurtzi:'santurce',ciervana:'zierbena','ciérvana':'zierbena',stau:'sestao'}
+const requested=fold(new URLSearchParams(location.search).get('view')||'').replaceAll(' ','-')
+const aliases={santurtzi:'santurce',ciervana:'zierbena',stau:'sestao',baracaldo:'barakaldo',
+ bilbo:'bilbao',guecho:'getxo',musques:'muskiz',lejona:'leioa',deustu:'deusto'}
 const destination=requested&&points.find(p=>p[8]===(aliases[requested]||requested))
 if(requested==='mercado'){
  spawn([-111,5.1,118,-1.57])

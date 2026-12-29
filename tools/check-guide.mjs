@@ -44,6 +44,24 @@ for(const view of [...guide.slice(45).map(p=>p[8]),'salazar','cristo','santa-cla
     }
     state.filterTown(towns.at(-1))
     assert.equal(dom['#entries'].innerHTML,entries)
+    const search=dom['#guideSearch']
+    for(const [text,desired] of [['Ciérvana','Zierbena'],['baracaldo','Barakaldo'],['SANTURTZI','Santurce'],['Guecho','Getxo']]){
+      search.value=text
+      search.oninput()
+      const list=dom['#entries'].innerHTML
+      points.forEach(([,x,z],i)=>{
+        if(townAt(x,z)===desired)assert.ok(list.includes('data-id="'+i+'"'),text)
+      })
+    }
+    search.value='puente san agustin'
+    search.oninput()
+    assert.match(dom['#entries'].innerHTML,/Perro Chico/)
+    state.filterTown('Getxo')
+    assert.equal(dom['#entries'].innerHTML,'')
+    assert.match(dom['#progress'].innerHTML,/Sin resultados en Getxo/)
+    dom['#progress'].onclick({target:{closest:()=>true}})
+    assert.equal(search.value,'')
+    assert.equal(dom['#entries'].innerHTML,entries)
     let notice
     state.message=text=>notice=text
     for(const [,x,z] of points.slice(10)){
