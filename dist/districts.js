@@ -1,3 +1,4 @@
+import {buildBarakaldo,barakaldoPoints} from './barakaldo.js'
 import {buildBilbaoOld,bilbaoOldPoints} from './bilbao-old.js'
 import {buildBilbaoWest,bilbaoWestPoints} from './bilbao-west.js'
 
@@ -5,10 +6,12 @@ import {buildBilbaoWest,bilbaoWestPoints} from './bilbao-west.js'
 export const newPoints=[
   ...bilbaoWestPoints,
   ...bilbaoOldPoints,
+  ...barakaldoPoints,
 ]
 const builders=[
   buildBilbaoWest,
   buildBilbaoOld,
+  buildBarakaldo,
 ]
 export function districts(kit){
   const updates=builders.map(build=>build(kit)).filter(fn=>typeof fn==='function')
