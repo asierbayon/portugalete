@@ -135,8 +135,13 @@ function mountains(scene,earth){
   const green=new THREE.Color(0x50714e),rock=new THREE.Color(0x77715e)
   const grass=new THREE.Color(0x748451),tint=new THREE.Color(),gravel=new THREE.Color(0xbca378)
   function build({name,xs,zs,h},outer=false){
-    const geo=new THREE.BufferGeometry(),pos=[],col=[],uv=[],idx=[]
-    const n=xs.length
+    // Write directly to the GPU attributes. Upstream tiles contain tens of
+    // thousands of points each, so avoid expanding and then copying the attribute arrays.
+    const geo=new THREE.BufferGeometry(),n=xs.length,count=n*zs.length
+    const pos=new Float32Array(count*3),col=new Float32Array(count*3),uv=new Float32Array(count*2)
+    const Index=count<=65535?Uint16Array:Uint32Array
+    const idx=new Index((n-1)*(zs.length-1)*6)
+    let end=0
     for(let i=0;i<zs.length;i++)for(let j=0;j<n;j++){
       const x=xs[j],z=zs[i],k=i*n+j,r=extent(x,z)
       const y=(h[k]||-3)-55*(1-s(1024,1152,r))
@@ -147,15 +152,20 @@ function mountains(scene,earth){
         const wear=paradeGround(x,z)
         tint.lerp(gravel,wear).multiplyScalar(1+noise(x/6,z/7)*.19)
       }
-      pos.push(x,y,z);col.push(tint.r,tint.g,tint.b);uv.push(.5+x/1740,.5-z/1740)
+      pos[3*k]=x;pos[3*k+1]=y;pos[3*k+2]=z
+      col[3*k]=tint.r;col[3*k+1]=tint.g;col[3*k+2]=tint.b
+      uv[2*k]=.5+x/1740;uv[2*k+1]=.5-z/1740
       if(!i||!j||max(extent(xs[j-1],zs[i-1]),r)<=1024)continue
       if(outer&&districts.some(d=>d.contains((x+xs[j-1])/2,(z+zs[i-1])/2)))continue
       const a=k-n-1,b=k-n,c=k-1
-      if(h[k]||h[a]||h[b]||h[c])idx.push(a,c,k,k,b,a)
+      if(h[k]||h[a]||h[b]||h[c]){
+        idx[end++]=a;idx[end++]=c;idx[end++]=k
+        idx[end++]=k;idx[end++]=b;idx[end++]=a
+      }
     }
     for(const [key,data,size] of [['position',pos,3],['color',col,3],['uv',uv,2]])
-      geo.setAttribute(key,new THREE.Float32BufferAttribute(data,size))
-    geo.setIndex(idx);geo.computeVertexNormals()
+      geo.setAttribute(key,new THREE.BufferAttribute(data,size))
+    geo.setIndex(new THREE.BufferAttribute(idx.subarray(0,end),1));geo.computeVertexNormals()
     const mesh=new THREE.Mesh(geo,earth)
     mesh.name=name;mesh.receiveShadow=!outer
     scene.add(mesh)
