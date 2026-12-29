@@ -7,6 +7,7 @@ import {erandioBank} from './estuary.js'
 export function townAt(x,z){
   if(z>5376)return 'Bilbao'
   if(z>=2680&&x>=erandioBank(z)-65)return 'Erandio'
+  if(z>=610&&z<2680&&x>Math.max(490,.5*z+80))return 'Leioa'
   if(z>2550&&x> -3000)return 'Barakaldo'
   if(x< -4550)return 'Muskiz'
   if(z< -3980&&x< -1520)return 'Zierbena'
