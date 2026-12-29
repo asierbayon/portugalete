@@ -58,6 +58,18 @@ export function buildBegona(kit){
     paving.quad(p(-1,-1),p(-1,1),p(1,1),p(1,-1))
     ash(u,h-depth/2-.022,v,w,depth,d,base)
   }
+  // The esplanade appears between trees in the 1891 plate. Keep each trunk
+  // on the slope, including beside the high retaining walls of the landing.
+  function oakTree(u,v,h){
+    const y=ground(...at(u,v))-Y
+    cylinder(u,y+.25*h-.28,v,.42,.56*h,oak)
+    for(let i=0;i<5;i++){
+      const a=i*2.4+u,r=h*(i===0?0:.216)
+      b(u+.5*r*sin(a),y+.45*h,v+.5*r*cos(a),.21,h*.36,.21,oak,a,0,.7)
+      add(S,u+r*sin(a),y+h*(i===0?.81:.64+.05*sin(i+u)),v+r*cos(a),
+        h*.61,h*.57,h*.65,[0x658047,0x405e3c,0x567644,0x456442,0x748a4c][i],a)
+    }
+  }
   // 1891 Hauser y Menet photograph and Carretero's 1894 engraving:
   // https://santutxuzaharra.com/wp-content/uploads/2021/07/bilbao-la-iglesia-de-begona-1891-.-hauser-y-menet-madrid.jpg
   // Six bays, stepped aisles and three-sided sanctuary, Diputación Foral:
@@ -152,6 +164,15 @@ export function buildBegona(kit){
     slab(0,v,12,39.5/64,h,7)
     for(const s of sides)b(s*6,h+.15,v,.56,.81,.62,limestone)
   }
+  for(const s of sides){
+    for(const [u,v,h] of [[11,10,12],[18,4,10],[14,20,11],[21,21,14],[12,32,12],[18,39,9],[11,46,9],[24,-22,13],[25,-35,11],[23,-52,14]])
+      oakTree(s*u,v+2*s,h+s)
+    for(let j=0;j<5;j++){
+      const u=s*5.87,v=6.7+j*9.74,h=(foot-level)*j/4
+      ash(u,h+.53,v,.74,1.56,.74)
+      add(S,u,h+1.57,v,.76,.76,.76,limestone)
+    }
+  }
   finish('Begoña • Santuario de la Amatxu')
   fixedParts(scene,'Begoña • Romeros en el pórtico',parts=>{
     for(const [i,u,v] of [[1,-2,5],[2,-1,4],[3,4,3],[4,4.5,4.5],[5,-9,2]]){
@@ -183,6 +204,19 @@ export function buildBegona(kit){
   b(0,6.79,0,5.42,.65,1.98,stone)
   cross(0,7.1,0,2.34)
   body(0,0,4.12,2.08,7.12,3.65)
+  // Short returns from the oblique gate to the wall on the Calzadas.
+  for(const s of sides){
+    const u=s*4.44,x2=s<0?-12:32,v2=s<0?-.3:-22
+    const a=atan2(-v2,x2-u),w=hypot(x2-u,v2)
+    const [x,z]=at((u+x2)/2,v2/2)
+    offset((u+x2)/2,0,v2/2,a)
+    ash(0,-.26,0,w,4.8,.85,base)
+    b(0,2.16,0,w,.23,1.01,limestone)
+    obstacle(x,z,w,.85,yard+2.28,A+a)
+    offset(0,0,0)
+  }
+  for(const [u,v,h] of [[-9,-9,10],[-16,-12,9],[-19,-21,9],[12,-15,11],[19,-22,9],[25,-27,11]])
+    oakTree(u,v,h)
   const cypress=(u,v,h)=>{
     cylinder(u,h*.28,v,.28,h*.6,oak)
     add(S,u,h*.59,v,h*.25,h*.94,h*.27,0x354e3b,u)

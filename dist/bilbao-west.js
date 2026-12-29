@@ -42,8 +42,8 @@ export const bilbaoWestPoints=[
     'Sigue los contrafuertes de la iglesia hasta la portada renacentista. Sobre ella se alza la espadaña de José María Basterra, terminada en 1894.',
     556,-190,16,-.098,'La iglesia y su espadaña · Ayuntamiento de Bilbao','https://www.bilbao.eus/cs/Satellite?c=BIO_Generico_FA&cid=3001189404&language=es&pageid=3000037886&pagename=Bilbaonet%2FBIO_Generico_FA%2FBIO_Generico'),
   stop('trueba','Antonio de Trueba',523,-152,7,
-    'El escritor descansa en un banco de los jardines de Albia. La estatua es de 1895. Al otro lado de los árboles está San Vicente, donde está enterrado el cronista.',
-    526,-139,5.1,-.169,'Las primeras esculturas públicas · Ayuntamiento de Bilbao','https://www.bilbao.eus/cs/Satellite?c=BIO_Noticia_FA&cid=1279201933728&language=es&pageid=3000005580&pagename=Bilbaonet%2FBIO_Noticia_FA%2FBIO_Noticia'),
+    'Fíjate en el pie izquierdo, que asoma por delante del pedestal. Mariano Benlliure representó al escritor con lápiz y cuartillas en un banco del parque. La estatua se inauguró en 1895 y Severino de Achúcarro diseñó la verja en 1897.',
+    526,-139,5.1,-.169,'El monumento al poeta Antonio Trueba · Eusko Ikaskuntza (PDF)','https://www.eusko-ikaskuntza.eus/PDFAnlt/arte/23/23437453.pdf#page=7'),
   stop('circular','Plaza Circular',647,0,31,
     'La Gran Vía empieza delante de la estación. Mira hacia los andenes y sigue el camino que baja al puente del Arenal. Aquí todavía no está la estatua de don Diego.',
     582,6,23,-.264,'La estatua viajera · Periódico Bilbao (PDF)','https://www.bilbao.eus/bld/bitstream/handle/123456789/10691/pag08.pdf?sequence=1#page=1')
@@ -180,13 +180,30 @@ export function buildBilbaoWest(kit){
       }
     }
     offset(0,0,0)
+    // The municipal street history records diamond-cut rustication on
+    // Aladrén's 1900 palace. The courses follow the existing porch bays.
+    // https://www.bilbao.eus/cs/Satellite?c=BIZ_Callejero_FA&cid=1272986829877&language=es&pageid=1272986939596&pagename=BilbaoIzan%2FBIZ_Callejero_FA%2FBIZ_Callejero
+    const boss=new T.ConeGeometry(.5,1,4,1,true,PI/4).toNonIndexed()
+    boss.computeVertexNormals()
+    function rusticate(x,z){
+      for(let j=0;j<8;j++){
+        const h=1.35+j*.665
+        b(x,h,z,1.52,.62,.16,stone)
+        add(boss,x,h,z+.16,2.01,.18,.79,pale,0,0,half)
+      }
+    }
+    for(const s of sides){
+      for(const [x,z] of [[16.15,24.5],[21.1,25.75],[25.38,25.75]])rusticate(s*x,z)
+    }
     masonry(0,16.42,25.82,21.7,17.41,3.65,stone)
     masonry(0,7.58,28.27,22.46,1.56,7.95,pale)
     solid(0,28.26,22.46,7.95,25.1,6.63)
     for(let i=-2;i<=2;i++){
       const u=i*4.31
       masonry(u,3.44,30.77,1.57,6.85,1.69,stone)
-      solid(u,30.77,1.55,1.69,6.85)
+      rusticate(u,31.615)
+      for(const h of [.53,6.48])b(u,h,30.77,1.82,.85,2.18,pale)
+      solid(u,30.89,1.82,2.10,6.85)
       cylinder(u,11.82,27.96,.98,7.09,pale)
       for(const h of [8.52,15.25])masonry(u,h,27.93,1.42,.61,1.54,pale)
       add(ball,u,25.87,26.64,1.31,1.9,1.32,pale)
@@ -197,7 +214,20 @@ export function buildBilbaoWest(kit){
         add(disk,u+2.15,19.41,27.98,2.18,.18,2.18,iron,0,0,half)
       }
     }
-    rail(0,8.39,27.75,22,4.35)
+    // The projecting viewing balcony has a stone balustrade.
+    for(const h of [8.44,9.54])b(0,h,32,22.34,.24,.63,pale)
+    for(let i=-20;i<=20;i++){
+      const x=.54*i
+      if(i%8===0||Math.abs(i)===20)b(x,8.99,32,.54,.99,.54,stone)
+      else{
+        cylinder(x,8.99,32,.18,.98,pale)
+        add(ball,x,8.84,32,.37,.57,.37,pale)
+      }
+    }
+    for(const s of sides){
+      for(const h of [8.44,9.54])b(s*10.8,h,29.8,.63,.24,4.12,pale)
+      for(let i=1;i<=7;i++)cylinder(s*10.8,8.99,32-.54*i,.23,.98,pale)
+    }
     for(const h of [15.78,22.84,24.46])b(0,h,27.1,23.6,.69,3.03,pale)
     b(0,26.6,26.52,7.5,4.57,2.14,stone)
     for(const s of sides){
@@ -276,6 +306,20 @@ export function buildBilbaoWest(kit){
     band(0,0,53,35,.914,1)
     slab(0,0,10,94)
     slab(0,0,142,8)
+    // Abaitua, MVB/ABA-00874, c.1900: low iron edging and slatted
+    // benches. The four lawns are fitted to the paths, not surveyed.
+    // https://www.eusko-ikaskuntza.eus/PDFAnlt/riev/56/56741762.pdf#page=10
+    for(const s of sides)for(const t of sides){
+      const x=22*s,z=14*t
+      add(disk,x,.02,z,30,.19,16,0x82934c)
+      for(let j=0;j<16;j++){
+        const a=j*PI/8,c=a+PI/8
+        const u=x+15*sin(a),v=z+8*cos(a)
+        const dx=15*(sin(c)-sin(a)),dz=8*(cos(c)-cos(a))
+        cylinder(u,.26,v,.079,.53,iron)
+        b(u+dx/2,.43,v+dz/2,hypot(dx,dz),.055,.052,iron,atan2(-dz,dx))
+      }
+    }
     for(let i=0;i<40;i++){
       const a=i*PI/20
       if(i%10<2||i%10>8)continue
@@ -284,26 +328,67 @@ export function buildBilbaoWest(kit){
       if(i%2===0)tree(.7*x,0,.7*z,6+i%5)
       if(i%4===0)lamp(x*.83,z*.83)
       if(i%3===0){
-        offset(47*sin(a),.04,30*cos(a),a)
-        for(const s of sides)b(s*1.09,.29,0,.14,.56,.45,iron)
-        b(0,.56,0,2.65,.11,.63,oak)
-        b(0,.97,.29,2.65,.61,.09,oak)
+        const bx=47*sin(a),bz=30*cos(a)
+        offset(bx,.04,bz,a)
+        for(const s of sides){
+          b(s*1.09,.29,0,.14,.56,.45,iron)
+          b(s*1.09,.87,-.25,.09,.83,.09,iron)
+        }
+        for(let j=0;j<3;j++){
+          b(0,.56,.21*(j-1),2.65,.11,.19,oak)
+          b(0,.8+.21*j,-.29,2.65,.17,.09,oak)
+        }
+        solid(bx,bz,2.65,.63,1.35,0,a)
+        offset(0,0,0)
+      }
+    }
+    // Achúcarro's fence (1897), the Ereño plinth and Benlliure's
+    // 1895 bronze. The relief and wrought iron are simplified.
+    // https://www.eusko-ikaskuntza.eus/PDFAnlt/arte/23/23437453.pdf#page=9
+    // https://www.bilbaoturismo.net/BilbaoTurismo/es/arte-al-aire-libre/antonio-trueba
+    for(let i=0;i<4;i++){
+      offset(0,0,0,i*half)
+      b(0,.17,2.5,5,.25,.24,stone)
+      for(const h of [.4,1])b(0,h,2.5,5,.058,.068,iron)
+      for(let j=-10;j<10;j++){
+        const x=j*.25,w=j%5?.038:.092
+        b(x,.69,2.5,w,.87,w,iron)
+        if(j%5===0)add(ball,x,1.15,2.5,.15,.19,.15,bronze)
       }
     }
     offset(0,0,0)
-    for(let i=0;i<4;i++)masonry(0,.21+i*.42,0,3.33-.39*i,.42,2.77-.33*i,i%2?stone:pale)
-    b(0,2.08,0,2,.78,.73,bronze)
+    solid(0,0,5.24,5.24,1.24)
+    const marble=0xb9806e
+    masonry(0,.18,0,3.33,.36,2.77,stone)
+    masonry(0,.54,0,2.95,.36,2.43,marble)
+    masonry(0,1.46,0,2.2,1.48,1.68,marble)
+    masonry(0,2.32,0,2.45,.24,1.87,marble)
+    b(0,1.16,.85,1.82,.73,.083,bronze)
+    add(ball,-.46,1.24,.91,.26,.33,.13,0x688477)
+    b(-.16,1.27,.91,.53,.095,.07,0x688477,0,.33)
+    for(let j=0;j<16;j++){
+      const a=j*PI/8
+      add(ball,.48*sin(a),1.87+.23*cos(a),.85,.29,.12,.17,bronze,0,-a)
+    }
+    offset(0,.76,0)
+    for(const s of sides){
+      b(.8*s,2.08,0,.13,.8,.69,bronze)
+      b(.8*s,2.86,-.34,.097,.87,.12,bronze)
+    }
+    for(let i=0;i<3;i++)b(0,2.69+.22*i,-.37,2.12,.18,.1,bronze)
     b(0,2.47,0,2.12,.17,.89,bronze)
     add(ball,0,2.99,0,.84,1.35,.67,bronze,0,.04,-.15)
     add(ball,.05,3.81,-.053,.52,.62,.56,bronze)
     for(const s of sides){
       b(.19*s,2.59,.48,.27,.25,.86,bronze)
-      b(.19*s,2.11,.81,.24,.92,.28,bronze,0,.06,.12)
-      b(.19*s,1.74,.94,.28,.16,.41,bronze)
+      b(.19*s,2.11,.74+s*.095,.24,.92,.28,bronze,0,.06,-s*.22)
+      b(.19*s,1.74,.84+s*.21,.28,.16,.41,bronze)
       b(.37*s,3.04,.24,.21,.23,.69,bronze,0,0,.64)
     }
     b(.11,2.78,.74,.58,.07,.45,bronze,0,.12,-.39)
-    seat(0,0,4.12);solid(0,0,3.33,2.77,4.12)
+    b(-.25,2.89,.59,.041,.44,.041,bronze,0,.58)
+    offset(0,0,0)
+    seat(0,0,4.88);solid(0,0,3.33,2.77,4.88)
     for(let j=0;j<11;j++)people(j%2?-2:1,23+j*1.91,j*.97,j,j%3===0)
     block(532,-236,.39)
     slab(0,27,42,18)
