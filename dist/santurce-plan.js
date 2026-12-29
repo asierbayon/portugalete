@@ -1,9 +1,12 @@
+import {erandioBank} from './estuary.js'
+
 // West bank before the harbour infill. In metres, +X seaward and –Z
 // towards Mamariga. The bend in front of San Jorge shelters the old dock.
 // See the 1888 and 1901 plans linked in docs/portugalete-1900.md.
 // Approximate districts for the flight heading and the postcard caption.
 export function townAt(x,z){
   if(z>5376)return 'Bilbao'
+  if(z>=2680&&x>=erandioBank(z)-65)return 'Erandio'
   if(z>2550&&x> -3000)return 'Barakaldo'
   if(x< -4550)return 'Muskiz'
   if(z< -3980&&x< -1520)return 'Zierbena'
