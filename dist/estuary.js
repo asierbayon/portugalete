@@ -4,8 +4,11 @@ import {barakaldoBank,barakaldoHeight} from './barakaldo-plan.js'
 // upstream. Use the pre-canal bend around Zorrotzaurre, not the modern cut.
 // Widths and quay positions are fitted to the game, not a navigation chart.
 export const bilbaoReach=[
-  [420,7850,65],[800,7950,62],[1200,8010,58],[1550,8080,56],
-  [1860,8290,55],[2180,8690,50],[2390,9170,48],[2450,9390,46],
+  // The surviving dry docks face the turn below Deusto. Control points
+  // projected via tools/relief.py include the pumping house forecourt
+  // (43.266834,-2.947145) and midchannel at 43.269716,-2.940554.
+  [420,7850,65],[800,8120,62],[1200,8270,58],[1550,8310,56],
+  [1860,8430,55],[2180,8690,50],[2390,9170,48],[2450,9390,46],
   [2420,9600,43],[2325,9815,41],[2180,9950,38],[1990,10080,34],
   [1892,10190,32],[1867,10300,29],[1885,10420,28],[1925,10530,29],
   [1990,10620,29],[2200,10740,34]
