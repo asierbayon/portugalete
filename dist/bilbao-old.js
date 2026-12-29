@@ -29,7 +29,7 @@ export const bilbaoOldPoints=[
     'El telón se alzó por primera vez el 31 de mayo de 1890. Sigue la curva de la fachada entre las dos cúpulas de pizarra. Desde el balcón se ve el paseo del Arenal.',
     2190,30,9976,18,'La primera función · Teatro Arriaga','https://www.teatroarriaga.eus/programacion/125-aniversario-teatro-arriaga-1890-2015/'),
   stop('plaza-nueva','Plaza Nueva',2281,10184,22,
-    'Cuenta los arcos de los soportales. Hay dieciocho en cada lado largo y quince en los cortos. La plaza se inauguró en 1851. Atraviésala por las galerías que quedan detrás de las columnas.',
+    'Entre las dos palmeras se alza el quiosco de música. Hasta 1895 ocupaba el centro de la plaza la estatua de don Diego López de Haro. Cuenta los arcos de los soportales, dieciocho en cada lado largo y quince en los cortos.',
     2255,13,10202,6.5,'La plaza y sus soportales · Gobierno Vasco','https://www.euskadi.eus/gobierno-vasco/-/es/plaza-nueva-bilbao/'),
   stop('santiago','Iglesia de Santiago',2066,10326,32,
     'Busca el rosetón junto a la aguja neogótica de Severino de Achúcarro. En 1900 Santiago aún era iglesia parroquial. Pasaría a ser catedral medio siglo más tarde.',
@@ -166,7 +166,6 @@ export function buildBilbaoOld(kit){
   // Four courtyard elevations share the 4 m rhythm. Split the ground
   // floor around the entrances and keep the arcades passable along both axes.
   site(2281,10184)
-  pave(0,0,103,91)
   for(let j=0;j<4;j++){
     const a=j*half,n=j%2?15:18,v=j%2?36:30
     offset(0,0,0,a)
@@ -207,9 +206,63 @@ export function buildBilbaoOld(kit){
   offset(0,0,0)
   for(const u of [-16,16])for(const v of [-13,13]){
     add(kit.lawnBox,u,.085,v,20,.17,14,0x719049)
-    for(const s of sides)tree(u+s*6,.16,v,6.2)
+    for(const s of sides)tree(u+s*6,.16,v,1.52)
     b(u,.57,v+8,4,.15,.57,oak)
     for(const s of sides)b(u+s*1.52,.25,v+8,.18,.55,.49,iron)
+  }
+  // Bilbao Izan dates the removal of Don Diego for the bandstand to 20 Nov 1895.
+  // https://www.bilbao.eus/cs/Satellite?c=BIZ_Callejero_FA&cid=1272986784639&language=es&pageid=1272986939596&pagename=BilbaoIzan%2FBIZ_Callejero_FA%2FBIZ_Callejero
+  // The shallow roof, raised stage and young palms follow the 1905 photograph.
+  // Dimensions, colours and the ironwork pattern are interpretive.
+  // https://especial.elcorreo.com/2017/estampas-bilbainas/06/estampas-bilbainas-04.html
+  const stage=1.44,step=PI/4
+  for(const [h,w,d,c] of [[.64,9.96,1.28,stone],[.14,10.36,.28,beige],
+    [1.32,10.43,.24,sun],[5.45,12.25,.21,iron],[5.6,12.47,.1,copper]]){
+    add(oct,0,h,0,w,d,w,c,step/2)
+  }
+  add(cap,0,6.42,0,12.47,1.56,12.47,slate,step/2)
+  cylinder(0,7.44,0,.13,1.04,iron)
+  add(round,0,7.93,0,.32,.32,.32,gold)
+  // Insert the deck and stair treads before the surrounding square in the
+  // walking mesh so that the raised surfaces take priority over the paving.
+  const radius=5.215*cos(step/2),edge=radius*Math.tan(step/2)
+  const corner=(u,v)=>[X+u,Y+stage+.004,Z+v]
+  pave(0,0,2*radius,2*edge,stage+.004)
+  for(const s of sides)pavement.quad(corner(-s*radius,s*edge),corner(-s*edge,s*radius),
+    corner(s*edge,s*radius),corner(s*radius,s*edge))
+  body(0,0,11.3,11.3,6.4,5.32)
+  body(0,0,5.7,5.7,7.2,6.36)
+  body(0,0,.3,.3,8.09,7.16);perch(0,0,8.09)
+  for(let i=0;i<8;i++){
+    const a=i*step
+    offset(0,0,0,a)
+    cylinder(1.81,3.4,4.37,.15,4,iron)
+    for(const h of [1.7,5.1])cylinder(1.81,h,4.37,.26,.54,copper)
+    for(const s of sides)b(1.37*s,4.98,4.37,.102,1.29,.1,iron,0,s*.77)
+    if(i){
+      railing(0,stage,4.37,3.62)
+      b(0,2.58,4.37,3.66,.08,.14,oak)
+      body(4.37*sin(a),4.37*cos(a),3.7,.15,2.61,stage,a)
+    }else{
+      for(let j=0;j<8;j++){
+        const z=radius+.15+j*.3,h=.16*(8-j)
+        b(0,h/2,z,2.5,h,.3,stone)
+        pave(0,z,2.5,.3,h+.004)
+      }
+    }
+    body(1.81*cos(a)+4.37*sin(a),4.37*cos(a)-1.81*sin(a),.18,.18,5.38)
+  }
+  offset(0,0,0)
+  pave(0,0,103,91)
+  for(const z of [-15,15]){
+    cylinder(0,1.87,z,.59,3.74,oak)
+    for(let i=0;i<9;i++)cylinder(0,.36+i*.39,z,.67,.15,0x936542)
+    for(let i=0;i<18;i++){
+      const a=i*2.4,r=i%2?1.18:.78,h=i%2?4.05:4.69
+      add(round,r*sin(a),h,z+r*cos(a),.83,.38,3.14,i%2?0x557033:0x7d9132,a,0,i%2?-.29:-.91)
+      if(i%2)add(round,2.77*sin(a),4.05,z+2.77*cos(a),.71,.29,1.76,0x48642d,a,0,.69)
+    }
+    body(0,z,.62,.62,3.9)
   }
   finish('Bilbao • Plaza Nueva')
 
@@ -508,6 +561,57 @@ export function buildBilbaoOld(kit){
     block(2114,2171,z,t,true)
     if(i===0||i>=3)block(2181,2250,z,t)
   }
+  // Cloth and silk merchants in the old quarter, not an attribution to
+  // specific addresses. Fit cases to the two outer bays of 14.25 m plots.
+  // https://www.bilbao.eus/bld/bitstream/handle/123456789/29487/19.pdf?sequence=1
+  // https://www.bilbao.eus/bld/bitstream/handle/123456789/33892/10-11.pdf?sequence=1
+  const dyes=[0xa33836,0xe2b250,0x236859,0x454577,0xf5dfb6,0x7d3648]
+  const legends=[]
+  if(typeof document!=='undefined'){
+    const canvas=document.createElement('canvas')
+    canvas.width=512;canvas.height=384
+    const ctx=canvas.getContext('2d')
+    ctx.fillStyle='#ffdc8a';ctx.font='bold 46px Georgia, serif';ctx.textAlign='center'
+    const map=new T.CanvasTexture(canvas)
+    map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+    const ink=new T.MeshLambertMaterial({map,alphaTest:.45})
+    for(const [j,text] of ['PAÑOS','SEDAS','TEJIDOS','LANAS','LIENZOS','PERCAL'].entries()){
+      ctx.fillText(text,256,j*64+49)
+      const face=new T.PlaneGeometry(),uv=face.attributes.uv
+      for(let k=0;k<uv.count;k++)uv.setY(k,(5-j+uv.getY(k))/6)
+      legends.push(coat(face,ink))
+    }
+  }
+  for(const [i,[plot,line,s]] of [[0,3,1],[2,3,-1],[1,4,1]].entries()){
+    site(2114+(plot+.5)*14.25,lines[line]-5*s,s===1?0:PI)
+    const trim=[0x304c47,0x62382b,0x273b4d][i]
+    b(0,1.48,.06,2.1,2.96,.14,trim)
+    for(const side of sides){
+      b(side*.47,1.75,.15,.78,1.88,.06,glass)
+      b(side*.47,.45,.15,.78,.59,.06,oak)
+      b(side*.13,1.24,.21,.05,.38,.07,gold)
+      const u=side*4.68
+      b(u,1.58,.05,4.14,3.16,.14,shadow)
+      for(const h of [.31,2.86])b(u,h,.31,4.18,.61,.65,trim)
+      for(const edge of sides)b(u+edge*2,1.56,.31,.16,2.15,.62,trim)
+      b(u,2.86,.646,3.96,.44,.03,gold)
+      b(u,2.86,.67,3.88,.37,.03,trim)
+      if(legends.length)add(legends[i*2+(side+1)/2],u,2.86,.692,2.94,.37,1,0xffffff)
+      for(let j=0;j<8;j++){
+        const x=u+(j-3.5)*.46,colour=dyes[(i+j+(side+1))%6]
+        if(side>0){
+          const h=1.16+.2*((j+i)%4)
+          add(oct,x,.61+h/2,.36,.41,h,.41,colour)
+          add(oct,x,.86,.36,.422,.1,.422,ivory)
+        }else{
+          b(x,1.74,.34,.44,1.63,.19,colour)
+          for(const y of [1.01,1.09,2.43])b(x,y,.442,.44,.034,.02,ivory)
+          add(oct,x,.83,.4,.34,.43,.34,colour,0,half)
+        }
+      }
+      for(const x of [-.92,0,.92])b(u+x,1.59,.61,.05,2,.05,trim)
+    }
+  }
   for(const args of [[2010,2083,10151,10182],[2073,2084,10118,10142],[2022,2083,10191,10224],
     [2099,2180,10158,10189],[2099,2180,10198,10233],[2188,2222,10102,10137],
     [2188,2222,10146,10180],[2188,2222,10189,10229],[2231,2331,10103,10134],
@@ -527,11 +631,11 @@ export function buildBilbaoOld(kit){
   fixedParts(scene,'Bilbao • Tratantes y paseantes',parts=>{
     const people=[]
     for(let i=0;i<18;i++)people.push([1949+3*sin(i*3.2)+.215*(i-8)*4,10419+(i-8)*4])
-    for(let i=0;i<15;i++)people.push([2281+21*sin(i*3.21),10184+21*cos(i*1.72)])
+    for(let i=0;i<15;i++)people.push([2281+21*sin(i*3.21),10184+21*cos(i*1.72),i===1?stage:0])
     for(let i=0;i<21;i++)people.push([2119+46*rand(),lines[i%7]+3*sin(i)])
     for(let i=0;i<12;i++)people.push([2187+8*sin(i*1.58),10019+3*cos(i)])
-    for(const [i,[x,z]] of people.entries()){
-      parts.place(x,Y,z,rand()*PI*2)
+    for(const [i,[x,z,h=0]] of people.entries()){
+      parts.place(x,Y+h,z,rand()*PI*2)
       walker(parts,{...villager(i,i%3===0),workshirt:i<18},0,.08,0,.29,0)
     }
   })
