@@ -9,14 +9,14 @@ import {villager} from './market.js'
 
 const {PI,sin,cos,hypot,atan2}=Math
 const angle=.55-PI,s=sin(angle),c=cos(angle)
-const level=4.8,length=816,axis=length-12
+const level=4.8,length=816,axis=length-12,pickup=9,outreach=25
 export const molePoint=(u,v=0)=>[1346+s*u+c*v,-1420+c*u-s*v]
 const [x,z]=molePoint(axis), [rootX,rootZ]=molePoint(59)
 export const arriluzePoints=[
-  ['Contramuelle de Arriluze',rootX,rootZ,41,'Desde Punta Begoña, las vías se adentran en el Abra sobre la escollera. Sigue los raíles entre los bloques hasta el frente de las obras. Aquí se representa el contramuelle todavía a medio construir.',[rootX+68,33,rootZ+57,-.875,-.314],
+  ['Contramuelle de Arriluze',rootX,rootZ,41,'Sigue las vías desde Punta Begoña hasta el frente de las obras. Allí asoman dos muros de bloques. Entre ellos se vierte el hormigón que forma el núcleo del dique. La posición del frente en el verano de 1900 es aproximada.',[rootX+68,33,rootZ+57,-.875,-.314],
     'Ayuntamiento de Getxo · Las obras del puerto exterior','https://www.getxo.eus/es/turismo/deapie/Evaristo-de-Churruca','arriluze'],
-  ['Grúa Titán de Algorta',x,z,21,'Fíjate en el carro que recorre la pluma. La grúa eléctrica podía mover bloques de sesenta toneladas. Pasa bajo la estructura de hierro o pósate en la punta para seguir el descenso de la carga hacia el agua.',[x-45,24,z+23,1.098,-.224],
-    'Memorias de Getxo · Fotografías de la grúa Titán','https://getxosarri.blogspot.com/2012/01/la-grua-titan-un-emblema-de-ingenieria.html','titan']
+  ['Grúa Titán de Algorta',x,z,21,'Una dinamo de 260 voltios alimentaba los tres motores de la Titán. Pasa bajo el pórtico y sigue el bloque de sesenta toneladas desde la vagoneta. Desde la punta de la pluma verás girar las poleas al bajar la carga.',[x-45,24,z+23,1.098,-.224],
+    'Biblioteca Foral de Bizkaia · La grúa Titán','https://liburutegibiltegi.bizkaia.eus/handle/20.500.11938/82504','titan']
 ]
 const steel=0x344442,rust=0x7d4631,lead=0x52534e,rail=0x766e60,oak=0x795334
 const stone=0xb69e80,limestone=0xcebb9e,sand=0xc6ac88,iron=0x262e33
@@ -48,16 +48,29 @@ export function arriluze(kit,perch){
     if(u%96===84||u===length-12)finish('Arriluze • Raíles y escollera')
   }
   deck.finish()
-  for(let i=0;i<17;i++){
-    const u=length+2.9*(i%6),v=3.1*(Math.floor(i/6)-1)
-    const [X,Z]=molePoint(u,v)
-    place(X,.23+.61*sin(i)-.084*(u-length),Z,angle)
-    b(0,0,0,3.5,2.6,3.6,i%2?stone:0x988673,.23*cos(i),.3*sin(i),.37*cos(i))
-    obstacle(X,Z,3.33,3.3,1.73+.61*sin(i)-.084*(u-length),angle)
+  // Two block walls with poured infill, 9 x 6 m in section. Stagger the
+  // courses at the unfinished end and leave the underwater lift path clear.
+  // https://www.bilbaoport.eus/wp-content/uploads/downloads/2013/01/memoria2003.pdf#page=43
+  for(const a of [-1,1]){
+    for(let i=0;i<3;i++){
+      const [X,Z]=molePoint(length+1.8+i*3.6,a*3)
+      place(X,0,Z,angle)
+      b(0,.03,0,3,2.46,3.59,0x928670)
+      if(i===0)b(0,2.49,0,3,2.46,3.59,limestone)
+      obstacle(X,Z,3,3.6,i===0?3.72:1.26,angle)
+    }
+    for(let i=0;i<5;i++){
+      const [X,Z]=molePoint(length+1.5+i*3.1,a*(5.78+.38*sin(i)))
+      const y=.42*sin(i+a)-.18
+      place(X,y,Z,angle)
+      b(0,0,0,3.5,2.6,3.6,i%2?stone:0x988673,.23*cos(i),.3*sin(i),.37*cos(i))
+      obstacle(X,Z,3.5,3.6,y+1.75,angle)
+    }
   }
+  finish('Arriluze • Frente de hormigonado')
   // Narrow ballast carts under the wider crane runway.
   const wheel=new T.CylinderGeometry(.5,.5,1,14)
-  for(const u of [36,43,50,73,314,629,779,786,793]){
+  for(const u of [36,43,50,73,314,629,779,786,axis+pickup]){
     const [X,Z]=molePoint(u)
     place(X,level,Z,angle)
     b(0,.66,0,3.37,.3,4.77,oak)
@@ -66,8 +79,8 @@ export function arriluze(kit,perch){
       for(const v of [-1.57,1.57])add(wheel,a*1.25,.36,v,.65,.16,.65,iron,0,PI/2)
       b(a*.98,.88,0,.26,.18,4.36,oak)
     }
-    if(u!==793)add(rock(3,2.45,3.6),0,2.2,0,3,2.46,3.6,u%2?limestone:sand)
-    obstacle(X,Z,3.37,4.88,level+(u===793?.94:3.43),angle)
+    if(u!==axis+pickup)b(0,2.2,0,3,2.46,3.6,u%2?limestone:sand)
+    obstacle(X,Z,3.37,4.88,level+(u===axis+pickup?.97:3.43),angle)
   }
   for(const a of [-1,1]){
     const [X,Z]=molePoint(0,a*1.25)
@@ -103,6 +116,15 @@ export function arriluze(kit,perch){
   b(0,8.77,0,7.24,.36,8.64,lead)
   cylinder(0,9.39,0,6.43,.95,iron)
   cylinder(0,9.91,0,6.73,.27,rust)
+  // Exposed roller race below the turntable. The drive details and
+  // reeving are interpretive. The triangular profile is visible in pair 4.
+  // https://elbolintxies.wordpress.com/2015/11/27/santurtzi-1900-los-pares-estereoscopicos-de-un-fotografo-anonimo/
+  cylinder(0,9.06,0,6.73,.21,lead)
+  for(let i=0;i<26;i++){
+    const r=i*PI/13
+    add(wheel,3.26*sin(r),9.48,3.26*cos(r),.61,.27,.61,rail,r,0,PI/2)
+    add(wheel,3.41*sin(r),9.48,3.41*cos(r),.21,.08,.21,iron,r,0,PI/2)
+  }
   b(0,10.22,0,5.86,.51,6.15,steel)
   obstacle(x,z,7.2,8.7,level+10.44,angle,level+8.13)
   // Tapered rear housing, counterweights and a glazed operator's cabin.
@@ -119,7 +141,18 @@ export function arriluze(kit,perch){
   kit.offset(0,0,0)
   for(let j=-1;j<=1;j++)inlay(j,9.33,6.61,.9,1.4,glass)
   for(const a of [-1,1]){
+    // Ladder on the outer face of the rear leg, above its wheel truck.
+    for(const v of [-.32,.32])girder(a*3.59,1.52,-4.3+v,a*3.52,8.94,-2.46+v,.07,iron)
+    for(let i=0;i<20;i++)b(a*(3.59-.0035*i),1.71+i*.37,-4.25+.092*i,.074,.068,.72,rail)
+    for(const v of [-4.3,4.3]){
+      b(3.43*a,1.01,v,.12,.43,2.52,lead)
+      for(const d of [-.68,.68])add(wheel,3.56*a,.72,v+d,.3,.14,.3,rail,0,PI/2)
+    }
     for(const h of [10.47,14.11])b(2.51*a,h,5,.31,.35,46.6,steel)
+    b(2.5*a,10.26,17.5,.29,.09,21.5,rail)
+    b(2.5*a,14.22,27.78,.41,.42,.55,rust)
+    girder(a*2.51,14.11,-3.61,-a*1.72,22.37,0,.14)
+    girder(a*2.51,14.11,3.61,-a*1.72,22.37,0,.14)
     for(let j=-6;j<=9;j++){
       const v=-18+(j+6)*3
       b(2.51*a,12.29,v,.16,3.62,.16,rust)
@@ -148,25 +181,33 @@ export function arriluze(kit,perch){
   }
   finish('Arriluze • Grúa Titán')
   const move=movingObstacle(obstacle,3,3.6)
+  // The truck waits beyond the cab, so the falls never cross the pivot.
+  // Time is compressed, with a pause for a full lowering/raising cycle.
+  const run=outreach-pickup,speed=1.48,ramp=1.9,stop=8,travel=run/speed+ramp
   movingParts(scene,'Arriluze • Carro y aparejo',(time,parts)=>{
-    const {distance}=shuttle(time,35,3.38,8,1.9)
-    const u=distance-11
+    const {distance}=shuttle(time,run,speed,stop,ramp)
+    const u=distance+pickup
     const [X,Z]=molePoint(axis+u)
     // Take up the slings before traversing. At each end allow space
     // for the load to settle at the level of the truck or of the sea.
-    const half=35/3.38+1.9+8
-    const phase=time%half-(half-8)
-    const dip=phase>0?sin(PI*phase/8)**2:0
-    const h=5.02-dip*(u>0?8.03:2.81)
+    const phase=time%(travel+stop)-travel
+    const dip=phase>0?sin(PI*phase/stop)**2:0
+    const h=5.02-dip*(distance>run/2?8.03:2.82)
     parts.place(X,level,Z,angle)
-    parts.b(0,10.02,0,4.87,.59,2.65,rust)
+    parts.b(0,9.83,0,4.64,.52,2.94,rust)
     for(const a of [-1,1])for(const v of [-1,1]){
-      parts.b(1.06*a,(10+h+1.65)/2,v*1.31,.052,10-h-1.65,.052,iron)
-      parts.b(a*1.06,h+1.49,v*1.31,.21,.56,.22,iron)
+      parts.add(parts.disk,a*2.41,9.9,v*1.05,.63,.24,.63,iron,0,PI/2)
+      parts.add(parts.disk,a*2.56,9.9,v*1.05,.32,.11,.32,rail,0,PI/2)
+      const y=h+1.78
+      for(const dz of [-.31,.31])parts.b(a*1.06,(9.61+y)/2,v+dz,.052,9.61-y,.052,iron)
+      parts.add(parts.disk,a*1.06,y,v,.66,.23,.66,iron,0,PI/2)
+      parts.b(a*1.19,y,v,.055,.094,.59,rail,0,0,(5.02-h)/.31)
+      parts.b(a*.91,h+1.64,v,.1,.56,.24,rust)
+      parts.add(parts.disk,a*1.07,y,v,.16,.39,.16,lead,0,PI/2)
     }
     parts.b(0,h+1.39,0,2.44,.28,2.91,lead)
     parts.b(0,h,0,3,2.46,3.6,limestone)
-    move(X,Z,level+h+1.67,angle)
+    move(X,Z,level+h+2.11,angle)
   })
   const men=[1,4,7,10].map(i=>({...villager(i,false),workshirt:true,style:1,coat:i%2?0xe7d5b9:0x7896a1}))
   movingParts(scene,'Arriluze • Cuadrilla',(time,parts)=>{
