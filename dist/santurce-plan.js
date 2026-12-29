@@ -16,6 +16,7 @@ export function townAt(x,z){
       break
     }
   }
+  if(z>10260&&x>2630)return 'Begoña'
   if(z>5376)return 'Bilbao'
   if(z>=2680&&x>=erandioBank(z)-65)return 'Erandio'
   if(z>=610&&z<2680&&x>Math.max(490,.5*z+80))return 'Leioa'
