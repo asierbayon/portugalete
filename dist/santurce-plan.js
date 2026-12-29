@@ -1,10 +1,21 @@
-import {erandioBank} from './estuary.js'
+import {erandioBank,nervion} from './estuary.js'
 
 // West bank before the harbour infill. In metres, +X seaward and –Z
 // towards Mamariga. The bend in front of San Jorge shelters the old dock.
 // See the 1888 and 1901 plans linked in docs/portugalete-1900.md.
 // Approximate districts for the flight heading and the postcard caption.
 export function townAt(x,z){
+  // Before the 1925 annexation the university and San Pedro belonged
+  // to Deusto. Use the old bend as the boundary, including the peninsula.
+  if(z>5376&&z<8690){
+    for(let i=1;i<nervion.length;i++){
+      const [u,v]=nervion[i]
+      if(z>v)continue
+      const [a,b]=nervion[i-1]
+      if(x>a+(u-a)*(z-b)/(v-b))return z<5700?'Erandio':'Deusto'
+      break
+    }
+  }
   if(z>5376)return 'Bilbao'
   if(z>=2680&&x>=erandioBank(z)-65)return 'Erandio'
   if(z>=610&&z<2680&&x>Math.max(490,.5*z+80))return 'Leioa'

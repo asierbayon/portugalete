@@ -12,7 +12,7 @@ function stop(id,name,x,z,r,text,[u,h,v,pitch],label,url){
 
 export const zorrozaPoints=[
   stop('zorroza','Los talleres de Zorroza',458,5744,37,
-    'Busca las calderas tumbadas junto al muelle. En 1892 una revista minera describía aquí tres talleres de construcción metálica, uno de calderería, otro de fundición y otro de ajuste. La distribución de las naves y las piezas del patio son una recreación.',
+    'Busca las calderas tumbadas junto al muelle. En 1892 la Revista Minera describía tres talleres de calderería, fundición y ajuste. En el patio se montaban las grandes piezas de hierro. La disposición de las naves es aproximada.',
     [552,49,5689,-.35],'Los talleres en 1892 · Revista Minera (PDF)','https://info.igme.es/biblioteca/ficheros/RevistaMinera/Revista_43_1_1892.pdf#page=193'),
   stop('puente-alzola','El puente de Alzola',110,5731,24,
     'Mira a través de las cruces de hierro. Dos cajones paralelos llevan las vías de Bilbao a Portugalete de una orilla a otra del Cadagua. El puente une Zorroza con Burceña sin una sola pila en el río.',
@@ -54,7 +54,7 @@ export function buildZorroza(kit){
 
   // The surviving office site (43.28696,-2.97001) projects across the
   // model channel. Fit the older shops to the point between the two banks.
-  // Revista Minera, 1892, p. 366 describes the plant and open assembly yard.
+  // Revista Minera, 1892, pp. 366–368, describes the plant and open assembly yard.
   // Exclude the 20th-century office, power house and riverside flour mill.
   const yard=plot(438,5764,4.87,-.19)
   yard.paving(paving,0,0,136,138)
@@ -129,7 +129,7 @@ export function buildZorroza(kit){
     cylinder(1,4.68,0,1.44,.15,iron)
     yard.block(45,v,length,4.4,4.76)
   }
-  // One side of a lattice girder being assembled on trestles.
+  // A pair of lattice girders being assembled on trestles.
   for(const u of [37,45]){
     offset(u,0,21)
     for(const h of [1.32,5.36])b(0,h,0,.64,.34,39,iron)
@@ -186,6 +186,7 @@ export function buildZorroza(kit){
 
   // Simplified approaches. The left bank curves east to clear the DEM rise
   // above the 43.277769,-2.972302 station reference (Renfe, stop 13304).
+  // https://data.renfe.com/files/estaciones/FichaEstacion13304.pdf
   const curve=new T.CatmullRomCurve3([[99.57,5800],[95,5860],[113,5930],[167,6010],
     [209,6080],[226,6145],[226,6230],[210,6310],[183,6380],[151,6460]].map(([x,z])=>new T.Vector3(x,0,z)))
   function tracks([x,z],[u,v],span=false){

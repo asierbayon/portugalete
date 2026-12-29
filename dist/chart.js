@@ -6,7 +6,7 @@ export function coastalChart(ground,scene){
  // Project once at startup. Each tile only rasterises nearby districts.
  const layers=[]
  for(const m of scene.children){
-  if(!m.userData.walkway||!/^(Getxo|Arriluze|Ereaga|Algorta|Sestao|Zierbena|Muskiz|Barakaldo|Bilbao|Erandio|Leioa) •/.test(m.name))continue
+  if(!m.userData.walkway||!/^(Getxo|Arriluze|Ereaga|Algorta|Sestao|Zierbena|Muskiz|Barakaldo|Bilbao|Erandio|Leioa|Deusto) •/.test(m.name))continue
   const p=m.geometry.attributes.position.array
   const path=new Path2D()
   for(let i=0;i<p.length;i+=9){
