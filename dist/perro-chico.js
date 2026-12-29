@@ -10,11 +10,13 @@ const sides=[-1,1],iron=0x323d39,light=0x627673,oak=0x8e5c37,stone=0xaf9072
 function point(u,v){
   return [center[0]+u*cos(yaw)+v*sin(yaw),center[1]-u*sin(yaw)+v*cos(yaw)]
 }
-const [eyeX,eyeZ]=point(-14,88)
+export {point as swingPoint,yaw as swingYaw}
+export const swingCycle=146
+const [eyeX,eyeZ]=point(-9,142)
 export const swingPoints=[
   ['Puente de San Agustín · El Perro Chico',...center,22,
    'En 1892 una pasarela de peaje unió la calle de la Sierra con el Ayuntamiento. Espera a que se abran los dos brazos de hierro. Cada uno lo maniobraba un hombre. Cuatro lámparas de arco iluminaban el paso por la noche.',
-   [eyeX,15,eyeZ,atan2(center[0]-eyeX,eyeZ-center[1]),-.10],
+   [eyeX,19,eyeZ,atan2(center[0]-eyeX,eyeZ-center[1]),-.095],
    'La inauguración · 5 de diciembre de 1892 (PDF)','https://liburutegibiltegi.bizkaia.eus/bitstream/id/111109/b11266740_1892_12_05.pdf#page=1','perro-chico']
 ]
 
@@ -22,8 +24,8 @@ export const swingPoints=[
 // between manoeuvres is illustrative. Both noses swing downstream as in
 // the view from La Sendeja, c. 1893, https://www.ondarea.eus/s/1874-MVB/item/8035
 export function swingAngle(time){
-  const t=time%146
-  const k=Math.max(0,Math.min(1,(t-29)/30,(111-t)/30))
+  const t=time%swingCycle
+  const k=Math.max(0,Math.min(1,(t-19)/30,(121-t)/30))
   return PI*.5*k*k*(3-2*k)
 }
 export function armFrame(side,time){
@@ -102,7 +104,7 @@ export function buildSwing({scene,obstacle,place,b,add,rock,cylinder,H,finish}){
       b(-5.3,4.76,0,7,1.45,3.06,iron)
       add(ring,0,deck(0)+.53,1.03,.22,1.06,.22,iron)
       add(ring,0,deck(0)+1.08,1.03,.72,.07,.72,light)
-      const phase=t%146,push=(phase>29&&phase<59||phase>81&&phase<111)?sin(4*t):0
+      const phase=t%swingCycle,push=(phase>19&&phase<49||phase>91&&phase<121)?sin(4*t):0
       b(.27*push,deck(0)+1.15,1.03,.08,.19,.083,oak)
       place(x+.47*sin(a),deck(0),z+.47*cos(a),a)
       walker(parts,keeper,0,.015,0,.28*push,.06)

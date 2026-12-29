@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
-import {Scene,Vector3} from '../dist/three.js'
+import {Scene,Vector3,Object3D} from '../dist/three.js'
 import {terrain,ground} from '../dist/terrain.js'
 import {barakaldoBank as left} from "../dist/barakaldo-plan.js"
 import {nervion,erandioBank as right} from '../dist/estuary.js'
 import {bankLine,pavement} from '../dist/bilbao-quays.js'
 import {landmarks} from '../dist/landmarks.js'
 import {crossings,bridgePoint,roadHeight,bridgePoints} from '../dist/bilbao-bridges.js'
-import {armFrame,swingAngle,swingPoints} from '../dist/perro-chico.js'
+import {passage} from '../dist/sendeja.js'
+import {armFrame,swingAngle,swingPoints,swingCycle} from '../dist/perro-chico.js'
 import {erandioRail} from '../dist/erandio.js'
 import {walkingSurface} from '../dist/walking.js'
 
@@ -69,6 +70,21 @@ for(const t of [0,42,70,97,145]){
   const [u,v,a]=armFrame(s,t)
   for(const d of [-8,16,32])assert.ok(leaves.some(([X,Z])=>
     Math.hypot(u+d*Math.cos(a)-X,v-d*Math.sin(a)-Z)<.01))
+ }
+}
+// Check the full bow-to-stern sweep in both directions. Allow 2.2 m
+// for half the beam, 1.8 m for the bridge and at least 3 m to spare.
+const tug=new Object3D()
+for(let t=0;t<2*swingCycle;t+=.25){
+ passage(tug,t)
+ const {position,rotation}=tug
+ for(const s of [-1,1]){
+  const [u,v,a]=armFrame(s,t)
+  for(let d=-9;d<=9;d++){
+   const X=position.x+d*Math.sin(rotation.y)-u,Z=position.z+d*Math.cos(rotation.y)-v
+   const l=Math.max(-9.8,Math.min(33,X*Math.cos(a)-Z*Math.sin(a)))
+   assert.ok(Math.hypot(X-l*Math.cos(a),Z+l*Math.sin(a))>7,'maniobra del remolcador a '+t+' s')
+  }
  }
 }
 console.log('Cauce continuo, muelles transitables, cuatro pasos inferiores y pasarela giratoria verificados.')
