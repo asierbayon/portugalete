@@ -34,13 +34,15 @@ for(const view of [...guide.slice(45).map(p=>p[8]),'salazar','cristo','santa-cla
     assert.equal(entries.match(/class="compare"/g).length,points.filter((p,i)=>photoFor(i)).length)
     assert.equal(photoFor(-1),undefined)
     dom['#towns'].querySelector=()=>null
-    for(const town of ['Sestao','Getxo','Zierbena','Muskiz','Portugalete','Santurce']){
+    const towns=[...new Set(points.map(([,x,z])=>townAt(x,z)))]
+    for(const town of towns){
+      assert.ok(dom['#towns'].innerHTML.includes('data-town="'+town+'"'),town)
       state.filterTown(town)
       const list=dom['#entries'].innerHTML
       assert.ok(list.includes('Volar desde aquí'),town)
       points.forEach(([,x,z],i)=>assert.equal(list.includes('data-id="'+i+'"'),townAt(x,z)===town))
     }
-    state.filterTown('Santurce')
+    state.filterTown(towns.at(-1))
     assert.equal(dom['#entries'].innerHTML,entries)
     let notice
     state.message=text=>notice=text

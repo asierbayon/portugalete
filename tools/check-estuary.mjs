@@ -5,6 +5,7 @@ import {barakaldoBank as left} from "../dist/barakaldo-plan.js"
 import {nervion,erandioBank as right} from '../dist/estuary.js'
 import {bankLine,pavement} from '../dist/bilbao-quays.js'
 import {landmarks} from '../dist/landmarks.js'
+import {crossings,bridgePoint,roadHeight,bridgePoints} from '../dist/bilbao-bridges.js'
 import {walkingSurface} from '../dist/walking.js'
 
 const scene=new Scene()
@@ -30,4 +31,18 @@ for(const side of [-1,1]){
   }
  }
 }
-console.log('Cauce continuo desde el Galindo y muelles de Bilbao transitables.')
+// Follow the centre and each side from quay to quay. Under the arches
+// swimming height must never snap the gull onto the roadway above.
+for(const [i,site] of crossings.entries()){
+ const name=bridgePoints[i][0]
+ const deck=scene.children.find(m=>m.name==='Bilbao • '+name&&m.userData.walkway)
+ const walk=walkingSurface(deck,surface)
+ for(const v of [0,site.w/2-.6,-site.w/2+.6]){
+  for(let u=-site.r-9.97;u<site.r+10;u+=.13){
+    const [x,z]=bridgePoint(site,u,v),h=roadHeight(site,u)
+    assert.ok(Math.abs(walk(x,z,h)-h)<.01,name+' · tablero en '+[x,z])
+    if(Math.abs(u)<site.r-8)assert.equal(walk(x,z,1),0,name+' · bajo el tablero')
+  }
+ }
+}
+console.log('Cauce continuo desde el Galindo, muelles transitables y cuatro puentes con paso inferior.')
