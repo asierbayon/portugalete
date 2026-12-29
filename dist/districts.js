@@ -1,3 +1,4 @@
+import {buildAlgortaDetail} from './algorta-detail.js'
 import {buildSendeja,sendejaPoints} from './sendeja.js'
 import {buildBegona,begonaPoints} from './begona.js'
 import {buildAtxuri,atxuriPoints} from './atxuri.js'
@@ -55,6 +56,7 @@ const builders=[
   buildAtxuri,
   buildBegona,
   buildSendeja,
+  buildAlgortaDetail,
 ]
 export function districts(kit){
   const updates=builders.map(build=>build(kit)).filter(fn=>typeof fn==='function')
