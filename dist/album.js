@@ -1,3 +1,4 @@
+import {riverFinds} from './river-finds.js'
 import {fixedParts} from './motion.js'
 import {round} from './market.js'
 import {townAt} from './santurce-plan.js'
@@ -25,7 +26,8 @@ export function keepsakes(scene,surface){
     ['Cuaderno del secretario','Sestao · Frente a los tres arcos del ayuntamiento',-201,1627],
     ['Moneda de cobre','Algorta · A unos pasos de la fuente del Farol, cuesta abajo',1819,-2380],
     ['Mazo de carpintero','Zierbena · Entre los bancos de trabajo y el borde del muelle',-2513,-5569],
-    ['Herradura','Muskiz · En lo alto del puente de El Pobal',-8874.5,-2599]
+    ['Herradura','Muskiz · En lo alto del puente de El Pobal',-8874.5,-2599],
+    ...riverFinds
   ]
   const brass=0xd59636
   fixedParts(scene,'Portugalete • hallazgos',({place,add,disk,b})=>{
@@ -54,6 +56,7 @@ export function keepsakes(scene,surface){
     const [,,x,z]=finds[i]
     fixedParts(scene,finds[i][0],({place,add,disk,b})=>{
       place(x,surface(x,z)+.034,z,.42)
+      if(finds[i][4])return finds[i][4]({add,disk,b})
       if(i===5){
         b(0,0,0,.26,.061,.356,0x793820)
         b(.013,0,0,.25,.044,.34,0xf5dfaa)

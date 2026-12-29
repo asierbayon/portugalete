@@ -7,6 +7,7 @@ import {flock} from '../dist/flock.js'
 import {bridge} from '../dist/bridge.js'
 import {waterside} from '../dist/tides.js'
 import {tide,minutes,light} from '../dist/weather.js'
+import {riverFinds} from '../dist/river-finds.js'
 import {keepsakes} from '../dist/album.js'
 
 const scene=new Scene(),surface=()=>3.22
@@ -61,13 +62,22 @@ for(const [x,z] of [[-91.77,102],[-83.24,-191.6],[-112.5,144],[-179,152],[-85,-1
   for(const y of [32,4,4])find({x,y,z},()=>hits++)
 }
 assert.equal(hits,4)
-assert.equal(ui['#objects'].textContent,'Hallazgos · 5 de 9')
+const count=9+riverFinds.length
+assert.equal(ui['#objects'].textContent,'Hallazgos · 5 de '+count)
 for(const [x,z] of [[-201,1627],[1819,-2380],[-2513,-5569],[-8874.5,-2599]]){
   const y=surface(x,z)
   find({x,y:y-4,z},()=>assert.fail('bajo el puente'))
   find({x,y:y+.32,z},()=>hits++)
 }
 assert.equal(hits,8)
-assert.equal(ui['#objects'].textContent,'Hallazgos · 9 de 9')
+assert.equal(ui['#objects'].textContent,'Hallazgos · 9 de '+count)
 assert.deepEqual(JSON.parse(localStorage.ptObjects),[0,1,2,3,4,5,6,7,8])
+for(const [,,x,z] of riverFinds){
+  const y=surface(x,z)
+  find({x,y:y+4,z},()=>assert.fail('demasiado alto'))
+  for(let i=0;i<2;i++)find({x,y:y+.32,z},()=>hits++)
+}
+assert.equal(hits,count-1)
+assert.equal(ui['#objects'].textContent,'Hallazgos · '+count+' de '+count)
+assert.deepEqual(JSON.parse(localStorage.ptObjects),Array.from({length:count},(_,i)=>i))
 console.log('Marea, reloj, huellas, pasajeros, actividad de la plaza y hallazgos verificados.')

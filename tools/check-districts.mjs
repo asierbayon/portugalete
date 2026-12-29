@@ -6,6 +6,7 @@ import {terrain,ground} from '../dist/terrain.js'
 import {landmarks} from '../dist/landmarks.js'
 import {walkingSurface} from '../dist/walking.js'
 import {animate} from '../dist/motion.js'
+import {riverFinds} from '../dist/river-finds.js'
 import {points} from '../dist/guide.js'
 import {townAt} from '../dist/santurce-plan.js'
 import {muskizWater,stream} from '../dist/muskiz-plan.js'
@@ -41,6 +42,17 @@ for(const [name,x,z,r,,spawn,,source,id] of points.slice(45)){
     const dx=u-b.x,dz=v-b.z,c=Math.cos(b.a),s=Math.sin(b.a)
     assert.ok(Math.abs(dx*c-dz*s)>b.w/2+1.1||Math.abs(dx*s+dz*c)>b.d/2+1.1,
       name+' · obstáculo inicial '+JSON.stringify(b))
+  }
+}
+// A keepsake must be on dry paving and reachable at walking height.
+for(const [name,clue,x,z] of riverFinds){
+  const y=surface(x,z)
+  assert.ok(y>.45&&clue.startsWith(townAt(x,z)+' · '),name)
+  for(const b of bodies){
+    if(y+.18>b.y||y+.87<b.under)continue
+    const dx=x-b.x,dz=z-b.z,c=Math.cos(b.a),s=Math.sin(b.a)
+    assert.ok(Math.abs(dx*c-dz*s)>b.w/2+1.1||Math.abs(dx*s+dz*c)>b.d/2+1.1,
+      name+' · hallazgo inaccesible '+JSON.stringify(b))
   }
 }
 for(const t of [0,6,40,120]){
