@@ -1,17 +1,21 @@
 import assert from 'node:assert/strict'
-import {Scene} from '../dist/three.js'
+import {Scene,Vector3} from '../dist/three.js'
 import {terrain,ground} from '../dist/terrain.js'
 import {barakaldoBank as left} from "../dist/barakaldo-plan.js"
 import {nervion,erandioBank as right} from '../dist/estuary.js'
 import {bankLine,pavement} from '../dist/bilbao-quays.js'
 import {landmarks} from '../dist/landmarks.js'
 import {crossings,bridgePoint,roadHeight,bridgePoints} from '../dist/bilbao-bridges.js'
+import {armFrame,swingAngle,swingPoints} from '../dist/perro-chico.js'
 import {walkingSurface} from '../dist/walking.js'
 
 const scene=new Scene()
 terrain(scene)
 const bodies=[]
-landmarks(scene,ground,(...args)=>{bodies.push(args)})
+const {showDistricts}=landmarks(scene,ground,(...args)=>{
+ bodies.push(args)
+ return (x,z,h,a)=>{args[0]=x;args[1]=z;args[4]=h;args[5]=a}
+})
 const q=scene.children.find(m=>m.name==='Bilbao • Muelles de la ría')
 const surface=walkingSurface(q,ground)
 const water=(x,z)=>assert.equal(ground(x,z),0,'cauce interrumpido en '+[x,z])
@@ -45,4 +49,19 @@ for(const [i,site] of crossings.entries()){
   }
  }
 }
-console.log('Cauce continuo desde el Galindo, muelles transitables y cuatro puentes con paso inferior.')
+// Moving collision strips must rotate off the centreline with the leaves.
+const [,x,z]=swingPoints[0],camera={position:new Vector3(x,14,z)}
+const leaves=bodies.filter(b=>b[3]===3.52&&b[2]===2&&Math.hypot(b[0]-x,b[1]-z)<46)
+assert.equal(leaves.length,42)
+for(const t of [0,42,70,97,145]){
+ showDistricts(t,camera)
+ const gap=Math.min(...leaves.map(([u,v])=>Math.hypot(x-u,z-v)))
+ if(swingAngle(t)===0)assert.ok(gap<=1.01,'las hojas no cierran')
+ if(t===70)assert.ok(gap>32,'el canal sigue ocupado')
+ for(const s of [-1,1]){
+  const [u,v,a]=armFrame(s,t)
+  for(const d of [-8,16,32])assert.ok(leaves.some(([X,Z])=>
+    Math.hypot(u+d*Math.cos(a)-X,v-d*Math.sin(a)-Z)<.01))
+ }
+}
+console.log('Cauce continuo, muelles transitables, cuatro pasos inferiores y pasarela giratoria verificados.')
