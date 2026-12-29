@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {Color,Matrix4,PerspectiveCamera,Scene} from '../dist/three.js'
-import {mobileDetail} from '../dist/detail.js'
+import {mobileDetail,districtDetail} from '../dist/detail.js'
 import {fixedParts,movingParts} from '../dist/motion.js'
 
 const scene=new Scene(),camera=new PerspectiveCamera(90,1,.36,24000)
@@ -45,4 +45,18 @@ assert.deepEqual(visible(1500),[])
 assert.deepEqual(visible(0),two)
 assert.deepEqual(visible(-120),all)
 assert.deepEqual(visible(-145),[two[0],all[1]])
+
+// A batch can straddle the haze. Keep both ends until the entire volume
+// is distant, then restore it on a direct jump back into town.
+const cull=districtDetail(scene)
+camera.position.z=3900
+cull(camera)
+assert.equal(quay.visible,true)
+camera.position.z=6000
+cull(camera)
+assert.equal(quay.visible,false)
+assert.equal(ship.visible,true)
+camera.position.z=0
+cull(camera)
+assert.equal(quay.visible,true)
 console.log('Detalle móvil, zoom, sombras y estabilidad de las instancias verificados.')

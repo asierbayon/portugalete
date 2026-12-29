@@ -1,3 +1,4 @@
+import {districtDetail} from './detail.js'
 import {buildDeusto,deustoPoints} from './deusto.js'
 import {buildZorroza,zorrozaPoints} from './zorroza.js'
 import {buildLeioa,leioaPoints} from './leioa.js'
@@ -39,7 +40,9 @@ const builders=[
 ]
 export function districts(kit){
   const updates=builders.map(build=>build(kit)).filter(fn=>typeof fn==='function')
+  const cull=districtDetail(kit.scene)
   return (time,camera)=>{
+    cull(camera)
     for(const update of updates)update(time,camera)
   }
 }

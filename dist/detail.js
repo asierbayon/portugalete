@@ -48,6 +48,7 @@ function batch(mesh){
   return dx*dx+dy*dy+dz*dz
  }
  return (eye,focalSq)=>{
+  if(!mesh.visible)return
   const end=count
   // Retire visible parts 10% farther away than the distance at which
   // they return. Recheck the part swapped in from the end of the batch.
@@ -77,5 +78,31 @@ export function mobileDetail(scene){
   if(last===focal&&previous.distanceToSquared(camera.position)<1)return
   previous.copy(camera.position);last=focal
   for(const update of batches)update(previous,focal*focal)
+ }
+}
+
+// A view along the estuary can include the entire valley in the camera
+// frustum. FogExp2(.00059) leaves <0.4% contrast at 4 km. Cull a batch
+// only after its nearest possible point has crossed that distance. Keep
+// the contour of the hills and every moving object under its own control.
+export function districtDetail(scene){
+ const bounds=[]
+ for(const m of scene.children){
+  if(!m.visible||m.userData.moving||!m.frustumCulled)continue
+  if(!m.isInstancedMesh&&!m.userData.walkway)continue
+  const shape=m.isInstancedMesh?m:m.geometry
+  if(!shape.boundingSphere)shape.computeBoundingSphere()
+  const {center,radius}=shape.boundingSphere
+  const range=radius+4050
+  bounds.push({mesh:m,x:center.x,y:center.y,z:center.z,maxSq:range*range})
+ }
+ const last=new Vector3(Infinity,Infinity,Infinity)
+ return ({position:p})=>{
+  if(last.distanceToSquared(p)<16)return
+  last.copy(p)
+  for(const {mesh,x,y,z,maxSq} of bounds){
+   const dx=x-p.x,dy=y-p.y,dz=z-p.z
+   mesh.visible=dx*dx+dy*dy+dz*dz<maxSq
+  }
  }
 }
