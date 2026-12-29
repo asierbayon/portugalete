@@ -3,6 +3,8 @@
 // See the 1888 and 1901 plans linked in docs/portugalete-1900.md.
 // Approximate districts for the flight heading and the postcard caption.
 export function townAt(x,z){
+  if(z>5376)return 'Bilbao'
+  if(z>2550&&x> -3000)return 'Barakaldo'
   if(x< -4550)return 'Muskiz'
   if(z< -3980&&x< -1520)return 'Zierbena'
   if(z>1080&&x<.58*z+220)return 'Sestao'

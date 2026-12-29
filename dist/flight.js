@@ -48,7 +48,7 @@ function obstacle(x,z,w,d,y,a=0,underside=0){
 }
 terrain(scene,obstacle)
 const chimneys=town(scene,ground,obstacle)
-const {oreLoader,showPasture,showTrainera}=landmarks(scene,ground,obstacle,chimneys)
+const {oreLoader,showPasture,showTrainera,showDistricts}=landmarks(scene,ground,obstacle,chimneys)
 const surfaceAt=scene.children.filter(m=>m.name==='Town paving'||m.userData.walkway)
  .reduce((height,mesh)=>walkingSurface(mesh,height),ground)
 const {trams}=tramway(scene,obstacle,surfaceAt)
@@ -74,8 +74,8 @@ function photoButton(id){
  const photo=photoFor(id)
  return photo?'<button class="compare" data-photo="'+id+'" aria-haspopup="dialog">Comparar con la foto · '+photo+'</button>':''
 }
-const towns=['Portugalete','Santurce','Sestao','Getxo','Zierbena','Muskiz']
 const localities=points.map(([,x,z])=>townAt(x,z))
+const towns=['Portugalete','Santurce','Sestao','Getxo','Zierbena','Muskiz','Barakaldo','Bilbao','Erandio','Leioa','Ortuella','Valle de Trápaga'].filter(name=>localities.includes(name))
 let district=''
 function entries(){
  $('#count').textContent=found.size+'/'+points.length
@@ -447,9 +447,10 @@ function waterAt(x,z,t=time){
  return max(tide(t),muskizWater(x,z))
 }
 function boundaryDistance(x,z){
- // The Abra, Sestao and the Barbadun valley share one continuous area.
- // Leave turning room beyond El Pobal, Pobeña and the yards of the Nervión.
- return ((x+3100)/6550)**12+((z+2450)/5550)**12
+ // Join the Abra and the mining valley to the upstream flight corridor.
+ const abra=((x+3100)/6550)**12+((z+2450)/5550)**12
+ const estuary=((x-450)/4350)**12+((z-6230)/6290)**12
+ return min(abra,estuary)
 }
 // Ease into a bank or climb, but level promptly on release or reversal.
 function steer(current,target,response,dt){
@@ -703,6 +704,7 @@ function render(t,flying){
  showPedestrians(t,camera)
  showPasture(t,camera)
  showTrainera(t,camera)
+ showDistricts(t,camera)
  drawScene(t,flying)
 }
 // Read the canvas synchronously after rendering. WebGL may discard its

@@ -1,3 +1,4 @@
+import {newPoints} from './districts.js'
 import {fieldPoints} from './zierbena-fields.js'
 import {getxoPoints,getxoExtras,getxoUplands} from './getxo.js'
 import {muskizPoints,muskizExtras,kobaronPoints} from './muskiz-plan.js'
@@ -92,5 +93,6 @@ export const points=[
   'Las lanchas y la pasarela en las fotografías y el plano de 1888','https://elbolintxies.wordpress.com/2025/12/22/el-doque-y-el-ayuntamiento-en-construccion-una-fotografia/','docke'],
  ['El cañón del muelle',-617.35,-1241.61,5,'Fíjate en la boca redonda del hierro junto al farol. Los mareantes aprovecharon un antiguo cañón para amarrar las lanchas. Enfrente se ve la rampa donde se sacaban las embarcaciones para repararlas.',[-625.1,6.25,-1238.3,1.17,-.223],
   'El puerto y el cañón en el fotograbado de Ángel Velasco de 1891','https://elbolintxies.wordpress.com/2018/02/06/nuestra-imagen-el-antiguo-puerto-pesquero-en-1891/','canon'],
- ...sestaoPoints,...zierbenaPoints,...getxoPoints,...muskizPoints,...getxoExtras,...sestaoExtras,...luceroPoints,...muskizExtras,...sestaoWork,...galipoPoints,...getxoUplands,...kobaronPoints,...fieldPoints
+ ...sestaoPoints,...zierbenaPoints,...getxoPoints,...muskizPoints,...getxoExtras,...sestaoExtras,...luceroPoints,...muskizExtras,...sestaoWork,...galipoPoints,...getxoUplands,...kobaronPoints,...fieldPoints,
+ ...newPoints
 ]

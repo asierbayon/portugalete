@@ -1,3 +1,4 @@
+import {estuaryDistricts} from './estuary.js'
 import {muskizDistricts,arenaSand} from './muskiz-plan.js'
 import {zierbenaDistricts} from './zierbena-plan.js'
 import {sestaoDistricts} from './sestao-plan.js'
@@ -116,6 +117,7 @@ function detail(name,xs,zs,shape){
   return {name,xs,zs,h,contains:(x,z)=>x>=xs[0]&&x<=xs.at(-1)&&z>=zs[0]&&z<=zs.at(-1)}
 }
 const districts=[
+  ...estuaryDistricts(detail,axis),
   ...muskizDistricts(detail,axis),
   ...zierbenaDistricts(detail,axis),
   ...sestaoDistricts(detail,axis),

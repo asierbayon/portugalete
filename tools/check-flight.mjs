@@ -212,7 +212,7 @@ spawn([-2334,460,-3137,0])
 assert.deepEqual(locationOf(advance(1,{KeyW:true})),[-2334,460,-3147])
 assert.deepEqual(locationOf(advance(2,{KeyS:true})),[-2334,460,-3127])
 assert.equal(advance(1,{Space:true}).y.toFixed(1),'470.0')
-for(const [x,z] of [[601,100],[1340,2310],[2140,-2540],[-2500,-5600],[-5527,-6965],[-8899,-2627]]){
+for(const [x,z] of [[601,100],[1340,2310],[2140,-2540],[-2500,-5600],[-5527,-6965],[-8899,-2627],[1174,3100],[2157,10046],[1960,10534]]){
  spawn([x,60,z,halfPi])
  assert.equal(advance(1,{KeyW:true}).x.toFixed(2),(x+10).toFixed(2))
 }

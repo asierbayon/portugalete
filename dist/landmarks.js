@@ -1,3 +1,5 @@
+import {districts} from './districts.js'
+import {bilbaoQuays} from './bilbao-quays.js'
 import {trainera} from './trainera.js'
 import {buildGetxo} from './getxo.js'
 import {buildMuskiz} from './muskiz.js'
@@ -915,6 +917,8 @@ export function landmarks(scene,ground,obstacle,chimneys=[]){
   buildZierbena(kit)
   buildGetxo(kit)
   buildMuskiz(kit)
+  bilbaoQuays(kit)
   const showTrainera=trainera(kit)
-  return {oreLoader,showPasture,showTrainera}
+  const showDistricts=districts(kit)
+  return {oreLoader,showPasture,showTrainera,showDistricts}
 }
