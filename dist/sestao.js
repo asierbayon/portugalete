@@ -6,6 +6,8 @@ import * as T from './three.js'
 import {walkway} from './walkway.js'
 import {outfit,walker} from './people.js'
 import {along,heading,level,dock,slips} from './sestao-plan.js'
+import {movingParts,movingObstacle} from './motion.js'
+import {tide} from './weather.js'
 
 const {sin,cos,PI,atan2,hypot}=Math
 const halves=[-1,1],half=PI/2
@@ -28,8 +30,8 @@ export const sestaoPoints=[
     'Las tres gradas bajan hacia el agua. Entre 1890 y 1891 se botaron aquí los cruceros Infanta María Teresa, Vizcaya y Almirante Oquendo. Fíjate en las hileras de apoyos de madera y en las grúas de los talleres.',
     [43,38,-328,-.29],'Las tres botaduras en Sestao · Rialia',museum+'mar/astilleros-del-nervion/'),
   stop('dique','El dique de los astilleros',-63,dock,40,
-    'El dique seco de 1888 permitía trabajar en el casco de los barcos. Aquí lo ves inundado, con la entrada libre. Sigue los peldaños de piedra a los dos lados de la lámina de agua. Sus dimensiones son aproximadas.',
-    [20,19,-477,-.19],'El dique y las gradas · Gobierno Vasco','https://www.euskadi.eus/bopv2/datos/2022/06/2202597a.pdf#page=7'),
+    'Junto a los peldaños de piedra flota la compuerta del dique de 1888. Para cerrar la entrada se inundaban los tanques de su casco de acero. Al vaciarlos, la compuerta volvía a flotar. El amarre y las dimensiones son aproximados.',
+    [20,19,-477,-.19],'La compuerta del dique · Gobierno Vasco','https://www.euskadi.eus/contenidos/informacion/kultura_ondare_argitalpenak/eu_def/adjuntos/Euskadiko%20Industria%20Ondarea%2C%201.liburukia.pdf#page=533'),
   stop('galana','La Galana · Sestao',-365,48,25,
     'Tres corredores de madera recorren la fachada. Desde cada uno se entra a varias viviendas obreras. Francisco Berriozabal proyectó esta casa de vecindad de 38 metros de largo en 1892.',
     [-332,17,67,-.10],'La casa de corredores · Gobierno Vasco','https://www.euskadi.eus/casa-la-galana/sestao/camino-de-santiago/web01-a2donjak/es/')
@@ -43,6 +45,41 @@ export const sestaoWork=[
     'Mira cómo se tensan los cables de la grúa al levantar el paquete de chapas. La plataforma gira un cuarto de vuelta y la carga desciende a la bodega. La maniobra es una interpretación.',
     [19,14,165,-.194],'Transporte de mercancías por la ría','https://www.gabarra-athletic.eus/lagabarra.php')
 ]
+
+// The 1888 hollow gate had ballast tanks below its machinery floor
+// (Patrimonio Industrial en Euskadi I, PDF p. 533, linked in the guide).
+// 20 m of riveted steel: https://ezagutubarakaldo.net/industria-y-patrimonio-en-la-ria-de-bilbao-iii/
+// The open berth between two flights of steps and deck fittings are inferred.
+function dockGate({scene,obstacle}){
+  const [x,z]=along(-35,dock-9.5),bounds=movingObstacle(obstacle,20.2,4.7)
+  const shape=new T.Shape([[-1.42,2.2],[1.42,2.2],[1.42,1.35],[2.12,.6],
+    [2.28,-.35],[1.74,-1.62],[.55,-2.5],[-.55,-2.5],[-1.74,-1.62],
+    [-2.28,-.35],[-2.12,.6],[-1.42,1.35]].map(([u,v])=>new T.Vector2(u,v)))
+  const shell=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false}).translate(0,0,-.5)
+  movingParts(scene,'Sestao • Compuerta flotante del dique',(t,{place,b,add,disk})=>{
+    const h=tide(t)
+    place(x,h,z,heading)
+    bounds(x,z,h+3.36,heading)
+    add(shell,0,0,0,1,1,20,iron,half)
+    for(let i=-5;i<=5;i++)add(shell,i*2,0,0,1.035,1.025,.11,i%5?slate:oxide,half)
+    b(0,2.24,0,20.15,.14,3.04,wood)
+    for(const s of halves){
+      b(0,1.93,s*1.43,20.08,.14,.08,oxide)
+      b(0,2.33,s*1.42,20,.14,.13,slate)
+      for(let j=-4;j<=4;j++)b(j*1.76,2.82,s*1.36,.083,1.04,.083,iron)
+      for(const y of [2.84,3.32])b(0,y,s*1.36,14.18,.073,.073,y>3?cream:iron)
+      // Pump access covers, mushroom vents and mooring lines to fixed bitts.
+      b(s*4,2.41,0,2.4,.22,1.34,slate)
+      b(s*4,2.55,0,2.53,.1,1.46,iron)
+      add(disk,s*1.43,2.68,0,.54,.76,.54,oxide)
+      add(disk,s*1.43,3.08,0,.86,.16,.86,cream)
+      add(disk,s*8,2.55,-1.2,.37,.53,.37,iron)
+      add(disk,s*8,2.84,-1.2,.56,.11,.56,slate)
+      const rise=deck+.43-h-2.68
+      b(s*8,2.68+rise/2,-3.6,.096,.096,hypot(4.8,rise),honey,0,0,atan2(rise,4.8))
+    }
+  })
+}
 
 // The factories are compact interpretations of their separate, pre-1902
 // sites. Keep the longitudinal axis of the works parallel to the river.
@@ -125,6 +162,13 @@ export function buildSestao(kit){
   }
   yard(-183,-148,dock-15,dock+15)
   revetment(-158,dock,20,30)
+  dockGate(kit)
+  for(const s of halves){
+    origin(-35+s*8,dock-15.5)
+    cylinder(0,.27,0,.46,.54,iron)
+    cylinder(0,.57,0,.68,.14,soot)
+    perch(-35+s*8,dock-15.5,deck+.64)
+  }
   for(const side of halves){
     revetment(-74,dock+side*22,148,14)
     origin(-74,dock+side*15)
